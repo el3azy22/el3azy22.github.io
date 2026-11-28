@@ -125,7 +125,13 @@ def refresh_for(uid, info):
         'aud': 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit'})
     r = req('https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=' + KEY,
             {'token': tok.decode() if isinstance(tok, bytes) else tok, 'returnSecureToken': True})
-    if not r or r.get('localId') != uid or not r.get('refreshToken'):
+    import base64
+    try:      # الرد ما فيه localId: المعرف من idToken نفسه
+        seg = (r or {}).get('idToken', '').split('.')[1]
+        got = json.loads(base64.urlsafe_b64decode(seg + '=' * (-len(seg) % 4))).get('user_id')
+    except Exception:
+        got = None
+    if got != uid or not r.get('refreshToken'):
         raise RuntimeError('custom token mismatch')
     return r['refreshToken']
 
