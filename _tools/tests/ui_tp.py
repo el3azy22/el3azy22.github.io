@@ -236,7 +236,9 @@ async def main():
             await pg.screenshot(path=f'{OUT}/tp_reveal-nogoal_{w}.png', full_page=True)
             await pg.close()
 
-            if OPEN.get(str(M['wk'])):
+            # «قبل الفتح» يتختبر بس لو النادي ما عنده مباراة ثانية قريبة من هالوقت (البطاقة تعرض المباراة الحالية/الأخيرة ساعتها)
+            near = [m for m in PD['matches'] if CLUB in (m['h'], m['a']) and m['id'] != M['id'] and abs(m['t'] - ((OPEN.get(str(M['wk'])) or M['t'] - 5 * 864e5) - 3600e3)) < 12 * 3600e3]
+            if OPEN.get(str(M['wk'])) and not near:
                 pg, _ = await run(b, 'soon', w, False)
                 chk('ينطلق' in await pg.text_content('.tp-card'), 'حالة قبل الفتح')
                 await pg.close()
