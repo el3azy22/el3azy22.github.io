@@ -155,7 +155,7 @@ header img{width:46px;height:46px;object-fit:contain}
 </details>
 <h3 style="margin-top:10px">النقاط</h3>
 <div class="hr"><span>✅</span><p>جواب صح = <b>نقطة</b>.</p></div>
-<div class="hr"><span>⭐</span><p>جواب نادر = <b>نقطتين</b>. النادر: لاعب اختاره أقل من <bdi dir="ltr">10%</bdi> من اللي حلوا نفس الخانة. النسب تطلع بعد ما يحل الخانة 30 مشجع، والنادر يتثبت 12 بالليل.</p></div>
+<div class="hr"><span>⭐</span><p>جواب نادر = <b>نقطتين</b>: لاعب اختاره أقل من <bdi dir="ltr">10%</bdi> من اللي حلوا نفس الخانة.<br><small style="opacity:.7">النسب تبدا بعد 30 حل للخانة، والنادر يتثبت 12 بالليل.</small></p></div>
 <div class="hr"><span>🏆</span><p>نقاطك تنحسب لك ولجمهور ناديك في <b>دوري الجماهير</b>.</p></div></div>
 </div>
 <div class="ov" id="ov"><div class="box"><div class="q" id="oq"></div><input id="oi" placeholder="اكتب اسم اللاعب..." autocomplete="off" enterkeyhint="search"><div class="sg" id="os"></div></div></div>
@@ -326,7 +326,7 @@ Promise.all([
   P.forEach(p=>{PM[p.id]=p;p._k=norm(p.n+' '+(p.e||'')+' '+((ALIAS[p.id]||[]).join(' ')));const kn=(ALIAS[p.id]||[]).find(x=>/[\u0600-\u06FF]/.test(x));if(kn&&!p.n.includes(kn))p.n+=' ('+kn+')'});
   if(!g||!g.r){const gs=await fetch('config.json?v='+Math.floor(now()/6e4)).then(r=>r.ok?r.json():{}).catch(()=>({}));
     const when=gs.start&&DNUM<gs.start?new Date(START+(gs.start-1)*DAY+4*3600e3):null,DW=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    $('#main').innerHTML='<div class="msg">⏳ <b>شبكة الدوري</b> '+(when?`تنطلق ${DW[when.getUTCDay()]} ${when.getUTCDate()} ${MN[when.getUTCMonth()]}، 12 بالليل.`:'تنزل قريب.')+'<br>كل يوم شبكة جديدة 12 بالليل.</div>';
+    $('#main').innerHTML='<div class="msg">⏳ <b>شبكة الدوري</b> '+(when?`تنطلق ${DW[when.getUTCDay()]} ${when.getUTCDate()} ${MN[when.getUTCMonth()]}، 12 بالليل.`:'تنزل قريب.')+'</div>';
     if(when)setInterval(()=>{if(now()>=START+(gs.start-1)*DAY)location.reload()},30000);return}
   G=g;draw();clk();setInterval(clk,1000);
   setInterval(()=>{if(now()>=START+DNUM*DAY)location.reload()},30000);

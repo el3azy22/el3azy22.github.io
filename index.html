@@ -191,7 +191,7 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 <h2 class="in" style="animation-delay:.6s">أدوات المنصة</h2>
 <a class="tool in" style="animation-delay:.62s" href="rate/">
   <div class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon class="s" points="16.0,5.0 19.2,12.6 27.4,13.3 21.1,18.7 23.1,26.7 16.0,22.4 8.9,26.7 10.9,18.7 4.6,13.3 12.8,12.6"/></svg></div>
-  <div><b>قيّم اللاعبين</b><span class="d">بعد صافرة النهاية قيّم كل لاعب من 1 لين 10، وشوف تقييم الجماهير</span><div class="timer mini" id="rateBox" hidden><span id="rateLbl"></span><time id="rateLine"></time></div></div>
+  <div><b>قيّم اللاعبين</b><span class="d">قيّم كل لاعب بعد الصافرة، وشوف تقييم الجماهير</span><div class="timer mini" id="rateBox" hidden><span id="rateLbl"></span><time id="rateLine"></time></div></div>
   <div class="go">‹</div>
 </a>
 <div class="tiles">
@@ -280,7 +280,7 @@ function challenges(){
       if(w){const nx=nxt(w),o=OPEN[w]||0,href='khamsa/?w='+w;
         if(o>T)L.push({k:'k5',href,s:'wait',t:'خماسي الفانتازي',st:`الجولة ${wl} · 5 لاعبين من الدوري`,tm:['ينطلق بعد',o-T],a:'شوف'});
         else if(LS('el3azy_k5_'+w))L.push({k:'k5',href,s:'done',t:'خماسي الفانتازي',st:`<span class="st ok">✓ اخترت لاعبينك للجولة ${wl}</span>`,tm:['أقرب قفل بعد',nx-T]});
-        else L.push({k:'k5',href,s:'todo',dl:nx,t:'خماسي الفانتازي',st:`الجولة ${wl} · 5 لاعبين من الدوري`,tm:['أول قفل بعد',nx-T],a:'اختار'})}}
+        else L.push({k:'k5',href,s:'todo',dl:nx,t:'خماسي الفانتازي',st:`الجولة ${wl} · 5 لاعبين من الدوري`,tm:['أول مباراة بعد',nx-T],a:'اختار'})}}
   }
   // شبكة الدوري (grid/config.json → start = رقم يوم المنصة): قبل الإطلاق عداد، وبعده شبكة اليوم
   if(GR.start){const g0=Date.UTC(2026,10,17)-4*3600e3+(GR.start-1)*864e5;

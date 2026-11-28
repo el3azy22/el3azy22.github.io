@@ -237,7 +237,7 @@ async function render(){
   const now=Date.now(),st=RD.op>now?'soon':now>=RD.last?'done':'open';
   const card=el(`<div class="card"><div class="k">الجولة ${RD.wk}${RD.def?' المؤجلة':''} · ${st==='soon'?'تنطلق قريب':st==='done'?'خلصت مباريات الجولة':'اختار لاعبينك'}</div>
     <div class="t">${st==='soon'?`ينطلق ${when(RD.op)}`:RD.first===RD.last?`المباريات ${when(RD.first)}`:`المباريات من ${day(RD.first)} لين ${day(RD.last)}`}</div>
-    ${st==='soon'?`<div class="lock">⏳ ينطلق بعد <b id="cd"></b></div>`:st==='open'?`<div class="t">كل لاعب يقفل مع بداية مباراة ناديه 🔒</div>`:''}</div>`);
+    ${st==='soon'?`<div class="lock">⏳ ينطلق بعد <b id="cd"></b></div>`:''}</div>`);
   app.append(card);
   if(st==='soon'){const cd=()=>{const t=Math.max(0,Math.floor((RD.op-Date.now())/1000)),f=x=>String(x).padStart(2,'0'),D=Math.floor(t/86400),e=$('cd');if(e)e.textContent=D?`${D===1?'يوم':D===2?'يومين':D+' أيام'} و${f(Math.floor(t%86400/3600))}:${f(Math.floor(t%3600/60))}`:`${f(Math.floor(t/3600))}:${f(Math.floor(t%3600/60))}:${f(t%60)}`;if(t<=0){clearInterval(tick);render()}};cd();tick=setInterval(cd,1000);return}
   // المحفوظ: من السيرفر أو الجهاز
@@ -282,7 +282,7 @@ function drawSlots(res){
 }
 function upd(){const g=$('go');if(!g)return;const n=xi.filter(Boolean).length,dirty=!MINE||xi.join('|')!==MINE.k.join('|')||cap!==MINE.cap;
   g.disabled=n<5||cap===null||!dirty&&!!MINE;g.textContent=n<5?`اختار ${5-n} ${5-n===1?'لاعب':5-n===2?'لاعبين':'لاعبين'} بعد`:cap===null?'👑 اختار القائد (اضغط على لاعب)':MINE&&dirty?'✅ اعتمد التعديل':MINE?'✅ تم الحفظ':'✅ اعتمد اختياري';
-  $('subt').textContent=MINE?(dirty?'عدّلت اختيارك · اضغط «اعتمد التعديل» عشان ينحفظ':'تقدر تبدّل اللاعبين اللي ما بدت مبارياتهم'):'لاعبين اثنين بالكثير من نفس النادي · القائد نقاطه تتضاعف'}
+  $('subt').textContent=MINE?(dirty?'عدّلت اختيارك · اضغط «اعتمد التعديل» عشان ينحفظ':'تقدر تبدّل اللاعبين اللي ما بدت مبارياتهم'):''}
 /* القائمة */
 function openSheet(i){act=i;const S=SLOTS[i];$('shTitle').textContent=xi[i]?`${S.n}: بدّل أو خلّه القائد`:'اختار '+S.n;$('q').value='';cfil='';
   $('acts').hidden=!xi[i];const cb=$('capB');cb.setAttribute('aria-pressed',cap===i);cb.textContent=cap===i?'👑 هو القائد':'👑 خلّه القائد';
