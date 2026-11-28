@@ -589,7 +589,7 @@ async function renderCl(){
   const mc=window.EL3FAN?EL3FAN.club():null,r=RD.find(x=>x.wk===CUR);
   if(!FDP)FDP=await fetch('../fans/data.json?v='+Date.now()).then(x=>x.ok?x.json():null).catch(()=>null);
   const D=FDP&&FDP.v===3?FDP:null,xi=(D&&D.xi)||11,ap=(D&&D.approve)||3;
-  const W=D?D.weeks.find(w=>(w.rds||[]).map(String).includes(String(CUR))):null;
+  const W=D?D.weeks.filter(w=>(w.rds||[]).some(x=>String(x).split('@')[0]===String(CUR))).pop():null; // الجولة المؤجلة «7@أسبوع»: آخر أسبوع فيه مبارياتها
   const rows=W?(((W.boards.pred||{}).clubs)||[]).filter(c=>c[2]>0):[];
   const row=c=>`<div class="cl ${c[0]===mc?'mine':''}"><i>${['🥇','🥈','🥉'][c[1]-1]||c[1]}</i>${crest(c[0],26)}<span>${CL[c[0]]}<small style="display:block;font-size:11px;opacity:.6">${nf(c[4])} ${c[4]===2||(c[4]>=3&&c[4]<=10)?'مشجعين':'مشجع'} توقعوا${c[3]<xi?` · النخبة ${nf(c[3])} من ${xi}`:''}</small></span><span class="v"><b>${nf(c[2])}</b><small>نقطة</small></span></div>`;
   let h=`<div class="h3">📣 جماهير الأندية · ${r?rlabel(r):''}</div>`;
