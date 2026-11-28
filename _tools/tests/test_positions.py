@@ -84,6 +84,8 @@ for club, no, name, want in [('kalba', '9', 'Biro', 'guilherme-sucigan-mafra-cun
     if club == 'ajman' and no == '9':   # وليد أزارو: نفس الرقم والاسم الأول قريب
         want = next((p['id'] for p in D['players'] if p['c'] == 'ajman' and p.get('no') == 9), None)
     check(f'مطابقة {name}', got == want, f'{got} != {want}')
+check('أدوار FotMob: صف من 3 في الدفاع والوسط وسط مب أطراف (بلاسيوس 77)', [S.role(x) for x in (33, 37, 73, 77, 83, 107, 51, 59)] ==
+      [('DF', 'cb'), ('DF', 'cb'), ('MD', 'cm'), ('MD', 'cm'), ('FW', 'rw'), ('FW', 'lw'), ('DF', 'rwb'), ('DF', 'lwb')])
 check('أدوار FotMob', [S.role(x) for x in (11, 32, 38, 36, 65, 84, 82, 88, 115)] ==
       [('GK', 'gk'), ('DF', 'rb'), ('DF', 'lb'), ('DF', 'cb'), ('MD', 'dm'), ('MD', 'am'), ('FW', 'rw'), ('FW', 'lw'), ('FW', 'st')])
 
@@ -110,9 +112,17 @@ sqi = {'x': ('ain', 'FWD')}
 mt = {'ain': {'d': 10, 't': 1000, 'p': {'x': st}}}
 got = B.k5_entry({'p': {'3': {'k': 'x', 'c': 'ain'}}}, mt, sqi)
 check('الخماسي: مهاجم وقت المباراة ينحسب في خانة المهاجم حتى لو صار مدافع بعدها', len(got) == 1 and got[0][2] == 3, got)
+B._PH = {'x': [[0, 'DF']]}
 mt2 = {'ain': {'d': 10, 't': 3000, 'p': {'x': st}}}
 got = B.k5_entry({'p': {'3': {'k': 'x', 'c': 'ain'}}}, mt2, {'x': ('ain', 'DEF')})
-check('الخماسي: لو كان مدافع وقت المباراة ما ينحسب في خانة المهاجم', got == [], got)
+check('الخماسي: مدافع طول الجولة ما ينحسب في خانة المهاجم', got == [], got)
+B._PH = {'x': [[0, 'FW'], [2000, 'MD']]}; _o = B.OPENS; B.OPENS = {10: 1000}
+got = B.k5_entry({'p': {'3': {'k': 'x', 'c': 'ain'}}}, {'ain': {'d': 10, 't': 3000, 'wk': 10, 'p': {'x': st}}}, {'x': ('ain', 'MID')})
+check('الخماسي: اخترته مهاجم وصار وسط قبل المباراة = ينحسب في خانة المهاجم (ما تنظلم)', len(got) == 1, got)
+B.OPENS = {10: 2500}
+got = B.k5_entry({'p': {'3': {'k': 'x', 'c': 'ain'}}}, {'ain': {'d': 10, 't': 3000, 'wk': 10, 'p': {'x': st}}}, {'x': ('ain', 'MID')})
+check('الخماسي: لما انفتحت الجولة كان وسط = ما ينحسب في خانة المهاجم', got == [], got)
+B.OPENS = _o
 B._PH = None
 
 # 8) الشبكة: شرط المركز ينقبل بالأساسي أو الثاني

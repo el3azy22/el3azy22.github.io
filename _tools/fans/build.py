@@ -354,6 +354,21 @@ def pos_at(pid, t):
     return {'GK': 'GK', 'DF': 'DEF', 'MD': 'MID', 'FW': 'FWD'}.get(cur)
 
 
+def pos_window(pid, t0, t1):
+    """كل المراكز اللي كان فيها اللاعب من انفتاح الجولة (t0) لين بداية مباراته (t1). فاضية = ما في سجل."""
+    pos_at(pid, 0)
+    M = {'GK': 'GK', 'DF': 'DEF', 'MD': 'MID', 'FW': 'FWD'}
+    out, cur = set(), None
+    for ts, p in _PH.get(pid) or []:
+        if ts <= t0:
+            cur = p
+        elif ts <= t1:
+            out.add(M.get(p))
+    if cur:
+        out.add(M.get(cur))
+    return out
+
+
 def k5_entry(x, stats_by_club, sqi):
     """خماسي مشجع واحد في جولة ⇒ [(يوم المباراة، نقاط الخانة)] للخانات اللي خلصت مبارياتها.
     الخانة ما تنحسب (صفر) لو: المركز غلط، نادي اللاعب مب ناديه الحقيقي، اللاعب مكرر، أو ثالث لاعب من نفس النادي."""
@@ -374,8 +389,16 @@ def k5_entry(x, stats_by_club, sqi):
         m = stats_by_club.get(c)
         if not m:
             continue                     # مباراته ما خلصت لين الحين
-        pos = (pos_at(k, int(m['t'])) if m.get('t') else None) or real[1]   # مركزه وقت المباراة
-        if (K5_POS[i] and pos != K5_POS[i]) or (K5_POS[i] is None and pos == 'GK'):
+        # المركز: الخانة تنقبل لو اللاعب كان بمركزها في أي وقت من انفتاح الجولة لين بداية مباراته،
+        # فلو تغيّر مركزه بعد ما اخترته (قبل المباراة أو بعدها) ما تنظلم. ونقاطه بمركز الخانة (الحر: مركزه وقت المباراة)
+        t1 = int(m['t']) if m.get('t') else 0
+        win = pos_window(k, OPENS.get(int(m.get('wk') or 0), 0), t1) if t1 else set()
+        pos = (pos_at(k, t1) if t1 else None) or real[1]
+        if K5_POS[i]:
+            if K5_POS[i] not in (win or {pos}):
+                continue
+            pos = K5_POS[i]
+        elif pos == 'GK' and (win or {pos}) == {'GK'}:
             continue
         st = m['p'].get(k)
         if not isinstance(st, dict):
