@@ -228,6 +228,47 @@ def collect_pred(rds, pred_t, last_t, act=None):
     return users
 
 
+def pred_pts(ph, pa, sh, sa):
+    """نفس نقاط دوري التوقعات (_tools/predict/build.py points): بالضبط 10 · الفائز والفارق 6 · الفائز بس 4."""
+    if ph == sh and pa == sa:
+        return 10
+    sg = lambda x: (x > 0) - (x < 0)
+    if sg(ph - pa) != sg(sh - sa):
+        return 0
+    return 6 if ph - pa == sh - sa else 4
+
+
+def collect_pred_split(r, mids, pred_t, users, act=None):
+    """الجولة المؤجلة (قرار إبراهيم 29 نوفمبر): كل مباراة تنحسب في أسبوعها، مب أسبوع أغلب المباريات.
+    mids = مباريات الجولة اللي في هالأسبوع وخلصت {المعرّف: (h, a, t)}. التوقعات من predict/picks/<الجولة>.json
+    (تنكتب بعد الصافرة، '*' = المضاعفة)، والاسم والنادي من جدول الجولة."""
+    try:
+        picks = json.load(open(os.path.join(ROOT, 'predict', 'picks', f'{r}.json'), encoding='utf8'))
+    except Exception:
+        return users
+    meta = {row[0]: row for row in pred_t.get('rounds', {}).get(str(r), [])}
+    for u, P in (picks or {}).items():
+        for mid, (sh, sa, t) in mids.items():
+            v = (P or {}).get(str(mid))
+            if not v:
+                continue
+            try:
+                ph, pa = map(int, v.rstrip('*').split('-'))
+            except Exception:
+                continue
+            pt = pred_pts(ph, pa, sh, sa) * (2 if v.endswith('*') else 1)
+            s = users[u]
+            s['pts'] += pt; s['plays'] += 1; s['mis'] += 0 if pt else 1
+            row = meta.get(u)
+            if row:
+                s['nm'] = s['nm'] or row[1]
+                if t >= s['ct'] and row[2] in NAME:
+                    s['c'], s['ct'] = row[2], t
+            if act is not None:
+                act.setdefault(u, set()).add(day_of(t))
+    return users
+
+
 def grid_points(attempts, q, gc, gn):
     """محاولات مشجع واحد في يوم (مرتبة 1..9) ⇒ (نقاط، أخطاء، [خانات صح]).
     الصح: اللاعب في أجوبة الخانة، والخانة فاضية، واللاعب ما انستخدم. النادر: الخانة حلها 30+ واختاره أقل من 10%."""
@@ -678,6 +719,13 @@ def main():
             last_t[m['wk']] = max(last_t[m['wk']], m['t'])
             per_week[m['wk']][week_of_day(day_of(m['t']))] += 1
     round_week = {str(r): max(ws.items(), key=lambda kv: (kv[1], kv[0]))[0] for r, ws in per_week.items()}
+    # الجولة المؤجلة (فيها مباريات في predict/mopen.json): كل مباراة في أسبوعها (قرار 29 نوفمبر)
+    SPLIT = {str(r) for r in per_week if k5_postponed(r)}
+    split_m = defaultdict(dict)   # (الجولة، الأسبوع) ⇒ {مباراة: (h, a, t)} للي خلصت
+    for m in pred_d.get('matches', pred_d if isinstance(pred_d, list) else []):
+        if str(m.get('wk')) in SPLIT and m.get('t', 0) >= START and m.get('st') == 6 and 'sh' in m:
+            split_m[(str(m['wk']), week_of_day(day_of(m['t'])))][m['id']] = (m['sh'], m['sa'], m['t'])
+    round_week = {r: w for r, w in round_week.items() if r not in SPLIT}
 
     path, acc_path = os.path.join(ROOT, 'fans/data.json'), os.path.join(ROOT, 'fans/acc.json')
     empty_acc = lambda: {'v': 3, 'weeks': [], 'rds': [], 'users': {}, 'clubs': {}, 'act': {}}
@@ -745,6 +793,10 @@ def main():
         d0, d1 = (w - 1) * WEEK + 1, w * WEEK
         rds = sorted(r for r, wk in round_week.items() if wk == w and r not in counted)
         per = {'mano': collect_mano(p_all, d0, d1, act), 'pred': collect_pred(rds, pred_t, last_t, act)}
+        for r in sorted(SPLIT):
+            if split_m.get((r, w)):
+                collect_pred_split(r, split_m[(r, w)], pred_t, per['pred'], act)
+                rds.append(f'{r}@{w}')
         if GRID_START:
             per['grid'] = collect_grid(g_all, d0, d1, act)
         if BUS_START:

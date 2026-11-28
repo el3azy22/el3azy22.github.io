@@ -246,5 +246,15 @@ if __name__ == '__main__':
     T.check('الخماسي: الجولة 7 بمبارياتها المؤجلة بس (بدون الوصل والظفرة)', bool(pp) and '84527' not in pp, True)
     ps = FB.play_summary({}, {'7': {'u': {'p': {'0': {'k': 'x', 'c': 'wasl'}}, 'cap': 0}}}, {'84527': {'wk': 7, 't': 1, 'h': 'wasl', 'a': 'dhafra', 'p': {}}}, {'x': ('wasl', 'GK')}, 10 ** 15)
     T.check('لوحة الإحصائيات: الخماسي ما يحسب الوصل والظفرة', (ps['k5']['7']['best'], ps['k5']['7']['top']), (None, []))
+    # التوقعات في الجولة المؤجلة: كل مباراة في أسبوعها، ونقاطها نفس نقاط جدول التوقعات (قرار 29 نوفمبر)
+    from collections import defaultdict as _dd
+    PT = json.load(open(os.path.join(T.ROOT, 'predict', 'table.json'), encoding='utf8'))
+    PDj = json.load(open(os.path.join(T.ROOT, 'predict', 'data.json'), encoding='utf8'))
+    fin7 = {m['id']: (m['sh'], m['sa'], m['t']) for m in PDj['matches'] if str(m['wk']) == '7' and m.get('st') == 6 and 'sh' in m}
+    if fin7 and PT.get('rounds', {}).get('7'):
+        us = FB.collect_pred_split('7', fin7, PT, _dd(FB.stat))
+        bad = [r[0] for r in PT['rounds']['7'] if us[r[0]]['pts'] != r[3]]
+        T.check('التوقعات المؤجلة: نقاط كل مشجع = جدول التوقعات', bad[:3], [])
+        T.check('التوقعات المؤجلة: الجولة 7 مقسومة على أسابيعها', '7' in {str(r) for r in FB.PWK.values()} and bool(FB.k5_postponed('7')), True)
     print(f'\nالنتيجة: {T.ok} نجح · {T.fail} فشل')
     sys.exit(1 if T.fail else 0)
