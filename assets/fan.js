@@ -124,6 +124,33 @@ async function newRk(){
 async function myRk(){const c=PID.get('rk');if(c)return c;const n=await newRk();PID.set('rk',n);gc('rk-make');return n}
 async function swapRk(){const old=PID.get('rk'),n=await newRk();PID.set('rk',n);
   if(old){const a=await tok(),{h}=await kdR(old);fetch(`${FB.db}/rk/${h}.json?auth=${a.t}`,{method:'DELETE'}).catch(()=>{})}gc('rk-swap');return n}
+/* ---------- رجوع البطاقة القديمة آلياً (إصلاح 29 نوفمبر) ----------
+   قبل الإصلاح، لو تجديد الدخول ما رد كانت تنسوى بطاقة جديدة مكان بطاقة المشجع (بنفس الاسم والنادي) ونقاطه تضيع منه.
+   1) رمز الاسترجاع المحفوظ في التلفون يظل تابع للبطاقة القديمة: لو طلع لبطاقة غير الحالية نرجّع القديمة.
+   2) rb/<البطاقة الحالية> (يكتبه السيرفر بس، _tools/guard/heal.py): البطاقة القديمة لنفس المشجع لو ما عنده رمز.
+   بعد ما نتأكد إن البطاقة سليمة ما نعيد الفحص (heal = معرفها). */
+async function heal(){try{
+  const a=PID.get('fb');if(!a||!a.u||PID.get('heal')===a.u)return;
+  let old=null,code=PID.get('rk');
+  if(code){const {h,k}=await kdR(code);const d=await fetch(`${FB.db}/rk/${h}.json`).then(r=>r.ok?r.json():Promise.reject());
+    if(d&&d.u&&d.u!==a.u&&d.c){const p=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(d.i)},k,ub64(d.c))));if(p&&p.u===d.u&&p.r)old={u:p.u,r:p.r}}}
+  if(!old){code=null;const t=await tok();const s=await fetch(`${FB.db}/rb/${t.u}.json?auth=${t.t}`).then(r=>r.ok?r.json():Promise.reject());
+    if(s&&s.u&&s.r&&s.u!==t.u)old={u:s.u,r:s.r}}
+  if(!old){PID.set('heal',a.u);return}
+  const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(old.r)}).then(x=>x.ok?x.json():x.status===400?{dead:1}:null).catch(()=>null);
+  if(!r)return;                                   // الشبكة: نحاول المرة الجاية
+  if(r.dead||r.user_id!==old.u){PID.set('heal',a.u);return}
+  const b={t:r.id_token,r:r.refresh_token,u:r.user_id,exp:Date.now()+r.expires_in*1e3};
+  const f=await fetch(`${FB.db}/f/${b.u}.json?auth=${b.t}`).then(x=>x.ok?x.json():null).catch(()=>null);
+  try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(MOVE(k)||/^el3azy_(mano_fb|rate_fb)$/.test(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(e){}
+  PID.set('fb',b);PID.set('heal',b.u);if(code)PID.set('rk',code);
+  if(f&&f.c){PID.set('fan_srv',f);PID.set('club',f.c==='none'?'':f.c);PID.set('name',f.n||'')}
+  PID.set('healed',1);gc(code?'heal-rk':'heal-rs');location.reload();
+}catch(e){}}
+function healedNote(){if(!PID.get('healed'))return;try{localStorage.removeItem('el3azy_healed')}catch(e){}
+  const d=document.createElement('div');d.setAttribute('role','status');
+  d.style.cssText="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#0f2e40;color:#F6E3AE;border:1px solid rgba(215,180,101,.6);border-radius:14px;padding:12px 16px;font:600 14px 'Readex Pro',system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:center;line-height:1.7";
+  d.textContent='✅ رجّعنا بطاقتك ونقاطك';document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
 /* ---------- الواجهة ---------- */
 const css=`
 .fz-chip{display:inline-flex!important;align-items:center;gap:7px;width:auto!important;height:38px!important;padding:0 11px 0 9px!important;border:1px solid rgba(215,180,101,.45)!important;border-radius:12px!important;background:rgba(215,180,101,.07)!important;color:#F6E3AE!important;font:600 13px 'Readex Pro',system-ui,sans-serif!important;white-space:nowrap;cursor:pointer;text-decoration:none;max-width:62vw;min-width:0;flex:0 1 auto;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -360,7 +387,7 @@ function banner(){
   if(slot)slot.parentNode.insertBefore(b,slot);else if(nav)nav.after(b);else return;
   gc(INAPP?'wb-show-app':'wb-show-saf')}
 window.EL3FAN={club,name,set,open,render,sync,tok,lock};
-const go=()=>{render();sync();
+const go=()=>{healedNote();render();sync();heal();
   const m=location.hash.match(/nql=([A-Za-z0-9-]{8,9})/);if(m){history.replaceState(null,'',location.pathname+location.search);moveIn(null,m[1])}};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
 })();

@@ -1,0 +1,23 @@
+# رجوع البطاقات اللي ضاعت بسبب غلط تجديد الدخول (إصلاح 29 نوفمبر) — _tools/guard/heal.py
+# السجل أعداد بس (المستودع عام). يشتغل لما يتغير السكربت، وكل 6 ساعات للي ما انطابقوا لين الحين.
+name: heal
+on:
+  push:
+    branches: [main]
+    paths: ['_tools/guard/heal.py', '.github/workflows/heal.yml']
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: heal, cancel-in-progress: false}
+jobs:
+  heal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q google-auth requests rsa cryptography
+      - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}'}
+        run: python3 _tools/guard/heal.py
