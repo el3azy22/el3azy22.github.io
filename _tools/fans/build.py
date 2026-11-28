@@ -124,6 +124,16 @@ try:
     MOPEN = json.load(open(os.path.join(ROOT, 'predict', 'mopen.json'), encoding='utf8')) if os.path.exists(os.path.join(ROOT, 'predict', 'mopen.json')) else {}
 except Exception:
     OPENS, MOPEN = {}, {}
+try:   # رقم جولة كل مباراة (عشان الجولة المؤجلة تنحسب بمبارياتها المؤجلة بس، حتى قبل ما تنلعب)
+    PWK = {str(m['id']): str(m['wk']) for m in json.load(open(os.path.join(ROOT, 'predict', 'data.json'), encoding='utf8'))['matches']}
+except Exception:
+    PWK = {}
+
+
+def k5_postponed(wk):
+    """مباريات الجولة المؤجلة اللي تدخل الخماسي (predict/mopen.json). فاضية = كل مباريات الجولة.
+    قرار إبراهيم 23 نوفمبر: الوصل والظفرة ما تدخل خماسي الجولة 7."""
+    return {k for k in MOPEN if PWK.get(str(k)) == str(wk)}
 if K5_START and int(os.environ.get('NOW') or time.time() * 1000) >= max(LAUNCH5 if LAUNCH5 < 10 ** 15 else 0, START + (K5_START - 1) * DAYMS):   # اللوحة تطلع من الإطلاق (الإثنين 8 المسا)
     CHALLENGES.append({'id': 'k5', 'name': 'خماسي الفانتازي', 'icon': '🖐️'})
 K5_POS = ['GK', 'DEF', 'MID', 'FWD', None]     # الخانات: حارس · مدافع · وسط · مهاجم · حر (أي مركز غير الحارس)
@@ -382,7 +392,7 @@ def collect_k5(k5_all, stats, d0, d1, act=None, sqi=None):
     users = defaultdict(stat)
     for wk, entries in (k5_all or {}).items():
         byc = {}
-        det = {k for k, v in (stats or {}).items() if str(v.get('wk')) == str(wk) and k in MOPEN}   # جولة مؤجلة متفرقة: المباريات المنفصلة بس
+        det = k5_postponed(wk)   # جولة مؤجلة متفرقة: المباريات المنفصلة بس
         for mid, m in (stats or {}).items():
             if str(m.get('wk')) == str(wk) and (not det or mid in det):      # الصناعة تنضاف أول ما تنزل (عادة مع نهاية المباراة)
                 d = (int(m['t']) - START) // DAYMS + 1
@@ -570,16 +580,20 @@ def play_summary(g_all, k5_all, k5_stats, sqi, now):
             n += 1; fin += len(L) >= 9
             good += len(grid_points(L, v['q'], v.get('c'), v.get('n'))[2])
         out['grid'][str(d)] = {'n': n, 'fin': fin, 'avg': round(good / n, 1) if n else 0}
+    def counts(mid, m, wk=None):   # نفس قاعدة الحساب: الجولة المؤجلة تنحسب بمبارياتها المؤجلة بس (MOPEN)
+        w = str(m.get('wk'))
+        det = k5_postponed(w)
+        return (not det or mid in det) and (wk is None or w == str(wk))
     started = {}
     for mid, m in (k5_stats or {}).items():
-        if int(m.get('t') or 0) <= now:
+        if int(m.get('t') or 0) <= now and counts(mid, m):
             for c in (m.get('h'), m.get('a')):
                 started[(str(m.get('wk')), c)] = True
     for wk, entries in (k5_all or {}).items():
         n = cap = 0; cnt = defaultdict(int); pts = []
         byc = {}
         for mid, m in (k5_stats or {}).items():
-            if str(m.get('wk')) == str(wk) and int(m.get('t') or 0) <= now:
+            if counts(mid, m, wk) and int(m.get('t') or 0) <= now:
                 for c in (m['h'], m['a']):
                     byc[c] = {**m, 'd': 0}
         for u, x in (entries or {}).items():

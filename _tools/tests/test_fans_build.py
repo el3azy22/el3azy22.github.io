@@ -189,6 +189,7 @@ if __name__ == '__main__':
     FB.LAUNCH5 = 10 ** 15
     T.check('الهداف ما ينحسب في جولة انفتحت قبل الإطلاق', FB.collect_tp(tps, L2, 1, 7)['s1']['pts'], 11)
     FB.LAUNCH5 = 0
+    FB.MOPEN, FB.PWK = {}, {}   # جولة 7 هني وهمية: كل مبارياتها تنحسب (المؤجلة تنختبر تحت)
     # ── «خماسي الفانتازي»: النقاط في يوم مباراة كل لاعب، القائد ×2، والخانة الغلط صفر ──
     sqi = {'gk': ('ain', 'GK'), 'd1': ('ain', 'DEF'), 'm1': ('wasl', 'MID'), 'f1': ('wasl', 'FWD'), 'f2': ('nasr', 'FWD'),
            'f3': ('ain', 'FWD'), 'd2': ('hatta', 'DEF')}
@@ -237,5 +238,13 @@ if __name__ == '__main__':
     T.check('المناطق: لكل نادي (المحايد ما ينحسب لنادي)', geo['clubs'], {'ain': {'ae': 1, 'out': 1, 'unk': 0}, 'wasl': {'ae': 1, 'out': 0, 'unk': 1}})
     T.check('المناطق: الدول برا', geo['out'], {'SA': 1, 'Z:Europe': 1})
     T.check('المناطق: ما فيها أسماء ولا معرفات', any(x in json.dumps(geo, ensure_ascii=False) for x in ('سالم', 'u1', 'Asia/')), False)
+    # الخماسي في الجولة المؤجلة: مبارياتها المؤجلة بس (الوصل والظفرة ما تدخل خماسي الجولة 7، قرار 23 نوفمبر)
+    sys.path.insert(0, os.path.join(T.ROOT, '_tools', 'fans'))
+    import importlib, build as FB
+    FB = importlib.reload(FB)
+    pp = FB.k5_postponed('7')
+    T.check('الخماسي: الجولة 7 بمبارياتها المؤجلة بس (بدون الوصل والظفرة)', bool(pp) and '84527' not in pp, True)
+    ps = FB.play_summary({}, {'7': {'u': {'p': {'0': {'k': 'x', 'c': 'wasl'}}, 'cap': 0}}}, {'84527': {'wk': 7, 't': 1, 'h': 'wasl', 'a': 'dhafra', 'p': {}}}, {'x': ('wasl', 'GK')}, 10 ** 15)
+    T.check('لوحة الإحصائيات: الخماسي ما يحسب الوصل والظفرة', (ps['k5']['7']['best'], ps['k5']['7']['top']), (None, []))
     print(f'\nالنتيجة: {T.ok} نجح · {T.fail} فشل')
     sys.exit(1 if T.fail else 0)
