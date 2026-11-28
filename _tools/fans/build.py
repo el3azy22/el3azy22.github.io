@@ -807,12 +807,22 @@ def main():
             per['k5'] = collect_k5(k5_all, k5_stats, d0, d1, act)
         final = now >= final_at(w) and w < cur
         as_of = d1 if final else min(today, d1)
-        bd, ranks = boards(per, names, hide, approved(act, as_of))
+        ok_set = approved(act, as_of)
+        bd, ranks = boards(per, names, hide, ok_set)
+        # ترتيب الأندية لكل جولة بروحها (لصفحة التوقعات «هالجولة»): نفس القانون (أفضل 11 مشجع معتمد) على نقاط الجولة بس
+        prd = {}
+        for rk in rds:
+            if '@' in str(rk):
+                r0 = str(rk).split('@')[0]
+                one = collect_pred_split(r0, split_m[(r0, w)], pred_t, defaultdict(stat))
+            else:
+                one = collect_pred([rk], pred_t, last_t)
+            prd[str(rk)] = boards({'pred': one}, names, hide, ok_set)[0]['pred']['clubs']
         for u, ds in act.items():          # المشجع يشوف كم يوم لعب (للاعتماد)
             if u in ranks:
                 ranks[u]['act'] = [sum(1 for d in ds if d <= as_of), need(as_of)]
         weeks.append({'w': w, 'from': dlabel(START + (d0 - 1) * DAYMS), 'to': dlabel(START + (d1 - 1) * DAYMS),
-                      'live': w == cur, 'final': final, 'pred': bool(rds), 'rds': rds, 'boards': bd})
+                      'live': w == cur, 'final': final, 'pred': bool(rds), 'rds': rds, 'prd': prd, 'boards': bd})
         target_u = acc['users'] if (final and H) else None
         for ch, users in per.items():
             for u, s in users.items():
@@ -865,7 +875,7 @@ def main():
                      else f"{names_(tops)} متعادلين في صدارة الموسم بـ{pts1:,} نقطة")
             if wtops and set(wtops) != set(tops):
                 story += f"، و{names_(wtops)} {'أقوى نخبة جمهور' if len(wtops) == 1 else 'أقوى نخب'} في الأسبوع {L['w']}"
-    out = {'v': 3, 'challenges': CHALLENGES, 'xi': XI, 'updated': datetime.fromtimestamp(now / 1000, UAE).strftime('%Y-%m-%d %H:%M'),
+    out = {'v': 3, 'challenges': CHALLENGES, 'gstart': GRID_START, 'xi': XI, 'updated': datetime.fromtimestamp(now / 1000, UAE).strftime('%Y-%m-%d %H:%M'),
            'approve': APPROVE, 'cur': cur, 'done': len(done), 'ends': START + cur * WEEK * DAYMS if cur else START,
            'weeks': weeks, 'season': season, 'story': story, 'names': bool(H)}
     os.makedirs(os.path.join(ROOT, 'fans'), exist_ok=True)

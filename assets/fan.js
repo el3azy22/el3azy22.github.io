@@ -235,7 +235,7 @@ async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)retur
     const sum=all?all[1]:0;
     box.innerHTML=`<div class="pf-head"><div class="pf-cz">${c&&c!=='none'?crest(c,44):'<span style="font-size:28px">⚽</span>'}</div>
       <div class="pf-nm"><b>${n?esc(n):'مشجع'}</b><span>${c&&c!=='none'?'جمهور '+CL[c]:'ما يشجع نادي معيّن'}</span></div>
-      ${all?`<div class="pf-rk"><b>#${nf(all[0])}</b><small>من ${nf(all[2])}</small></div>`:''}</div>
+      ${all?`<div class="pf-rk"><b>#${nf(all[0])}</b><small>من ${nf(all[2])} لعبوا</small></div>`:''}</div>
      <div class="pf-seg"><button type="button" data-t="week" class="${T==='week'?'on':''}">هالأسبوع</button><button type="button" data-t="season" class="${T==='season'?'on':''}">الموسم</button></div>
      ${all?`<div class="pf-big"><b>${nf(sum)}</b><span>${sum===1?'نقطة':sum===2?'نقطتين':'نقطة'} ${T==='week'?'هالأسبوع':'في الموسم'}</span></div>
        ${xi?`<div class="pf-xi">${xi}</div>`:'<div style="height:10px"></div>'}

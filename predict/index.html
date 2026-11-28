@@ -222,6 +222,13 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 .cl .v{text-align:left;direction:ltr}.cl .v b{color:var(--gold2);font-size:16px;display:block}.cl .v small{opacity:.55;font-size:11px}
 .cl.na{opacity:.55}
 .cl.mine{background:rgba(215,180,101,.13)}
+.cl .sub{display:block;font-size:11px;opacity:.6}.cl[data-c]{cursor:pointer}
+.seg.cls{position:static;box-shadow:none;margin:2px 0 4px}
+.note.cln{margin:-4px 0 9px}
+.bks{background:rgba(4,16,24,.45);padding:4px 14px 6px;border-bottom:1px solid rgba(255,245,229,.06)}
+.bk{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px;border-bottom:1px dashed rgba(255,245,229,.08)}
+.bk small{display:block;font-size:10.5px;opacity:.55}.bk b{color:var(--gold2);direction:ltr}
+.bk.tot{border:0;font-weight:700}.bk.tot b{font-size:15px}
 .h3{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--gold);margin:16px 2px 9px}
 .h3:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(215,180,101,.45))}
 @media (max-width:360px){.nb b{width:40px;height:42px;font-size:21px}.nb button{width:30px}.pm .tm{font-size:12px}.res{min-width:86px}}
@@ -585,22 +592,38 @@ function renderLb(){
 /* الأندية: من «دوري الجماهير» (لوحة التوقعات) عشان يكون في المنصة ترتيب واحد بنفس القوانين:
    نقاط أفضل 11 مشجع معتمد (التشكيلة) ← الأقل أخطاء. الصف: [النادي، المركز، النقاط، التشكيلة، المشاركين، الأخطاء، الثواني] */
 let FDP=null;
+let CLM='rd',CLO=null;   // «هالجولة» / «الموسم» · النادي المفتوح تفصيله
 async function renderCl(){
   const mc=window.EL3FAN?EL3FAN.club():null,r=RD.find(x=>x.wk===CUR);
   if(!FDP)FDP=await fetch('../fans/data.json?v='+Date.now()).then(x=>x.ok?x.json():null).catch(()=>null);
-  const D=FDP&&FDP.v===3?FDP:null,xi=(D&&D.xi)||11,ap=(D&&D.approve)||3;
-  const W=D?D.weeks.filter(w=>(w.rds||[]).some(x=>String(x).split('@')[0]===String(CUR))).pop():null; // الجولة المؤجلة «7@أسبوع»: آخر أسبوع فيه مبارياتها
-  const rows=W?(((W.boards.pred||{}).clubs)||[]).filter(c=>c[2]>0):[];
-  const row=c=>`<div class="cl ${c[0]===mc?'mine':''}"><i>${['🥇','🥈','🥉'][c[1]-1]||c[1]}</i>${crest(c[0],26)}<span>${CL[c[0]]}<small style="display:block;font-size:11px;opacity:.6">${nf(c[4])} ${c[4]===2||(c[4]>=3&&c[4]<=10)?'مشجعين':'مشجع'} توقعوا${c[3]<xi?` · النخبة ${nf(c[3])} من ${xi}`:''}</small></span><span class="v"><b>${nf(c[2])}</b><small>نقطة</small></span></div>`;
-  let h=`<div class="h3">📣 جماهير الأندية · ${r?rlabel(r):''}</div>`;
-  h+=rows.length?`<div class="lb">${rows.map(row).join('')}</div>`:`<div class="empty">ترتيب الأندية يطلع بعد أول مباراة منتهية في الجولة</div>`;
-  h+=`<div class="note">نقاط النادي = مجموع أفضل ${xi} مشجع عنده (نخبة الجمهور). <a href="../fans/" style="color:inherit">التفاصيل في دوري الجماهير</a></div>`;
+  const D=FDP&&FDP.v===3?FDP:null,xi=(D&&D.xi)||11,ws=(D&&D.weeks)||[];
+  const key=x=>String(x).split('@')[0];
+  // هالجولة: ترتيب الأندية من نقاط الجولة بس (prd)، والجولة المؤجلة مجموع أسابيعها. الأسبوع القديم اللي فيه جولة وحدة = لوحة الأسبوع
+  const parts=[];ws.forEach(w=>(w.rds||[]).forEach(x=>{if(key(x)!==String(CUR))return;const c=(w.prd&&w.prd[String(x)])||((w.rds||[]).length===1?((w.boards.pred||{}).clubs||[]):null);if(c)parts.push(c)}));
+  const agg={};parts.forEach(P=>P.forEach(c=>{const a=agg[c[0]]||(agg[c[0]]={c:c[0],p:0,n:0,x:0,m:0});a.p+=c[2];a.n=Math.max(a.n,c[4]);a.x=Math.max(a.x,c[3]);a.m+=c[5]}));
+  const rows=Object.values(agg).filter(a=>a.p>0).sort((a,b)=>b.p-a.p||a.m-b.m);
+  rows.forEach((a,k)=>a.rk=k&&rows[k-1].p===a.p&&rows[k-1].m===a.m?rows[k-1].rk:k+1);
   const S=D?(((D.season.pred||{}).clubs)||[]).filter(c=>c[2]>0):[];
-  const sameAsRound=D&&D.weeks&&D.weeks.length<2&&(((D.weeks[0]||{}).rds)||[]).length<2;
-  if(S.length&&!sameAsRound)h+=`<div class="h3">🏆 الأندية في الموسم</div><div class="lb">${S.map(c=>`<div class="cl ${c[0]===mc?'mine':''}"><i>${['🥇','🥈','🥉'][c[1]-1]||c[1]}</i>${crest(c[0],26)}<span>${CL[c[0]]}</span><span class="v"><b>${nf(c[2])}</b><small>نقطة</small></span></div>`).join('')}</div>`;
+  const medal=k=>['🥇','🥈','🥉'][k-1]||k, fans=n=>`${nf(n)} ${n===2||(n>=3&&n<=10)?'مشجعين':'مشجع'}`;
+  // تفصيل الموسم: كل أسبوع وجولاته ونقاط النادي فيه
+  const rdName=x=>{const R=RD.find(y=>String(y.wk)===key(x));return R?rlabel(R):'الجولة '+key(x)};
+  const brk=c=>ws.map(w=>{const v=(((w.boards.pred||{}).clubs)||[]).find(y=>y[0]===c);return v&&v[2]>0?`<div class="bk"><span>${(w.rds||[]).map(rdName).join(' + ')}<small>${w.from} – ${w.to}</small></span><b>${nf(v[2])}</b></div>`:''}).join('');
+  let h=`<div class="seg cls" role="tablist"><button data-m="rd" class="${CLM==='rd'?'on':''}">هالجولة</button><button data-m="ss" class="${CLM==='ss'?'on':''}">الموسم</button></div>`;
+  if(CLM==='rd'){
+    h+=`<div class="h3">🏆 ترتيب الأندية في التوقعات</div><div class="note cln">مجموع نقاط أفضل ${xi} مشجع للنادي في ${r?rlabel(r):'هالجولة'}</div>`;
+    h+=rows.length?`<div class="lb">${rows.map(a=>`<div class="cl ${a.c===mc?'mine':''}"><i>${medal(a.rk)}</i>${crest(a.c,26)}<span>${CL[a.c]}<small class="sub">${fans(a.n)} توقعوا${a.x<xi?` · ما كملوا ${xi}`:''}</small></span><span class="v"><b>${nf(a.p)}</b><small>نقطة</small></span></div>`).join('')}</div>`
+      :`<div class="empty">الترتيب يطلع بعد أول مباراة تخلص في ${r?rlabel(r):'الجولة'}</div>`;
+  }else{
+    h+=`<div class="h3">🏆 ترتيب الأندية في التوقعات · الموسم</div><div class="note cln">مجموع نقاط أفضل ${xi} مشجع للنادي في كل أسبوع</div>`;
+    h+=S.length?`<div class="lb">${S.map(c=>`<div class="cl ${c[0]===mc?'mine':''}" data-c="${c[0]}" role="button" aria-expanded="${CLO===c[0]}"><i>${medal(c[1])}</i>${crest(c[0],26)}<span>${CL[c[0]]}<small class="sub">${CLO===c[0]?'اخفي التفصيل ▴':'التفصيل ▾'}</small></span><span class="v"><b>${nf(c[2])}</b><small>نقطة</small></span></div>${CLO===c[0]?`<div class="bks">${brk(c[0])}<div class="bk tot"><span>المجموع</span><b>${nf(c[2])}</b></div></div>`:''}`).join('')}</div>`
+      :`<div class="empty">ترتيب الموسم يطلع بعد أول مباراة تخلص</div>`;
+  }
+  h+=`<div class="note">نقاط المشجع من توقعاته بس. ونفس الترتيب في <a href="../fans/" style="color:inherit">دوري الجماهير</a></div>`;
   if(mc===null&&window.EL3FAN)h+=`<button class="btn" id="askClub2">اختار ناديك وساعد جمهوره</button>`;
   if(TAB!=='cl')return;
   $('#app').innerHTML=h;$('#askClub2')&&($('#askClub2').onclick=()=>EL3FAN.open());
+  document.querySelectorAll('.seg.cls button').forEach(b=>b.onclick=()=>{CLM=b.dataset.m;CLO=null;renderCl()});
+  document.querySelectorAll('.cl[data-c]').forEach(el=>el.onclick=()=>{CLO=CLO===el.dataset.c?null:el.dataset.c;renderCl()});
 }
 function render(){TAB==='me'?renderMe():TAB==='lb'?renderLb():renderCl()}
 

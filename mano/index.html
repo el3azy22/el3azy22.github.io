@@ -138,6 +138,7 @@ footer a{color:inherit}
 .seg button.lock{opacity:.6}.seg button.lock small{color:var(--gold)}
 .clubhint{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(215,180,101,.55);background:linear-gradient(160deg,rgba(215,180,101,.16),rgba(7,29,43,.7));animation:pop .45s;text-align:right}.clubhint small{display:block;font-size:11px;color:var(--gold);opacity:.85}.clubhint b{font-size:15px}
 .prohow{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:rgba(215,180,101,.08);border:1px dashed rgba(215,180,101,.45);font-size:12.5px;line-height:1.8;text-align:right}.prohow b{color:var(--gold)}
+.btn.rn{display:block;text-decoration:none;text-align:center;line-height:1.5}.btn.rn small{display:block;font-size:11.5px;font-weight:500;opacity:.7}
 .nextpro{margin:10px 0 14px;padding:14px 14px 12px;border-radius:18px;text-align:center;border:1.5px solid transparent;background:radial-gradient(ellipse at 50% 0%,rgba(215,180,101,.25),transparent 60%) padding-box,linear-gradient(170deg,#173F58,#0B2434 70%) padding-box,linear-gradient(135deg,#F6E3AE,#B08A3E 40%,rgba(215,180,101,.3) 70%,#D7B465) border-box;animation:npin .6s ease .4s both}
 .nextpro .t{font-size:17px;font-weight:700;color:var(--gold2,#F6E3AE)}.nextpro .d{font-size:13px;opacity:.88;line-height:1.7;margin:4px 0 10px}.nextpro .d b{color:var(--gold)}
 .nextpro .btn.pro{margin:0;animation:nppulse 1.8s ease-in-out 1.2s infinite}
@@ -543,13 +544,14 @@ function resultHTML(){
    <h2>${S.win?(S.guesses.length===1?'من أول محاولة! مينوون معلومات 🔥':'كفووو! عرفته'):'هالمرة ما ضبطت'}</h2>
    <div class="ans">${ph(ANS,70)}<div style="flex:1"><div class="nm">${ANS.n}</div><div class="en">${ANS.e}</div>
      <div class="facts"><span>${D.clubs[ANS.c]}</span><span>${POSD(ANS)}</span><span>${flag(ANS.f)} ${ANS.nat}</span><span>${AR(ANS.a)} سنة</span><span>رقم ${AR(ANS.no)}</span></div></div></div>
-   <div class="gotp">${S.win?`🏆 <b>${'\u2066+'+(7-S.guesses.length)+'\u2069'}</b> نقاط لك${(()=>{const se=mode==='pro'?store.get('sub_'+DAY+'_easy',null):null,cc=se?se.c:myClub();return cc?' ولجمهور '+D.clubs[cc]:''})()}`:`ما جبت نقاط هالمرة${mode==='easy'?'، عوّضها في تحدي الخبير':''}`}</div>
+   <div class="gotp">${S.win?`🏆 <b>${'\u2066+'+(7-S.guesses.length)+'\u2069'}</b> نقاط لك${(()=>{const se=mode==='pro'?store.get('sub_'+DAY+'_easy',null):null,cc=se?se.c:myClub();return cc?' ولجمهور '+D.clubs[cc]:''})()}`:`ما حققت نقاط هالمرة${mode==='easy'?'، عوّضها في تحدي الخبير':''}`}</div>
    ${st.streak>1&&S.win?`<div style="font-size:14px;margin-bottom:6px">سلسلتك: <b style="color:var(--gold)">${AR(st.streak)} أيام 🔥</b></div>`:''}
    ${mode==='easy'&&!(store.get('g_'+DAY+'_pro',null)||{}).done?`<div class="nextpro"><div class="t">🧠 الحين دورك في تحدي الخبير</div><div class="d">لاعب سري <b>ثاني غير لاعب اليوم</b> وأصعب منه، ونقاطه <b>تنضاف فوق نقاطك</b> (لين 6 زيادة) لك ولناديك</div><button class="btn pro" id="otherBtn">ابدا تحدي الخبير ‹</button></div>`:''}
    <div style="font-size:12.5px;opacity:.7">نتيجتك جاهزة (من غير اسم اللاعب):</div>
    <img class="cardimg" id="cardImg" alt="صورة نتيجتك">
    <button class="btn" id="imgBtn">𝕏 شارك نتيجتك</button>
    ${mode==='pro'?`<button class="btn ghost" id="otherBtn">🕵️ ارجع لاعب اليوم</button>`:''}
+   <div id="rateNudge"></div>
    <div class="next">اللاعب القادم بعد<b id="cd">--:--:--</b></div>
   </div>`;
 }
@@ -561,10 +563,19 @@ function bindResult(){
   clearInterval(timer);const f=x=>String(x).padStart(2,'0');
   const tick=()=>{const s=Math.floor(msToDubaiMidnight()/1000);const e=$('#cd');if(!e)return;e.textContent=`${f(s/3600|0)}:${f(s%3600/60|0)}:${f(s%60)}`;if(s<=1)setTimeout(()=>location.reload(),1500)};
   tick();timer=setInterval(tick,1000);
-  crowdFlow();
+  crowdFlow();rateNudge();
   setTimeout(askClub,S.win?1600:900);
 }
 
+
+/* «قيّم اللاعبين» (29 نوفمبر): لو في مباراة مفتوحة للتقييم (من ساعة و40 دقيقة بعد البداية لين 50 ساعة)، زر لها تحت النتيجة */
+function rateNudge(){fetch('../rate/data.json?v='+Math.floor(Date.now()/6e4)).then(r=>r.ok?r.json():null).then(d=>{
+  const el=$('#rateNudge');if(!el||!d)return;const T=Date.now();
+  const L=(d.matches||[]).filter(m=>m.st===6&&m.h&&m.h.pl&&m.h.pl.length&&T>=m.t+100*60e3&&T<m.t+50*3600e3).sort((a,b)=>b.t-a.t);
+  if(!L.length)return;const m=L[0],left=Math.ceil((m.t+50*3600e3-T)/3600e3);
+  el.innerHTML=`<a class="btn ghost rn" href="../rate/?m=${m.id}">⭐ قيّم لاعبين ${m.h.name} و${m.a.name}<small>${L.length>1?`و${AR(L.length-1)} ${L.length===2?'مباراة ثانية':'مباريات ثانية'} · `:''}التقييم يسكّر بعد ${AR(left)} ${left<=10?'ساعات':'ساعة'}</small></a>`;
+  el.querySelector('a').onclick=()=>{try{goatcounter.count({path:'mano-rate-nudge',title:'mano-rate-nudge',event:true})}catch(e){}};
+}).catch(()=>{})}
 
 /* ---------- crowd + club challenge (Firebase RTDB via REST) ---------- */
 const FB={key:'AIzaSyCJVYgLTqvj2k1KnvLYo6Z1feOS4E8fj94',db:'https://el3azy-3b64e-default-rtdb.europe-west1.firebasedatabase.app'}; // Firebase: apiKey + databaseURL

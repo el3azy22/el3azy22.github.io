@@ -802,7 +802,7 @@ async function renderTP(){
     const L=LU[M.id],real=new Set(M.h===c?L.hs:L.as);
     if(!keys){pitch.before(el(`<div class="tp-msg">ما توقعت تشكيلة هالمباراة.${window._tpSw?'':'<br>توقع التشكيلة القادم ينطلق مع الجولة القادمة.'}</div>`));}
     else{const hits=keys.filter(k=>real.has(k)).length,sr=scRes(L,c,SC),tot=hits+(sr?sr.pts:0),sp=scP();
-      if(!sp)pitch.before(el(`<div class="tp-res"><div class="big">${hits} <small>من 11</small></div><div class="l">توقعت ${hits} صح من التشكيلة الأساسية ${hits?'✅':''} وجبت <b>${hits} ${NQT(hits)}</b> لك ولجمهور ${nm(c)}</div></div>`));
+      if(!sp)pitch.before(el(`<div class="tp-res"><div class="big">${hits} <small>من 11</small></div><div class="l">توقعت ${hits} صح من التشكيلة الأساسية ${hits?'✅':''} وحققت <b>${hits} ${NQT(hits)}</b> لك ولجمهور ${nm(c)}</div></div>`));
       else{const n=sp[6]||sp[1],jk=!keys.includes(SC)?' · من خارج تشكيلتك':'';
         const det=!sr?'تنحسب بعد نهاية المباراة':sr.g?`${sr.g===1?'هدف':sr.g===2?'هدفين':sr.g+' أهداف'}${sr.f?' · منها أول هدف':''}`:'ما سجّل';
         pitch.before(el(`<div class="tp-res"><div class="k">نتيجتك</div><div class="big">${tot} <small>${NQT(tot)}${sr?'':' لين الحين'}</small></div>
