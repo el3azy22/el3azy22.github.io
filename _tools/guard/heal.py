@@ -17,7 +17,7 @@
 
 تشغيل: FIREBASE_SA=... python3 _tools/guard/heal.py [--dry]
 """
-import json, os, sys, time, urllib.request
+import json, os, sys, time, urllib.request, urllib.error
 from collections import defaultdict
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'fans'))
@@ -148,8 +148,16 @@ def main():
         try:
             req(f'{DB}/rb/{new}.json', {'u': old, 'r': refresh_for(old, info), 't': int(time.time() * 1000)}, h=H, method='PUT')
             wrote += 1
-        except Exception:
+        except urllib.error.HTTPError as e:
             fail += 1
+            try:
+                msg = json.loads(e.read().decode()).get('error', {}).get('message', '')
+            except Exception:
+                msg = ''
+            print(f'فشل: HTTP {e.code} {str(msg)[:80]}')          # رسالة الخطأ بس، بدون معرفات
+        except Exception as e:
+            fail += 1
+            print('فشل:', type(e).__name__, str(e)[:80])
     print(f'بطاقات بنفس الاسم والنادي: {cnt.get("groups", 0)} مجموعة · مطابقة مؤكدة: {cnt.get("matched", 0)}'
           f' · انكتب الحين: {wrote} · فشل: {fail} · كانت مكتوبة: {sum(1 for n in pairs if n in done)}')
     print('ما انطابقت: ' + ' · '.join(f'{k}={v}' for k, v in sorted(cnt.items()) if k.startswith('skip')))
