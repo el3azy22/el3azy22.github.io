@@ -552,6 +552,52 @@ TZC = {'Asia/Dubai': 'AE', 'Asia/Muscat': 'OM', 'Asia/Riyadh': 'SA', 'Asia/Qatar
        'Asia/Kolkata': 'IN', 'Asia/Calcutta': 'IN', 'Europe/London': 'GB', 'Europe/Istanbul': 'TR', 'Asia/Tehran': 'IR'}
 
 
+def play_summary(g_all, k5_all, k5_stats, sqi, now):
+    """أرقام مجمعة للوحة الإحصائيات (fans/play.json) بدون أي معرّف أو اختيار مشجع:
+    الشبكة: لكل يوم كم لعب، كم خلّص 9 محاولات، ومتوسط الصح.
+    الخماسي: لكل جولة كم مشجع اختار، وكم حط قائد، ومتوسط ونقاط أعلى واحد بعد المباريات،
+    وأكثر اللاعبين اختياراً **بس اللي بدت مباراتهم** (عشان محد ينسخ قبل القفل)."""
+    out = {'t': now, 'grid': {}, 'k5': {}}
+    for d, v in sorted((g_all or {}).items(), key=lambda x: int(x[0]))[-14:]:
+        if not v or not v.get('q'):
+            continue
+        n = fin = good = 0
+        for u, x in (v.get('p') or {}).items():
+            a = (x or {}).get('a') or {}
+            L = [y for y in a if y] if isinstance(a, list) else [a[k] for k in sorted(a, key=int) if a[k]]
+            if not L:
+                continue
+            n += 1; fin += len(L) >= 9
+            good += len(grid_points(L, v['q'], v.get('c'), v.get('n'))[2])
+        out['grid'][str(d)] = {'n': n, 'fin': fin, 'avg': round(good / n, 1) if n else 0}
+    started = {}
+    for mid, m in (k5_stats or {}).items():
+        if int(m.get('t') or 0) <= now:
+            for c in (m.get('h'), m.get('a')):
+                started[(str(m.get('wk')), c)] = True
+    for wk, entries in (k5_all or {}).items():
+        n = cap = 0; cnt = defaultdict(int); pts = []
+        byc = {}
+        for mid, m in (k5_stats or {}).items():
+            if str(m.get('wk')) == str(wk) and int(m.get('t') or 0) <= now:
+                for c in (m['h'], m['a']):
+                    byc[c] = {**m, 'd': 0}
+        for u, x in (entries or {}).items():
+            P = (x or {}).get('p') or {}
+            if not P:
+                continue
+            n += 1; cap += bool((x or {}).get('cap') is not None)
+            for slot in (P.values() if isinstance(P, dict) else P):
+                if slot and started.get((str(wk), slot.get('c'))):
+                    cnt[slot.get('k')] += 1
+            if byc:
+                pts.append(sum(p for d, p, i in k5_entry(x, byc, sqi)))
+        top = sorted(cnt.items(), key=lambda kv: -kv[1])[:5]
+        out['k5'][str(wk)] = {'n': n, 'cap': cap, 'top': top,
+                              'avg': round(sum(pts) / len(pts), 1) if pts else None, 'best': max(pts) if pts else None}
+    return out
+
+
 def geo_summary(f_all, g_all, now):
     """fans/geo.json: كم صاحب بطاقة داخل الإمارات وكم برا (من المنطقة الزمنية للتلفون). أرقام مجمعة بس، بدون أسماء."""
     tot = {'ae': 0, 'out': 0, 'unk': 0}
@@ -752,6 +798,11 @@ def main():
                 pass
             if not old_g or {k: v for k, v in old_g.items() if k != 't'} != {k: v for k, v in geo.items() if k != 't'}:
                 json.dump(geo, open(os.path.join(ROOT, 'fans/geo.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+        try:   # أرقام مجمعة للوحة الإحصائيات (الشبكة والخماسي)
+            json.dump(play_summary(g_all, k5_all, k5_stats, squad_index(), now), open(os.path.join(ROOT, 'fans/play.json'), 'w', encoding='utf8'),
+                      ensure_ascii=False, separators=(',', ':'))
+        except Exception as e:
+            print('play.json:', e)
         if tp_sum is not None:
             json.dump(tp_sum, open(os.path.join(ROOT, 'fans/tp.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
         json.dump({'w': cur, 'week': week_ranks, 'season': s_ranks}, open(os.path.join(ROOT, 'fans/ranks.json'), 'w', encoding='utf8'),

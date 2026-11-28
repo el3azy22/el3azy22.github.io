@@ -244,7 +244,9 @@ function render(){
     <p class="cap" style="margin-top:14px"><b>أصحاب بطاقة المشجع</b> (من البداية): من توقيت التلفون. اللي ما فتح المنصة من يوم 19 نوفمبر ما نعرف منطقته لين يفتحها. أرقام بس، بدون أسماء.</p><div id="geoF"><div class="empty">لحظة...</div></div></div>`;
   h+=`<div class="lbl">🔮 دوري التوقعات</div><div class="card" id="predC"><div class="empty">لحظة...</div></div>`;
   h+=`<div class="lbl">🧩 توقّع تشكيلة ناديك</div><div class="card" id="tpC"><div class="empty">لحظة...</div></div>`;
-  $('#app').innerHTML=h;bindSeg();loadRefs(a,b);loadPred();loadTP();loadGeo(a,b);
+  h+=`<div class="lbl">🖐️ خماسي الفانتازي</div><div class="card" id="k5C"><div class="empty">لحظة...</div></div>`;
+  h+=`<div class="lbl">🔢 شبكة الدوري</div><div class="card" id="grC"><div class="empty">لحظة...</div></div>`;
+  $('#app').innerHTML=h;bindSeg();loadRefs(a,b);loadPred();loadTP();loadPlay();loadGeo(a,b);
 }
 async function loadPred(){ // المشاركين + تنبيه لو مواعيد المباريات تغيرت عن اللي في قواعد Firebase
   const v=Date.now(),[D,L,TB]=await Promise.all(['data','lock','table'].map(f=>fetch('../predict/'+f+'.json?v='+v).then(r=>r.ok?r.json():null).catch(()=>null)));
@@ -256,6 +258,16 @@ async function loadPred(){ // المشاركين + تنبيه لو مواعيد 
   const R=TB&&TB.rounds?Object.entries(TB.rounds):[];
   if(R.length)h+=bars(R.map(([w,rows])=>['الجولة '+w+' · متوقعين',rows.length]));else h+='<div class="empty">الترتيب يطلع بعد صافرة أول مباراة فيها توقعات</div>';
   el.innerHTML=h;
+}
+async function loadPlay(){ // fans/play.json: أرقام مجمعة بس (من تشغيل دوري الجماهير)
+  const S=await fetch('../fans/play.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+  const k=$('#k5C'),g=$('#grC');if(!k||!g)return;
+  const nm=id=>{const p=MD&&MD.players.find(x=>x.id===id);return p?esc(p.n):esc(String(id).split('|').pop())};
+  const K=S&&S.k5?Object.entries(S.k5).sort((a,b)=>b[0]-a[0]):[];
+  k.innerHTML=K.length?K.map(([w,v])=>`<p class="cap"><b>الجولة ${w}</b>: ${v.n} مشجع اختاروا خماسيهم${v.n?` · ${v.cap} حطوا قائد`:''}${v.avg!=null?` · متوسط النقاط ${v.avg} · أعلى نتيجة ${v.best}`:' · النقاط تطلع بعد أول مباراة'}</p>${v.top&&v.top.length?bars(v.top.map(([id,c])=>[nm(id),c])):'<div class="mini">أكثر اللاعبين اختياراً يطلعون هني بعد ما تبدا مبارياتهم (عشان محد ينسخ قبل القفل).</div>'}`).join(''):'<div class="empty">ما في خماسيات لين الحين. الأرقام تطلع هني مع أول جولة.</div>';
+  const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],gd=d=>{const x=new Date(LAUNCH+(d-1)*DAYMS+4*3600e3);return x.getUTCDate()+' '+MN[x.getUTCMonth()]};
+  const G=S&&S.grid?Object.entries(S.grid).sort((a,b)=>a[0]-b[0]):[];
+  g.innerHTML=G.length?`<p class="cap">كم مشجع لعب الشبكة كل يوم.</p>`+bars(G.map(([d,v])=>[gd(d),v.n]))+G.slice(-3).reverse().map(([d,v])=>`<div class="mini">${gd(d)}: ${v.n} لعبوا · ${v.fin} خلّصوا التسع محاولات · متوسط الخانات الصح ${v.avg} من 9</div>`).join(''):'<div class="empty">الشبكة تنطلق الثلاثاء 1 ديسمبر. هني بتشوف كم لعبوا كل يوم وكم خلّصوا.</div>';
 }
 async function loadTP(){ // fans/tp.json: أعداد مجمعة لكل مباراة (من تشغيل دوري الجماهير، كل 15 دقيقة تقريباً)
   const S=await fetch('../fans/tp.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
