@@ -173,6 +173,11 @@ def main():
             if mine and max(y['t'] for y in mine) < first:
                 cand.append((u, sum(1 for d, m, uu, y in items(p_all) if uu == u)))
         print(f'طلب: لعب الجديدة={len(pl)} · بصمات تلفونها={len(dvn)} · بطاقات قديمة من نفس التلفون والنادي={len(cand)} · لعبها={[c[1] for c in cand]}')
+        for u, _ in cand:      # تأكيد: هل اسم القديمة يشبه اسم الجديدة؟ (نعم/لا بس، بدون الاسم)
+            on, nn = norm((f.get(u) or {}).get('n')), norm(f[new].get('n'))
+            toks = {t for t in nn.split() if len(t) >= 3}
+            print(f'طلب: اسم القديمة فاضي={not on} · فيه كلمة من اسم الجديدة={any(t in on for t in toks)} · يشبه «عصام/عثماني»={any(k in on for k in ("عصام", "عثمان", "issam", "athman"))}'
+                  f' · آخر لعب لها قبل أول لعب للجديدة بـ{round((first - max(y["t"] for d, m, uu, y in items(r_all) if uu == u)) / 36e5, 1)} ساعة')
         if len(cand) == 1 and cand[0][1] > len(pl):
             pairs[new] = cand[0][0]; print('طلب: انطابقت')
     done = req(f'{DB}/rb.json?shallow=true', h=H) or {}
