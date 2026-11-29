@@ -400,35 +400,8 @@ async function load(){
   S={k,guesses:[],done:false,win:false};
   if(saved&&Array.isArray(saved.guesses)){S.guesses=saved.guesses.filter(id=>BY[id]);S.done=saved.done;S.win=saved.win}
   if(!S.done){const sv=await srvGame(DAY,mode);if(sv&&S.k==='g_'+DAY+'_'+mode&&!S.done){S.guesses=sv.h;S.done=true;S.win=sv.g>0;save();if(sv.c!=null)store.set('sub_'+DAY+'_'+mode,{g:sv.g,c:sv.c})}}
-  render();histSync();
+  render();
 }
-/* إحصائياتي من السيرفر (29 نوفمبر): الإحصائيات والسجل محفوظة في التلفون، فاللي يرجّع بطاقته (رمز استرجاع، تلفون جديد،
-   أو رجعت له آلياً) كانت تطلع له أصفار. مرة وحدة لكل بطاقة: نقرا نتايجه من p/<اليوم>/<التحدي>/<بطاقته> ونبني منها الإحصائيات والسجل. */
-async function histSync(){try{
-  const a=PID.get('fb','el3azy_mano_fb');if(!a||!a.u||store.get('hist_u',null)===a.u||DAY<2)return;
-  const t=await fbTok(),jobs=[];
-  for(let d=1;d<DAY;d++)for(const m of ['easy','pro'])jobs.push(fetch(FB.db+`/p/${d}/${m}/${t.u}.json?auth=`+t.t).then(r=>r.ok?r.json():Promise.reject()).then(x=>({d,m,x})));
-  const R=await Promise.all(jobs);let ch=false;
-  for(const m of ['easy','pro']){
-    const st={played:0,wins:0,streak:0,best:0,last:0,dist:[0,0,0,0,0,0]};let run=0,prev=0;
-    for(const {d,x} of R.filter(r=>r.m===m&&r.x&&r.x.d===r.d).sort((p,q)=>p.d-q.d)){
-      const g=x.g|0,h=Array.isArray(x.h)?x.h.filter(id=>BY[id]):[];
-      st.played++;st.lastDay=d;
-      if(g>0){st.wins++;st.dist[Math.min(g,6)-1]++;run=prev===d-1?run+1:1;st.best=Math.max(st.best,run);st.lastWinDay=d}else run=0;
-      prev=g>0?d:0;st.streak=run;
-      if(!store.get('g_'+d+'_'+m,null)){
-        let ans=null;
-        if(g>0&&h.length===g)ans=h[g-1];else if(m==='easy'){ans=await qGet(d)}
-        if(m==='pro'&&g>0&&ans)store.set('pa_'+d,ans);
-        if(m==='pro'&&!(g>0&&ans))continue;                          // الخبير لو خسر: ما نعرف لاعبه، فما يطلع في السجل (وينحسب في الإحصائيات)
-        const gs=h.length===(g>0?g:6)?h:Array(g>0?g:6).fill(ans);
-        store.set('g_'+d+'_'+m,{guesses:gs,done:true,win:g>0});ch=true}
-    }
-    const old=store.get('stats_'+m,null);
-    if(!old||(old.played||0)<st.played){if(old&&old.lastDay===DAY){st.played++;st.lastDay=DAY}store.set('stats_'+m,st);ch=true}
-  }
-  store.set('hist_u',a.u);if(ch&&S&&S.done)render();
-}catch(e){}}
 /* لو التلفون ضيّع حفظ اللعبة (مثلاً سكّر التطبيق بالسحب بعد الحل على طول، والآيفون ما لحق يكتب)، نرجعها من السيرفر: النتيجة اللي انحسبت هي اللي تطلع، وما يقدر يعيد اللعبة */
 async function srvGame(d,m){try{const a=PID.get('fb','el3azy_mano_fb');if(!a||!a.u)return null;const t=await fbTok();
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),3000);
