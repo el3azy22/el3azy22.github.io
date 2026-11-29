@@ -230,6 +230,27 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 .tr .wk{direction:ltr;text-align:center;font-weight:600;color:var(--gold);font-size:13px}
 .tr .tot{text-align:center;font-weight:700;font-size:17px;color:var(--gold2)}
 .tr.p1{background:linear-gradient(90deg,transparent,rgba(215,180,101,.20));box-shadow:inset -3px 0 0 #D7B465}.tr.p2{background:linear-gradient(90deg,transparent,rgba(200,210,225,.13));box-shadow:inset -3px 0 0 #C9D2DE}.tr.p3{background:linear-gradient(90deg,transparent,rgba(205,140,90,.15));box-shadow:inset -3px 0 0 #C98A5A}
+.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:2px 0 14px}
+.pod button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:18px;padding:12px 4px 10px;text-align:center;background:linear-gradient(170deg,var(--navy3),var(--navy2));border:1px solid rgba(255,245,229,.08)}
+.pod .c1{padding-top:16px;padding-bottom:16px;border:1.5px solid rgba(215,180,101,.7);background:radial-gradient(ellipse at 50% 0%,rgba(215,180,101,.28),transparent 70%),linear-gradient(170deg,#173F58,var(--navy2))}
+.pod .md{font-size:20px;line-height:1}.pod b{font-size:14px;line-height:1.3}.pod .c1 b{font-size:15.5px}
+.pod .pt{font-weight:700;color:var(--gold2);font-size:17px;direction:ltr}.pod .c1 .pt{font-size:21px}.pod small{font-size:11px;opacity:.6}
+.pod .me{outline:1.5px solid rgba(215,180,101,.55)}
+.wst{text-align:center;font-size:12.5px;opacity:.8;margin:-4px 0 12px}.wst b{color:var(--gold2)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.tile{border-radius:16px;padding:10px 12px;background:linear-gradient(165deg,var(--navy3),var(--navy2));border:1px solid rgba(215,180,101,.3);display:flex;align-items:center;gap:9px;min-width:0}
+.tile .tx{min-width:0;line-height:1.35}.tile small{display:block;font-size:11px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile b{display:block;font-size:16px;color:var(--gold2);white-space:nowrap}.tile .ic{font-size:24px;flex-shrink:0}
+.hint{font-size:12.5px;opacity:.85;text-align:center;margin:0 0 10px;line-height:1.7}.hint b{color:var(--gold2)}
+.play{display:block;text-align:center;text-decoration:none;font-weight:700;border-radius:14px;padding:11px;margin:0 0 14px;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--gold3));color:var(--navy)}
+.inc{font-size:11px;font-weight:500;opacity:.5;margin-right:6px;direction:ltr;display:inline-block}
+.podt{text-align:center;font-size:12.5px;color:var(--gold);font-weight:600;margin:4px 0 6px}
+.meic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--gold);background:radial-gradient(circle at 50% 35%,rgba(215,180,101,.25),transparent 70%)}.meic svg{width:18px;height:18px;fill:none;stroke:var(--gold2);stroke-width:2;stroke-linecap:round}
+.wks{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.wks>div{width:100%;max-width:520px;background:linear-gradient(170deg,#14384F,#071D2B);border-radius:22px 22px 0 0;padding:16px 14px 22px;border-top:1px solid rgba(215,180,101,.5)}
+.wks h3{margin:0 0 10px;font-size:16px;color:var(--gold);text-align:center}
+.wks button{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;margin-bottom:6px;background:rgba(7,29,43,.6);border:1px solid rgba(255,245,229,.08)}
+.wks button.on{border-color:rgba(215,180,101,.7)}.wks button b{flex:1}.wks button small{opacity:.65;font-size:12px}
+.fmore{all:unset;cursor:pointer;display:block;text-align:center;font-size:13px;color:var(--gold);padding:9px}
 .tr.mine{background:rgba(215,180,101,.13);outline:1.5px solid rgba(215,180,101,.55);outline-offset:-1.5px}
 .tr.top1 i{color:var(--gold2)}
 .tr.z{opacity:.5}
@@ -282,8 +303,8 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 .mine-line .ml{display:flex;align-items:center;gap:10px}
 .mine-line .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mine-line .go a{text-align:center;text-decoration:none;font-weight:700;font-size:13px;padding:9px 6px;border-radius:12px;background:var(--gold);color:var(--navy)}.mine-line .go a+a{background:rgba(255,245,229,.06);color:var(--ivory);border:1px solid rgba(215,180,101,.4)}
 .bpts{font-size:12.5px;opacity:.75;text-align:center;margin:-4px 0 10px;line-height:1.7}.bpts a{color:var(--gold)}
-.bseg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
-.bseg button{flex:1 1 30%;white-space:nowrap;border:1px solid rgba(215,180,101,.35);background:rgba(12,38,56,.8);border-radius:20px;padding:8px 4px;font-weight:600;font-size:12px;font-family:inherit;color:var(--ivory);opacity:.75}
+.bseg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 12px}.bseg button{font-size:11.5px!important}
+.bseg button{flex:1 1 0;min-width:52px;white-space:nowrap;padding-left:2px!important;padding-right:2px!important;border:1px solid rgba(215,180,101,.35);background:rgba(12,38,56,.8);border-radius:20px;padding:8px 4px;font-weight:600;font-size:12px;font-family:inherit;color:var(--ivory);opacity:.75}
 .bseg button.on{background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--gold3,#B08A3E));color:var(--navy);opacity:1;border-color:transparent}
 .tbl.v2 .th,.tbl.v2 .tr{grid-template-columns:24px 30px 1fr 64px}
 .tbl.v2 .tr[data-c]{cursor:pointer}.tbl.v2 .tr .tot:after{content:'⌄';display:block;font-size:11px;opacity:.45;line-height:.6;text-align:center}.tbl.v2 .tr.open .tot:after{content:'⌃'}
@@ -321,7 +342,7 @@ const crest=(c,s)=>`<img src="../mano/assets/${c}.png" alt="" style="width:${s*C
 const fans=n=>n?`${n} ${n<=10&&n>2?'مشجعين':'مشجع'}`:'';
 const mvH=(prev,rank)=>{const m=prev-rank;return `<span class="mv ${m>0?'up':m<0?'dn':'eq'}">${m>0?'▲'+m:m<0?'▼'+(-m):'–'}</span>`};
 const MY=()=>window.EL3FAN?EL3FAN.club():null;
-let D=null,RK=null,T='week',B='all',OPEN='';
+let D=null,RK=null,T='week',B='all',OPEN='',FMORE=false;
 function left(){const ms=D.ends-Date.now();if(ms<=0)return 'يخلص الحين';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d>1?`${d} أيام`:d===1?`يوم و${h} ساعة`:`${Math.max(1,h)} ساعة`}
 const MYU=()=>{try{return ((JSON.parse(localStorage.getItem('el3azy_fb')||'null')||{}).u||'').slice(0,12)}catch(e){return ''}};
 const nf=n=>Number(n||0).toLocaleString('en-US');
@@ -334,10 +355,10 @@ function askH(){return MY()===null&&window.EL3FAN?`<button class="ask" id="ask">
 function myH(V,when){const my=MY(),u=MYU(),r=RK&&(T==='season'?RK.season:T==='week'?RK.week:null);
   const cr=my?V[B].clubs.find(x=>x[0]===my):null,me=r&&u&&r[u]&&r[u][B];
   if(!my&&!me)return '';
-  return `<div class="mine-line">${my?`<div class="ml">${crest(my,28)}<span>ناديك <b>${CL[my]}</b> ${cr&&cr[2]?`في <b>المركز ${cr[1]}</b> ${when} · <b>${nf(cr[2])}</b> نقطة`:`ما عنده نقاط ${when} لين الحين`}</span></div>`:''}
-   ${me?`<div class="ml you">🙋 <span>أنت في <b>المركز ${me[0]}</b> من ${nf(me[2])} مشجع لعبوا ${when} · <b>${nf(me[1])}</b> نقطة</span></div>`:''}
-   ${meXI(V)}
-   <div class="go"><a href="../mano/">🕵️ العب اليوم</a><a href="../predict/">🔮 توقع المباريات</a></div></div>`}
+  const P0=1794859200000,DAY=Math.floor((Date.now()-P0)/864e5)+1;let played=true;try{played=!!(JSON.parse(localStorage.getItem('el3azy_mano_g_'+DAY+'_easy')||'null')||{}).done}catch(e){}
+  return `<div class="tiles">${my?`<div class="tile"><span class="ic">${crest(my,30)}</span><span class="tx"><small>ناديك ${CL[my]}</small><b>${cr&&cr[2]?`المركز ${cr[1]}`:'بدون نقاط'}</b><small>${cr&&cr[2]?nf(cr[2])+' نقطة':'العب وخله يتحرك'}</small></span></div>`:''}
+   ${me?`<div class="tile"><span class="ic meic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg></span><span class="tx"><small>أنت · من ${nf(me[2])}</small><b>المركز ${nf(me[0])}</b><small>${nf(me[1])} نقطة</small></span></div>`:''}</div>
+   ${meXI(V)}${T==='week'&&!played?`<a class="play" href="../mano/">🕵️ العب اليوم وزيد نقاط ناديك</a>`:''}`}
 /* تفصيل رقم النادي: الأسبوع = تشكيلته (أفضل 11) · الموسم = نقاط تشكيلته في كل أسبوع */
 function xiH(V,r){const u=MYU(),xi=D.xi||11;
   if(T==='season'){const L=D.weeks.map(w=>{const x=((w.boards[B]||{}).clubs||[]).find(y=>y[0]===r[0]);return [w,x?x[2]:0]}).filter(a=>a[1]>0);
@@ -354,34 +375,35 @@ function xiH(V,r){const u=MYU(),xi=D.xi||11;
    ${L.some(x=>!x[0])?`<div class="xh" style="margin-top:6px">«مشجع» = ما كتب اسمه في بطاقة المشجع.</div>`:''}</div>`}
 const MSH=n=>n===2||(n>=3&&n<=10)?'مشجعين':'مشجع';
 /* وين أنت من تشكيلة ناديك */
-function meXI(V){if(T==='season')return '';const u=MYU(),r=RK&&RK.week,me=r&&u&&r[u]&&r[u][B];if(!me||!me[3])return '';
-  const ac=r[u].act;if(ac&&ac[0]<ac[1])return `<div class="ml you">⏳ <span>نقاطك تدخل نخبة جمهور <b>${CL[me[3]]}</b> لما تلعب في <b>${ac[1]}</b> أيام مختلفة (لعبت ${ac[0]===1?'يوم واحد':ac[0]===2?'يومين':ac[0]+' أيام'}). وأول ما تكملها، تنحسب كل نقاطك هالأسبوع</span></div>`;
+function meXI(V){if(T!=='week')return '';const u=MYU(),r=RK&&RK.week,me=r&&u&&r[u]&&r[u][B];if(!me||!me[3])return '';
+  const ac=r[u].act;if(ac&&ac[0]<ac[1])return `<div class="hint">⏳ تدخل نخبة جمهور <b>${CL[me[3]]}</b> لما تلعب <b>${ac[1]}</b> أيام (لعبت ${ac[0]===1?'يوم':ac[0]===2?'يومين':ac[0]+' أيام'})</div>`;
   const c=me[3],L=((V[B].xi||{})[c])||[],xi=D.xi||11,row=(V[B].clubs||[]).find(x=>x[0]===c),k=L.findIndex(x=>x[2]===u);
-  const nn=window.EL3FAN&&!(EL3FAN.name()||'').trim()?`<div class="ml you">✍️ <span>اسمك ما يطلع في نخبة الجمهور، يطلع «مشجع». <button class="lk" id="nmBtn2">اكتب اسمك</button></span></div>`:'';
-  if(k>=0)return `<div class="ml you">⚽ <span>أنت رقم ${L[k][3]||k+1}${L[k][4]?' (متعادل)':''} في نخبة جمهور <b>${CL[c]}</b>، وعندك <b>${nf(me[1])}</b> نقطة من <b>${nf(row?row[2]:0)}</b></span></div>`+nn;
-  if((((V[B].xt||{})[c])||[]).includes(u))return `<div class="ml you">⚽ <span>أنت متعادل بالكامل مع آخر مكان في نخبة جمهور <b>${CL[c]}</b> (${nf(me[1])} نقطة). العب أكثر وتقدّم</span></div>`;
-  if(L.length>=xi)return `<div class="ml you">⚽ <span>آخر واحد في نخبة جمهور <b>${CL[c]}</b> عنده <b>${nf(L[xi-1][1])}</b> نقطة وأنت <b>${nf(me[1])}</b>. العب أكثر عشان تدخل</span></div>`;
+  const nn=window.EL3FAN&&!(EL3FAN.name()||'').trim()?`<div class="hint">✍️ اسمك يطلع «مشجع» · <button class="lk" id="nmBtn2">اكتب اسمك</button></div>`:'';
+  if(k>=0)return `<div class="hint">⚽ أنت رقم <b>${L[k][3]||k+1}</b>${L[k][4]?' (متعادل)':''} في نخبة جمهور ${CL[c]}</div>`+nn;
+  if((((V[B].xt||{})[c])||[]).includes(u))return `<div class="hint">⚽ أنت متعادل مع آخر واحد في نخبة جمهور ${CL[c]}</div>`;
+  if(L.length>=xi)return `<div class="hint">⚽ تحتاج <b>${nf(L[xi-1][1]-me[1]+1)}</b> نقطة زيادة عشان تدخل نخبة جمهور ${CL[c]}</div>`;
   return ''}
-const BS={all:'الكل',mano:'🕵️ منو اللاعب',pred:'🔮 التوقعات',tp:'🧩 التشكيلة',k5:'🖐️ الخماسي',grid:'🔢 الشبكة',bus:'🚌 الباص'};   // أسماء قصيرة عشان تدخل كلها في الشاشة
+const BS={all:'الكل',mano:'🕵️ منو',pred:'🔮 توقعات',tp:'🧩 تشكيلة',k5:'🖐️ خماسي',grid:'🔢 شبكة',bus:'🚌 باص'};   // أسماء قصيرة عشان تدخل كلها في الشاشة
 // سطر واحد تحت عنوان اللوحة: من وين تجي النقاط فيها (التفاصيل في «كيف ينحسب الترتيب؟»)
-const PTS={all:'مجموع نقاط كل التحديات',mano:'من أول محاولة 6 نقاط، وتنقص نقطة مع كل محاولة',pred:'النتيجة بالضبط 10 · الفائز والفارق 6 · الفائز بس 4 · ⭐ المضاعفة ×2',
+const PTS={mano:'من أول محاولة 6 نقاط، وتنقص نقطة مع كل محاولة',pred:'النتيجة بالضبط 10 · الفائز والفارق 6 · الفائز بس 4 · ⭐ المضاعفة ×2',
   tp:'نقطة لكل أساسي توقعته صح · ⚽ منو بيسجل: لو سجّل 3',k5:'نقاط أداء لاعبينك الخمسة · <a href="../khamsa/">الجدول</a>',grid:'جواب صح نقطة · النادر نقطتين',bus:'★ 3 · ★★ 6 · ★★★ 9'};
 function bsegH(){return `<div class="bseg">${Object.entries(BN()).map(([k,v])=>`<button data-b="${k}" class="${k===B?'on':''}">${BS[k]||v}</button>`).join('')}</div>`}
 /* الأندية: نقاط أفضل 11 مشجع (التشكيلة). الصف: [النادي، المركز، النقاط، التشكيلة/الأسابيع، المشاركين، الأخطاء، الثواني] */
-function clubsH(V,W){const rows=V[B].clubs||[],my=MY(),any=rows.some(r=>r[2]>0),xi=D.xi||11;
-  if(!any)return `<div class="card how" style="text-align:center">ما في نقاط ${B==='pred'?'من دوري التوقعات ':''}لين الحين${B==='pred'&&W&&W.live&&!W.pred?' · هالأسبوع ما فيه جولة دوري':''}</div>`;
-  return `<div class="tbl v2"><div class="th"><span>#</span><span></span><span>النادي</span><span>النقاط</span></div>${rows.filter(r=>r[2]>0).map(r=>{
-    const sub=T==='season'?`عنده نقاط في ${r[3]===1?'أسبوع واحد':r[3]===2?'أسبوعين':nf(r[3])+(r[3]>10?' أسبوع':' أسابيع')}`:(()=>{const pn=((V[B]||{}).pend||{})[r[0]]||0,tot=r[4]+pn,n=r[4],ap=`${nf(n)} ${n===2?'معتمدَين':n>2&&n<=10?'معتمدين':'معتمد'}`;return r[3]>=xi?(pn?`${nf(tot)} لعبوا · ${ap}`:`النخبة كاملة · ${nf(n)} لعبوا`):`النخبة ناقصة: ${nf(r[3])} من ${xi}${tot?` · ${nf(tot)} لعبوا`:''}`})();
-    return `<div class="tr ${r[0]===my?'mine':''} ${r[1]<=3?'p'+r[1]:''} ${OPEN===r[0]?'open':''}" data-c="${r[0]}"><i>${r[1]}</i><span class="cw">${crest(r[0],26)}</span><span class="nm">${CL[r[0]]}<small>${sub}</small></span><span class="tot">${nf(r[2])}</span></div>${OPEN===r[0]?xiH(V,r):''}`}).join('')}
-   ${rows.filter(r=>!r[2]).length?`<div class="sep">ما عندهم نقاط لين الحين: ${rows.filter(r=>!r[2]).map(r=>CL[r[0]]).join('، ')}</div>`:''}
-   <div class="sep">${T==='season'?`نقاط النادي في الموسم = مجموع نقاط نخبته (أفضل ${xi} مشجع) في كل أسبوع`:`<b>لعبوا</b> = مشجعين النادي اللي لعبوا ${view()[1]} · <b>معتمد</b> = لعب 3 أيام مختلفة أو أكثر، والنخبة (أفضل ${xi}) من المعتمدين بس`}</div></div>`}
+function clubsH(V,W){const rows=(V[B].clubs||[]).filter(r=>r[2]>0),zero=(V[B].clubs||[]).filter(r=>!r[2]),my=MY(),xi=D.xi||11;
+  if(!rows.length)return `<div class="card how" style="text-align:center">ما في نقاط ${B==='pred'?'من دوري التوقعات ':''}لين الحين${B==='pred'&&W&&W.live&&!W.pred?' · هذا الأسبوع ما فيه جولة دوري':''}</div>`;
+  const inc=r=>T!=='season'&&r[3]<xi?`<span class="inc" title="النخبة ناقصة">${r[3]}/${xi}</span>`:'';
+  const top=rows.filter(r=>r[1]<=3).slice(0,3),rest=rows.slice(top.length),ord=[top[1],top[0],top[2]];
+  const pod=top.length===3&&top.every((r,k)=>r[1]===k+1)?`<div class="podt">🏆 ${T==='season'?'متصدر الموسم':T.startsWith('w:')?'بطل الأسبوع '+W.w:'متصدر هذا الأسبوع لين الحين'}</div><div class="pod">${ord.map(r=>`<button data-c="${r[0]}" class="c${r[1]} ${r[0]===my?'me':''}"><span class="md">${['🥇','🥈','🥉'][r[1]-1]}</span>${crest(r[0],r[1]===1?54:42)}<b>${CL[r[0]]}</b><span class="pt">${nf(r[2])}</span>${inc(r)?`<small>${r[3]}/${xi}</small>`:''}</button>`).join('')}</div>${top.some(r=>r[0]===OPEN)?`<div class="tbl v2">${xiH(V,top.find(r=>r[0]===OPEN))}</div>`:''}`:'';
+  const list=pod?rest:rows;
+  return pod+`<div class="tbl v2">${list.map(r=>`<div class="tr ${r[0]===my?'mine':''} ${!pod&&r[1]<=3?'p'+r[1]:''} ${OPEN===r[0]?'open':''}" data-c="${r[0]}"><i>${r[1]}</i><span class="cw">${crest(r[0],26)}</span><span class="nm">${CL[r[0]]}${inc(r)}</span><span class="tot">${nf(r[2])}</span></div>${OPEN===r[0]?xiH(V,r):''}`).join('')}
+   ${zero.length?`<div class="sep">ما عندهم نقاط لين الحين: ${zero.map(r=>CL[r[0]]).join('، ')}</div>`:''}</div>`}
 /* المشجعين: أول 10 مراكز بالترتيب. اللي ما كتب اسمه يطلع «مشجع» */
 function fansH(V){const st=V[B].fans||[],more=V[B].more||0,u=MYU(),nm=window.EL3FAN?EL3FAN.name():'';
   if(!D.names&&!st.length)return '';
   const R=st.map(x=>x[3]),cnt=r=>R.filter(v=>v===r).length+(r===R[R.length-1]?more:0);
-  return `<div class="lbl">⭐ أعلى المشجعين · ${BN()[B]}</div>${st.length?`<div class="card fl">${st.map((x,k)=>{const n=cnt(x[3]),tie=n===2,mine=u&&x[4]===u,hd=n>=3&&(k===0||st[k-1][3]!==x[3])?`<div class="fg">🤝 ${nf(n)} ${MSH(n)} متعادلين بالكامل في المركز ${x[3]}</div>`:'';
+  const ALL=FMORE;return `<div class="lbl">⭐ أعلى المشجعين · ${BN()[B]}</div>${st.length?`<div class="card fl">${st.filter((x,k)=>ALL||k<5).map((x,k)=>{const n=cnt(x[3]),tie=n===2,mine=u&&x[4]===u,hd=n>=3&&(k===0||st[k-1][3]!==x[3])?`<div class="fg">🤝 ${nf(n)} ${MSH(n)} متعادلين بالكامل في المركز ${x[3]}</div>`:'';
     return hd+`<div class="fr ${x[3]<=3?'m'+x[3]:''} ${mine?'me':''}"><span class="rk">${x[3]}</span><span class="cw">${x[1]?crest(x[1],26):'<span class="nocr">⚽</span>'}</span><span class="fn"><b class="${x[0]?'':'anon'}">${x[0]?esc(x[0]):'مشجع'}${mine?' <em>أنت</em>':''}</b><small>${x[1]?CL[x[1]]:'ما اختار نادي'}${tie?' · <i>متعادل</i>':''}</small></span><span class="fp">${nf(x[2])}<small>نقطة</small></span></div>`}).join('')}
-    ${more?`<div class="fm">${more===1?'ومشجع ثاني متعادل':`و${nf(more)} ${MSH(more)} ثانيين متعادلين`} في المركز ${R[R.length-1]} ما يطلعون هني (نطلع أول 10 بس)</div>`:''}</div>`:`<div class="card how" style="text-align:center">ما في نقاط لين الحين</div>`}
+    ${!ALL&&st.length>5?`<button class="fmore" id="fMore">شوف أول ${nf(st.length)} ▾</button>`:''}${ALL&&more?`<div class="fm">${more===1?'ومشجع ثاني متعادل':`و${nf(more)} ${MSH(more)} ثانيين متعادلين`} في المركز ${R[R.length-1]} ما يطلعون هني (نطلع أول 10 بس)</div>`:''}</div>`:`<div class="card how" style="text-align:center">ما في نقاط لين الحين</div>`}
    ${window.EL3FAN&&!nm?`<div class="stn"><button class="lk" id="nmBtn">اكتب اسمك في بطاقة المشجع</button> عشان يطلع اسمك هني (لازم اسم ونادي).</div>`:''}`}
 /* «منو بيسجل؟» و«خماسي الفانتازي»: مخفيين لين الإطلاق (khamsa/config.json، قرار إبراهيم: الإثنين 23 نوفمبر 8 المسا) */
 const K5H=Date.now()>=1795449600000?'':'hidden';
@@ -405,28 +427,33 @@ function howH(){return `<details class="hw"><summary>📘 كيف ينحسب ال
 <li><b>التحديث:</b> نقاطك تنضاف للترتيب خلال 15 دقيقة تقريباً من ما تلعب أو تنتهي المباراة. والأسبوع يتثبت الثلاثاء الساعة 12:40 بالليل. وجولة الدوري تنحسب في الأسبوع اللي فيه أكثر مبارياتها.</li>
 <li>إذا تساوى كل شي: <b>نفس المركز</b>.</li>
 </ul></details></div></details>`}
-function view(){const live=D.weeks.find(w=>w.live),last=[...D.weeks].reverse().find(w=>w.final);
+/* الفترة: هذا الأسبوع · الموسم · أسبوع سابق (T = 'w:<رقم>') */
+const rng=W=>{const a=W.from.split(' '),b=W.to.split(' ');return a[1]===b[1]?`${a[0]} لين ${b[0]} ${b[1]}`:`${W.from} لين ${W.to}`};
+const PAST=()=>D.weeks.filter(w=>w.final).slice().reverse();
+function view(){const live=D.weeks.find(w=>w.live),last=PAST()[0];
   if(T==='season')return [D.season,'في الموسم',null];
-  if(T==='last'&&last)return [last.boards,'في الأسبوع '+last.w,last];
-  const W=live||last;return [W.boards,live?'هالأسبوع':'في الأسبوع '+W.w,W]}
+  if(T.startsWith('w:')){const W=D.weeks.find(w=>'w:'+w.w===T);if(W)return [W.boards,'في الأسبوع '+W.w,W]}
+  const W=live||last;return [W.boards,live?'هذا الأسبوع':'في الأسبوع '+W.w,W]}
+function weekSheet(){const L=PAST();if(!L.length)return;const bg=document.createElement('div');bg.className='wks';
+  bg.innerHTML=`<div role="dialog" aria-modal="true"><h3>الأسابيع السابقة</h3>${L.map(w=>{const t=((w.boards.all||{}).clubs||[]).find(r=>r[1]===1&&r[2]>0);
+    return `<button data-w="${w.w}" class="${T==='w:'+w.w?'on':''}">${t?crest(t[0],26):'🏆'}<b>الأسبوع ${w.w}</b><small>${rng(w)}</small></button>`}).join('')}</div>`;
+  document.body.appendChild(bg);bg.onclick=e=>{if(e.target===bg)bg.remove()};
+  bg.querySelectorAll('button').forEach(b=>b.onclick=()=>{T='w:'+b.dataset.w;OPEN='';gc('fans-week-'+b.dataset.w);bg.remove();draw()})}
 function draw(){
   if(!D||!D.cur){$('#app').innerHTML='<div class="empty">دوري الجماهير يبدا مع أول تحدي، الثلاثاء 17 نوفمبر 🏁</div>';$('#tabs').innerHTML='';return}
   if(D.v!==3){$('#app').innerHTML='<div class="empty">لحظة، الترتيب يتحدث… ارجع بعد دقيقة</div>';$('#tabs').innerHTML='';setTimeout(()=>location.reload(),60000);return}
-  const live=D.weeks.find(w=>w.live),last=[...D.weeks].reverse().find(w=>w.final);
-  const tabs=[['week','هالأسبوع'],['season','الموسم']];if(last)tabs.push(['last','الأسبوع '+last.w]);
-  if(!tabs.some(t=>t[0]===T))T='week';if(!BN()[B])B='all';
-  $('#tabs').innerHTML=tabs.map(t=>`<button class="${t[0]===T?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('');$('#tabs').style.display='';
-  const [V,when,W]=view();const TOPS=(V.all.clubs||[]).filter(r=>r[1]===1&&r[2]>0),top=TOPS[0];
-  let h=askH()+myH(V,when);
-  h+=`<div class="hero"><div class="k">🏆 ${T==='season'?(TOPS.length>1?'متصدرين الموسم':'متصدر الموسم'):T==='last'?(TOPS.length>1?'أبطال الأسبوع ':'بطل الأسبوع ')+W.w:(TOPS.length>1?'متصدرين الأسبوع ':'متصدر الأسبوع ')+W.w+' لين الحين'}${W?` · ${W.from} – ${W.to}`:''}</div>
-    ${top?(TOPS.length===1?`<div class="lead"><div class="cw">${crest(top[0],52)}</div><div><b>جمهور ${CL[top[0]]}</b><span>${nf(top[2])} نقطة من كل التحديات</span></div></div>`:`<div class="lead"><div class="cw2">${TOPS.slice(0,4).map(r=>crest(r[0],40)).join('')}</div><div><b>${TOPS.map(r=>CL[r[0]]).join(' و')}</b><span>متعادلين · ${nf(top[2])} نقطة لكل نادي</span></div></div>`):`<div class="lead"><div class="cw" style="font-size:40px">🏆</div><div><b>ما في نقاط لين الحين</b><span>العب «منو اللاعب؟» وخلّ ناديك أول نادي في الجدول</span></div></div>`}
-    ${D.story&&T==='last'?`<div class="story">🚀 ${esc(D.story)}</div>`:''}
-    <div class="meta"><span>${T==='week'&&live?`الأسبوع يخلص بعد <b>${left()}</b> · يتحدث كل 15 دقيقة تقريباً`:T==='season'?'الموسم = مجموع كل الأسابيع':'الأسبوع نهائي'}</span></div></div>`;
+  const live=D.weeks.find(w=>w.live);if(T.startsWith('w:')&&!D.weeks.some(w=>'w:'+w.w===T))T='week';if(!BN()[B])B='all';
+  const tabs=[['week','هذا الأسبوع'],['season','الموسم']];if(PAST().length)tabs.push(['past',T.startsWith('w:')?`الأسبوع ${T.slice(2)} ▾`:'الأسابيع ▾']);
+  $('#tabs').innerHTML=tabs.map(t=>`<button class="${t[0]===T||(t[0]==='past'&&T.startsWith('w:'))?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('');$('#tabs').style.display='';
+  const [V,when,W]=view();
+  let h=`<div class="wst">${T==='season'?'مجموع كل الأسابيع':`الأسبوع ${W.w} · ${rng(W)}`}${T==='week'&&live?` · باقي <b>${left()}</b>`:T.startsWith('w:')?' · نهائي':''}</div>`+askH()+myH(V,when);
   // تنبيه اليوم الثالث بس (19 نوفمبر): شرط الـ3 أيام بدا الليلة ونقاط النخب نزلت مؤقتاً (قرار إبراهيم)
   {const P0=1794859200000,n=Date.now();if(T==='week'&&n>=P0+2*864e5&&n<P0+3*864e5)h+=`<div class="d3n">⏳ من اليوم يحتاج المشجع <b>3 أيام لعب</b> عشان يدخل نخبة ناديه.<br>العب اليوم، وترجع نقاطك كلها لجمهورك.</div>`}
   h+=bsegH()+`<div class="lbl">📣 الأندية · ${BN()[B]}</div>`+(PTS[B]?`<div class="bpts">${PTS[B]}</div>`:'')+clubsH(V,W)+fansH(V)+howH();
   $('#app').innerHTML=h;
-  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{T=b.dataset.t;OPEN='';gc('fans-tab-'+T);draw()});
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.t==='past')return weekSheet();T=b.dataset.t;OPEN='';gc('fans-tab-'+T);draw()});
+  document.querySelectorAll('.pod button').forEach(e=>e.onclick=()=>{OPEN=OPEN===e.dataset.c?'':e.dataset.c;if(OPEN)gc('fans-xi');draw()});
+  $('#fMore')&&($('#fMore').onclick=()=>{FMORE=true;draw()});
   document.querySelectorAll('.bseg button').forEach(b=>b.onclick=()=>{B=b.dataset.b;OPEN='';gc('fans-board-'+B);draw()});
   document.querySelectorAll('.tbl.v2 .tr[data-c]').forEach(e=>e.onclick=()=>{OPEN=OPEN===e.dataset.c?'':e.dataset.c;if(OPEN)gc('fans-xi');draw()});
   $('#ask')&&($('#ask').onclick=()=>EL3FAN.open());$('#nmBtn')&&($('#nmBtn').onclick=()=>EL3FAN.open());$('#nmBtn2')&&($('#nmBtn2').onclick=()=>EL3FAN.open());
@@ -438,7 +465,7 @@ async function load(){
 }
 load();setInterval(()=>{if(!document.hidden)load()},180000);
 window.addEventListener('el3fan',draw);
-/* شريط هالأسبوع/الموسم: يختفي وأنت تنزل، ويرجع أول ما تطلع */
+/* شريط هذا الأسبوع/الموسم: يختفي وأنت تنزل، ويرجع أول ما تطلع */
 (()=>{let y=scrollY,tk=0;addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const n=scrollY,t=$('#tabs');if(t){if(n>y+6&&n>160)t.classList.add('hid');else if(n<y-6||n<160)t.classList.remove('hid')}y=n})},{passive:true})})();
 </script>
 <script src="../assets/fan.js"></script>
