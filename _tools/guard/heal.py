@@ -162,7 +162,7 @@ def main():
         new = (req(f'{DB}/rk/{h}.json', h=H) or {}).get('u')
         if not new or new not in f:
             print('طلب: البطاقة الجديدة ما لها بيانات بعد'); continue
-        pl = sorted(x for d, m, u, x in items(p_all) if u == new and x.get('t'))
+        pl = sorted((x for d, m, u, x in items(p_all) if u == new and x.get('t')), key=lambda x: x['t'])
         dvn = {v for (d, m, u), v in ((k, v) for k, v in {(d, m, u): (x.get('dv') or '') for d, m, u, x in items(r_all)}.items()) if u == new and v}
         first = pl[0]['t'] if pl else 10 ** 15
         cand = []
