@@ -54,7 +54,7 @@ def req(url, data=None, h=None, method=None):
 
 
 def norm(n):
-    return ' '.join((n or '').split())
+    return ' '.join((n or '').split()).casefold()      # «Issam» و«issam» نفس الاسم
 
 
 def items(tree):
@@ -87,7 +87,16 @@ def match(f, p_all, r_all, fix_t=FIX_T):
         if isinstance(x, dict) and x.get('c') in CLUBS and len(norm(x.get('n'))) >= 2 and plays.get(u):
             grp[(norm(x['n']), x['c'])].append(u)
     out, cnt = {}, defaultdict(int)
+    import hashlib
+    probes = set(os.environ.get('PROBE', '').split())
     for (nm, c), us in grp.items():
+        hk = hashlib.sha256(f'{nm}|{c}'.encode()).hexdigest()[:10]
+        if hk in probes:
+            print(f'فحص {hk}: بطاقات={len(us)} · لعب={[len(plays[u]) for u in sorted(us, key=lambda u: plays[u][0][0])]}'
+                  f' · تداخل={[plays[a][-1][0] >= plays[b][0][0] for a, b in zip(sorted(us, key=lambda u: plays[u][0][0]), sorted(us, key=lambda u: plays[u][0][0])[1:])]}'
+                  f' · بصمة={[bool(plays[a][-1][1] and plays[a][-1][1] == plays[b][0][1]) for a, b in zip(sorted(us, key=lambda u: plays[u][0][0]), sorted(us, key=lambda u: plays[u][0][0])[1:])]}'
+                  f' · نفس الاسم في المنصة={names[nm]}')
+            probes.discard(hk)
         if len(us) < 2:
             continue
         us.sort(key=lambda u: plays[u][0][0])
@@ -113,6 +122,9 @@ def match(f, p_all, r_all, fix_t=FIX_T):
             cnt['skip_new_bigger'] += 1; continue
         out[cur] = best
         cnt['matched'] += 1
+    for hk in probes:      # ما لقينا بطاقتين فيهم لعب: كم بطاقة بهالاسم والنادي أصلاً، وكم منها لعبت
+        allc = [u for u, x in f.items() if isinstance(x, dict) and hashlib.sha256(f"{norm(x.get('n'))}|{x.get('c')}".encode()).hexdigest()[:10] == hk]
+        print(f'فحص {hk}: بطاقات بالاسم والنادي={len(allc)} · منها لعبت منو اللاعب={sum(1 for u in allc if plays.get(u))}')
     return out, dict(cnt)
 
 
