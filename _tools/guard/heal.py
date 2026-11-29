@@ -156,6 +156,25 @@ def main():
     p_all = req(f'{DB}/p.json', h=H) or {}
     r_all = req(f'{DB}/r.json', h=H) or {}
     pairs, cnt = match(f, p_all, r_all)
+    # طلب لمشجع معيّن (REQ = بصمة رمز الاسترجاع حق بطاقته الجديدة، rk/<h>): ندور بطاقته القديمة بنفس النادي
+    # ونفس بصمة التلفون، وانتهى لعبها قبل ما تبدا الجديدة. لو وحدة بس ⇒ ترجع له. السجل أعداد بس.
+    for h in os.environ.get('REQ', '').split():
+        new = (req(f'{DB}/rk/{h}.json', h=H) or {}).get('u')
+        if not new or new not in f:
+            print('طلب: البطاقة الجديدة ما لها بيانات بعد'); continue
+        pl = sorted(x for d, m, u, x in items(p_all) if u == new and x.get('t'))
+        dvn = {v for (d, m, u), v in ((k, v) for k, v in {(d, m, u): (x.get('dv') or '') for d, m, u, x in items(r_all)}.items()) if u == new and v}
+        first = pl[0]['t'] if pl else 10 ** 15
+        cand = []
+        for u, x in f.items():
+            if u == new or not isinstance(x, dict) or x.get('c') != f[new].get('c'):
+                continue
+            mine = [y for d, m, uu, y in items(r_all) if uu == u and y.get('dv') in dvn]
+            if mine and max(y['t'] for y in mine) < first:
+                cand.append((u, sum(1 for d, m, uu, y in items(p_all) if uu == u)))
+        print(f'طلب: لعب الجديدة={len(pl)} · بصمات تلفونها={len(dvn)} · بطاقات قديمة من نفس التلفون والنادي={len(cand)} · لعبها={[c[1] for c in cand]}')
+        if len(cand) == 1 and cand[0][1] > len(pl):
+            pairs[new] = cand[0][0]; print('طلب: انطابقت')
     done = req(f'{DB}/rb.json?shallow=true', h=H) or {}
     wrote = fail = 0
     for new, old in pairs.items():
