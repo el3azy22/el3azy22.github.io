@@ -598,10 +598,10 @@ async function show(k,fn,arg,label,emptyMsg){
 let dA,dB,wC,wH,wK;
 const rA=()=>show('A',cardA,dA,(dA===1?'التحدي الأول':'تحدي #'+dA)+(dA===Math.max(1,TODAY)?' · اليوم':dA===TODAY+1?' · باجر':''));
 const rB=()=>show('B',cardB,dB,'جواب تحدي #'+dB+(dB===TODAY-1?' · أمس':''),'ما في أرقام لهاليوم بعد.<br>الصورة تطلع عقب أول يوم من التحدي.');
-const rC=()=>show('C',cardC,wC,'الأسبوع '+wC,'ما في نقاط للأندية في هالأسبوع بعد.<br>ارجع عقب ما الجماهير تلعب.');
+const rC=()=>show('C',cardC,wC,'الأسبوع '+wC,'ما في نقاط للأندية في هذا الأسبوع بعد.<br>ارجع عقب ما الجماهير تلعب.');
 const rL=()=>show('L',cardL,'season','');
-const rK=()=>show('K',cardK,wK,'الأسبوع '+wK,'ما في نقاط للأندية في هالأسبوع بعد.');
-const rH=()=>show('H',cardH,wH,'الأسبوع '+wH,'ما في نقاط للمشجعين في هالأسبوع بعد.');
+const rK=()=>show('K',cardK,wK,'الأسبوع '+wK,'ما في نقاط للأندية في هذا الأسبوع بعد.');
+const rH=()=>show('H',cardH,wH,'الأسبوع '+wH,'ما في نقاط للمشجعين في هذا الأسبوع بعد.');
 const rI=()=>show('I',cardI,'launch','');
 const rJ=()=>show('J',cardJ,'bus','');
 function bindBtns(){

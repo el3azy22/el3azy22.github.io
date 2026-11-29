@@ -516,7 +516,7 @@ function myPoints(){
   const wk=Math.floor((DAY-1)/WEEK),f=wk*WEEK+1;let w=0,all=0;
   for(let d=1;d<=DAY;d++)['easy','pro'].forEach(m=>{const g=store.get('g_'+d+'_'+m,null);if(g&&g.win&&g.guesses){const p=7-g.guesses.length;all+=p;if(d>=f)w+=p}});
   return {w,all}}
-function ptsHTML(){const p=myPoints();return `<div class="mypts"><div><b>${AR(p.w)}</b><span>نقاطك هالأسبوع</span></div><div><b>${AR(p.all)}</b><span>نقاطك من البداية</span></div></div>`}
+function ptsHTML(){const p=myPoints();return `<div class="mypts"><div><b>${AR(p.w)}</b><span>نقاطك هذا الأسبوع</span></div><div><b>${AR(p.all)}</b><span>نقاطك من البداية</span></div></div>`}
 function statsHTML(m){
   const st=store.get('stats_'+m,{played:0,wins:0,streak:0,best:0,dist:[0,0,0,0,0,0]});
   const mx=Math.max(1,...st.dist);const cur=(S&&S.win&&m===mode)?S.guesses.length-1:-1;
@@ -692,11 +692,11 @@ async function crowdFlow(again){
   box.innerHTML=`<div class="card clubc"><div class="lbl">🏆 ترتيب الأندية في «منو اللاعب؟» · الأسبوع ${AR(wk)}</div>
     ${champ?`<div class="champ">${CH.map(r=>crest(r[0],30)).join('')}<div><b>${CH.length>1?'أبطال':'بطل'} الأسبوع ${AR(wk-1)}: ${CH.length>1?CH.map(r=>D.clubs[r[0]]).join(' و'):'جمهور '+D.clubs[champ[0]]}</b><div style="font-size:11.5px;opacity:.7">${nf(champ[2])} نقطة في «منو اللاعب؟»</div></div></div>`:''}
     ${me&&se&&se.c===me?`<div class="mine">${pe+pp?`✅ نقاطك اليوم <b>${AR(pe+pp)}</b>${sp?` <small>(لاعب اليوم ${AR(pe)} + الخبير ${AR(pp)})</small>`:''}${(()=>{const a=myAct();return a&&a[0]<a[1]?`، وتدخل نخبة جمهور <b>${D.clubs[me]}</b> لما تلعب في ${AR(a[1])} أيام مختلفة (لعبت ${a[0]===1?'يوم واحد':a[0]===2?'يومين':AR(a[0])+' أيام'})`:`، وتنحسب لك مع جمهور <b>${D.clubs[me]}</b>`})()}`:`نتيجتك اليوم ما فيها نقاط`}${!sp?`<br><small>🧠 تبا تزيدها؟ العب تحدي الخبير</small>`:''}${window.EL3FAN&&!(EL3FAN.name()||'').trim()?`<br><small>✍️ اسمك ما يطلع في نخبة جمهور ناديك. <button class="linkb" id="nmM">اكتب اسمك</button></small>`:''}</div>`:me&&!se?`<div class="mine warn">⏳ نتيجتك ما وصلت السيرفر لين الحين، فما انحسبت. تأكد من الإنترنت وارجع للصفحة قبل 12 بالليل، وبتنرسل بروحها.</div>`:''}
-    <div class="exp">نقاط لاعب اليوم والخبير هالأسبوع. كل نادي تنحسب له <b>نقاط أفضل ${AR(xi)} مشجع</b> عنده (نخبة الجمهور). إذا تساووا: الأقل أخطاء ← الأسرع.</div>
+    <div class="exp">نقاط لاعب اليوم والخبير هذا الأسبوع. كل نادي تنحسب له <b>نقاط أفضل ${AR(xi)} مشجع</b> عنده (نخبة الجمهور). إذا تساووا: الأقل أخطاء ← الأسرع.</div>
     ${rows.length?`<div class="ct hd2"><span class="r"></span><span class="cr"></span><span class="nm">النادي</span><span class="bar" style="background:none"></span><span class="v">النقاط</span><span class="n">النخبة</span></div>
     ${ok.map(rowH).join('')}
     ${out.length?`<div class="ct sep2">ما عندهم نقاط لين الحين</div>${out.map(rowH).join('')}`:''}`:`<div class="loading" style="padding:10px 0;opacity:.7">الترتيب يتحدث كل 15 دقيقة تقريباً، ارجع بعد شوي 👀</div>`}
-    <div class="cfoot"><b>النخبة</b> = نخبة جمهور النادي: أفضل ${AR(xi)} مشجع له هالأسبوع. والرقم في عمودها = كم مشجع فيها (أقل من ${AR(xi)} = النخبة ناقصة).<br>المشجع يدخل نخبة جمهور ناديه لما يلعب في ${AR((FDd&&FDd.approve)||3)} أيام مختلفة، وبعدها تنحسب كل نقاطه في الأسبوع.<br><b>التحديث:</b> نقاطك تنضاف للترتيب خلال 15 دقيقة تقريباً من ما تخلص.<br>الأسبوع يخلص بعد ${left>=2?AR(left)+(left>10?' يوم':' أيام'):left===1?'يوم':'ساعات'}. الترتيب الكامل لكل التحديات، ونخبة جمهور كل نادي، في <a href="../fans/">«دوري الجماهير»</a>.<br>${me?`أنت مع ${D.clubs[me]}`:'ما اخترت نادي'} · <button class="linkb" id="chgClub">غيّر</button></div></div>`;
+    <div class="cfoot"><b>النخبة</b> = نخبة جمهور النادي: أفضل ${AR(xi)} مشجع له هذا الأسبوع. والرقم في عمودها = كم مشجع فيها (أقل من ${AR(xi)} = النخبة ناقصة).<br>المشجع يدخل نخبة جمهور ناديه لما يلعب في ${AR((FDd&&FDd.approve)||3)} أيام مختلفة، وبعدها تنحسب كل نقاطه في الأسبوع.<br><b>التحديث:</b> نقاطك تنضاف للترتيب خلال 15 دقيقة تقريباً من ما تخلص.<br>الأسبوع يخلص بعد ${left>=2?AR(left)+(left>10?' يوم':' أيام'):left===1?'يوم':'ساعات'}. الترتيب الكامل لكل التحديات، ونخبة جمهور كل نادي، في <a href="../fans/">«دوري الجماهير»</a>.<br>${me?`أنت مع ${D.clubs[me]}`:'ما اخترت نادي'} · <button class="linkb" id="chgClub">غيّر</button></div></div>`;
   $('#chgClub').onclick=()=>window.EL3FAN?EL3FAN.open():crowdFlow(true);
   $('#nmM')&&($('#nmM').onclick=()=>EL3FAN.open());
 }

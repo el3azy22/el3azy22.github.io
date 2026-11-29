@@ -237,11 +237,11 @@ async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)retur
     box.innerHTML=`<div class="pf-head"><div class="pf-cz">${c&&c!=='none'?crest(c,44):'<span style="font-size:28px">⚽</span>'}</div>
       <div class="pf-nm"><b>${n?esc(n):'مشجع'}</b><span>${c&&c!=='none'?'جمهور '+CL[c]:'ما يشجع نادي معيّن'}</span></div>
       ${all?`<div class="pf-rk"><b>#${nf(all[0])}</b><small>من ${nf(all[2])} لعبوا</small></div>`:''}</div>
-     <div class="pf-seg"><button type="button" data-t="week" class="${T==='week'?'on':''}">هالأسبوع</button><button type="button" data-t="season" class="${T==='season'?'on':''}">الموسم</button></div>
-     ${all?`<div class="pf-big"><b>${nf(sum)}</b><span>${sum===1?'نقطة':sum===2?'نقطتين':'نقطة'} ${T==='week'?'هالأسبوع':'في الموسم'}</span></div>
+     <div class="pf-seg"><button type="button" data-t="week" class="${T==='week'?'on':''}">هذا الأسبوع</button><button type="button" data-t="season" class="${T==='season'?'on':''}">الموسم</button></div>
+     ${all?`<div class="pf-big"><b>${nf(sum)}</b><span>${sum===1?'نقطة':sum===2?'نقطتين':'نقطة'} ${T==='week'?'هذا الأسبوع':'في الموسم'}</span></div>
        ${xi?`<div class="pf-xi">${xi}</div>`:'<div style="height:10px"></div>'}
        <div class="pf-tiles">${ks.map(k=>{const v=M[k]?M[k][1]:0;return `<div class="pf-t"><i>${PTN[k][0]}</i><span>${PTN[k][1]}</span><b>${nf(v)}</b><u><i style="width:${sum?Math.round(v/sum*100):0}%"></i></u></div>`}).join('')}</div>`
-      :`<div class="pf-em">ما عندك نقاط ${T==='week'?'هالأسبوع':'في الموسم'} لين الحين.<br>العب أي تحدي، ونقاطك تطلع هني خلال 15 دقيقة تقريباً.</div>`}
+      :`<div class="pf-em">ما عندك نقاط ${T==='week'?'هذا الأسبوع':'في الموسم'} لين الحين.<br>العب أي تحدي، ونقاطك تطلع هني خلال 15 دقيقة تقريباً.</div>`}
      <a class="fz-ok" href="${ROOT}fans/">🏆 الترتيب كامل</a>
      <div class="fz-row"><button class="fz-link pf-ed" type="button">✏️ تعديل البطاقة</button><button class="fz-link pf-x" type="button" style="opacity:.7">إغلاق</button></div>
      <div class="pf-rkc" hidden></div>
