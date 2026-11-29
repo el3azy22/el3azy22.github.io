@@ -111,6 +111,18 @@ for c in t['clubs']:
     mp=byid.get(p[5]) if len(p)>5 and p[5] else None
     if mp and R2.get(mp['p']) and p[2]!=R2[mp['p']]: p[2]=R2[mp['p']];ulog+=1
 log.append(f'   tashkila<-mano: {ulog}')
+# الاسم بعد: «منو اللاعب؟» فيه تصحيحات الأسماء (ماكلوم ← مالكوم، راحمي ← رحيمي…). نفس الاسم في «تشكيلتي» والخماسي وقيّم اللاعبين
+nl=0
+for c in t['clubs']:
+  for p in c['p']:
+    mp=byid.get(p[5]) if len(p)>5 and p[5] else None
+    if mp and p[1]!=mp['n']:
+      ow,nw=p[1].split(),mp['n'].split()
+      if len(p)>6 and p[6]:
+        for a,b in zip(ow,nw):
+          if a!=b: p[6]=p[6].replace(a,b)
+      p[1]=mp['n'];nl+=1
+log.append(f'   tashkila names<-mano: {nl}')
 json.dump(t,open(f'{R}/tashkila/squads.json','w'),ensure_ascii=False,separators=(',',':'))
 json.dump(m,open(f'{R}/mano/data.json','w'),ensure_ascii=False,separators=(',',':'))
 print('\n'.join(log));print(len([l for l in log if not l.startswith('   ')]),'fixes')
