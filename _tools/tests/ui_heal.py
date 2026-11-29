@@ -30,13 +30,14 @@ def rk_entry(u):
     return {'u': u, 'c': base64.b64encode(ct).decode(), 'i': base64.b64encode(iv).decode()}
 
 
-async def run(b, rk_owner, rb=None, net_down=False, has_code=True):
+async def run(b, rk_owner, rb=None, net_down=False, has_code=True, checked=False):
     pg = await b.new_page(viewport={'width': 390, 'height': 844})
     now = 'Date.now()+3600e3'
     init = (f"if(!sessionStorage.getItem('t')){{sessionStorage.setItem('t',1);"
             f"localStorage.setItem('el3azy_fb',JSON.stringify({{t:'tn',r:'R-NEW',u:'NEW',exp:{now}}}));"
             "localStorage.setItem('el3azy_club',JSON.stringify('wahda'));localStorage.setItem('el3azy_name',JSON.stringify('العازي'));"
-            + (f"localStorage.setItem('el3azy_rk',JSON.stringify('{CODE}'));" if has_code else '') + "}")
+            + (f"localStorage.setItem('el3azy_rk',JSON.stringify('{CODE}'));" if has_code else '')
+            + ("localStorage.setItem('el3azy_heal',JSON.stringify('NEW'));" if checked else '') + "}")
     await pg.add_init_script(init)
     seen = {'ref': 0}
 
@@ -90,6 +91,8 @@ async def main():
         chk(u == 'OLD' and 'رجّعنا بطاقتك' in note, f'3) rb من السيرفر ⇒ ترجع القديمة ({u}, {note!r})')
         u, note, hk, rk = await run(b, None, rb=None, has_code=False)
         chk(u == 'NEW' and json.loads(hk or 'null') == 'NEW', f'3ب) ما في شي في السيرفر ⇒ نفس البطاقة ({u}, {hk})')
+        u, note, hk, rk = await run(b, 'NEW', rb={'u': 'OLD', 'r': 'R-OLD'}, checked=True)
+        chk(u == 'OLD', f'3ج) البطاقة انفحصت قبل، وبعدين السيرفر كتب rb ⇒ ترجع القديمة ({u})')
         u, note, hk, rk = await run(b, 'OLD', net_down=True)
         chk(u == 'NEW' and hk is None, f'4) الشبكة ما ردت ⇒ ما يتغير شي ونعيد المرة الجاية ({u}, {hk})')
         await b.close()

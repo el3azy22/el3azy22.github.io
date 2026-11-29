@@ -130,13 +130,14 @@ async function swapRk(){const old=PID.get('rk'),n=await newRk();PID.set('rk',n);
    2) rb/<البطاقة الحالية> (يكتبه السيرفر بس، _tools/guard/heal.py): البطاقة القديمة لنفس المشجع لو ما عنده رمز.
    بعد ما نتأكد إن البطاقة سليمة ما نعيد الفحص (heal = معرفها). */
 async function heal(){try{
-  const a=PID.get('fb');if(!a||!a.u||PID.get('heal')===a.u)return;
+  const a=PID.get('fb');if(!a||!a.u)return;
   let old=null,code=PID.get('rk');
+  if(PID.get('heal')===a.u){const t=PID.get('heal_t')||0;if(Date.now()-t<36e5)return;code=null}   // الرمز تأكدنا منه؛ السيرفر نفحصه كل ساعة بس
   if(code){const {h,k}=await kdR(code);const d=await fetch(`${FB.db}/rk/${h}.json`).then(r=>r.ok?r.json():Promise.reject());
     if(d&&d.u&&d.u!==a.u&&d.c){const p=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(d.i)},k,ub64(d.c))));if(p&&p.u===d.u&&p.r)old={u:p.u,r:p.r}}}
   if(!old){code=null;const t=await tok();const s=await fetch(`${FB.db}/rb/${t.u}.json?auth=${t.t}`).then(r=>r.ok?r.json():Promise.reject());
     if(s&&s.u&&s.r&&s.u!==t.u)old={u:s.u,r:s.r}}
-  if(!old){PID.set('heal',a.u);return}
+  if(!old){PID.set('heal',a.u);PID.set('heal_t',Date.now());return}
   const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(old.r)}).then(x=>x.ok?x.json():x.status===400?{dead:1}:null).catch(()=>null);
   if(!r)return;                                   // الشبكة: نحاول المرة الجاية
   if(r.dead||r.user_id!==old.u){PID.set('heal',a.u);return}
