@@ -1,0 +1,21 @@
+# «بصمة وطن»: مسح أسماء مسيئة (الاسم بس، البصمة ورقمها يبقون)
+name: alam-mod
+on:
+  workflow_dispatch:
+    inputs:
+      uids:
+        description: 'uids مفصولة بمسافة'
+        required: true
+jobs:
+  mod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install google-auth requests
+      - env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          UIDS: ${{ github.event.inputs.uids }}
+        run: python3 _tools/alam/mod.py
