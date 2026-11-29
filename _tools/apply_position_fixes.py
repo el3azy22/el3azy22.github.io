@@ -83,6 +83,10 @@ for pid,(nat,cc) in {k:v for k,v in F.get('_nat',{}).items() if not k.startswith
   mp=byid.get(pid)
   if mp and (mp['nat'],mp['f'])!=(nat,cc): log.append(f"   mano {pid}: {mp['nat']} -> {nat}");mp['nat'],mp['f']=nat,cc
 # توحيد إملاء الأسماء (_tools/name_fixes.json): كلمة كاملة بكلمة، في الاسم الكامل والاسم القصير
+# اسم لاعب معيّن بالمعرف (ids في name_fixes.json): لما يكون الاسم العربي المسجل غلط كله (مثلاً أحمد فوزي مسجل «أحمد عبدالله»)
+for pid,nm in json.load(open(f'{R}/_tools/name_fixes.json')).get('ids',{}).items():
+  mp=byid.get(pid)
+  if mp and mp['n']!=nm: log.append(f"   mano name {pid}: {mp['n']} -> {nm}");mp['n']=nm
 NF=json.load(open(f'{R}/_tools/name_fixes.json'));W=NF['words'];SKIP=set(NF.get('_skip',[]))
 PH=NF.get('phrases',{})
 def fixw(s):
