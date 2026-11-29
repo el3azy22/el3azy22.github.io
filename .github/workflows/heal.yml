@@ -19,5 +19,5 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q google-auth requests rsa cryptography
-      - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}', PROBE: '64c0ab99d0 416318a191', REQ: '072fe6e960912917397e69669ec98e6d0600b6c461eb03a12c9c77ccf485ce51'}
+      - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}'}
         run: python3 _tools/guard/heal.py
