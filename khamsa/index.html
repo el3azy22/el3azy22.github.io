@@ -137,7 +137,7 @@ footer{text-align:center;font-size:12.5px;opacity:.6;margin-top:30px;line-height
   <div id="app"><div class="msg">لحظة...</div></div>
   <div class="lbl">طريقة اللعب</div>
   <div class="rules how3">
-    <div><i>1</i><span>اختار <b>5 لاعبين</b>: حارس، مدافع، وسط، مهاجم، ولاعب حر غير الحارس. <b>لاعبين بالكثير</b> من نفس النادي.</span></div>
+    <div><i>1</i><span>اختار <b>5 لاعبين</b>: حارس، مدافع، وسط، مهاجم، و<b>الخامس من أي مركز</b> غير الحارس. <b>لاعبين بالكثير</b> من نفس النادي.</span></div>
     <div><i>2</i><span>👑 اختار <b>القائد</b>: نقاطه تتضاعف.</span></div>
     <div><i>3</i><span>كل لاعب <b>يقفل</b> مع بداية مباراة ناديه، والباقين تقدر تبدّلهم.</span></div>
   </div>
@@ -188,7 +188,7 @@ const QA=/[?&]k5qa\b/.test(location.search);
 const AR=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const when=t=>{const d=new Date(t+4*3600e3),h=d.getUTCHours(),m=d.getUTCMinutes();return `${AR[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]} · ${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'الصبح':h<16?'الظهر':'المسا'}`};
 const day=t=>{const d=new Date(t+4*3600e3);return `${AR[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]}`},dm=t=>{const d=new Date(t+4*3600e3);return `${d.getUTCDate()} ${MO[d.getUTCMonth()]}`};
-const SLOTS=[{r:'GK',n:'حارس',x:50,y:87},{r:'DEF',n:'مدافع',x:50,y:62.5},{r:'MID',n:'وسط',x:24,y:37.5},{r:'FWD',n:'مهاجم',x:50,y:13},{r:null,n:'لاعب حر',x:76,y:37.5}];
+const SLOTS=[{r:'GK',n:'حارس',x:50,y:87},{r:'DEF',n:'مدافع',x:50,y:62.5},{r:'MID',n:'وسط',x:24,y:37.5},{r:'FWD',n:'مهاجم',x:50,y:13},{r:null,n:'أي مركز',t:'لاعب من أي مركز غير الحارس',x:76,y:37.5}];
 const POSN={GK:'حارس',DEF:'مدافع',MID:'وسط',FWD:'مهاجم'};
 const FIXC={shabab:'shababahli'};
 const $=id=>document.getElementById(id),el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
@@ -271,7 +271,7 @@ function drawSlots(res){
   const pt=$('pitch');pt.querySelectorAll('.slot').forEach(e=>e.remove());const open=RD.op<=Date.now()&&Date.now()<RD.last;
   SLOTS.forEach((S,i)=>{const k=xi[i],o=k&&BYK[k],c=o&&o.c,lk=locked(c),r=res&&res.per[i];
     const b=document.createElement('button');b.type='button';b.className='slot'+(o?'':' empty');b.style.left=S.x+'%';b.style.top=S.y+'%';
-    b.setAttribute('aria-label',o?`${nm(o.p)} · ${S.n}${cap===i?' · القائد':''}${lk?' · مقفول':''}`:'اختار '+S.n);
+    b.setAttribute('aria-label',o?`${nm(o.p)} · ${S.n}${cap===i?' · القائد':''}${lk?' · مقفول':''}`:'اختار '+(S.t||S.n));
     b.innerHTML=o?`<span class="pc${lk&&!r?' lkd':''}" style="--k:${(CL[c]||{}).c1||'#14384F'}">${PH(o.p)?`<img class="ph" src="${PH(o.p)}" alt="">`:`<span class="ph sil">${SIL}</span>`}<img class="cr" src="${crest(c)}" alt="">
         ${cap===i?'<span class="cap">C</span>':''}${lk&&!r?'<span class="lk">🔒</span>':''}<span class="nm">${nm(o.p)}</span><span class="dt">${r?r.d:lk?'بدت مباراته':dm(T[c])}</span>
         ${r?`<span class="pts ${r.v>0?'':r.v<0?'n':'z'}">${r.v>0?'+':''}${r.v}</span>`:''}</span>`
@@ -284,7 +284,7 @@ function upd(){const g=$('go');if(!g)return;const n=xi.filter(Boolean).length,di
   g.disabled=n<5||cap===null||!dirty&&!!MINE;g.textContent=n<5?`اختار ${5-n} ${5-n===1?'لاعب':5-n===2?'لاعبين':'لاعبين'} بعد`:cap===null?'👑 اختار القائد (اضغط على لاعب)':MINE&&dirty?'✅ اعتمد التعديل':MINE?'✅ تم الحفظ':'✅ اعتمد اختياري';
   $('subt').textContent=MINE?(dirty?'عدّلت اختيارك · اضغط «اعتمد التعديل» عشان ينحفظ':'تقدر تبدّل اللاعبين اللي ما بدت مبارياتهم'):''}
 /* القائمة */
-function openSheet(i){act=i;const S=SLOTS[i];$('shTitle').textContent=xi[i]?`${S.n}: بدّل أو خلّه القائد`:'اختار '+S.n;$('q').value='';cfil='';
+function openSheet(i){act=i;const S=SLOTS[i];$('shTitle').textContent=xi[i]?`${S.n}: بدّل أو خلّه القائد`:'اختار '+(S.t||S.n);$('q').value='';cfil='';
   $('acts').hidden=!xi[i];const cb=$('capB');cb.setAttribute('aria-pressed',cap===i);cb.textContent=cap===i?'👑 هو القائد':'👑 خلّه القائد';
   renderCF();renderList();$('veil').classList.add('on');$('sheet').classList.add('on');bgLock(1)}
 /* القائمة تتحرك بروحها: الصفحة اللي ورا ما تتحرك وأنت تسحب القائمة (آيفون) */
