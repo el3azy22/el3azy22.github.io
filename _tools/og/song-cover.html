@@ -17,7 +17,7 @@ h1{margin:0;font-size:140px;line-height:1.5;padding:0 10px;font-weight:700;backg
 <div class="b">العازي · el3azy.com/songs</div>
 <script>
 const q=new URLSearchParams(location.search),c=q.get('club'),c1=q.get('c1'),c2=q.get('c2');
-const CR={jazira:[1,1],wasl:[.973,1.165]};const f=CR[c]||[1,1];
+const CR={jazira:[1,1],wasl:[.973,1.165],ain:[.811,1.167]};const f=CR[c]||[1,1];
 document.getElementById('cr').src='/mano/assets/'+c+'.png';document.getElementById('cr').style.width=300*f[0]+'px';document.getElementById('cr').style.height=300*f[1]+'px';
 document.getElementById('nm').textContent=q.get('name');document.getElementById('nk').textContent=q.get('nick');
 document.getElementById('bg').style.background=`radial-gradient(ellipse at 50% 30%,${c1}55,transparent 60%),radial-gradient(ellipse at 85% -5%,rgba(215,180,101,.22),transparent 50%),radial-gradient(ellipse at 10% 105%,${c2}66,transparent 55%),#071D2B`;
