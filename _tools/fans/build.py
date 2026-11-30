@@ -527,6 +527,16 @@ def boards(per, names, hide, ok=None):
         for rk, x in full:
             if x['pts'] > 0:
                 ranks.setdefault(x['u'], {})[b] = [rk, x['pts'], len(full), x['c'] if x['c'] in NAME else '']
+        if b == 'all':
+            # مركز المشجع بين جمهور ناديه (كل اللي لعبوا للنادي، معتمدين ولا لا): [.., مركزه في ناديه، كم لعبوا للنادي]
+            byclub = defaultdict(list)
+            for rk, x in full:
+                if x['c'] in NAME:
+                    byclub[x['c']].append(x)
+            for c, L in byclub.items():
+                for crk, x in rank(L, ukey):
+                    if x['pts'] > 0 and x['u'] in ranks and 'all' in ranks[x['u']]:
+                        ranks[x['u']]['all'] += [crk, len(L)]
         # الأندية: تشكيلة كل نادي = أفضل 11 مشجع «معتمد» لعبوا له (ok=None يعني الكل)
         byc, pend = defaultdict(list), defaultdict(int)
         for rk, x in full:

@@ -351,7 +351,7 @@ function init(data){
   DAY=idx+1;
   // المراكز ثابتة طول اليوم: لو تغيّر مركز لاعب بعد بداية اليوم، اليوم يكمل على مركزه القديم (pz)، والجديد من باجر
   {const [y,m,d]=D.start.split('-').map(Number),ds=Date.UTC(y,m-1,d)-4*3600e3+idx*864e5;D.players.forEach(p=>{const z=p.pz;if(z&&z.t>ds){p.p=z.p;if(z.p2)p.p2=z.p2;else delete p.p2;if(z.pd)p.pd=z.pd;else delete p.pd}})}
-  $('#dayLbl').innerHTML='تحدي اليوم <bdi dir="ltr">#'+AR(DAY)+'</bdi>';
+  $('#dayLbl').innerHTML='تحدي اليوم رقم '+AR(DAY);
   if(mode==='pro'&&!easyDone())mode='easy';
   document.querySelectorAll('#modeSeg button').forEach(b=>{b.onclick=()=>{const m=b.dataset.m;if(m===mode)return;if(m==='pro'&&!easyDone()){toast('🔒 خلّص لاعب اليوم أول، وبعدها ينفتح تحدي الخبير');vib(30);return}setMode(m)}});
   if(!store.get('seenHow',false))$('#howto').hidden=false;
@@ -464,7 +464,7 @@ function render(){
   }
   h+=`</div>`;
   if(S.done)h+=resultHTML()+(CROWD?'<div id="crowd"></div><div id="clubs"></div>':'');
-  if(YEST)h+=`<div class="card yest">${ph(YEST,60)}<div style="flex:1;min-width:0"><div class="lbl">جواب أمس · ${MODEN[mode]} <bdi dir="ltr">#${AR(DAY-1)}</bdi></div><div class="nm">${YEST.n}</div><div class="en">${YEST.e}</div><div class="facts"><span>${D.clubs[YEST.c]}</span><span>${POSD(YEST)}</span><span>${flag(YEST.f)} ${YEST.nat}</span><span>رقم ${AR(YEST.no)}</span></div></div></div>`;
+  if(YEST)h+=`<div class="card yest">${ph(YEST,60)}<div style="flex:1;min-width:0"><div class="lbl">جواب أمس · ${MODEN[mode]} رقم ${AR(DAY-1)}</div><div class="nm">${YEST.n}</div><div class="en">${YEST.e}</div><div class="facts"><span>${D.clubs[YEST.c]}</span><span>${POSD(YEST)}</span><span>${flag(YEST.f)} ${YEST.nat}</span><span>رقم ${AR(YEST.no)}</span></div></div></div>`;
   $('#app').innerHTML=h;
   if(!S.done)bindInput();else bindResult();
 }
@@ -528,7 +528,7 @@ function statsHTML(m){
 function histHTML(m){
   const L=[];for(let d=DAY;d>=1;d--){const g=store.get('g_'+d+'_'+m,null);if(!g||!g.done)continue;const p=ansFor(m,d-1);if(p)L.push({d,p,g})}
   const won=L.filter(x=>x.g.win).length;
-  return `<div class="hist"><div class="hh"><b>📜 سجلك</b><span>${L.length?`عرفت ${AR(won)} من ${AR(L.length)}`:''}</span></div>${L.length?L.map(({d,p,g})=>`<div class="hr">${ph(p,40)}<div class="hn"><b>${p.n}</b><small>${D.clubs[p.c]} · ${POSS[p.p]}</small></div><div class="hs ${g.win?'w':'l'}">${g.win?`✅ ${g.guesses.length===1?'من أول محاولة':g.guesses.length===2?'من محاولتين':'من '+AR(g.guesses.length)+' محاولات'}`:'❌ ما عرفته'}<small>تحدي <bdi dir="ltr">#${AR(d)}</bdi></small></div></div>`).join(''):`<div class="he">اللاعبين اللي تلعبهم ${m==='pro'?'في تحدي الخبير ':''}بيتجمعون هني، يوم بعد يوم</div>`}</div>`}
+  return `<div class="hist"><div class="hh"><b>📜 سجلك</b><span>${L.length?`عرفت ${AR(won)} من ${AR(L.length)}`:''}</span></div>${L.length?L.map(({d,p,g})=>`<div class="hr">${ph(p,40)}<div class="hn"><b>${p.n}</b><small>${D.clubs[p.c]} · ${POSS[p.p]}</small></div><div class="hs ${g.win?'w':'l'}">${g.win?`✅ ${g.guesses.length===1?'من أول محاولة':g.guesses.length===2?'من محاولتين':'من '+AR(g.guesses.length)+' محاولات'}`:'❌ ما عرفته'}<small>تحدي ${AR(d)}</small></div></div>`).join(''):`<div class="he">اللاعبين اللي تلعبهم ${m==='pro'?'في تحدي الخبير ':''}بيتجمعون هني، يوم بعد يوم</div>`}</div>`}
 /* ---------- result ---------- */
 function shareText(){
   const n=S.guesses.length;

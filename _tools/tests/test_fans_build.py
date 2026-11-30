@@ -65,6 +65,8 @@ if __name__ == '__main__':
     T.check('التراكم ما ينحسب مرتين', acc['weeks'], [1])
     rk = json.load(open(os.path.join(d, 'fans/ranks.json')))
     T.check('مركز سالم في الموسم (6 + 4 = 10)', rk['season']['fanA00000000']['all'][1], 10)
+    _ain = sorted((v['all'][0], u) for u, v in rk['season'].items() if v.get('all') and v['all'][3] == 'ain')
+    T.check('مركز المشجع بين جمهور ناديه (الموسم): نفس ترتيب المنصة داخل النادي، ومن كم لعبوا للنادي', [rk['season'][u]['all'][4:] for _, u in _ain], [[i + 1, len(_ain)] for i in range(len(_ain))])
     T.check('اسم سالم يطلع في أعلى المشجعين', 'سالم' in [x[0] for x in data['season']['all']['fans']], True)
     fl = data['season']['all']['fans']
     T.check('أعلى المشجعين بالترتيب بدون فراغات (اللي بدون اسم = «»)', [x[3] for x in fl] == sorted(x[3] for x in fl) and fl[0][3] == 1 and '' in [x[0] for x in fl], True)

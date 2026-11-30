@@ -214,7 +214,7 @@ function draw(){
   const C=cells(),L=left(),done=Object.keys(C).length===9||L<=0,extra=S.xon&&L<=0;
   $('#dots').innerHTML=Array.from({length:9},(_,k)=>`<i class="${k<L?'':'u'}"></i>`).join('');
   $('#sA').textContent=L;$('#sP').textContent=points();
-  let h=`<div class="corner"><b dir="ltr">#${G.n}</b>شبكة<br>اليوم</div>`+G.c.map((c,j)=>`<div class="hd" id="c${j}">${icon(c)}<small>${lb(c.l)}</small></div>`).join('');
+  let h=`<div class="corner">الشبكة<br>رقم<b>${G.n}</b></div>`+G.c.map((c,j)=>`<div class="hd" id="c${j}">${icon(c)}<small>${lb(c.l)}</small></div>`).join('');
   G.r.forEach((r,i)=>{h+=`<div class="hd cl" id="r${i}">${crest(r,38)}<small>${CLN[r]||r}</small></div>`;
     G.c.forEach((c,j)=>{const k=''+i+j,pid=C[k],xp=S.ex[k];
       if(pid){const p=PM[pid]||{id:pid,n:pid},v=pct(k,pid),rare=v!==null&&v<RARE;
@@ -237,14 +237,14 @@ function share(){const C=cells();
 function endCard(){const C=cells(),n=Object.keys(C).length,mis=S.att.filter(x=>!x.ok).length;
   const best=Object.entries(C).map(([k,p])=>({k,p,v:pct(k,p)})).filter(x=>x.v!==null).sort((a,b)=>a.v-b.v)[0];
   const L=left(),canX=L<=0&&n<9&&!S.xon;
-  $('#end').innerHTML=`<div class="end"><div class="t">شبكة اليوم <bdi dir="ltr">#${G.n}</bdi></div><div class="p">${points()} <small>${(n=>n>=3&&n<=10||n===0?'نقاط':n===2?'نقطتين':'نقطة')(points())}</small></div>
+  $('#end').innerHTML=`<div class="end"><div class="t">الشبكة رقم ${G.n}</div><div class="p">${points()} <small>${(n=>n>=3&&n<=10||n===0?'نقاط':n===2?'نقطتين':'نقطة')(points())}</small></div>
    <div class="em">${share().replace(/\n/g,'<br>')}</div>
    <div class="x">${n} من 9 خانات · ${mis} ${mis===1?'خطأ':'أخطاء'}${best?` · أندر جواب لك: ${(PM[best.p]||{}).n} (${best.v}%)`:''}</div>
    ${isOver()?'':'<div class="prov">النسب والنادر مبدئية لين 12 بالليل.</div>'}
    <button class="shr" id="shB">𝕏 شارك نتيجتك</button>
    ${canX?'<button class="xtb" id="xB">⏱️ الوقت الإضافي: كمّل الشبكة<small>نتيجتك ثابتة، والأجوبة الزايدة ما تنحسب</small></button>':''}</div>
    <div class="insight" id="ins"><h3>🔎 اختيارات الجماهير</h3><div style="font-size:12px;opacity:.75">اضغط على أي خانة فيها لاعب، وتشوف أكثر اللاعبين اختياراً فيها وأندرهم.</div></div>`;
-  $('#shB').onclick=()=>{const t=`شبكة الدوري #${G.n} · ${ptxt(points())}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
+  $('#shB').onclick=()=>{const t=`شبكة الدوري رقم ${G.n} · ${ptxt(points())}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
     if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t).then(()=>toast('✅ انسخ النص'))}catch(e){}}
     try{window.el3stat&&el3stat('grid','share')}catch(e){}};
   const xb=$('#xB');xb&&(xb.onclick=()=>{S.xon=1;save();draw();scrollTo({top:250,behavior:'smooth'})});

@@ -71,7 +71,7 @@ async def main():
         await pg.click('#tNx'); await pg.click('#tNx')
         T.check('الشرح يسكر بعد «ابدأ اللعب»', await pg.locator('.coach').count(), 0)
         T.check('الشبكة من السيرفر: الأندية', await pg.locator('.hd.cl').count(), 3)
-        T.check('رقم الشبكة', (await pg.inner_text('.corner b')).strip(), '#' + str(G3['n']))
+        T.check('رقم الشبكة (بدون #)', (await pg.inner_text('.corner b')).strip(), str(G3['n']))
         T.check('اختيار صح', await play(pg, '00', right['00']), True)
         T.check('اختيار غلط', await play(pg, wrong_k, wrong_p), True)
         toast = await pg.inner_text('#t')

@@ -205,7 +205,7 @@ const blobOf=cv=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(),'image/png'));
 
 /* A: تحدي اليوم بدا */
 async function cardA(d){
-  const {cv,x,W}=frame(d===1?'التحدي الأول':'تحدي #'+d);
+  const {cv,x,W}=frame(d===1?'التحدي الأول':'تحدي '+d);
   const cx=W/2,cy=520,R=150;
   x.save();x.beginPath();x.arc(cx,cy,R,0,7);const rg=x.createRadialGradient(cx,cy-50,10,cx,cy,R);rg.addColorStop(0,'#1d4a66');rg.addColorStop(1,'#0C2638');x.fillStyle=rg;x.fill();x.clip();
   x.fillStyle='#14384F';x.beginPath();x.arc(cx,cy-36,58,0,7);x.fill();x.beginPath();x.moveTo(cx-112,cy+R);x.quadraticCurveTo(cx-106,cy+40,cx,cy+37);x.quadraticCurveTo(cx+106,cy+40,cx+112,cy+R);x.fill();x.restore();
@@ -220,7 +220,7 @@ async function cardA(d){
   const cols=7,cw=(W-200)/cols;ORDER.forEach((c,i)=>{const col=i%cols,row=i/cols|0;crestAt(x,CR[c],c,W-100-cw/2-col*cw,1098+row*74,50,.9)});
   footer(x,W,'تقدر تعرفه؟');
   const text=d===1?`🕵️ انطلق أول تحدي في «منو اللاعب؟»\nلاعب سري من دوري أدنوك للمحترفين، وعندك 6 محاولات تعرفه.\n\nيلا نشوف منو يعرفه أول 👇\n${URL_M}`
-    :`🕵️ منو اللاعب؟ تحدي #${d}\nلاعب سري جديد من دوري أدنوك للمحترفين، وعندك 6 محاولات.\n\nتقدر تعرفه؟ 👇\n${URL_M}`;
+    :`🕵️ منو اللاعب؟ تحدي ${d}\nلاعب سري جديد من دوري أدنوك للمحترفين، وعندك 6 محاولات.\n\nتقدر تعرفه؟ 👇\n${URL_M}`;
   return {cv,text};
 }
 
@@ -231,7 +231,7 @@ async function cardB(d){
   if(DEMO){se={n:412,w:288,g1:21,g2:57,g3:83,g4:66,g5:39,g6:22};sp={n:136,w:51}}
   else{[se,sp]=await Promise.all(['easy','pro'].map(m=>fetch(`${FB}/s/${d}/${m}.json`).then(r=>r.json()).catch(()=>null)))}
   se=se||{n:0,w:0};sp=sp||{n:0,w:0};
-  const {cv,x,W}=frame('جواب تحدي #'+d);
+  const {cv,x,W}=frame('جواب تحدي '+d);
   const cx=W/2,cy=505,R=140;
   const ph=p.ph?await imgOK(A+'assets/p/'+p.id+'.webp'):null;
   x.save();x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=30;x.beginPath();x.arc(cx,cy,R+8,0,7);x.fillStyle='#D7B465';x.fill();x.restore();
@@ -260,7 +260,7 @@ async function cardB(d){
   footer(x,W,'تحدي اليوم بدا');
   const tot=(se.n||0)+(sp.n||0);
   const line=pe==null?'':pe<50?`${pe}% بس عرفوه`:`${pe}% من الجماهير عرفوه`;
-  const text=`✅ جواب لاعب اليوم #${d}: ${p.n}${line?'\n'+line+'.':''}${q?`\n🧠 جواب تحدي الخبير: ${q.n}${pp!=null?` (عرفوه ${pp}%)`:''}`:''}${se.n?`\nلعبوا أمس: ${se.n.toLocaleString('en-US')}`:''}\n\nتحدي اليوم بدا 👇\n${URL_M}`;
+  const text=`✅ جواب لاعب اليوم رقم ${d}: ${p.n}${line?'\n'+line+'.':''}${q?`\n🧠 جواب تحدي الخبير: ${q.n}${pp!=null?` (عرفوه ${pp}%)`:''}`:''}${se.n?`\nلعبوا أمس: ${se.n.toLocaleString('en-US')}`:''}\n\nتحدي اليوم بدا 👇\n${URL_M}`;
   return {cv,text,empty:!tot&&!DEMO};
 }
 
@@ -680,8 +680,8 @@ async function show(k,fn,arg,label,emptyMsg){
   $('#i'+k).src=OUT[k].url;$('#t'+k).textContent=OUT[k].text;
 }
 let dA,dB,wC,wH,wK;
-const rA=()=>show('A',cardA,dA,(dA===1?'التحدي الأول':'تحدي #'+dA)+(dA===Math.max(1,TODAY)?' · اليوم':dA===TODAY+1?' · باجر':''));
-const rB=()=>show('B',cardB,dB,'جواب تحدي #'+dB+(dB===TODAY-1?' · أمس':''),'ما في أرقام لهاليوم بعد.<br>الصورة تطلع عقب أول يوم من التحدي.');
+const rA=()=>show('A',cardA,dA,(dA===1?'التحدي الأول':'تحدي '+dA)+(dA===Math.max(1,TODAY)?' · اليوم':dA===TODAY+1?' · باجر':''));
+const rB=()=>show('B',cardB,dB,'جواب تحدي '+dB+(dB===TODAY-1?' · أمس':''),'ما في أرقام لهاليوم بعد.<br>الصورة تطلع عقب أول يوم من التحدي.');
 const rC=()=>show('C',cardC,wC,'الأسبوع '+wC,'ما في نقاط للأندية في هذا الأسبوع بعد.<br>ارجع عقب ما الجماهير تلعب.');
 const rL=()=>show('L',cardL,'season','');
 const rK=()=>show('K',cardK,wK,'الأسبوع '+wK,'ما في نقاط للأندية في هذا الأسبوع بعد.');

@@ -9,7 +9,7 @@ def check(n, got, want):
     g = got == want; ok += g; fail += not g
     print(('✅' if g else '❌'), n, '→', got, '' if g else f'(المتوقع {want})')
 
-R = {'w': 1, 'week': {'AAAAAAAAAAAA': {'all': [45, 57, 1954, 'wahda'], 'mano': [120, 30, 1946, 'wahda'], 'tp': [30, 7, 121, 'wahda'], 'act': [3, 3]}},
+R = {'w': 1, 'week': {'AAAAAAAAAAAA': {'all': [45, 57, 1954, 'wahda', 4, 210], 'mano': [120, 30, 1946, 'wahda'], 'tp': [30, 7, 121, 'wahda'], 'act': [3, 3]}},
      'season': {'AAAAAAAAAAAA': {'all': [80, 90, 1954, 'wahda'], 'mano': [150, 63, 1946, 'wahda'], 'pred': [60, 20, 587, 'wahda'], 'tp': [30, 7, 121, 'wahda']}}}
 
 
@@ -43,10 +43,12 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         o = await card(b, 'AAAAAAAAAAAAxyz')
         w, se = o['week'], o.get('season', '')
-        check('هالأسبوع: المجموع والمركز', ('57' in w, '#45' in w), (True, True))
+        check('هالأسبوع: المجموع والمركز في المنصة', ('57' in w, 'في المنصة\n45\nمن 1,954 مشجع' in w, '#' in w), (True, True, False))
+        check('هالأسبوع: مركزه بين جمهور ناديه', 'بين جمهور الوحدة\n4\nمن 210 مشجع' in w, True)
         check('هالأسبوع: مكانه في نخبة ناديه', 'أنت رقم 7 في نخبة جمهور الوحدة' in w.replace('\n', ' '), True)
         check('هالأسبوع: نقاط كل تحدي', [x in w for x in ('30', '7')], [True, True])
-        check('الموسم: المجموع والمركز والتوقعات', ('90' in se, '#80' in se, '20' in se), (True, True, True))
+        check('الموسم: المجموع والمركز والتوقعات', ('90' in se, 'في المنصة\n80' in se, '20' in se), (True, True, True))
+        check('الموسم: بدون مركز النادي (ما في رقم) ⇒ مربع المنصة بروحه', 'بين جمهور' in se, False)
         check('اختيار النادي مخفي لين «تعديل البطاقة»', (o.get('grid_before'), o.get('grid_after')), (False, True))
         o = await card(b, 'ZZZZZZZZZZZZxyz')
         check('بدون نقاط: رسالة', 'ما عندك نقاط' in o['week'], True)

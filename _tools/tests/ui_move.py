@@ -115,7 +115,7 @@ async def main():
         await pr.screenshot(path=f'{OUT}/rk_profile_390.png')
         srv = requests.get(T.url('rk'), headers=T.OWNER).json() or {}
         chk(len(srv) == 1 and 'rt-mvA' not in json.dumps(srv), 'رمز الاسترجاع انحفظ في السيرفر ومشفّر')
-        await pr.click('.pf-x'); await pr.wait_for_timeout(200); await pr.click('.fz-chip'); await pr.wait_for_timeout(800)
+        await pr.click('.pf-x2'); await pr.wait_for_timeout(200); await pr.click('.fz-chip'); await pr.wait_for_timeout(800)
         chk(((await pr.text_content('.pf-rkc b')) or '').strip() == rk, 'نفس الرمز كل مرة (ثابت)')
         for who in ('mvE', 'mvF'):
             ce, pe, ee = await device(b, who, 'rt-' + who)

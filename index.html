@@ -248,7 +248,7 @@ function challenges(){
   const T=+(new URLSearchParams(location.search).get('now')||0)||Date.now(),dub=T+4*3600e3,DAY=Math.floor((dub-Date.UTC(2026,10,17))/864e5)+1,eod=T+(864e5-dub%864e5),L=[];
   // منو اللاعب؟
   {const e=(LS('el3azy_mano_g_'+DAY+'_easy')||{}),p=(LS('el3azy_mano_g_'+DAY+'_pro')||{});
-   if(!e.done)L.push({k:'mano',href:'mano/',s:'todo',dl:eod,t:'منو اللاعب؟',st:`لاعب اليوم <bdi dir="ltr">#${DAY}</bdi> · 6 محاولات`,tm:['ينتهي بعد',eod-T],a:'العب'});
+   if(!e.done)L.push({k:'mano',href:'mano/',s:'todo',dl:eod,t:'منو اللاعب؟',st:`لاعب اليوم رقم ${DAY} · 6 محاولات`,tm:['ينتهي بعد',eod-T],a:'العب'});
    else if(!p.done)L.push({k:'mano',href:'mano/',s:'todo',dl:eod,t:'منو اللاعب؟',st:(e.win?'✓ عرفت لاعب اليوم':'✓ لعبت لاعب اليوم')+' · باقي تحدي الخبير 🧠',tm:['ينتهي بعد',eod-T],a:'الخبير'});
    else L.push({k:'mano',href:'mano/',s:'done',t:'منو اللاعب؟',st:'<span class="st ok">✓ خلّصت تحديات اليوم</span>',tm:['اللاعب القادم بعد',eod-T]})}
   if(P){

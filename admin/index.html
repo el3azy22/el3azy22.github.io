@@ -214,7 +214,7 @@ function render(){
   h+=`<div class="lbl">من وين يجون الزوار</div><div class="card"><p class="cap">من أي مكان ضغطوا على رابط المنصة.</p><div id="refs"><div class="empty">لحظة...</div></div></div>`;
   // mano today
   const T=dubaiToday(),DAY=Math.floor((T-LAUNCH)/DAYMS)+1;
-  h+=`<div class="lbl">«منو اللاعب؟» اليوم ${DAY>0?'· تحدي #'+DAY:''}</div><div class="card">`;
+  h+=`<div class="lbl">«منو اللاعب؟» اليوم ${DAY>0?'· تحدي '+DAY:''}</div><div class="card">`;
   if(DAY<1)h+=`<div class="empty">اللعبة تنطلق الثلاثاء ١٧ نوفمبر (باقي ${Math.ceil((LAUNCH-T)/DAYMS)} أيام). هني بتشوف لاعب اليوم، وكم لعبوا، ومن أي محاولة عرفوه.</div>`;
   else{
     // لاعب اليوم من السيرفر (q/<يوم>، ما يتقرى قبل يومه). الخبير: لاعب عشوائي لكل مشجع

@@ -177,23 +177,35 @@ const css=`
 .rk-l b{flex:1;text-align:center;font-size:16px;letter-spacing:1.5px;color:#F6E3AE;white-space:nowrap;user-select:all;-webkit-user-select:all}
 .rk-l .fz-link{font-weight:700;padding:2px;text-decoration:underline}
 .pf-rkc small{display:block;font-size:11px;opacity:.65;margin-top:3px}.pf-rkc small .fz-link{font-size:11px;padding:0}
-.pf-head{display:flex;align-items:center;gap:12px;text-align:right;margin:2px 0 14px}
-.pf-cz{flex:none;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,rgba(255,245,229,.12),rgba(7,29,43,.6));border:1.5px solid rgba(215,180,101,.55)}
+.pf-head{display:flex;align-items:center;gap:12px;text-align:right;margin:2px 0 14px;position:relative}
+.pf-cz{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,rgba(255,245,229,.12),rgba(7,29,43,.6));border:1.5px solid rgba(215,180,101,.55)}
 .pf-nm{flex:1;min-width:0}.pf-nm b{display:block;font-size:19px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-nm span{font-size:12.5px;color:#D7B465}
-.pf-rk{flex:none;text-align:center;border-radius:14px;padding:6px 10px;background:linear-gradient(180deg,#F6E3AE,#B08A3E);color:#071D2B;line-height:1.25}
-.pf-rk b{display:block;font-size:18px;direction:ltr}.pf-rk small{font-size:10.5px;font-weight:600}
+.pf-ed{flex:none;font:600 12px 'Readex Pro';color:#D7B465;background:none;border:1px solid rgba(215,180,101,.45);border-radius:20px;padding:5px 11px;cursor:pointer}
 .pf-seg{display:flex;background:rgba(7,29,43,.7);border:1px solid rgba(215,180,101,.25);border-radius:12px;padding:3px;margin-bottom:12px}
-.pf-seg button{flex:1;border:0;background:none;color:#FFF5E5;opacity:.7;font:600 13px 'Readex Pro';padding:7px;border-radius:9px;cursor:pointer}
-.pf-seg button.on{background:rgba(215,180,101,.2);color:#F6E3AE;opacity:1}
+.pf-seg button{flex:1;border:0;background:none;color:#FFF5E5;opacity:.7;font:600 13px 'Readex Pro';padding:8px;border-radius:9px;cursor:pointer}
+.pf-seg button.on{background:#D7B465;color:#071D2B;opacity:1}
+.pf-big{margin:2px 0 12px}
 .pf-big b{display:block;font-size:54px;font-weight:700;line-height:1.1;background:linear-gradient(180deg,#FFFBF2 25%,#F1DDAE 70%,#D7B465);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pf-big span{font-size:13px;opacity:.75}
-.pf-xi{margin:10px 0 12px;font-size:12.5px;line-height:1.7;background:rgba(7,29,43,.6);border:1px solid rgba(215,180,101,.28);border-radius:12px;padding:8px 10px}
-.pf-xi b{color:#F6E3AE}
-.pf-tiles{display:flex;gap:7px;margin-bottom:14px}
-.pf-t{flex:1;min-width:0;background:rgba(7,29,43,.7);border:1px solid rgba(215,180,101,.2);border-radius:14px;padding:9px 6px 8px}
-.pf-t i{display:block;font-style:normal;font-size:18px}.pf-t span{display:block;font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pf-t b{display:block;font-size:20px;margin:2px 0 6px}
-.pf-t u{display:block;height:4px;border-radius:2px;background:rgba(255,245,229,.1);overflow:hidden;text-decoration:none}.pf-t u i{display:block;height:100%;background:linear-gradient(90deg,#B08A3E,#F6E3AE)}
+.pf-rks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.pf-rks>div{background:rgba(7,29,43,.7);border:1px solid rgba(215,180,101,.28);border-radius:14px;padding:9px 6px}
+.pf-rks small{display:block;font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-rks b{display:block;font-size:26px;color:#F6E3AE;line-height:1.3}
+.pf-rks span{font-size:11px;opacity:.65}
+.pf-xi{margin:0 0 12px;font-size:12.5px;line-height:1.7;background:rgba(7,29,43,.6);border:1px solid rgba(215,180,101,.28);border-radius:12px;padding:8px 10px}
+.pf-xi.in{background:rgba(111,209,155,.1);border-color:rgba(111,209,155,.45)}
+.pf-xi b{color:#F6E3AE}.pf-xi.in b{color:#9EE6BE}
+.pf-pg{height:5px;border-radius:3px;background:rgba(255,245,229,.1);margin-top:6px;overflow:hidden}.pf-pg i{display:block;height:100%;background:linear-gradient(90deg,#B08A3E,#F6E3AE);border-radius:3px}
+.pf-bd{text-align:right;margin-bottom:8px}
+.pf-bd h4{font-size:12px;font-weight:600;opacity:.7;margin:0 2px 4px}
+.pf-r{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid rgba(215,180,101,.12)}
+.pf-r:last-of-type{border:0}
+.pf-r i{font-style:normal;font-size:17px;width:24px;text-align:center}
+.pf-r span{font-size:13px;min-width:86px}
+.pf-r u{flex:1;height:5px;border-radius:3px;background:rgba(255,245,229,.08);overflow:hidden;text-decoration:none}.pf-r u i{display:block;width:auto;height:100%;background:linear-gradient(90deg,#B08A3E,#F6E3AE);border-radius:3px}
+.pf-r b{font-size:14px;min-width:30px;text-align:left}
+.pf-more{font:600 12px 'Readex Pro';color:#D7B465;background:none;border:0;padding:6px;cursor:pointer}
+.pf-x{position:absolute;top:-6px;left:-4px}
 .pf-em{font-size:13px;opacity:.8;line-height:1.8;margin:6px 0 14px}
 .pf .fz-ok{text-decoration:none;margin-bottom:4px}
 .fz-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-bottom:12px}
@@ -216,7 +228,7 @@ const css=`
 .fz-link{background:none;border:0;color:#D7B465;font:400 12.5px 'Readex Pro';text-decoration:underline;padding:6px;cursor:pointer}
 `;
 /* «ملف المشجع»: أول ما يفتح بطاقته يشوف نقاطه (هالأسبوع/الموسم) ومكانه في نخبة جمهور ناديه. تعديل البطاقة تحت */
-const PTN={mano:['🕵️','منو اللاعب؟'],pred:['🔮','التوقعات'],tp:['🧩','التشكيلة'],grid:['🔢','الشبكة'],bus:['🚌','الباص']};
+const PTN={mano:['🕵️','منو اللاعب؟'],pred:['🔮','التوقعات'],grid:['🔢','الشبكة'],k5:['🖐️','الخماسي'],tp:['🧩','التشكيلة'],bus:['🚌','الباص']};
 async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)return;
   const nf=n=>Number(n||0).toLocaleString('en-US'),sh=bg.querySelector('.fz-sh'),ed=bg.querySelector('.fz-ed');
   const top=[sh.querySelector('.fz-tile'),sh.querySelector('h2')];top.forEach(e=>e&&(e.hidden=true));
@@ -225,30 +237,34 @@ async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)retur
   try{[R,D]=await Promise.all(['ranks','data'].map(f=>fetch(ROOT+'fans/'+f+'.json?v='+Math.floor(Date.now()/6e4)).then(r=>r.ok?r.json():null).catch(()=>null)))}catch(e){}
   const a=PID.get('fb'),u=a&&a.u?a.u.slice(0,12):null,c=club(),n=(name()||'').trim();
   let T='week';
+  let more=false;
   const draw=()=>{
     const M=(R&&u&&R[T]&&R[T][u])||{},all=M.all,ks=Object.keys(PTN).filter(k=>(D&&D.challenges||[]).some(x=>x.id===k)||M[k]);
-    let xi='';
+    let xi='',xin=false,pg=-1;
     if(T==='week'&&D&&c&&c!=='none'&&all){const W=(D.weeks||[]).find(w=>w.live)||(D.weeks||[])[D.weeks.length-1],B=W&&W.boards&&W.boards.all,L=((B&&B.xi)||{})[c]||[],X=D.xi||11,k=L.findIndex(x=>x[2]===u),ac=M.act;
-      if(k>=0)xi=`⚽ أنت رقم <b>${nf(L[k][3]||k+1)}</b> في نخبة جمهور <b>${CL[c]}</b>`;
+      if(k>=0){xin=true;xi=`⚽ أنت رقم <b>${nf(L[k][3]||k+1)}</b> في نخبة جمهور <b>${CL[c]}</b>`}
       else if(ac&&ac[0]<ac[1])xi=`⏳ نقاطك تدخل نخبة جمهور <b>${CL[c]}</b> لما تلعب في <b>${ac[1]}</b> أيام مختلفة (لعبت ${ac[0]===1?'يوم واحد':ac[0]===2?'يومين':ac[0]+' أيام'})`;
-      else if(L.length>=X){const need=L[X-1][1]-all[1]+1;xi=`تحتاج <b>${need===1?'نقطة وحدة':need===2?'نقطتين':nf(need)+(need<=10?' نقاط':' نقطة')}</b> وتدخل نخبة جمهور <b>${CL[c]}</b> (أفضل ${X} مشجع)`}}
+      else if(L.length>=X){const tg=L[X-1][1]+1,need=tg-all[1];xi=`تحتاج <b>${need===1?'نقطة وحدة':need===2?'نقطتين':nf(need)+(need<=10?' نقاط':' نقطة')}</b> وتدخل نخبة جمهور <b>${CL[c]}</b> (أفضل ${X} مشجع)`;pg=Math.max(4,Math.min(96,Math.round(all[1]/tg*100)))}}
     if(!c||c==='none')xi='اختار ناديك عشان نقاطك تنحسب لجمهوره';
-    const sum=all?all[1]:0;
-    box.innerHTML=`<div class="pf-head"><div class="pf-cz">${c&&c!=='none'?crest(c,44):'<span style="font-size:28px">⚽</span>'}</div>
+    const sum=all?all[1]:0,per=T==='week'?'هذا الأسبوع':'في الموسم',PT=v=>v===1?'نقطة':v===2?'نقطتين':v>=3&&v<=10?'نقاط':'نقطة';
+    const rows=ks.map(k=>[k,M[k]?M[k][1]:0]).sort((a,b)=>b[1]-a[1]),top=rows.filter(r=>r[1]>0).slice(0,3),show=more?rows:(top.length?top:rows.slice(0,3));
+    const tiles=all?`<div class="pf-rks">${c&&c!=='none'&&all[4]?`<div><small>بين جمهور ${CL[c]}</small><b>${nf(all[4])}</b><span>من ${nf(all[5])} مشجع</span></div>`:''}<div${c&&c!=='none'&&all[4]?'':' style="grid-column:1/-1"'}><small>في المنصة</small><b>${nf(all[0])}</b><span>من ${nf(all[2])} مشجع</span></div></div>`:'';
+    box.innerHTML=`<div class="pf-head"><div class="pf-cz">${c&&c!=='none'?crest(c,42):'<span style="font-size:28px">⚽</span>'}</div>
       <div class="pf-nm"><b>${n?esc(n):'مشجع'}</b><span>${c&&c!=='none'?'جمهور '+CL[c]:'ما يشجع نادي معيّن'}</span></div>
-      ${all?`<div class="pf-rk"><b>#${nf(all[0])}</b><small>من ${nf(all[2])} لعبوا</small></div>`:''}</div>
+      <button class="pf-ed" type="button">✏️ تعديل</button></div>
      <div class="pf-seg"><button type="button" data-t="week" class="${T==='week'?'on':''}">هذا الأسبوع</button><button type="button" data-t="season" class="${T==='season'?'on':''}">الموسم</button></div>
-     ${all?`<div class="pf-big"><b>${nf(sum)}</b><span>${sum===1?'نقطة':sum===2?'نقطتين':'نقطة'} ${T==='week'?'هذا الأسبوع':'في الموسم'}</span></div>
-       ${xi?`<div class="pf-xi">${xi}</div>`:'<div style="height:10px"></div>'}
-       <div class="pf-tiles">${ks.map(k=>{const v=M[k]?M[k][1]:0;return `<div class="pf-t"><i>${PTN[k][0]}</i><span>${PTN[k][1]}</span><b>${nf(v)}</b><u><i style="width:${sum?Math.round(v/sum*100):0}%"></i></u></div>`}).join('')}</div>`
-      :`<div class="pf-em">ما عندك نقاط ${T==='week'?'هذا الأسبوع':'في الموسم'} لين الحين.<br>العب أي تحدي، ونقاطك تطلع هني خلال 15 دقيقة تقريباً.</div>`}
+     ${all?`<div class="pf-big"><b>${nf(sum)}</b><span>${PT(sum)} ${per}</span></div>${tiles}
+       ${xi?`<div class="pf-xi${xin?' in':''}">${xi}${pg>=0?`<div class="pf-pg"><i style="width:${pg}%"></i></div>`:''}</div>`:''}
+       <div class="pf-bd"><h4>نقاطك من كل تحدي</h4>${show.map(([k,v])=>`<div class="pf-r"><i>${PTN[k][0]}</i><span>${PTN[k][1]}</span><u><i style="width:${sum?Math.round(v/sum*100):0}%"></i></u><b>${nf(v)}</b></div>`).join('')}
+       ${rows.length>(more?3:show.length)?`<button class="pf-more" type="button">${more?'أقل ▴':'شوف كل التحديات ▾'}</button>`:''}</div>`
+      :`<div class="pf-em">ما عندك نقاط ${per} لين الحين.<br>العب أي تحدي، ونقاطك تطلع هني خلال 15 دقيقة تقريباً.</div>`}
      <a class="fz-ok" href="${ROOT}fans/">🏆 الترتيب كامل</a>
-     <div class="fz-row"><button class="fz-link pf-ed" type="button">✏️ تعديل البطاقة</button><button class="fz-link pf-x" type="button" style="opacity:.7">إغلاق</button></div>
      <div class="pf-rkc" hidden></div>
-     <div class="fz-mv"><button class="fz-link pf-mk" type="button">📲 انقل بطاقتك لتلفون ثاني</button></div>`;
+     <div class="fz-row"><button class="fz-link pf-mk" type="button">📲 انقل بطاقتك لتلفون ثاني</button><button class="fz-link pf-x2" type="button" style="opacity:.7">إغلاق</button></div>`;
     rkRow(box.querySelector('.pf-rkc'));
     box.querySelectorAll('.pf-seg button').forEach(b=>b.onclick=()=>{T=b.dataset.t;draw()});
-    box.querySelector('.pf-ed').onclick=toEdit;box.querySelector('.pf-x').onclick=close;box.querySelector('.pf-mk').onclick=()=>moveOut(bg);
+    const mb=box.querySelector('.pf-more');mb&&(mb.onclick=()=>{more=!more;draw()});
+    box.querySelector('.pf-ed').onclick=toEdit;box.querySelector('.pf-x2').onclick=close;box.querySelector('.pf-mk').onclick=()=>moveOut(bg);
   };
   draw();
 }
