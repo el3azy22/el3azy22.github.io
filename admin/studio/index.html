@@ -55,6 +55,12 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <div id="bI"><img class="prev" id="iI" alt=""><div class="tw" id="tI"></div>
     <div class="btns"><button class="btn" data-share="I">شارك الصورة</button><button class="btn g" data-copy="I">انسخ النص</button></div></div>
   </section>
+  <section class="card" id="cG">
+    <h2>🧩 شبكة الدوري <small>لعبة يومية جديدة</small></h2>
+    <p class="when">انشر التشويق الإثنين 30 نوفمبر بالليل، وعقب 12 بالليل تتغير الصورة والنص لـ«انطلقت».</p>
+    <div id="bG"><img class="prev" id="iG" alt=""><div class="tw" id="tG"></div>
+    <div class="btns"><button class="btn" data-share="G">شارك الصورة</button><button class="btn g" data-copy="G">انسخ النص</button></div></div>
+  </section>
   <section class="card" id="cJ">
     <h2>🚌 باص الفريق <small>لعبة جديدة</small></h2>
     <p class="when">انشرها يوم تنزل اللعبة (الإثنين 4 يناير)، وارجع ذكّرهم قبل أول تحدي (السبت 16 يناير).</p>
@@ -561,6 +567,42 @@ async function cardI(){
   return {cv,text};
 }
 
+/* G: شبكة الدوري — الإطلاق الثلاثاء 1 ديسمبر 12 بالليل (grid/config.json start = اليوم 15) */
+let GRC=null;
+async function cardG(){
+  GRC=GRC||await fetch('../../grid/config.json?v='+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  const L=1794859200000+((GRC.start||15)-1)*864e5,T=Date.now(),live=T>=L;
+  const n=new Date(L+4*3600e3),eve=new Date(L-864e5+4*3600e3);
+  const tonight=new Date(T+4*3600e3).toISOString().slice(0,10)===eve.toISOString().slice(0,10);
+  const when=tonight?'الليلة 12 بالليل':`${DAYS[n.getUTCDay()]} ${n.getUTCDate()} ${MONS[n.getUTCMonth()]} · 12 بالليل`;
+  const {cv,x,W}=frame(live?'انطلقت!':when,'لعبة يومية جديدة','شبكة الدوري');
+  // شبكة مثال: 3 أندية (يمين) × 3 شروط (فوق) · بدون أي جواب
+  const cs=150,gp=14,hh=100,bw=cs*4+gp*3,X0=(W-bw)/2,Y0=352;
+  const colX=k=>X0+bw-cs-(k+1)*(cs+gp);   // k=0 أول عمود شرط يمين
+  const heads=[['البرازيل',''],['هجوم',''],['وسط','والعمر \u206630+\u2069']],clubs=['ain','wahda','sharjah'];
+  x.textAlign='center';x.direction='rtl';
+  rr(x,X0+bw-cs,Y0,cs,hh,22);x.fillStyle='rgba(215,180,101,.16)';x.fill();x.strokeStyle='rgba(215,180,101,.55)';x.lineWidth=2;x.stroke();
+  x.fillStyle='#D7B465';x.font=`600 30px ${F}`;x.fillText('مثال',X0+bw-cs/2,Y0+hh/2+2);
+  heads.forEach(([a,b],k)=>{const cx=colX(k);rr(x,cx,Y0,cs,hh,22);x.fillStyle='rgba(12,38,56,.92)';x.fill();x.strokeStyle='rgba(215,180,101,.45)';x.lineWidth=2;x.stroke();
+    x.fillStyle='#F0D99A';x.font=`700 ${b?30:32}px ${F}`;x.fillText(a,cx+cs/2,Y0+(b?36:hh/2+2));if(b){x.fillStyle='rgba(255,245,229,.8)';x.font=`500 22px ${F}`;x.fillText(b,cx+cs/2,Y0+70)}});
+  clubs.forEach((c,r)=>{const y=Y0+hh+gp+r*(cs+gp),cx=X0+bw-cs;rr(x,cx,y,cs,cs,24);x.fillStyle='rgba(12,38,56,.92)';x.fill();x.strokeStyle='rgba(215,180,101,.45)';x.lineWidth=2;x.stroke();
+    const im=CR[c];if(im){const B=c==='ain'?94:84,s=Math.min(B/im.width,B/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,cx+(cs-w)/2,y+12+(84-h)/2,w,h)}
+    x.fillStyle='#FFF5E5';x.font=`600 24px ${F}`;x.fillText(D.clubs[c],cx+cs/2,y+cs-24);
+    for(let k=0;k<3;k++){const gx=colX(k);rr(x,gx,y,cs,cs,24);x.fillStyle='rgba(215,180,101,.07)';x.fill();x.setLineDash([8,7]);x.strokeStyle='rgba(215,180,101,.5)';x.stroke();x.setLineDash([]);
+      x.fillStyle='rgba(215,180,101,.55)';x.font=`700 56px ${F}`;x.fillText('؟',gx+cs/2,y+cs/2+4)}});
+  const pts=[['🧩','9 خانات و9 محاولات','لاعب يلعب في النادي هالموسم ويحقق الشرط'],['⭐','صح = نقطة · نادر = نقطتين','النادر: اختاره أقل من 10% من اللي حلوا الخانة'],['🏆','شبكة جديدة كل يوم','ونقاطك تنحسب لجمهور ناديك في دوري الجماهير']];
+  const y0=968,h=78;
+  pts.forEach(([ic,t,d],i)=>{const y=y0+i*(h+12);rr(x,70,y,W-140,h,22);x.fillStyle='rgba(12,38,56,.88)';x.fill();x.strokeStyle='rgba(215,180,101,.35)';x.lineWidth=2;x.stroke();
+    x.textAlign='center';x.font=`38px ${F}`;x.fillText(ic,W-122,y+h/2+2);
+    x.textAlign='right';x.direction='rtl';x.fillStyle='#F0D99A';x.font=`700 28px ${F}`;x.fillText(t,W-172,y+26);
+    x.fillStyle='rgba(255,245,229,.8)';x.font=`500 22px ${F}`;x.fillText(d,W-172,y+56)});
+  footer(x,W,live?'العبها الحين':'تنطلق '+when,'el3azy.com/grid');
+  const body=`3 أندية × 3 شروط، وعندك 9 محاولات تعبّي فيها الخانات بلاعبين يلعبون في دورينا هالموسم.\n\n✅ كل جواب صح = نقطة\n⭐ الجواب النادر = نقطتين\n🏆 ونقاطك تنحسب لجمهور ناديك في دوري الجماهير\n\nel3azy.com/grid`;
+  const text=live?`🧩 انطلقت «شبكة الدوري» في منصة العازي، وكل يوم شبكة جديدة!\n\n${body}`
+    :`🧩 لعبة يومية جديدة في منصة العازي: «شبكة الدوري»\n${tonight?'الليلة الساعة 12':when} تنطلق أول شبكة.\n\n${body}`;
+  return {cv,text};
+}
+
 /* J: باص الفريق — باصات الأندية الـ14 (bus/buses) */
 const BUSF={ain:'al_ain',wahda:'al_wahda',jazira:'al_jazira',nasr:'al_nasr',wasl:'al_wasl',shababahli:'shabab_al_ahli',dhafra:'al_dhafra'};
 async function cardJ(){
@@ -604,6 +646,7 @@ const rK=()=>show('K',cardK,wK,'الأسبوع '+wK,'ما في نقاط للأن
 const rH=()=>show('H',cardH,wH,'الأسبوع '+wH,'ما في نقاط للمشجعين في هذا الأسبوع بعد.');
 const rI=()=>show('I',cardI,'launch','');
 const rJ=()=>show('J',cardJ,'bus','');
+const rG=()=>show('G',cardG,'grid','');
 function bindBtns(){
   document.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{const o=OUT[b.dataset.share];if(!o)return;
     const file=new File([o.blob],o.name,{type:'image/png'});
@@ -632,6 +675,7 @@ async function init(){
   // الإطلاق يظهر لين 3 أيام بعد موعده، والباص لين أول تحدي (16 يناير)
   K5C=await fetch('../../khamsa/config.json?v='+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));
   if(Date.now()<(K5C.launch||0)+3*864e5)await rI();else $('#cI').remove();
+  if(Date.now()<1794859200000+17*864e5)await rG();else $('#cG').remove();   // الشبكة: لين 3 أيام بعد انطلاقها
   if(Date.now()<1800129600000)await rJ();else $('#cJ').remove();
   await rN();
   await rF();
