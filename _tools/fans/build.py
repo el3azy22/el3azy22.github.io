@@ -277,8 +277,9 @@ def grid_points(attempts, q, gc, gn):
         k, p = (x or {}).get('k'), (x or {}).get('p')
         if k in (q.get('a') or {}) and p in q['a'][k] and k not in filled and p not in used:
             filled.add(k); used.add(p); good.append(k)
-            n = (gn or {}).get(k) or 0
-            c = ((gc or {}).get(k) or {}).get(p) or 0
+            ck = (gc or {}).get(k) or {}
+            n = sum(ck.get(x) or 0 for x in q['a'][k])   # «اللي حلوا الخانة» = الاختيارات الصح بس (gn يعد الغلط بعد)
+            c = ck.get(p) or 0
             pts += 2 if n >= GRID_THR and 100 * c / n < GRID_RARE else 1
         else:
             mis += 1

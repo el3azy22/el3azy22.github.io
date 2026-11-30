@@ -149,6 +149,11 @@ if __name__ == '__main__':
     T.check('الشبكة: لوحة جديدة في الدوري', [c['id'] for c in data['challenges']], ['mano', 'pred', 'grid'])
     T.check('الشبكة: نادر 2 + صح 1 (العين) · صح 1 والمكرر خطأ (الوصل)', pts(wk(data, 1)['boards'], 'grid'), {'ain': 3, 'wasl': 1})
     T.check('الشبكة تدخل «الكل»', pts(wk(data, 1)['boards'], 'all'), {'ain': 3, 'wasl': 1})
+    sys.path.insert(0, os.path.join(T.ROOT, '_tools', 'fans'))
+    import build as _GB
+    _q = {'a': {'00': ['p1', 'p2']}}
+    T.check('النادر من اللي حلوا صح بس: 40 اختيار منها 25 صح ⇒ النسب ما بدت (نقطة)', _GB.grid_points([{'k': '00', 'p': 'p1'}], _q, {'00': {'p1': 2, 'p2': 23, 'bad': 15}}, {'00': 40})[0], 1)
+    T.check('النادر: 2 من 32 حل صح ⇒ نقطتين', _GB.grid_points([{'k': '00', 'p': 'p1'}], _q, {'00': {'p1': 2, 'p2': 30, 'bad': 15}}, {'00': 47})[0], 2)
     rc, data = run(dg, S + DAY + 12 * 3600000)
     T.check('قبل الانطلاق: الشبكة ما تدخل الدوري', [c['id'] for c in data['challenges']], ['mano', 'pred'])
 

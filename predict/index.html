@@ -353,7 +353,7 @@ function renderRounds(){
   const shut=RD.filter(r=>T<OPN(r.wk)).sort((a,b)=>OPN(a.wk)-OPN(b.wk)),nx=shut[0];
   const show=RD.filter(r=>(T>=OPN(r.wk)&&r.t0<T+21*864e5)||r.wk===CUR||r===nx);
   $('#rounds').innerHTML=show.map(r=>`<button data-w="${r.wk}" class="${r.wk===CUR?'on':''}">${rlabel(r)}</button>`).join('');
-  $('#rounds').querySelectorAll('button').forEach(b=>b.onclick=()=>{CUR=+b.dataset.w;draft={};render();renderRounds()});
+  $('#rounds').querySelectorAll('button').forEach(b=>b.onclick=()=>{CUR=+b.dataset.w;draft={};render();renderRounds();const r=RD.find(x=>x.wk===CUR);r&&pullRound(r)});   // توقعات الجولة من السيرفر (بعد رجوع البطاقة أو جهاز جديد)
   const on=$('#rounds .on');on&&on.scrollIntoView({inline:'center',block:'nearest'});
   const r=RD.find(x=>x.wk===CUR);$('#sub').firstChild.textContent=(r?rlabel(r):'دوري أدنوك')+' · ';
 }

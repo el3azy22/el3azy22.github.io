@@ -202,7 +202,8 @@ function icon(c){const ic=c.ic||'';
 const cells=()=>{const o={};S.att.forEach(x=>{if(x.ok)o[x.k]=x.p});return o};
 const used=()=>new Set([...S.att.filter(x=>x.ok).map(x=>x.p),...Object.values(S.ex)]);
 const left=()=>9-S.att.length;
-const pct=(k,p)=>{const n=GN[k]||0;return n>=THR?Math.round(100*((GC[k]||{})[p]||0)/n):null};
+const sol=k=>(G.a[k]||[]).reduce((s,x)=>s+((GC[k]||{})[x]||0),0);   // اللي حلوا الخانة = الاختيارات الصح بس
+const pct=(k,p)=>{const n=sol(k);return n>=THR?Math.round(100*((GC[k]||{})[p]||0)/n):null};
 const isRare=(k,p)=>{const v=pct(k,p);return v!==null&&v<RARE};
 const points=()=>S.att.filter(x=>x.ok).reduce((s,x)=>s+(isRare(x.k,x.p)?2:1),0);
 const isOver=()=>DNUM*DAY+START<=now();
@@ -216,7 +217,7 @@ function draw(){
       if(pid){const p=PM[pid]||{id:pid,n:pid},v=pct(k,pid),rare=v!==null&&v<RARE;
         h+=`<div class="cell ok ${rare?'rare':''}" data-v="${k}"><img src="${ph(p)}" alt=""><span class="pc ${isOver()?'':'pv'}">${v===null?'✓':v+'%'}</span>${rare?'<span class="st2">⭐</span>':''}<div class="nm">${p.n}</div></div>`}
       else if(xp){const p=PM[xp]||{n:xp};h+=`<div class="cell ok xt" data-v="${k}"><img src="${ph(p)}" alt=""><span class="pc">إضافي</span><div class="nm">${p.n}</div></div>`}
-      else h+=`<div class="cell ${L<=0&&!extra?'lost':''}" id="x${k}" data-k="${k}"><div class="e"><b>+</b><span>${(G.a[k]||[]).length} إجابات</span></div></div>`})});
+      else h+=`<div class="cell ${L<=0&&!extra?'lost':''}" id="x${k}" data-k="${k}"><div class="e"><b>+</b><span>${(n=>n===2?'إجابتين':n>=3&&n<=10?n+' إجابات':n+' إجابة')((G.a[k]||[]).length)}</span></div></div>`})});
   $('#g').innerHTML=h;
   document.querySelectorAll('.cell[data-k]').forEach(e=>e.onclick=()=>{if(L>0||extra)open(e.dataset.k)});
   document.querySelectorAll('.cell[data-v]').forEach(e=>e.onclick=()=>crowd(e.dataset.v));
@@ -232,20 +233,20 @@ function share(){const C=cells();
 function endCard(){const C=cells(),n=Object.keys(C).length,mis=S.att.filter(x=>!x.ok).length;
   const best=Object.entries(C).map(([k,p])=>({k,p,v:pct(k,p)})).filter(x=>x.v!==null).sort((a,b)=>a.v-b.v)[0];
   const L=left(),canX=L<=0&&n<9&&!S.xon;
-  $('#end').innerHTML=`<div class="end"><div class="t">شبكة اليوم <bdi dir="ltr">#${G.n}</bdi></div><div class="p">${points()} <small>${points()===1?'نقطة':points()===2?'نقطتين':'نقطة'}</small></div>
+  $('#end').innerHTML=`<div class="end"><div class="t">شبكة اليوم <bdi dir="ltr">#${G.n}</bdi></div><div class="p">${points()} <small>${(n=>n>=3&&n<=10||n===0?'نقاط':n===2?'نقطتين':'نقطة')(points())}</small></div>
    <div class="em">${share().replace(/\n/g,'<br>')}</div>
    <div class="x">${n} من 9 خانات · ${mis} ${mis===1?'خطأ':'أخطاء'}${best?` · أندر جواب لك: ${(PM[best.p]||{}).n} (${best.v}%)`:''}</div>
    ${isOver()?'':'<div class="prov">النسب والنادر مبدئية لين 12 بالليل.</div>'}
    <button class="shr" id="shB">𝕏 شارك نتيجتك</button>
    ${canX?'<button class="xtb" id="xB">⏱️ الوقت الإضافي: كمّل الشبكة<small>نتيجتك ثابتة، والأجوبة الزايدة ما تنحسب</small></button>':''}</div>
    <div class="insight" id="ins"><h3>🔎 اختيارات الجماهير</h3><div style="font-size:12px;opacity:.75">اضغط على أي خانة فيها لاعب، وتشوف أكثر اللاعبين اختياراً فيها وأندرهم.</div></div>`;
-  $('#shB').onclick=()=>{const t=`شبكة الدوري #${G.n} · ${points()} ${points()===2?'نقطتين':'نقطة'}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
+  $('#shB').onclick=()=>{const t=`شبكة الدوري #${G.n} · ${ptxt(points())}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
     if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t).then(()=>toast('✅ انسخ النص'))}catch(e){}}
     try{window.el3stat&&el3stat('grid','share')}catch(e){}};
   const xb=$('#xB');xb&&(xb.onclick=()=>{S.xon=1;save();draw();scrollTo({top:250,behavior:'smooth'})});
 }
-function crowd(k){const box=$('#ins');if(!box)return;const n=GN[k]||0,i=+k[0],j=+k[1];
-  const L=Object.entries(GC[k]||{}).sort((a,b)=>b[1]-a[1]);
+function crowd(k){const box=$('#ins');if(!box)return;const n=sol(k),i=+k[0],j=+k[1];
+  const L=Object.entries(GC[k]||{}).filter(([p])=>(G.a[k]||[]).includes(p)).sort((a,b)=>b[1]-a[1]);
   const head=`<h3>🔎 «${CLN[G.r[i]]} × ${lb(G.c[j].l)}»</h3>`;
   if(n<THR){box.innerHTML=head+`<div style="font-size:12.5px;opacity:.8">حلها ${n} مشجع لين الحين. الاختيارات تطلع بعد ${THR}.</div>`;return}
   const row=([p,c])=>`<div class="r"><img src="${ph(PM[p])}" alt="">${(PM[p]||{}).n||p}<em>${Math.round(100*c/n)}%</em></div>`;
@@ -261,15 +262,17 @@ $('#oi').oninput=()=>{const q=norm($('#oi').value);if(q.length<2){$('#os').inner
   $('#os').innerHTML=m.map(p=>`<button data-id="${p.id}"><img src="${ph(p)}" alt=""><span>${p.n}<small>${p.e||''}</small></span></button>`).join('')||'<div style="font-size:13px;opacity:.7;padding:8px">ما لقيت لاعب بهالاسم</div>';
   document.querySelectorAll('#os button').forEach(b=>b.onclick=()=>pick(b.dataset.id))};
 function toast(s,ms){const t=$('#t');t.textContent=s;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',ms||1700)}
-function pick(id){const k=cur,i=+k[0],j=+k[1],p=PM[id];$('#ov').classList.remove('on');
-  const ok=(G.a[k]||[]).includes(id);
+const ptxt=n=>n===1?'نقطة':n===2?'نقطتين':n>=3&&n<=10?n+' نقاط':n+' نقطة';
+function pick(id){const k=cur,i=+k[0],j=+k[1];$('#ov').classList.remove('on');
+  if(!(G.a[k]||[]).includes(id)&&PM[id]){const U=used(),tw=P.find(x=>x.id!==id&&x.n===PM[id].n&&!U.has(x.id)&&(G.a[k]||[]).includes(x.id));if(tw)id=tw.id}   // لاعبين بنفس الاسم: ينحسب اللي يحقق الخانة
+  const p=PM[id],ok=(G.a[k]||[]).includes(id);
   if(left()<=0){ // الوقت الإضافي: محلي بس
     if(ok){S.ex[k]=id;toast('✅ صح · وقت إضافي بدون نقاط')}else toast('❌ '+why(p,i,j),3200);
     save();draw();return}
   if(isOver()){toast('خلص يوم هالشبكة. افتح الصفحة من جديد للشبكة الجديدة',3000);return}
   S.att.push({k,p:id,ok});if(S.att.length===9||Object.keys(cells()).length===9)S.sec=Math.min(86400,Math.round((now()-S.t0)/1000));
   save();
-  if(ok){toast('✅ صح! '+(GN[k]>=THR?'':'النسبة تطلع بعد 30 حل'))}else{toast('❌ '+why(p,i,j),3200)}
+  if(ok){toast('✅ صح! '+(sol(k)>=THR?'':'النسبة تطلع بعد 30 حل'))}else{toast('❌ '+why(p,i,j),3200)}
   draw();if(!ok){const e=document.querySelector(`.cell[data-k="${k}"]`);e&&e.classList.add('bad')}
   flush()}
 function why(p,i,j){if(!p)return'ما يجمع الشرطين';const w=[];if(p.c!==G.r[i])w.push(`يلعب في ${CLN[p.c]||p.c}، مب ${CLN[G.r[i]]}`);
