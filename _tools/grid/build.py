@@ -9,7 +9,7 @@
     ما حد يعرفهم)، والبدلاء اللي ما شاركوا ينقبلون بعد، بس كل الأجوبة 20 بالكثير
   - ما تتكرر نفس الشبكة، والأندية تتوزع بالتساوي تقريباً
   - اليوم الحالي ما يتغير أبداً (لو انتقل لاعب، الأجوبة المحفوظة مع الشبكة هي المرجع)، والأيام الجاية تنبني من يديد
-    كل ليلة 11:17 من آخر بيانات (الأهداف والانتقالات)
+    كل ليلة 9:17 من آخر بيانات (الأهداف والانتقالات)
 
   python3 _tools/grid/build.py preview [أيام]   # يطبع شبكات تجريبية بدون ما يكتب شي
   python3 _tools/grid/build.py push [أيام]      # يكمّل الجدول لين اليوم+أيام (يحتاج FIREBASE_SA أو TOKEN للمحاكي)
@@ -64,15 +64,15 @@ def catalog(players):
     for k, nm in POS.items():
         if k != 'GK':
             C[f'p:{k}+a:30'] = {'t': 'mix', 'l': f'{nm} والعمر 30+', 'q': f'لاعب مركزه {nm}، وعمره 30 سنة أو أكثر', 'ic': 'pos:' + k,
-                                'f': (lambda k: lambda p: p.get('p') == k and (p.get('a') or 0) >= 30)(k)}
+                                'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and (p.get('a') or 0) >= 30)(k)}
             C[f'p:{k}+a:21'] = {'t': 'mix', 'l': f'{nm} والعمر 21 أو أقل', 'q': f'لاعب مركزه {nm}، وعمره 21 سنة أو أقل', 'ic': 'pos:' + k,
-                                'f': (lambda k: lambda p: p.get('p') == k and 0 < (p.get('a') or 0) <= 21)(k)}
+                                'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and 0 < (p.get('a') or 0) <= 21)(k)}
             C[f'p:{k}+st:res'] = {'t': 'mix', 'l': f'{nm} مقيم', 'q': f'لاعب مركزه {nm}، ومقيم', 'ic': 'pos:' + k,
-                                  'f': (lambda k: lambda p: p.get('p') == k and p.get('st') == 'res')(k)}
+                                  'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and p.get('st') == 'res')(k)}
             C[f'p:{k}+st:cit'] = {'t': 'mix', 'l': f'{nm} مواطن', 'q': f'لاعب مركزه {nm}، ومواطن', 'ic': 'pos:' + k,
-                                  'f': (lambda k: lambda p: p.get('p') == k and p.get('st') == 'cit')(k)}
+                                  'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and p.get('st') == 'cit')(k)}
             C[f'p:{k}+n:البرازيل'] = {'t': 'mix', 'l': f'{nm} من البرازيل', 'q': f'لاعب مركزه {nm}، وجنسيته البرازيل', 'ic': 'pos:' + k,
-                                      'f': (lambda k: lambda p: p.get('p') == k and p.get('nat') == 'البرازيل')(k)}
+                                      'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and p.get('nat') == 'البرازيل')(k)}
     return C
 
 
@@ -225,6 +225,9 @@ def main():
         if isinstance(ex, list):
             ex = {str(i): v for i, v in enumerate(ex) if v}
         new = fill(ex, first, last, P, random.SystemRandom())
+        for k in list(new):   # التشغيل الليلي يتأخر أحياناً لين بعد 12: اليوم اللي بدا خلال البناء يظل مثل ما هو
+            if int(k) <= today() and k in ex:
+                new[k] = ex[k]
         req('PATCH', 'gq', h, new)
         back = req('GET', 'gq', h) or {}
         if isinstance(back, list):

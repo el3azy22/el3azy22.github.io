@@ -130,6 +130,10 @@ gb = open(f'{R}/_tools/grid/build.py', encoding='utf8').read()
 check('الشبكة (البناء) تقبل المركز الثاني', "p.get('p2')" in gb)
 gi = open(f'{R}/grid/index.html', encoding='utf8').read()
 check('الشبكة (الصفحة) تقبل المركز الثاني', 'p.p===v||p.p2===v' in gi)
+import importlib.util as _iu; _sp = _iu.spec_from_file_location('grid_build', f'{R}/_tools/grid/build.py'); GB = _iu.module_from_spec(_sp); _sp.loader.exec_module(GB)   # الشرط المركّب («وسط والعمر 30+») بعد يقبل المركز الثاني، نفس الصفحة (30 نوفمبر)
+_C = GB.catalog([{'id': 'x', 'c': 'ain', 'nat': 'البرازيل', 'p': 'DF', 'p2': 'MD', 'a': 31, 'st': 'res'}])
+check('الشبكة (البناء): الشرط المركّب يقبل المركز الثاني', all(_C[k]['f']({'p': 'DF', 'p2': 'MD', 'a': 31, 'st': 'res', 'nat': 'البرازيل'}) for k in ('p:MD+a:30', 'p:MD+st:res', 'p:MD+n:البرازيل')))
+check('الشبكة (البناء): الشرط المركّب يرفض اللي ما يلعب في المركز', not _C['p:FW+a:30']['f']({'p': 'DF', 'p2': 'MD', 'a': 31}))
 
 # 9) تثبيت اليوم: تغيير المركز ينحفظ القديم (pz) والصفحة تكمل عليه لين نهاية اليوم
 import shutil, tempfile

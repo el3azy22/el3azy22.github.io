@@ -3,8 +3,11 @@
 name: grid
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['_tools/grid/build.py', 'grid/config.json']
   schedule:
-    - cron: '17 19 * * *'   # 11:17 بالليل الإمارات
+    - cron: '17 17 * * *'   # 9:17 بالليل الإمارات (قبل 12 بوقت كافي حتى لو تأخر التشغيل)
 permissions:
   contents: read
 jobs:

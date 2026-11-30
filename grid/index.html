@@ -151,7 +151,7 @@ header img{width:46px;height:46px;object-fit:contain}
 <div class="hr"><span>•</span><p><b>رقم القميص:</b> رقم قميصه المسجل هالموسم.</p></div>
 <div class="hr"><span>•</span><p><b>مواطن / مقيم:</b> وضع اللاعب المسجل في قائمة الدوري.</p></div>
 <div class="hr"><span>•</span><p><b>سجّل هدف هالموسم:</b> عنده هدف أو أكثر في الدوري هالموسم، حسب الأهداف لين قبل الشبكة بيومين.</p></div>
-<div class="hr"><span>•</span><p>الشرط المركّب لازم يتحقق كامل: «وسط والعمر 30+» يعني لاعب وسط وعمره 30 أو أكثر.</p></div>
+<div class="hr"><span>•</span><p>الشرط المركّب لازم يتحقق كامل: «وسط والعمر 30+» يعني لاعب يلعب وسط (أو مركزه الثاني وسط) وعمره 30 أو أكثر.</p></div>
 </details>
 <h3 style="margin-top:10px">النقاط</h3>
 <div class="hr"><span>✅</span><p>جواب صح = <b>نقطة</b>.</p></div>
@@ -327,7 +327,9 @@ Promise.all([
   if(!g||!g.r){const gs=await fetch('config.json?v='+Math.floor(now()/6e4)).then(r=>r.ok?r.json():{}).catch(()=>({}));
     const when=gs.start&&DNUM<gs.start?new Date(START+(gs.start-1)*DAY+4*3600e3):null,DW=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     $('#main').innerHTML='<div class="msg">⏳ <b>شبكة الدوري</b> '+(when?`تنطلق ${DW[when.getUTCDay()]} ${when.getUTCDate()} ${MN[when.getUTCMonth()]}، 12 بالليل.`:'تنزل قريب.')+'</div>';
-    if(when)setInterval(()=>{if(now()>=START+(gs.start-1)*DAY)location.reload()},30000);return}
+    if(when)setInterval(()=>{if(now()>=START+(gs.start-1)*DAY)location.reload()},30000);
+    else if(now()-(START+(DNUM-1)*DAY)<15*60e3)setTimeout(()=>location.reload(),20000);   // أول 15 دقيقة من اليوم: ساعة التلفون ممكن تسبق السيرفر بثواني، فنعيد المحاولة
+    return}
   G=g;draw();clk();setInterval(clk,1000);
   setInterval(()=>{if(now()>=START+DNUM*DAY)location.reload()},30000);
   restore().then(flush);loadCounts();setInterval(loadCounts,60000);
