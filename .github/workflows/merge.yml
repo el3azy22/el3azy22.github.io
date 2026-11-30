@@ -1,0 +1,20 @@
+# نقل نتايج «منو اللاعب؟» من البطاقات المؤقتة للأصلية (قرار إبراهيم 30 نوفمبر). السجل أعداد بس.
+name: merge
+on:
+  push:
+    branches: [main]
+    paths: ['_tools/guard/merge_split.py', '.github/workflows/merge.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: heal, cancel-in-progress: false}
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q google-auth requests
+      - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}'}
+        run: python3 _tools/guard/merge_split.py
