@@ -55,6 +55,12 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <div id="bI"><img class="prev" id="iI" alt=""><div class="tw" id="tI"></div>
     <div class="btns"><button class="btn" data-share="I">شارك الصورة</button><button class="btn g" data-copy="I">انسخ النص</button></div></div>
   </section>
+  <section class="card" id="cM">
+    <h2>🖐️ خماسي الفانتازي <small id="dM">الجولة</small></h2>
+    <p class="when">انشرها بعد ما تنفتح الجولة وقبل أول مباراة فيها.</p>
+    <div id="bM"><img class="prev" id="iM" alt=""><div class="tw" id="tM"></div>
+    <div class="btns"><button class="btn" data-share="M">شارك الصورة</button><button class="btn g" data-copy="M">انسخ النص</button></div></div>
+  </section>
   <section class="card" id="cG">
     <h2>🧩 شبكة الدوري <small>لعبة يومية جديدة</small></h2>
     <p class="when">انشر التشويق الإثنين 30 نوفمبر بالليل، وعقب 12 بالليل تتغير الصورة والنص لـ«انطلقت».</p>
@@ -567,6 +573,41 @@ async function cardI(){
   return {cv,text};
 }
 
+/* M: خماسي الفانتازي — الجولة المفتوحة الحين (predict/open.json + data.json) */
+async function cardM(){
+  const [OP,PD]=await Promise.all(['open','data'].map(f=>fetch('../../predict/'+f+'.json?v='+Date.now()).then(r=>r.json())));
+  const T=Date.now(),ms=PD.matches||[];
+  const rds=Object.keys(OP).map(Number).filter(w=>OP[w]&&OP[w]<=T&&ms.some(m=>m.wk===w&&m.t>T)).sort((a,b)=>a-b);
+  const wk=rds.pop();if(!wk)return {empty:true};
+  const k0=Math.min(...ms.filter(m=>m.wk===wk).map(m=>m.t)),started=k0<=T;
+  const n=new Date(k0+4*3600e3),kd=`${DAYS[n.getUTCDay()]} ${n.getUTCDate()} ${MONS[n.getUTCMonth()]}`,kt=`${hm(k0)} ${dayPart(k0)}`;
+  $('#dM').textContent='الجولة '+wk;
+  const {cv,x,W}=frame(started?'الجولة '+wk+' بدت':'الجولة '+wk+' · تبدا '+DAYS[n.getUTCDay()],'منصة العازي','خماسي الفانتازي');
+  // ملعب صغير بخمس خانات
+  const PX=70,PY=352,PW=W-140,PH=410;
+  rr(x,PX,PY,PW,PH,30);let g=x.createLinearGradient(0,PY,0,PY+PH);g.addColorStop(0,'#16452F');g.addColorStop(1,'#0F3524');x.fillStyle=g;x.fill();
+  x.strokeStyle='rgba(215,180,101,.6)';x.lineWidth=3;x.stroke();
+  x.strokeStyle='rgba(215,180,101,.32)';x.lineWidth=2;x.beginPath();x.moveTo(PX,PY+PH/2);x.lineTo(PX+PW,PY+PH/2);x.stroke();
+  rr(x,W/2-150,PY+PH-60,300,60,0);x.stroke();rr(x,W/2-150,PY,300,60,0);x.stroke();
+  const sl=[['مهاجم',W/2,PY+52,1],['وسط',W/2+210,PY+140],['حر',W/2-210,PY+140],['مدافع',W/2,PY+232],['حارس',W/2,PY+340]];
+  sl.forEach(([t,cx,cy,cap])=>{x.beginPath();x.arc(cx,cy,28,0,7);x.fillStyle='#0B2434';x.fill();x.strokeStyle='#D7B465';x.lineWidth=4;x.stroke();
+    x.textAlign='center';x.fillStyle='rgba(215,180,101,.85)';x.font=`700 30px ${F}`;x.fillText('+',cx,cy+2);
+    x.fillStyle='#FFF5E5';x.font=`600 22px ${F}`;x.fillText(t,cx,cy+46);
+    if(cap){x.font=`30px ${F}`;x.fillText('👑',cx+38,cy-24)}});
+  const pts=[['🖐️','5 لاعبين من أي نادي','حارس، مدافع، وسط، مهاجم، ولاعب حر · لاعبين بالكثير من نفس النادي'],['👑','القائد نقاطه تتضاعف','وكل لاعب يقفل مع بداية مباراة ناديه'],['⚽','نقاط من أداء لاعبينك','هدف، صناعة، شباك نظيفة، نجم المباراة… وتنحسب في دوري الجماهير']];
+  const y0=790,h=100;
+  pts.forEach(([ic,t,d],i)=>{const y=y0+i*(h+14);rr(x,70,y,W-140,h,24);x.fillStyle='rgba(12,38,56,.88)';x.fill();x.strokeStyle='rgba(215,180,101,.35)';x.lineWidth=2;x.stroke();
+    x.textAlign='center';x.font=`40px ${F}`;x.fillText(ic,W-124,y+h/2+2);
+    x.textAlign='right';x.direction='rtl';x.fillStyle='#F0D99A';x.font=`700 31px ${F}`;x.fillText(t,W-176,y+34);
+    x.fillStyle='rgba(255,245,229,.8)';x.font=`500 22px ${F}`;x.fillText(d,W-176,y+72)});
+  x.textAlign='center';x.fillStyle='rgba(255,245,229,.75)';x.font=`500 28px ${F}`;
+  x.fillText(started?`الجولة ${wk} شغالة · اللي ما لعبوا بعد تقدر تختارهم`:`أول مباراة في الجولة ${wk}: ${kd} · ${kt} ⏳`,W/2,1190);
+  footer(x,W,started?'اختار خماسيك الحين':'اختار خماسيك قبل '+DAYS[n.getUTCDay()],'el3azy.com/khamsa');
+  const text=`🖐️ خماسي الفانتازي في منصة العازي · الجولة ${wk}\n\nاختار 5 لاعبين من أي نادي: حارس، مدافع، وسط، مهاجم، ولاعب حر (لاعبين بالكثير من نفس النادي).\n👑 القائد نقاطه تتضاعف\n⚽ النقاط من أداء لاعبينك في المباريات، وتنحسب لك ولجمهور ناديك في دوري الجماهير 🏆\n\n`
+    +(started?`الجولة شغالة، واللي ما لعبوا بعد تقدر تختارهم ⏳`:`أول مباراة ${kd} ${kt} ⏳ وكل لاعب يقفل مع بداية مباراة ناديه`)+`\nel3azy.com/khamsa`;
+  return {cv,text};
+}
+
 /* G: شبكة الدوري — الإطلاق الثلاثاء 1 ديسمبر 12 بالليل (grid/config.json start = اليوم 15) */
 let GRC=null;
 async function cardG(){
@@ -647,6 +688,7 @@ const rH=()=>show('H',cardH,wH,'الأسبوع '+wH,'ما في نقاط للمش
 const rI=()=>show('I',cardI,'launch','');
 const rJ=()=>show('J',cardJ,'bus','');
 const rG=()=>show('G',cardG,'grid','');
+const rM=()=>show('M',cardM,'khamsa','','ما في جولة مفتوحة الحين.');
 function bindBtns(){
   document.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{const o=OUT[b.dataset.share];if(!o)return;
     const file=new File([o.blob],o.name,{type:'image/png'});
@@ -675,6 +717,7 @@ async function init(){
   // الإطلاق يظهر لين 3 أيام بعد موعده، والباص لين أول تحدي (16 يناير)
   K5C=await fetch('../../khamsa/config.json?v='+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));
   if(Date.now()<(K5C.launch||0)+3*864e5)await rI();else $('#cI').remove();
+  await rM();
   if(Date.now()<1794859200000+17*864e5)await rG();else $('#cG').remove();   // الشبكة: لين 3 أيام بعد انطلاقها
   if(Date.now()<1800129600000)await rJ();else $('#cJ').remove();
   await rN();
