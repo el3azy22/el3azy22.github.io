@@ -1,14 +1,19 @@
-# مراجعة يدوية: أعداد مجمعة بس (بدون معرفات)
+# فحص قراءة بس: بيانات انحفظت في البطاقات المؤقتة (قبل إصلاح 29 نوفمبر). السجل أعداد بس.
 name: audit
-on: workflow_dispatch
+on:
+  push:
+    branches: [main]
+    paths: ['_tools/guard/audit_split.py', '.github/workflows/audit.yml']
+  workflow_dispatch:
 permissions: {contents: read}
 jobs:
   audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q google-auth requests
       - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}'}
-        run: python3 _tools/audit/mano_audit.py
+        run: python3 _tools/guard/audit_split.py
