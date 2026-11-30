@@ -103,7 +103,7 @@ def assists(wk, h, a, players_h, players_a):
     pd = {**_obj(s, 'homeTeamPlayerData'), **_obj(s, 'awayTeamPlayerData')}
     out = {'H': {}, 'A': {}}
     for g in goals:
-        if g.get('type') != 'G' or not g.get('assistPlayerId'):     # الجزاء: الصناعة لكاسبها لو انسجلت (من fotmob.py)
+        if g.get('type') != 'G' or not g.get('assistPlayerId'):     # الجزاء: الصناعة لكاسبها لو تسجلت (من fotmob.py)
             continue
         side = 'H' if g.get('contestantId') == home else 'A'
         info = pd.get(g['assistPlayerId']) or {}
