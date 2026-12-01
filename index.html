@@ -355,6 +355,53 @@ addEventListener('pageshow',()=>{lastSig='';drawCh()});
 .eid.big .tx b{font-size:21px;white-space:normal}
 .eid.big .tx small{font-size:13.5px;margin-top:5px}
 .eid.big .go{margin-top:4px;padding:10px 18px;font-size:14px}
+/* 🎁 أول 55 — البطاقة الذهبية */
+.e55{margin-top:12px;border-radius:20px;padding:18px 16px 16px;text-align:center;position:relative;overflow:hidden;color:#fff;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(246,227,174,.14),rgba(0,0,0,0) 60%),linear-gradient(180deg,#132536,#0b1722);border:1px solid rgba(215,180,101,.45)}
+.e55 .k{font-size:11.5px;letter-spacing:2px;color:#D7B465}
+.e55 .h{display:block;font-size:15px;font-weight:700;margin-top:6px;line-height:1.6}
+.e55 .big{font:800 54px/1 'Readex Pro',system-ui,sans-serif;margin:10px 0 2px;background:linear-gradient(180deg,#FFF3CF,#E2C07A 45%,#A98235);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.e55 .sub{font-size:12.5px;color:#D7B465}
+.e55 .bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin:12px 4px 4px;overflow:hidden}
+.e55 .bar i{display:block;height:100%;margin-inline-start:auto;border-radius:6px;background:linear-gradient(90deg,#B08A3E,#F6E3AE);transition:width .8s}
+.e55 .race{margin-top:14px;padding-top:12px;border-top:1px solid rgba(215,180,101,.2)}
+.e55 .need{margin-top:12px;padding:12px;border-radius:14px;background:rgba(239,51,64,.08);border:1px dashed rgba(246,227,174,.35);font-size:12.5px;line-height:1.7;color:#eee}.e55 .need b{color:#F6E3AE}.e55 .need button{display:block;margin:10px auto 0;padding:9px 18px;font-size:13px}
+.e55>.race:first-child{margin-top:0;padding-top:0;border-top:0}
+.e55 .race small{display:block;font-size:11.5px;color:#D7B465;margin-bottom:8px}
+.e55 .cl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.e55 .cl span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:46px;font-size:11px;color:#ddd}
+.e55 .cl img{width:30px;height:30px;object-fit:contain}
+.e55 .cl b{font-size:14px;color:#F6E3AE}
+.e55 .acts{display:flex;gap:8px;justify-content:center;margin-top:14px}
+#e55 button,.e55rv button{border:0;padding:11px 22px;border-radius:14px;background:linear-gradient(180deg,#FFF0C7,#D7B465 60%,#B8923F);color:#1a1405;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(215,180,101,.25)}
+.e55rv button.ghost{background:transparent;color:#F6E3AE;border:1px solid rgba(215,180,101,.5);box-shadow:none}
+/* البطاقة الذهبية نفسها */
+.gc{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 16px;text-align:center;color:#fff;
+  border:1.5px solid transparent;background:radial-gradient(130% 80% at 50% 0%,rgba(246,227,174,.18),rgba(0,0,0,0) 55%) padding-box,linear-gradient(165deg,#1d2a33,#0b1218 55%,#1a130a) padding-box,
+  linear-gradient(140deg,#FFF0C7,#9c7a35 28%,#F6E3AE 52%,#7d5f27 78%,#FFF0C7) border-box;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 40px rgba(215,180,101,.15)}
+.gc::before{content:"";position:absolute;top:0;left:30px;right:30px;height:4px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#00843D 0 33.3%,#fff 33.3% 66.6%,#111 66.6%)}
+.gc::after{content:"";position:absolute;top:0;bottom:0;right:0;width:4px;background:#EF3340}
+.gc .sh{position:absolute;inset:-40% auto -40% -60%;width:40%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,244,210,.16),transparent);animation:gcsh 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes gcsh{0%,55%{left:-60%}100%{left:130%}}
+.gc .t{font-size:11px;letter-spacing:3px;color:#D7B465}
+.gc .t2{font-size:15px;font-weight:700;margin-top:4px}
+.gc .n{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 6px}
+.gc .n b{font:800 76px/1 'Readex Pro',system-ui,sans-serif;background:linear-gradient(180deg,#FFF3CF,#E2C07A 45%,#A98235);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gc .n small{font-size:12px;color:#D7B465;line-height:1.5;text-align:center}
+.gc .who{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}
+.gc .who img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(246,227,174,.3))}
+.gc .who div{text-align:right}.gc .who b{display:block;font-size:16px}.gc .who span{font-size:12px;color:#D7B465}
+.gc .ft{margin-top:12px;padding-top:10px;border-top:1px solid rgba(215,180,101,.22);font-size:11.5px;color:#cfc3a5;direction:rtl}
+.gc .ft bdi{color:#F6E3AE}
+/* لحظة الفوز */
+.e55rv{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:rgba(3,10,16,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .4s}
+.e55rv.on{opacity:1}
+.e55rv .hd{color:#fff;text-align:center;margin-bottom:16px;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.e55rv .hd b{display:block;font-size:22px}.e55rv .hd small{display:block;margin-top:4px;font-size:13.5px;color:#F6E3AE}
+.e55rv .gc{width:100%;max-width:340px;transform:perspective(900px) rotateY(85deg) scale(.85);transition:transform 1s cubic-bezier(.2,.9,.25,1.15)}
+.e55rv.on .gc{transform:perspective(900px) rotateY(0) scale(1)}
+.e55rv .acts{display:flex;gap:10px;margin-top:18px}
+@media (prefers-reduced-motion:reduce){.gc .sh{display:none}.e55rv .gc{transition:none}}
 #eidFx{position:fixed;inset:0;z-index:9999;pointer-events:none}
 </style>
 <script>
@@ -367,10 +414,91 @@ addEventListener('pageshow',()=>{lastSig='';drawCh()});
   function count(){const ms=EID-Date.now();if(ms<=0){clearInterval(tm);greet(true);return}
     const s=Math.floor(ms/1e3);document.getElementById('eidCd').textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`}
   function greet(live){
-    slot.innerHTML=`<a class="eid big" href="${BASMA}"><div class="fl">🇦🇪</div><div class="tx"><b>كل عام والإمارات بخير</b><small>عيد الاتحاد الـ55 · 2 ديسمبر</small></div><span class="go">حط بصمتك في «بصمة وطن»</span></a>`;
+    slot.innerHTML=`<a class="eid big" href="${BASMA}"><div class="fl">🇦🇪</div><div class="tx"><b>كل عام والإمارات بخير</b><small>عيد الاتحاد الـ55 · 2 ديسمبر</small></div><span class="go">حط بصمتك في «بصمة وطن»</span></a><div id="e55"></div>`;
+    gift(live);
     const day=new Date(Date.now()+4*36e5).toISOString().slice(0,10),k='el3azy_eid_fx';
     let seen='';try{seen=localStorage.getItem(k)||''}catch(e){}
     if(live||seen!==day){try{localStorage.setItem(k,day)}catch(e){}fx()}
+  }
+  // 🎁 «أول 55»: البطاقة الذهبية لأول 55 بطاقة مشجع تفتح المنصة بعد 12 (السيرفر يعطي الأرقام بالترتيب، _tools/firebase/make_rules.py e55)
+  const DB='https://el3azy-3b64e-default-rtdb.europe-west1.firebasedatabase.app',KG='el3azy_e55',KT='el3azy_e55t';
+  const CLN={ain:'العين',wahda:'الوحدة',jazira:'الجزيرة',shababahli:'شباب الأهلي',sharjah:'الشارقة',wasl:'الوصل',nasr:'النصر',baniyas:'بني ياس',ajman:'عجمان',kalba:'كلباء',khorfakkan:'خورفكان',dhafra:'الظفرة',hatta:'حتا',united:'يونايتد'};
+  const ls=(k,v)=>{try{if(v===undefined){const x=localStorage.getItem(k);return x==null?null:JSON.parse(x)}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const me=()=>({n:(ls('el3azy_name')||'').trim()||'مشجع',c:CLN[ls('el3azy_club')]?ls('el3azy_club'):''});
+  const hms=t=>{const d=new Date(t+4*36e5);return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`};
+  const card=(n,t)=>{const m=me();return `<div class="gc"><i class="sh"></i><div class="t">البطاقة الذهبية</div><div class="t2">أول 55 في منصة العازي</div>
+    <div class="n"><small>رقم</small><b>${n}</b><small>من<br>55</small></div>
+    <div class="who">${m.c?`<img src="mano/assets/${m.c}.png" alt="">`:''}<div><b>${m.n.replace(/[<>&"]/g,'')}</b><span>${m.c?'جمهور '+CLN[m.c]:'منصة العازي'}</span></div></div>
+    <div class="ft">ليلة عيد الاتحاد الـ55 🇦🇪${t?` · دخل الساعة <bdi dir="ltr">${hms(t)}</bdi>`:''}</div></div>`};
+  let S=null,poll=null;
+  async function pull(){S=await fetch(`${DB}/e55/s.json`).then(r=>r.ok?r.json():null).catch(()=>S);return S}
+  const list=()=>S?(Array.isArray(S)?S.map((v,i)=>v&&{k:i,...v}).filter(Boolean):Object.entries(S).map(([k,v])=>({k:+k,...v}))):[];
+  function race(){const L=list(),cnt={};L.forEach(x=>{if(x.c)cnt[x.c]=(cnt[x.c]||0)+1});
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    return top.length?`<div class="race"><small>أكثر جمهور في أول 55</small><div class="cl">${top.map(([c,v])=>`<span><img src="mano/assets/${c}.png" alt=""><b>${v}</b>${CLN[c]}</span>`).join('')}</div></div>`:''}
+  function paint(n){const e=document.getElementById('e55');if(!e)return;const left=Math.max(0,55-list().length);
+    if(n>0){e.innerHTML=`${card(n,ls(KT))}<div class="acts" style="display:flex;justify-content:center;margin-top:12px"><button type="button" id="e55s">شارك بطاقتك</button></div>${race()?`<div class="e55" style="margin-top:12px;padding:14px 14px 12px">${race()}</div>`:''}`;
+      document.getElementById('e55s').onclick=()=>shareG(n);return}
+    e.innerHTML=left>0?`<div class="e55"><div class="k">البطاقة الذهبية</div><div class="big">${left}</div><div class="sub">${Date.now()<EID?'بطاقة ذهبية لأول 55 يدخلون المنصة بعد الساعة 12':'بطاقة ذهبية باقية من 55 · ادخل وخذ بطاقتك'}</div><div class="bar"><i style="width:${left/55*100}%"></i></div>${need()}${race()}</div>`
+      :`<div class="e55"><div class="k">البطاقة الذهبية</div><span class="h">البطاقات الذهبية الـ55 خلصت 🇦🇪</span>${race()}</div>`}
+  const ready=()=>{const n=(ls('el3azy_name')||'').trim();return n.length>=2&&!!CLN[ls('el3azy_club')]};   // قرار إبراهيم: الاسم والنادي شرط
+  const need=()=>ready()?'':`<div class="need">البطاقة الذهبية بس للي كاتب <b>اسمه</b> ومختار <b>ناديه</b> في بطاقة المشجع<button type="button" class="e55p">اكتب اسمك واختار ناديك</button></div>`;
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.e55p')&&window.EL3FAN)EL3FAN.open()});
+  async function gift(live){
+    let n=+ls(KG)||0;await pull();paint(n);
+    const keep=()=>{clearInterval(poll);poll=setInterval(async()=>{if(document.hidden)return;await pull();paint(+ls(KG)||0);if(list().length>=55)clearInterval(poll)},5000)};
+    if(n>0){if(list().length<55)keep();return}
+    if(typeof EL3FAN==='undefined')return;
+    let a;try{a=await EL3FAN.tok()}catch(e){return}
+    const mine=await fetch(`${DB}/e55/u/${a.u}.json?auth=${a.t}`).then(r=>r.ok?r.json():null).catch(()=>null);
+    if(mine>0){ls(KG,mine);await pull();const x=list().find(v=>v.k===mine);if(x)ls(KT,x.t);paint(mine);return}
+    let tries=0;
+    while(tries<30){
+      const k=list().length+1;
+      if(k>55){paint(0);return}
+      if(!ready()){paint(0);await new Promise(z=>setTimeout(z,4000));await pull();continue}   // ينتظر لين يكتب اسمه ويختار ناديه
+      tries++;
+      try{await EL3FAN.sync()}catch(e){}
+      if(a.exp<Date.now()+6e4)try{a=await EL3FAN.tok()}catch(e){}
+      const c=me().c,r=await fetch(`${DB}/.json?auth=${a.t}`,{method:'PATCH',body:JSON.stringify({[`e55/u/${a.u}`]:k,[`e55/s/${k}`]:{t:{'.sv':'timestamp'},c}})}).catch(()=>null);
+      if(r&&r.ok){ls(KG,k);await pull();const x=list().find(v=>v.k===k);ls(KT,x?x.t:Date.now());paint(k);reveal(k);return}
+      await new Promise(z=>setTimeout(z,500+Math.random()*1200));await pull();paint(0);
+    }
+    keep();
+  }
+  function reveal(n){
+    const o=document.createElement('div');o.className='e55rv';
+    o.innerHTML=`<div class="hd"><b>🎉 مبروك!</b><small>حصلت على البطاقة الذهبية</small></div>${card(n,ls(KT))}<div class="acts"><button type="button" class="s">شارك بطاقتك</button><button type="button" class="ghost x">إغلاق</button></div>`;
+    document.body.append(o);requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('on')));
+    o.querySelector('.s').onclick=()=>shareG(n);o.querySelector('.x').onclick=()=>{o.classList.remove('on');setTimeout(()=>o.remove(),400)};
+  }
+  async function shareG(n){
+    const m=me(),T=ls(KT),c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),F="'Readex Pro',system-ui,sans-serif";
+    try{await document.fonts.load(`800 60px ${F}`)}catch(e){}
+    const img=src=>new Promise(z=>{const i=new Image();i.onload=()=>z(i);i.onerror=()=>z(null);i.src=src});
+    let g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#1d2a33');g.addColorStop(.55,'#0b1218');g.addColorStop(1,'#1a130a');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+    g=x.createRadialGradient(540,380,40,540,380,700);g.addColorStop(0,'rgba(246,227,174,.20)');g.addColorStop(1,'rgba(246,227,174,0)');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+    g=x.createLinearGradient(0,0,1080,1350);['#FFF0C7','#9c7a35','#F6E3AE','#7d5f27','#FFF0C7'].forEach((cl,i)=>g.addColorStop(i/4,cl));
+    x.strokeStyle=g;x.lineWidth=6;x.beginPath();x.roundRect(40,40,1000,1270,48);x.stroke();
+    [['#00843D',140],['#ffffff',406],['#111111',673]].forEach(([cl,X])=>{x.fillStyle=cl;x.fillRect(X,40,267,12)});x.fillStyle='#EF3340';x.fillRect(1022,90,12,1170);
+    const lg=await img('mano/assets/logo.png');if(lg)x.drawImage(lg,465,95,150,150*lg.naturalHeight/lg.naturalWidth);
+    x.textAlign='center';x.direction='rtl';
+    x.fillStyle='#D7B465';x.font=`500 34px ${F}`;x.fillText('البطاقة الذهبية',540,330);
+    x.fillStyle='#fff';x.font=`700 52px ${F}`;x.fillText('أول 55 في منصة العازي',540,405);
+    g=x.createLinearGradient(0,470,0,760);g.addColorStop(0,'#FFF3CF');g.addColorStop(.45,'#E2C07A');g.addColorStop(1,'#A98235');x.fillStyle=g;x.font=`800 300px ${F}`;x.fillText(String(n),540,760);
+    x.fillStyle='#D7B465';x.font=`500 38px ${F}`;x.fillText('رقم',840,640);x.fillText('من 55',240,640);
+    const cr=m.c?await img(`mano/assets/${m.c}.png`):null;
+    x.fillStyle='#fff';x.font=`700 60px ${F}`;x.fillText(m.n,540,895);
+    x.fillStyle='#D7B465';x.font=`500 38px ${F}`;x.fillText(m.c?'جمهور '+CLN[m.c]:'منصة العازي',540,955);
+    if(cr){const h=110,w=h*cr.naturalWidth/cr.naturalHeight;x.drawImage(cr,540-w/2,980,w,h)}
+    x.strokeStyle='rgba(215,180,101,.3)';x.lineWidth=2;x.beginPath();x.moveTo(200,1135);x.lineTo(880,1135);x.stroke();
+    x.fillStyle='#e8dcc0';x.font=`500 36px ${F}`;x.fillText(`ليلة عيد الاتحاد الـ55${T?' · دخل الساعة '+hms(T):''}`,540,1195);
+    x.fillStyle='#F6E3AE';x.font=`700 44px ${F}`;x.direction='ltr';x.fillText('el3azy.com',540,1265);
+    const txt=`حصلت على البطاقة الذهبية رقم ${n} من أول 55 في منصة العازي ليلة عيد الاتحاد الـ55 🇦🇪\nel3azy.com\n\n#منصة_العازي #عيد_الاتحاد_55`;
+    const blob=await new Promise(z=>c.toBlob(z,'image/png'));const file=new File([blob],'el3azy-gold-55.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+    const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='el3azy-gold-55.png';l.click();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    open('https://x.com/intent/post?text='+encodeURIComponent(txt),'_blank');
   }
   function fx(){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -395,7 +523,8 @@ addEventListener('pageshow',()=>{lastSig='';drawCh()});
   const t=Date.now();
   if(t>=END)return;
   if(t>=EID){greet(false);return}
-  slot.innerHTML=`<a class="eid" href="${BASMA}"><div class="fl">🇦🇪</div><div class="tx"><b>عيد الاتحاد الـ55 بعد</b><small>حط بصمتك وشارك في يوم الوطن</small></div><div class="cd" id="eidCd">--:--:--</div></a>`;
+  slot.innerHTML=`<a class="eid" href="${BASMA}"><div class="fl">🇦🇪</div><div class="tx"><b>عيد الاتحاد الـ55 بعد</b><small>حط بصمتك وشارك في يوم الوطن</small></div><div class="cd" id="eidCd">--:--:--</div></a><div id="e55"></div>`;
+  pull().then(()=>paint(0));
   count();tm=setInterval(count,1000);
 })();
 </script>

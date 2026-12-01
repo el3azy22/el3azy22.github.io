@@ -177,6 +177,7 @@ const css=`
 .rk-l b{flex:1;text-align:center;font-size:16px;letter-spacing:1.5px;color:#F6E3AE;white-space:nowrap;user-select:all;-webkit-user-select:all}
 .rk-l .fz-link{font-weight:700;padding:2px;text-decoration:underline}
 .pf-rkc small{display:block;font-size:11px;opacity:.65;margin-top:3px}.pf-rkc small .fz-link{font-size:11px;padding:0}
+.pf-55{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-style:normal;font-size:11.5px;font-weight:700;letter-spacing:.2px;white-space:nowrap;background:linear-gradient(90deg,#F6E3AE,#D7B465 50%,#F6E3AE);-webkit-background-clip:text;background-clip:text;color:transparent}.pf-55 i{font-style:normal;color:#F6E3AE;-webkit-text-fill-color:#F6E3AE;font-size:9px}.fz-sh:has(.pf-55){position:relative;border:1.5px solid transparent;background:linear-gradient(165deg,#1b2f3f,#0a1620 55%,#15100a) padding-box,linear-gradient(140deg,#F6E3AE,#9c7a35 30%,#F6E3AE 55%,#7d5f27 80%,#F6E3AE) border-box;box-shadow:0 18px 60px rgba(215,180,101,.22)}.fz-sh:has(.pf-55)::before{content:'';position:absolute;top:0;left:28px;right:28px;height:4px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#00843D 0 33.3%,#fff 33.3% 66.6%,#111 66.6%)}.fz-sh:has(.pf-55) .pf-cz{box-shadow:0 0 0 2px #D7B465,0 0 18px rgba(246,227,174,.35)}
 .pf-head{display:flex;align-items:center;gap:12px;text-align:right;margin:2px 0 14px;position:relative}
 .pf-cz{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,rgba(255,245,229,.12),rgba(7,29,43,.6));border:1.5px solid rgba(215,180,101,.55)}
 .pf-nm{flex:1;min-width:0}.pf-nm b{display:block;font-size:19px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-nm span{font-size:12.5px;color:#D7B465}
@@ -250,7 +251,7 @@ async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)retur
     const rows=ks.map(k=>[k,M[k]?M[k][1]:0]).sort((a,b)=>b[1]-a[1]),top=rows.filter(r=>r[1]>0).slice(0,3),show=more?rows:(top.length?top:rows.slice(0,3));
     const tiles=all?`<div class="pf-rks">${c&&c!=='none'&&all[4]?`<div><small>بين جمهور ${CL[c]}</small><b>${nf(all[4])}</b><span>من ${nf(all[5])} مشجع</span></div>`:''}<div${c&&c!=='none'&&all[4]?'':' style="grid-column:1/-1"'}><small>في المنصة</small><b>${nf(all[0])}</b><span>من ${nf(all[2])} مشجع</span></div></div>`:'';
     box.innerHTML=`<div class="pf-head"><div class="pf-cz">${c&&c!=='none'?crest(c,42):'<span style="font-size:28px">⚽</span>'}</div>
-      <div class="pf-nm"><b>${n?esc(n):'مشجع'}</b><span>${c&&c!=='none'?'جمهور '+CL[c]:'ما يشجع نادي معيّن'}</span></div>
+      <div class="pf-nm"><b>${n?esc(n):'مشجع'}</b><span>${c&&c!=='none'?'جمهور '+CL[c]:'ما يشجع نادي معيّن'}</span>${b55()}</div>
       <button class="pf-ed" type="button">✏️ تعديل</button></div>
      <div class="pf-seg"><button type="button" data-t="week" class="${T==='week'?'on':''}">هذا الأسبوع</button><button type="button" data-t="season" class="${T==='season'?'on':''}">الموسم</button></div>
      ${all?`<div class="pf-big"><b>${nf(sum)}</b><span>${PT(sum)} ${per}</span></div>${tiles}
@@ -276,8 +277,13 @@ function rkRow(el){if(!el||!crypto.subtle)return;
   const c=PID.get('rk');if(c)return paint(c);myRk().then(paint).catch(()=>{})}
 function addCss(){if(document.getElementById('fz-css'))return;const s=document.createElement('style');s.id='fz-css';s.textContent=css;document.head.appendChild(s)}
 
+// «أول 55» ليلة عيد الاتحاد الـ55 (1 ديسمبر): شارة في البطاقة. الرقم من السيرفر (e55/u/<uid>)، ونسخة في التلفون
+const b55=()=>{const n=+PID.get('e55')||0;return n>0?`<br><em class="pf-55"><i>✦</i>البطاقة الذهبية · رقم ${n} من أول 55<i>✦</i></em>`:''};
+async function chk55(){if(PID.get('e55')||Date.now()<1796155200000||sessionStorage.getItem('el3azy_e55c'))return;
+  try{sessionStorage.setItem('el3azy_e55c','1');const a=await tok();const n=await fetch(`${FB.db}/e55/u/${a.u}.json?auth=${a.t}`).then(r=>r.ok?r.json():null);
+    if(n>0){PID.set('e55',n);const e=document.querySelector('.pf-nm');if(e&&!e.querySelector('.pf-55'))e.insertAdjacentHTML('beforeend',b55())}}catch(e){}}
 function open(){
-  addCss();const cur=club(),edit=cur!==null;let pick=cur||null;
+  chk55();addCss();const cur=club(),edit=cur!==null;let pick=cur||null;
   const L=edit?lock():{free:true},locked=!L.free;
   const hrs=t=>{const h=Math.max(1,Math.ceil((t-Date.now())/36e5));return h===1?'ساعة':h===2?'ساعتين':h<=10?h+' ساعات':h+' ساعة'};
   const note=locked?`🔒 غيّرت ناديك هالموسم، تقدر تغيره الموسم القادم`

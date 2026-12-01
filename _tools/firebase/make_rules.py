@@ -381,4 +381,29 @@ rules["rules"]["alam"]={
    "c":{"$c":{".write":afresh(a3),".validate":f"newData.isNumber() && {inc} && {AG(a3)}.child('c').val() == $c"}},
    "$o":{".validate":False}}}
 
+# ── «أول 55» ليلة عيد الاتحاد الـ55 (قرار إبراهيم 1 ديسمبر) ── شارة في بطاقة المشجع، بدون نقاط
+# e55/u/<uid> = رقمه (1..55) · e55/s/<رقم> = {t: وقت السيرفر، c: النادي}. الأرقام بالترتيب بدون فراغ (رقم n ما ينكتب إلا بعد n-1)،
+# كل بطاقة رقم واحد، وكل رقم لبطاقة وحدة، وبس من 12 بالليل 2 ديسمبر لين نهاية 3 ديسمبر (وقت السيرفر).
+E55=int(os.environ.get("E55","1796155200000")); E55END=E55+2*DAYMS
+E55OPEN=f"now >= {E55} && now < {E55END}"
+UV="newData.parent().parent().child('u').child(auth.uid).val()"
+rules["rules"]["e55"]={
+ "s":{".read":True,"$k":{
+   ".write":f"auth != null && !data.exists() && {E55OPEN} && '' + {UV} == $k",
+   # {t: وقت السيرفر، c: نادي المشجع (لسباق الجماهير)} — بدون أي معرّف
+   # قرار إبراهيم: البطاقة الذهبية بس للي كاتب اسمه (حرفين أو أكثر) ومختار ناديه في بطاقة المشجع (f/<uid>)، والنادي نفسه اللي في بطاقته
+   ".validate":("newData.hasChildren(['t','c']) && $k.matches(/^([1-9]|[1-4][0-9]|5[0-5])$/)"
+     " && root.child('f').child(auth.uid).child('c').val() == newData.child('c').val()"
+     " && root.child('f').child(auth.uid).child('n').isString() && root.child('f').child(auth.uid).child('n').val().length >= 2"),
+   "t":{".validate":"newData.val() == now"},
+   "c":{".validate":f"newData.isString() && newData.val().matches(/^({CL})$/)"},
+   "$o":{".validate":False}}},
+ "u":{"$u":{
+   ".read":"auth != null && auth.uid == $u",
+   ".write":f"auth != null && auth.uid == $u && !data.exists() && {E55OPEN}",
+   ".validate":("newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 1 && newData.val() <= 55"
+     " && !root.child('e55').child('s').child('' + newData.val()).exists()"
+     " && newData.parent().parent().child('s').child('' + newData.val()).exists()"
+     " && (newData.val() == 1 || root.child('e55').child('s').child('' + (newData.val() - 1)).exists())")}}}
+
 json.dump(rules,open('rules.json','w'),ensure_ascii=False,separators=(',',':'))
