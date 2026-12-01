@@ -111,6 +111,9 @@ header img{width:46px;height:46px;object-fit:contain}
 .hd:not(.cl){justify-content:flex-start!important;padding-top:12px!important}.hd.cl{min-height:0!important;gap:4px!important}
 .hd.cl small{font-size:11px!important;color:var(--gold)}
 .corner{min-height:96px}
+.thm{margin:2px 0 10px;padding:12px 14px;border-radius:16px;text-align:center;background:linear-gradient(90deg,rgba(0,115,47,.28),rgba(255,255,255,.06) 50%,rgba(0,0,0,.25)),rgba(255,255,255,.03);border:1px solid rgba(215,180,101,.35);position:relative;overflow:hidden}
+.thm::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:#EF3340}
+.thm b{display:block;font-size:17px;color:#fff}.thm small{display:block;margin-top:3px;font-size:12px;color:var(--gold)}
 .cell{border-radius:14px!important}
 .xtb{display:block;margin-top:10px;width:100%;padding:11px;border-radius:14px;border:1.5px solid var(--gold);background:transparent;color:var(--gold2);font:inherit;font-size:15px;font-weight:700}.xtb small{display:block;font-size:11px;font-weight:400;opacity:.7;margin-top:2px}.cell.xt{border-color:rgba(255,245,229,.3)}.cell.xt img{filter:grayscale(.6) brightness(.8)}
 .tbtn{display:flex;gap:6px;align-self:flex-start;margin-top:4px}.tbtn button,.tbtn a{width:34px;height:34px;border-radius:50%;border:1px solid rgba(215,180,101,.5);background:rgba(215,180,101,.08);color:var(--gold2);font:inherit;font-size:16px;font-weight:700;display:grid;place-items:center;text-decoration:none}
@@ -132,6 +135,7 @@ header img{width:46px;height:46px;object-fit:contain}
 <span class="tbtn"><button id="helpB" aria-label="طريقة اللعب">؟</button><a href="../" aria-label="الصفحة الرئيسية للمنصة"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></a></span></header>
 <div class="band"></div>
 <div id="main">
+<div class="thm" id="thm" hidden></div>
 <div class="bar"><div class="bx"><small>المحاولات</small><div class="v"><b id="sA">9</b><span class="dots" id="dots"></span></div></div>
 <div class="bx"><small>نقاطك</small><div class="v"><b id="sP">0</b></div></div>
 <div class="bx"><small>الشبكة القادمة بعد</small><div class="v"><b class="tm" id="sT">--:--:--</b></div></div></div>
@@ -212,6 +216,7 @@ const isRare=(k,p)=>{const v=pct(k,p);return v!==null&&v<RARE};
 const points=()=>S.att.filter(x=>x.ok).reduce((s,x)=>s+(isRare(x.k,x.p)?2:1),0);
 const isOver=()=>DNUM*DAY+START<=now();
 function draw(){
+  if(G.t){$('#thm').hidden=false;$('#thm').innerHTML=`<b>${G.t}</b><small>بمناسبة عيد الاتحاد الـ55 · كل الشروط لاعبين مواطنين</small>`}
   const C=cells(),L=left(),done=Object.keys(C).length===9||L<=0,extra=S.xon&&L<=0;
   $('#dots').innerHTML=Array.from({length:9},(_,k)=>`<i class="${k<L?'':'u'}"></i>`).join('');
   $('#sA').textContent=L;$('#sP').textContent=points();
@@ -245,7 +250,7 @@ function endCard(){const C=cells(),n=Object.keys(C).length,mis=S.att.filter(x=>!
    <button class="shr" id="shB">𝕏 شارك نتيجتك</button>
    ${canX?'<button class="xtb" id="xB">⏱️ الوقت الإضافي: كمّل الشبكة<small>نتيجتك ثابتة، والأجوبة الزايدة ما تنحسب</small></button>':''}</div>
    <div class="insight" id="ins"><h3>🔎 اختيارات الجماهير</h3><div style="font-size:12px;opacity:.75">اضغط على أي خانة فيها لاعب، وتشوف أكثر اللاعبين اختياراً فيها وأندرهم.</div></div>`;
-  $('#shB').onclick=()=>{const t=`شبكة الدوري رقم ${G.n} · ${ptxt(points())}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
+  $('#shB').onclick=()=>{const t=`${G.t?G.t+'\n':''}شبكة الدوري رقم ${G.n} · ${ptxt(points())}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
     if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t).then(()=>toast('✅ انسخ النص'))}catch(e){}}
     try{window.el3stat&&el3stat('grid','share')}catch(e){}};
   const xb=$('#xB');xb&&(xb.onclick=()=>{S.xon=1;save();draw();scrollTo({top:250,behavior:'smooth'})});
@@ -259,7 +264,7 @@ function crowd(k){const box=$('#ins');if(!box)return;const n=sol(k),i=+k[0],j=+k
   box.scrollIntoView({behavior:'smooth',block:'nearest'})}
 // ── البحث والاختيار ──
 function open(k){cur=k;const i=+k[0],j=+k[1];if(!S.t0){S.t0=now();save()}
-  $('#oq').innerHTML=`${crest(G.r[i],34)}<div>اكتب ${G.c[j].q}<br>يلعب في ${CLN[G.r[i]]} هالموسم${/st:cit/.test(G.c[j].id)?'<small class="qn">الحاصل على الجنسية الإماراتية يعتبر مواطن</small>':''}</div>`;
+  $('#oq').innerHTML=`${crest(G.r[i],34)}<div>اكتب ${G.c[j].q}<br>يلعب في ${CLN[G.r[i]]} هالموسم${/st:cit|^cit:/.test(G.c[j].id)?'<small class="qn">الحاصل على الجنسية الإماراتية يعتبر مواطن</small>':''}</div>`;
   $('#oi').value='';$('#os').innerHTML='';$('#ov').classList.add('on');setTimeout(()=>$('#oi').focus(),60)}
 $('#ov').onclick=e=>{if(e.target.id==='ov')$('#ov').classList.remove('on')};
 $('#oi').oninput=()=>{const q=norm($('#oi').value);if(q.length<2){$('#os').innerHTML='';return}
