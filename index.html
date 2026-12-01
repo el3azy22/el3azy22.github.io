@@ -416,9 +416,7 @@ addEventListener('pageshow',()=>{lastSig='';drawCh()});
   function greet(live){
     slot.innerHTML=`<a class="eid big" href="${BASMA}"><div class="fl">🇦🇪</div><div class="tx"><b>كل عام والإمارات بخير</b><small>عيد الاتحاد الـ55 · 2 ديسمبر</small></div><span class="go">حط بصمتك في «بصمة وطن»</span></a><div id="e55"></div>`;
     gift(live);
-    const day=new Date(Date.now()+4*36e5).toISOString().slice(0,10),k='el3azy_eid_fx';
-    let seen='';try{seen=localStorage.getItem(k)||''}catch(e){}
-    if(live||seen!==day){try{localStorage.setItem(k,day)}catch(e){}fx()}
+    if(live||Date.now()<EID+864e5)fx();   // قرار إبراهيم: الألعاب النارية مع كل دخول أول 24 ساعة من العيد (2 ديسمبر) بس
   }
   // 🎁 «أول 55»: البطاقة الذهبية لأول 55 بطاقة مشجع تفتح المنصة بعد 12 (السيرفر يعطي الأرقام بالترتيب، _tools/firebase/make_rules.py e55)
   const DB='https://el3azy-3b64e-default-rtdb.europe-west1.firebasedatabase.app',KG='el3azy_e55',KT='el3azy_e55t';
