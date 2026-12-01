@@ -366,6 +366,9 @@ addEventListener('pageshow',()=>{lastSig='';drawCh()});
 .e55 .bar i{display:block;height:100%;margin-inline-start:auto;border-radius:6px;background:linear-gradient(90deg,#B08A3E,#F6E3AE);transition:width .8s}
 .e55 .race{margin-top:14px;padding-top:12px;border-top:1px solid rgba(215,180,101,.2)}
 .e55 .need{margin-top:12px;padding:12px;border-radius:14px;background:rgba(239,51,64,.08);border:1px dashed rgba(246,227,174,.35);font-size:12.5px;line-height:1.7;color:#eee}.e55 .need b{color:#F6E3AE}.e55 .need button{display:block;margin:10px auto 0;padding:9px 18px;font-size:13px}
+.e55.done{padding:12px 12px 10px}.e55.done .h{margin:0;font-size:14px}.e55.done .h b{color:#F6E3AE}
+.e55.done .race{margin-top:10px;padding-top:10px}.e55.done .race small{display:none}
+.e55.done .cl{gap:4px 2px;flex-wrap:nowrap;justify-content:space-between}.e55.done .cl span{min-width:0;flex:1 1 auto;font-size:10px;gap:2px;white-space:nowrap}.e55.done .cl img{width:24px;height:24px}.e55.done .cl b{font-size:13px}
 .e55>.race:first-child{margin-top:0;padding-top:0;border-top:0}
 .e55 .race small{display:block;font-size:11.5px;color:#D7B465;margin-bottom:8px}
 .e55 .cl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
@@ -414,7 +417,7 @@ addEventListener('pageshow',()=>{lastSig='';drawCh()});
   function count(){const ms=EID-Date.now();if(ms<=0){clearInterval(tm);greet(true);return}
     const s=Math.floor(ms/1e3);document.getElementById('eidCd').textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`}
   function greet(live){
-    slot.innerHTML=`<a class="eid big" href="${BASMA}"><div class="fl">🇦🇪</div><div class="tx"><b>كل عام والإمارات بخير</b><small>عيد الاتحاد الـ55 · 2 ديسمبر</small></div><span class="go">حط بصمتك في «بصمة وطن»</span></a><div id="e55"></div>`;
+    slot.innerHTML=`<a class="eid" href="${BASMA}"><div class="fl">🇦🇪</div><div class="tx"><b>كل عام والإمارات بخير</b><small>عيد الاتحاد الـ55</small></div><span class="go">بصمة وطن</span></a><div id="e55"></div>`;
     gift(live);
     if(live||Date.now()<EID+864e5)fx();   // قرار إبراهيم: الألعاب النارية مع كل دخول أول 24 ساعة من العيد (2 ديسمبر) بس
   }
@@ -431,14 +434,15 @@ addEventListener('pageshow',()=>{lastSig='';drawCh()});
   let S=null,poll=null;
   async function pull(){S=await fetch(`${DB}/e55/s.json`).then(r=>r.ok?r.json():null).catch(()=>S);return S}
   const list=()=>S?(Array.isArray(S)?S.map((v,i)=>v&&{k:i,...v}).filter(Boolean):Object.entries(S).map(([k,v])=>({k:+k,...v}))):[];
+  const secs=()=>{const t=list().map(x=>x.t).filter(Boolean);return t.length>=55?Math.round((Math.max(...t)-EID)/1e3):0};
   function race(){const L=list(),cnt={};L.forEach(x=>{if(x.c)cnt[x.c]=(cnt[x.c]||0)+1});
-    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);   // كل الأندية اللي أخذت بطاقات (طلب إبراهيم)
     return top.length?`<div class="race"><small>أكثر جمهور في أول 55</small><div class="cl">${top.map(([c,v])=>`<span><img src="mano/assets/${c}.png" alt=""><b>${v}</b>${CLN[c]}</span>`).join('')}</div></div>`:''}
   function paint(n){const e=document.getElementById('e55');if(!e)return;const left=Math.max(0,55-list().length);
     if(n>0){e.innerHTML=`${card(n,ls(KT))}<div class="acts" style="display:flex;justify-content:center;margin-top:12px"><button type="button" id="e55s">شارك بطاقتك</button></div>${race()?`<div class="e55" style="margin-top:12px;padding:14px 14px 12px">${race()}</div>`:''}`;
       document.getElementById('e55s').onclick=()=>shareG(n);return}
     e.innerHTML=left>0?`<div class="e55"><div class="k">البطاقة الذهبية</div><div class="big">${left}</div><div class="sub">${Date.now()<EID?'بطاقة ذهبية لأول 55 يدخلون المنصة بعد الساعة 12':'بطاقة ذهبية باقية من 55 · ادخل وخذ بطاقتك'}</div><div class="bar"><i style="width:${left/55*100}%"></i></div>${need()}${race()}</div>`
-      :`<div class="e55"><div class="k">البطاقة الذهبية</div><span class="h">البطاقات الذهبية الـ55 خلصت 🇦🇪</span>${race()}</div>`}
+      :`<div class="e55 done"><span class="h">🥇 البطاقات الذهبية الـ55 خلصت${secs()?` في <b>${secs()} ثانية</b>`:''}</span>${race()}</div>`}
   const ready=()=>{const n=(ls('el3azy_name')||'').trim();return n.length>=2&&!!CLN[ls('el3azy_club')]};   // قرار إبراهيم: الاسم والنادي شرط
   const need=()=>ready()?'':`<div class="need">البطاقة الذهبية بس للي كاتب <b>اسمه</b> ومختار <b>ناديه</b> في بطاقة المشجع<button type="button" class="e55p">اكتب اسمك واختار ناديك</button></div>`;
   document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.e55p')&&window.EL3FAN)EL3FAN.open()});
