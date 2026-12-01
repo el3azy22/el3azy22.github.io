@@ -27,6 +27,10 @@ try:     # أول يوم للشبكة (رقم يوم المنصة). 0 = ما ا�
 except Exception:
     GRID_START = 0
 GRID_START = int(os.environ.get('GRID_START') or GRID_START)
+try:     # أيام لها شبكة خاصة (مثل «شبكة الاتحاد» يوم عيد الاتحاد): {"16": {"t": عنوان, "only": "cit"}}
+    THEMES = json.load(open(os.path.join(ROOT, 'grid', 'config.json'), encoding='utf8')).get('themes') or {}
+except Exception:
+    THEMES = {}
 MIN_ANS, MAX_ANS, MAX_ALL = 2, 12, 20   # المشاركين هالموسم 2–12، وكل الأجوبة (مع البدلاء) 20 بالكثير
 WT = {'nat': 4, 'mix': 3, 'gl': 2, 'st': 2, 'num': 0.6, 'age': 0.7, 'pos': 1}
 POS = {'GK': 'حارس', 'DF': 'دفاع', 'MD': 'وسط', 'FW': 'هجوم'}
@@ -73,7 +77,26 @@ def catalog(players):
                                   'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and p.get('st') == 'cit')(k)}
             C[f'p:{k}+n:البرازيل'] = {'t': 'mix', 'l': f'{nm} من البرازيل', 'q': f'لاعب مركزه {nm}، وجنسيته البرازيل', 'ic': 'pos:' + k,
                                       'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and p.get('nat') == 'البرازيل')(k)}
+    # شروط «شبكة الاتحاد» (تطلع بس في الأيام اللي لها موضوع cit): كل عمود فيه مواطن
+    for k, nm in POS.items():
+        C[f'st:cit+p:{k}'] = {'t': 'cit', 'l': f'{nm} مواطن', 'q': f'لاعب مواطن مركزه {nm}', 'ic': 'pos:' + k,
+                         'f': (lambda k: lambda p: p.get('st') == 'cit' and k in (p.get('p'), p.get('p2')))(k)}
+    C['st:cit+a:30'] = {'t': 'cit', 'l': 'مواطن والعمر 30+', 'q': 'لاعب مواطن عمره 30 سنة أو أكثر', 'ic': 'flag:AE',
+                    'f': lambda p: p.get('st') == 'cit' and (p.get('a') or 0) >= 30}
+    C['st:cit+a:21'] = {'t': 'cit', 'l': 'مواطن والعمر 21 أو أقل', 'q': 'لاعب مواطن عمره 21 سنة أو أقل', 'ic': 'flag:AE',
+                    'f': lambda p: p.get('st') == 'cit' and 0 < (p.get('a') or 0) <= 21}
+    C['st:cit+gl:1'] = {'t': 'cit', 'l': 'مواطن سجّل هدف هالموسم', 'q': 'لاعب مواطن سجّل هدف أو أكثر في الدوري هالموسم', 'ic': 'flag:AE',
+                   'f': lambda p: p.get('st') == 'cit' and (p.get('gl') or 0) >= 1}
+    C['st:cit+no:1-11'] = {'t': 'cit', 'l': 'مواطن رقمه من 1 إلى 11', 'q': 'لاعب مواطن رقم قميصه من 1 إلى 11', 'ic': 'flag:AE',
+                   'f': lambda p: p.get('st') == 'cit' and str(p.get('no') or '').isdigit() and 1 <= int(p['no']) <= 11}
     return C
+
+
+def ok_theme(cols):
+    """شبكة الاتحاد: مركزين بالكثير، وشرط عمر واحد بالكثير (عشان تتنوع)."""
+    if sum(1 for c in cols if '+p:' in c) > 2:
+        return False
+    return sum(1 for c in cols if '+a:' in c) <= 1
 
 
 def answers(players, club, cond):
@@ -115,11 +138,13 @@ def valid_cells(players, C):
     return V
 
 
-def make_grid(players, C, rng, club_use, recent, V=None, tries=20000, cond_use=None):
+def make_grid(players, C, rng, club_use, recent, V=None, tries=20000, cond_use=None, theme=None):
     cond_use = cond_use if cond_use is not None else Counter()
     V = V if V is not None else valid_cells(players, C)
     clubs = sorted({p['c'] for p in players})
-    ids = sorted(C)
+    # يوم عادي: كل الشروط ما عدا شروط الموضوع · يوم له موضوع: شروطه بس
+    ids = sorted(k for k in C if (C[k]['t'] == theme if theme else C[k]['t'] != 'cit'))
+    okf = ok_theme if theme else (lambda cols: ok_cols(cols, C))
     for _ in range(tries):
         # الأندية أولاً: الأقل ظهوراً لها أولوية قوية (كل الأندية تطلع بالتساوي تقريباً)
         rows = []
@@ -131,14 +156,14 @@ def make_grid(players, C, rng, club_use, recent, V=None, tries=20000, cond_use=N
         if len(cand) < 3:
             continue
         # بعدها الشروط اللي تصلح للثلاثة (الجنسيات والمركّبة وزنها أكبر)
-        wts = [WT.get(C[k]['t'], 1) / (1 + cond_use[k] / 4) for k in cand]   # الشرط اللي تكرر وايد وزنه يقل
+        wts = [(1 if theme else WT.get(C[k]['t'], 1)) / (1 + cond_use[k] / 4) for k in cand]   # الشرط اللي تكرر وايد وزنه يقل
         for _ in range(40):
             cols = []
             while len(cols) < 3:
                 k = rng.choices(cand, wts)[0]
                 if k not in cols:
                     cols.append(k)
-            if ok_cols(cols, C):
+            if okf(cols):
                 break
         else:
             continue
@@ -191,8 +216,11 @@ def fill(existing, first, last, P, rng):
         if g and d <= lock_until:
             out[str(d)] = g
         else:
-            g, sig = make_grid(P, C, rng, club_use, recent, V, cond_use=cond_use)
+            th = THEMES.get(str(d)) or {}
+            g, sig = make_grid(P, C, rng, club_use, recent, V, cond_use=cond_use, theme=th.get('only'))
             g['n'] = d - first + 1 if not GRID_START else d - GRID_START + 1
+            if th.get('t'):
+                g['t'] = th['t']
             out[str(d)] = g
         for c in out[str(d)]['r']:
             club_use[c] += 1
@@ -208,6 +236,12 @@ def main():
     P = players()
     first = GRID_START or today()
     last = max(first, today()) + ahead
+    if cmd == 'theme':   # python3 build.py theme 16 → يطبع 5 شبكات تجريبية لليوم اللي له موضوع
+        C = catalog(P); V = valid_cells(P, C); th = THEMES[str(ahead)]
+        for i in range(5):
+            g, _ = make_grid(P, C, random.Random(i), Counter(), set(), V, theme=th['only'])
+            print(g['r'], [c['l'] for c in g['c']], {k: len(v) for k, v in g['a'].items()})
+        return
     if cmd == 'preview':
         g = fill({}, first, first + ahead - 1, P, random.Random(7))
         C = catalog(P)
