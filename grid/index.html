@@ -50,6 +50,7 @@ h1{font-size:28px;font-weight:700;line-height:1.25;padding-bottom:.26em;backgrou
 .box .q img{width:30px;height:30px;object-fit:contain}
 .box .q em{font-style:normal;font-size:12px;font-weight:400;opacity:.65;margin-inline-start:auto}
 .box input{width:100%;font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;border:1.5px solid var(--gold);background:#06151f;color:var(--ivory)}
+.sg{max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .sg button{display:flex;align-items:center;gap:10px;width:100%;margin-top:6px;padding:7px 9px;border-radius:12px;border:1px solid rgba(215,180,101,.22);background:rgba(255,245,229,.04);color:var(--ivory);font:inherit;font-size:14.5px;text-align:start}
 .sg img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 15%;background:#0A2231}
 .sg small{display:block;font-size:11px;opacity:.6}
@@ -262,7 +263,7 @@ function open(k){cur=k;const i=+k[0],j=+k[1];if(!S.t0){S.t0=now();save()}
   $('#oi').value='';$('#os').innerHTML='';$('#ov').classList.add('on');setTimeout(()=>$('#oi').focus(),60)}
 $('#ov').onclick=e=>{if(e.target.id==='ov')$('#ov').classList.remove('on')};
 $('#oi').oninput=()=>{const q=norm($('#oi').value);if(q.length<2){$('#os').innerHTML='';return}
-  const U=used(),m=P.filter(p=>p._k.includes(q)&&!U.has(p.id)).sort((a,b)=>(b.ap||0)-(a.ap||0)).slice(0,6);
+  const U=used(),ws=q.split(' '),m=P.filter(p=>ws.every(w=>p._k.includes(w))&&!U.has(p.id)).sort((a,b)=>((' '+b._k).includes(' '+ws[0])-(' '+a._k).includes(' '+ws[0]))||((b.ap||0)-(a.ap||0))).slice(0,40);   // كل اللي يطابقون (كان 6 بس، فلاعبين حتا مثلاً ما يطلعون)
   $('#os').innerHTML=m.map(p=>`<button data-id="${p.id}"><img src="${ph(p)}" alt=""><span>${p.n}<small>${p.e||''}</small></span></button>`).join('')||'<div style="font-size:13px;opacity:.7;padding:8px">ما لقيت لاعب بهالاسم</div>';
   document.querySelectorAll('#os button').forEach(b=>b.onclick=()=>pick(b.dataset.id))};
 function toast(s,ms){const t=$('#t');t.textContent=s;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',ms||1700)}
