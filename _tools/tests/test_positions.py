@@ -75,7 +75,7 @@ exec(compile(src, 'season_pos', 'exec'), gl); gl['main']()
 M = gl['MATCH']
 for club, no, name, want in [('kalba', '9', 'Biro', 'guilherme-sucigan-mafra-cunha'), ('dhafra', '7', 'Marcelinho', 'marcelo-jose-de-lima-filho'),
                              ('nasr', '8', 'Marius Marin', 'marius-mihai-marin'), ('nasr', '22', 'Marius Høibråten', 'marius-hoibraten'),
-                             ('hatta', '13', 'Khaled Ali Al Baloushi', None), ('hatta', '55', 'Mohammad Al Hussaini', None),
+                             ('hatta', '13', 'Khaled Ali Al Baloushi', 'khaled-ali-ahmed-abdulla-al-balooshi'), ('hatta', '55', 'Mohammad Al Hussaini', 'mohamad-baker-ali-el-housseini'),
                              ('baniyas', '18', 'Suhail Al Noobi', 'suhail-ahmed-alnoobi-saeed'), ('ajman', '9', 'Walid Azarou', None)]:
     m = M(club, no, name)
     got = m['id'] if m else None

@@ -1280,6 +1280,15 @@
 "rw": 6
 }
 },
+"khaled-ali-ahmed-abdulla-al-balooshi": {
+"cat": {
+"DF": 2
+},
+"n": 2,
+"role": {
+"lb": 2
+}
+},
 "khaled-ebraheim-helal-alghais-aldhanhani": {
 "cat": {
 "DF": 6
@@ -1755,6 +1764,15 @@
 "n": 1,
 "role": {
 "rb": 1
+}
+},
+"mohamad-baker-ali-el-housseini": {
+"cat": {
+"DF": 2
+},
+"n": 2,
+"role": {
+"cb": 2
 }
 },
 "mohamad-ibrahim-mohamad-alhamadi": {

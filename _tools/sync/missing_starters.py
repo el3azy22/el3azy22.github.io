@@ -25,9 +25,22 @@ def slug(x):
     return re.sub(r'[^a-z0-9]+', '-', x).strip('-')
 
 
+# لاعبين صفحتهم في موقع الدوري باسم ما نقدر نوصله من التشكيلة (قرار إبراهيم 2 ديسمبر)
+SLUGS = {('hatta', 'Khaled Ali Al Baloushi'): 'khaled-ali-ahmed-abdulla-al-balooshi'}
+
+
 def page(sl, lang):
+    for comp in (CUR, 'adnoc-pro-league-4'):   # لو ما له صفحة هالموسم (مثل خالد علي البلوشي): صفحته في الموسم اللي قبل
+        r = page1(sl, lang, comp)
+        if r:
+            r['old'] = comp != CUR
+            return r
+    return None
+
+
+def page1(sl, lang, comp):
     try:
-        h = S.fetch(f'https://uaeproleague.ae/{lang}/player/{sl}/{CUR}').decode('utf8', 'replace')
+        h = S.fetch(f'https://uaeproleague.ae/{lang}/player/{sl}/{comp}').decode('utf8', 'replace')
     except Exception:
         return None
     h = re.sub(r'\s+', ' ', h)
@@ -77,12 +90,15 @@ def main():
                 fa[club] = []
         last = slug(name).split('-')[-1]
         cands += [slug(p['name']) for p in fa[club] if last and last in slug(p['name'] + ' ' + p['shortname']).split('-')]
+        cands += [slug(p['name']) for p in fa[club] if no and str(p.get('jersey_no') or '') == no]   # نفس الرقم في الاتحاد (الحسيني = Elhousseini)
+        if (club, name) in SLUGS:
+            cands.insert(0, SLUGS[(club, name)])
         got = None
         for sl in dict.fromkeys(cands):
             if sl in have:
                 got = 'have'; break
             en = page(sl, 'en')
-            if en and (not no or en['no'] == no) and last in slug(en['name']).split('-'):
+            if en and ((club, name) in SLUGS or (not no or en['no'] == no or en['old']) and (last in slug(en['name']).split('-') or en['no'] == no)):
                 got = (sl, en); break
         if got == 'have':
             continue
@@ -94,7 +110,7 @@ def main():
         na = S.clean_ar(ar.get('name') or '') or S.clean_en(en['name'])
         nat = S.NATFIX.get(ar.get('nat'), S.NATFIX.get(en['nat'], ar.get('nat') or en['nat']))
         pos = en['pos'] if en['pos'] in POS4 else 'MD'
-        nn = int(en['no']) if en['no'].isdigit() else None
+        nn = int(no) if en['old'] and no.isdigit() else (int(en['no']) if en['no'].isdigit() else None)   # صفحة موسم قديم: الرقم من التشكيلة
         m = dict(id=sl, n=na, e=S.clean_en(en['name']), c=club, p=pos, pr=pos, nat=nat, f=en['flag'], a=int(en['age']) if en['age'] else None,
                  no=nn, ap=n, gl=0, st=S.ST.get(en['status'], ''))
         f = os.path.join(S.PH, sl + '.webp')
