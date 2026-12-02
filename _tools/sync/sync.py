@@ -173,6 +173,9 @@ def main():
                     try:
                         from PIL import Image
                         im = Image.open(io.BytesIO(fetch(q['img']))).convert('RGBA').resize((240, 240), Image.LANCZOS)
+                        # الرابطة أحياناً تعطي مربع أبيض فاضي بدل الصورة (درس 2 ديسمبر: 11 لاعب): نعتبره ناقص
+                        if all(lo == hi for lo, hi in im.convert('RGB').getextrema()):
+                            raise ValueError('صورة فاضية من الرابطة — تنجاب من الاتحاد (fa_photo.py)')
                         im.save(f, 'WEBP', quality=82); m['ph'] = 1; ch.append(f'صورة يديدة: {na}')
                     except Exception as ex:
                         pr.append(f'صورة {na} ({s}) ما نزلت: {ex}')

@@ -38,6 +38,8 @@ async def device(b, uid, refresh, seed=None, url='http://localhost:8765/'):
     ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
     js = ";".join(f"localStorage.setItem({json.dumps(k)},{json.dumps(json.dumps(v))})" for k, v in (seed or {}).items())
     await ctx.add_init_script(js)
+    # «أول 55» (ليلة عيد الاتحاد) يطلع نافذة فوق الصفحة ويغطي الأزرار؛ مب جزء من اختبار النقل
+    await ctx.add_init_script("document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='.e55rv{display:none!important}';document.head.append(s)})")
     pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     su, se = auth_routes(uid, refresh)
     await pg.route('**/identitytoolkit.googleapis.com/**', su)

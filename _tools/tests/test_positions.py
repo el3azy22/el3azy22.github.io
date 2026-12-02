@@ -158,4 +158,11 @@ out2 = json.loads(subprocess.run(['node', '-e', js2 % (ds + 5 * 3600000, ds - 36
 check('تثبيت اليوم في الصفحة: تغيّر بعد بداية اليوم = القديم، وقبلها = الجديد', out2 == [['MD', None], ['FW', None]], out2)
 check('لاعب اليوم: تلميح المركز فيه المركز الثاني', 'ويلعب ${POSS[ANS.p2]} أحياناً' in html)
 
+# الصور: كل لاعب ph=1 له صورة حقيقية (مب مربع فاضي — درس 2 ديسمبر)
+from PIL import Image
+_pd = json.load(open(f'{R}/mano/data.json', encoding='utf8'))['players']
+blank = [p['n'] for p in _pd if p.get('ph') and (not os.path.exists(f"{R}/mano/assets/p/{p['id']}.webp") or
+         all(lo == hi for lo, hi in Image.open(f"{R}/mano/assets/p/{p['id']}.webp").convert('RGB').getextrema()))]
+check('كل صور اللاعبين موجودة ومب فاضية', blank == [], blank)
+
 print(f'النتيجة: {ok} نجح · {bad} فشل')
