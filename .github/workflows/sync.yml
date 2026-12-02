@@ -30,7 +30,6 @@ jobs:
           python3 _tools/firebase/deploy.py || echo "::warning::نشر القواعد فشل"
           python3 _tools/sync/career_pos.py || echo "::warning::مراكز المسيرة ما تحدثت (يبقى آخر ملف)"
           python3 _tools/sync/season_pos.py || echo "::warning::مراكز هالموسم ما تحدثت (يبقى آخر ملف)"
-          python3 _tools/sync/missing_starters.py || echo "::warning::إضافة اللاعبين الناقصين من التشكيلات فشلت"
           python3 _tools/sync/sync.py
           python3 _tools/tests/test_positions.py | tail -15 || true
           python3 _tools/tests/test_positions.py | grep -q " 0 فشل" || echo "::warning::اختبار المراكز فشل بعد المزامنة"
