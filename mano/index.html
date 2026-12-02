@@ -78,6 +78,7 @@ header .day{font-size:12px;color:var(--gold);font-weight:600}
 /* pro */
 .p2c{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}.p2h{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:3px}
 .lgq{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.lgq em{font-style:normal;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(196,149,43,.16);color:#F0D99A;white-space:nowrap}
+.row.tap{cursor:pointer}.rdet{margin:-2px 0 6px;padding:8px 12px;border-radius:10px;background:rgba(215,180,101,.1);border:1px solid rgba(215,180,101,.3);font-size:12.5px;line-height:1.6;text-align:right}.rdet b{color:var(--ivory)}   /* مركز اللاعب لما يضغط تخمينه (2 ديسمبر) */
 .legend2{margin:12px 0 8px;padding:10px 12px;border-radius:14px;background:rgba(7,29,43,.6);border:1px solid rgba(255,245,229,.08);display:grid;gap:6px;font-size:12px;line-height:1.55;text-align:right}.legend2>div{display:flex;gap:8px;align-items:flex-start}.legend2 i{flex-shrink:0;width:14px;height:14px;border-radius:4px;margin-top:3px;background:var(--gray)}.legend2 i.ar{background:none;width:auto;height:auto;margin-top:0;font-style:normal;font-size:11px}.legend2 b{color:var(--ivory)}
 .legend{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0 8px}
 .legend span{background:rgba(7,29,43,.7);border-radius:9px;padding:6px 2px;font-size:11px;text-align:center}
@@ -269,7 +270,7 @@ header .day{display:flex;align-items:center;gap:6px;white-space:nowrap}
    <li><b>المحاولات:</b> 6 في كل تحدي. ما تنحسب محاولة لنفس اللاعب مرتين، وما في إعادة بعد ما يخلص التحدي.</li>
    <li><b>متى تنحسب نتيجتك لناديك؟</b> بعد ما تخلّص التحدي وتكون مختار ناديك، في نفس اليوم (لين 12:15 بالليل). وتنحسب مرة وحدة بس.</li>
    <li><b>التلميحات في لاعب اليوم:</b> المركز من البداية، وكل غلطة تفتح تلميح: الجنسية، العمر، النادي، رقم القميص، أول حرف.</li>
-   <li><b>المركز:</b> المركز اللي يلعب فيه اللاعب فعلاً هالموسم. ولو يلعب في مركز ثاني، ينذكر في التلميح ويطلع أصفر في تحدي الخبير.</li>
+   <li><b>المركز:</b> المركز اللي يلعب فيه اللاعب فعلاً هالموسم، مب دايماً المسجل في الدوري. ولو يلعب في مركز ثاني، ينذكر في التلميح ويطلع أصفر في تحدي الخبير. وفي تحدي الخبير اضغط على أي لاعب خمّنته وتشوف مركزه.</li>
    <li><b>تحدي الخبير</b>: بعد 3 محاولات غلط ينكشف لك نادي اللاعب السري. وكل مشجع يطلع له لاعب سري خاص فيه من نفس مستوى الصعوبة (لاعبين شاركوا من 1 لين 4 مباريات)، عشان الجواب ما ينتشر. وما يتكرر لك نفس اللاعب.</li>
    <li><b>تحدي الخبير</b> ينحسب لنفس النادي اللي انحسبت له لعبة لاعب اليوم.</li>
    <li><b>الأخطاء والوقت:</b> كل تخمين غلط خطأ، واللي ما عرف اللاعب = 6 أخطاء. ووقتك من فتح التحدي لين الجواب (بحد ساعة). إذا تساويت مع غيرك في النقاط: الأقل أخطاء، بعدها الأكثر لعب، بعدها الأسرع.</li>
@@ -412,6 +413,7 @@ async function srvGame(d,m){try{const a=PID.get('fb','el3azy_mano_fb');if(!a||!a
   return{g:x.g,c:x.c,h}}catch(e){return null}}
 function save(){store.set(S.k,{guesses:S.guesses,done:S.done,win:S.win})}
 
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.row.tap');if(r&&r.nextElementSibling&&r.nextElementSibling.classList.contains('rdet'))r.nextElementSibling.hidden=!r.nextElementSibling.hidden});   // الضغط على تخمين يبين مركزه (قرار إبراهيم 2 ديسمبر)
 /* ---------- compare ---------- */
 /* إمارة كل نادي: خانة النادي صفرا لو نادي ثاني من نفس الإمارة (قرار إبراهيم 19 نوفمبر). عجمان لحالها */
 const EMI={ain:'ad',wahda:'ad',jazira:'ad',baniyas:'ad',dhafra:'ad',wasl:'dxb',shababahli:'dxb',nasr:'dxb',hatta:'dxb',united:'dxb',sharjah:'shj',khorfakkan:'shj',kalba:'shj',ajman:'ajm'};
@@ -453,14 +455,14 @@ function render(){
     // من اليوم 2: بعد 3 محاولات غلط ينكشف نادي لاعبك السري
     if(DAY>=2&&!S.done&&S.guesses.length>=3)h+=`<div class="clubhint">${crest(ANS.c,30)}<div><small>🔓 تلميح بعد 3 محاولات</small><b>لاعبك السري من ${D.clubs[ANS.c]}</b></div></div>`;
     if(S.guesses.length<2)h+=`<div class="prohow">اكتب اسم <b>أي لاعب</b> في الدوري، ونقارنه باللاعب السري في <b>5 خانات</b>. الألوان والأسهم تقربك منه.</div>`;
-    h+=`<div class="legend2"><div><i style="background:var(--green)"></i><span><b>أخضر</b> = صح</span></div><div><i style="background:var(--yellow)"></i><span><b>أصفر</b> = قريب<span class="lgq"><em>النادي من نفس الإمارة</em><em>المركز يلعبه أحياناً</em><em>العمر بفرق سنتين</em><em>الرقم بفرق 3</em></span></span></div><div><i></i><span><b>رمادي</b> = بعيد</span></div><div><i class="ar">⬆</i><span>السري <b>أكبر</b>، أو مركزه <b>متقدّم</b> عن تخمينك</span></div><div><i class="ar">⬇</i><span>السري <b>أصغر</b>، أو مركزه <b>متأخر</b> عن تخمينك</span></div><div><i style="visibility:hidden"></i><span class="lgq" style="margin:0"><em>مثال: خمّنت وسط ⬆ مهاجم · ⬇ مدافع أو حارس</em></span></div></div>`;
+    h+=`<div class="legend2"><div><i style="background:var(--green)"></i><span><b>أخضر</b> = صح</span></div><div><i style="background:var(--yellow)"></i><span><b>أصفر</b> = قريب<span class="lgq"><em>النادي من نفس الإمارة</em><em>المركز يلعبه أحياناً</em><em>العمر بفرق سنتين</em><em>الرقم بفرق 3</em></span></span></div><div><i></i><span><b>رمادي</b> = بعيد</span></div><div><i class="ar">⬆</i><span>السري <b>أكبر</b>، أو مركزه <b>متقدّم</b> عن تخمينك</span></div><div><i class="ar">⬇</i><span>السري <b>أصغر</b>، أو مركزه <b>متأخر</b> عن تخمينك</span></div><div><i style="visibility:hidden"></i><span class="lgq" style="margin:0"><em>مثال: خمّنت وسط ⬆ مهاجم · ⬇ مدافع أو حارس</em></span></div><div class="lgtap"><i class="ar">👆</i><span>اضغط على أي تخمين وتشوف مركزه. <b>المركز</b> = اللي يلعب فيه اللاعب هالموسم، مب دايماً المسجل</span></div></div>`;
   }
   if(!S.done)h+=`<div class="inp"><input id="gIn" placeholder="اكتب اسم اللاعب بالعربي أو بالإنجليزي..." autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div class="sugg" id="sugg" hidden></div></div>`;
   if(mode==='easy'){
     h+=S.guesses.slice().reverse().map(id=>{const p=BY[id],w=id===ANS.id;return `<div class="eg ${w?'w':''}">${ph(p,34)}<span>${p.n}</span><b>${w?'✅ صح!':'❌ مب هو'}</b></div>`}).join('');
   }else if(used){
     h+=`<div class="heads"><div>تخمينك</div><div>النادي</div><div>المركز</div><div>الجنسية</div><div>العمر</div><div>رقم القميص</div></div>`;
-    h+=S.guesses.slice().reverse().map(id=>{const p=BY[id],r=cmp(p);return `<div class="row"><div>${p.n}</div><div class="${r.c}">${crest(p.c,28)}</div><div class="${r.p}">${POSS[p.p]}${parrow(p.p,ANS.p)}</div><div class="${r.n}"><span class="fl">${flag(p.f)}</span></div><div class="${r.a}">${p.a!=null?AR(p.a):'—'}${arrow(p.a,ANS.a)}</div><div class="${r.no}">${p.no!=null?AR(p.no):'—'}${arrow(p.no,ANS.no)}</div></div>`}).join('');
+    h+=S.guesses.slice().reverse().map(id=>{const p=BY[id],r=cmp(p);return `<div class="row tap" data-id="${id}"><div>${p.n}</div><div class="${r.c}">${crest(p.c,28)}</div><div class="${r.p}">${POSS[p.p]}${parrow(p.p,ANS.p)}</div><div class="${r.n}"><span class="fl">${flag(p.f)}</span></div><div class="${r.a}">${p.a!=null?AR(p.a):'—'}${arrow(p.a,ANS.a)}</div><div class="${r.no}">${p.no!=null?AR(p.no):'—'}${arrow(p.no,ANS.no)}</div></div><div class="rdet" hidden><b>${p.n}</b> · ${D.clubs[p.c]} · ${POSD(p)}${p.p2?`، ويلعب ${POSS[p.p2]} أحياناً`:''}</div>`}).join('');
   }
   h+=`</div>`;
   if(S.done)h+=resultHTML()+(CROWD?'<div id="crowd"></div><div id="clubs"></div>':'');
