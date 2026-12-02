@@ -63,6 +63,10 @@
 "Goalkeeper",
 "GK"
 ],
+"abdullrahman-abdulla-khamis-mubarak-al-ameri": [
+"Goalkeeper",
+"GK"
+],
 "abdulqader-abdullah-abdulqader-al-somhi": [
 "Right Winger",
 "FW"
@@ -747,6 +751,10 @@
 "Left Winger",
 "FW"
 ],
+"junior-flemmings": [
+"Left Winger",
+"FW"
+],
 "kahlifa-mubarak-khalfan-khairi-alhammadi": [
 "Centre-Back",
 "DF"
@@ -927,6 +935,10 @@
 "Right Winger",
 "FW"
 ],
+"malek-moh-eddin-janeer": [
+"Defensive Midfield",
+"MD"
+],
 "mamadou-abdoulaye-ndoye": [
 "Central Midfield",
 "MD"
@@ -965,6 +977,10 @@
 ],
 "marcus-vinicius": [
 "Right-Back",
+"DF"
+],
+"marius-hoibraten": [
+"Centre-Back",
 "DF"
 ],
 "marius-mihai-marin": [
@@ -1042,6 +1058,10 @@
 "mobin-amir-dehghan": [
 "Defensive Midfield",
 "MD"
+],
+"mohamad-baker-ali-el-housseini": [
+"Centre-Back",
+"DF"
 ],
 "mohamad-ibrahim-mohamad-alhamadi": [
 "Centre-Forward",
@@ -1144,7 +1164,7 @@
 "MD"
 ],
 "nermin-mujkic": [
-"Centre-Back",
+"Left-Back",
 "DF"
 ],
 "nguessan-jean-frederic-kouadio": [
@@ -1248,6 +1268,10 @@
 "DF"
 ],
 "rayan-yasiam-mohammed-oboudan-al-jaberi": [
+"Attacking Midfield",
+"MD"
+],
+"regi-lushkja": [
 "Attacking Midfield",
 "MD"
 ],
@@ -1404,7 +1428,7 @@
 "MD"
 ],
 "sergio-pereira-andrade": [
-"Right Winger",
+"Left Winger",
 "FW"
 ],
 "shaheen-abdalla-abdelrahman-shaheen-almaazmi": [
@@ -1416,7 +1440,7 @@
 "FW"
 ],
 "siaka-sidibe": [
-"Defensive Midfield",
+"Central Midfield",
 "MD"
 ],
 "solomon-sosu": [
