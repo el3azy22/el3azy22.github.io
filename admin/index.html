@@ -29,7 +29,19 @@ h1{font-size:clamp(17px,5.4vw,21px);font-weight:700;line-height:1.3;white-space:
 .lbl{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--gold);margin:22px 2px 10px}
 .lbl:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(215,180,101,.45))}
 .lbl small{font-weight:500;color:var(--muted);font-size:11.5px}
-.kpis{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.k{min-height:0!important}.kpis .k:last-child:nth-child(odd){grid-column:1/-1}.k b{font-size:24px!important}
+.grp{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:30px 2px 4px;padding:10px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(215,180,101,.16),rgba(215,180,101,.03));border:1px solid rgba(215,180,101,.3)}
+.grp:first-child{margin-top:6px}
+.grp b{font-size:16px;color:var(--gold2)}.grp small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+details.exp{margin:8px 2px 0}details.exp ul{margin:8px 18px 0 0;font-size:12px;color:var(--muted);line-height:1.8}details.exp b{color:var(--ivory)}
+.card details summary{margin-top:12px}
+table.att{direction:rtl;margin-top:4px}table.att td,table.att th{text-align:center;padding:7px 2px;font-variant-numeric:tabular-nums}
+table.att th{text-align:right;font-weight:600;white-space:nowrap;font-size:12px}table.att td{font-size:14px;font-weight:700}
+table.att td.h{font-size:11px;font-weight:600;color:var(--muted)}table.att td.lose{color:var(--red)}
+table.att td.tot{color:var(--gold2)}table.att td.tot small{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+table.songs td,table.songs th{text-align:center;padding:9px 3px}table.songs th{font-size:12px;opacity:.75;font-weight:600}table.songs th:first-child,table.songs td:first-child{text-align:right}
+table.songs td{font-weight:700;font-size:14px}table.songs td span{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px}table.songs img{width:22px;height:22px;object-fit:contain}
 .sum{font-size:14px;line-height:1.9;margin-top:6px}.sum b{color:var(--gold2)}
 .cap{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.6}
 .k{background:linear-gradient(165deg,var(--navy2),rgba(7,29,43,.9));border:1px solid rgba(255,245,229,.08);border-radius:18px;padding:12px 13px;min-height:88px}
@@ -59,6 +71,7 @@ h1{font-size:clamp(17px,5.4vw,21px);font-weight:700;line-height:1.3;white-space:
 .br .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--gold3),var(--gold));border-radius:5px}
 .br .v{text-align:left;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr}
 .br.lose .tr i{background:linear-gradient(90deg,#8a4a42,var(--red))}
+.tpm{padding:10px 0;border-bottom:1px solid rgba(255,245,229,.07)}.tpm:last-child{border-bottom:0}.tpm .tt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}.tpm .tt span{color:var(--gold2);font-weight:700;font-size:13px;white-space:nowrap}
 .today{display:flex;gap:12px;align-items:center;margin-bottom:12px}
 .today img{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:2px solid var(--gold);background:#0d1a26}
 .today .nm{font-size:17px;font-weight:700}.today .x{font-size:12px;color:var(--muted)}
@@ -156,7 +169,7 @@ function sumRange(h,a,b){return (h.stats||[]).reduce((s,d)=>{const t=dayMs(d.day
 // عداد Firebase الخاص (v/<يوم>): بدا 17 نوفمبر الصبح. يستخدم لما الفترة كلها من 17 نوفمبر وبعد
 const VSTART=Date.UTC(2026,10,17);
 function vsum(a,b){const o={t:0,u:0,r:0,p:{},s:{}};for(let t=Math.max(a,VSTART);t<b;t+=DAYMS){const d=FBV[Math.floor((t-LAUNCH)/DAYMS)+1];if(!d)continue;o.t+=d.t||0;o.u+=d.u||0;o.r+=d.r||0;Object.entries(d.p||{}).forEach(([x,v])=>o.p[x]=(o.p[x]||0)+v);Object.entries(d.s||{}).forEach(([x,e])=>{o.s[x]=o.s[x]||{};Object.entries(e).forEach(([y,v])=>o.s[x][y]=(o.s[x][y]||0)+v)})}return o}
-function k(icon,title,num,expl,extra,cls){return `<div class="k ${cls||''}"><span>${icon} ${title}</span><b>${num}</b><p>${expl}</p>${extra?`<em>${extra}</em>`:''}</div>`}
+function k(icon,title,num,expl,extra,cls){return `<div class="k ${cls||''}"><span>${icon} ${title}</span><b>${num}</b>${expl?`<p>${expl}</p>`:''}${extra?`<em>${extra}</em>`:''}</div>`}
 
 let SONGS=[];fetch('../songs/songs.json?v='+Date.now()).then(r=>r.json()).then(d=>{SONGS=d.songs||[];render()}).catch(()=>{});
 async function boot(){
@@ -171,6 +184,13 @@ async function boot(){
 }
 function bindSeg(){document.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{range=x.dataset.r;try{localStorage.setItem('el3azy_adm_range',range)}catch(e){}render()})}
 
+function grp(t,sub){return `<div class="grp"><b>${t}</b><small>${sub}</small></div>`}
+function sec(icon,t,body,id){return `<div class="lbl">${icon} ${t}</div><div class="card"${id?` id="${id}"`:''}>${body}</div>`}
+const more=(n,body)=>`<details><summary>شوف الباقي (${nf(n)})</summary>${body}</details>`;
+function attTable(day){ // محاولات «منو اللاعب؟» في جدول واحد: لاعب اليوم والخبير
+  const row=(lbl,s)=>{const n=s.n||0,w=s.w||0;return `<tr><th>${lbl}</th>${[1,2,3,4,5,6].map(i=>`<td>${nf(s['g'+i]||0)}</td>`).join('')}<td class="lose">${nf(n-w)}</td><td class="tot">${nf(n)}<small>${n?pct(w,n)+'%':''}</small></td></tr>`};
+  return `<table class="att"><tr><th></th>${[1,2,3,4,5,6].map(i=>`<td class="h">${i}</td>`).join('')}<td class="h">✗</td><td class="h">خلصوا</td></tr>${row('🕵️ لاعب اليوم',day.easy||{})}${row('🧠 الخبير',day.pro||{})}</table>
+  <p class="cap" style="margin:8px 0 0">الأرقام = كم واحد عرفه من المحاولة ١ لين ٦، و✗ = ما عرفوه. النسبة تحت «خلصوا» = كم ٪ عرفوه.</p>`}
 function render(){
   if(!DATA)return;
   const [a,b]=span();
@@ -180,72 +200,64 @@ function render(){
   const visits=Object.values(pg).reduce((s,v)=>s+v,0);
   const starts=sumEv(/^start-/),wins=sumEv(/^win-/),loses=sumEv(/^lose-/),shM=sumEv(/^share-(easy|pro)$/);
   const shT=ev['share-tashkila']||0,shP=ev['share-tp']||0,shR=ev['share-rate']||0,shS=SONGS.reduce((x,o)=>x+(ev['share-'+o.id]||0),0),subs=sumEv(/^submit-/),opens=sumEv(/^open-/),shares=shM+shT+shP+shR+shS;
-  const pre=Date.now()<LAUNCH-OFF;
-  const useV=a>=VSTART,V=vsum(a,b);
-  let h=segHTML();
-  // plain-language summary
-  const per=RNAME[range];
-  h+=`<div class="card sum"><b>${per}:</b> انفتحت صفحات المنصة <b>${nf(useV?V.t:visits)}</b> مرة${useV?` وزارها <b>${nf(V.u)}</b> تلفون`:''}، ونشر الناس نتايجهم وتشكيلاتهم <b>${nf(shares)}</b> مرة${starts?`، ولعب «منو اللاعب؟» <b>${nf(starts)}</b> شخص`:''}${subs?`، وانرسل <b>${nf(subs)}</b> تقييم`:''}.</div>`;
+  const useV=a>=VSTART,V=vsum(a,b),per=RNAME[range];
+  const T=dubaiToday(),DAY=Math.floor((T-LAUNCH)/DAYMS)+1;
+  let h='';
+  /* ① الزيارات — كل شي هني حسب الفترة اللي تختارها */
+  h+=grp('📈 الزيارات','حسب الفترة اللي تختارها')+segHTML();
+  h+=`<div class="card sum"><b>${per}:</b> انفتحت صفحات المنصة <b>${nf(useV?V.t:visits)}</b> مرة${useV?` وزارها <b>${nf(V.u)}</b> تلفون`:''}، ونشر الناس نتايجهم <b>${nf(shares)}</b> مرة${starts?`، ولعب «منو اللاعب؟» <b>${nf(starts)}</b> شخص`:''}.</div>`;
   h+=`<div class="kpis">`;
-  if(useV){
-    h+=k('👁️','الزيارات',nf(V.t),'كل فتحة صفحة من صفحات المنصة. اللي يفتح أكثر من قسم ينحسب أكثر من مرة.',range==='today'&&dubaiToday()===VSTART?'العداد بدا اليوم الصبح، فرقم اليوم ناقص':'');
-    h+=k('🙋','الزوار',nf(V.u),range==='today'||range==='yday'?'كم تلفون زار المنصة في اليوم (كل تلفون مرة وحدة).':'مجموع زوار كل يوم: التلفون اللي زار ٣ أيام ينحسب ٣ مرات.');
-    h+=k('🔁','الزوار العائدون',nf(V.r),'تلفونات زارت المنصة في يوم قبل ورجعت.',V.u?`${pct(V.r,V.u)}% من الزوار`:'');
-  }
-  h+=k('👥',useV?'زيارات (GoatCounter)':'زيارات المنصة',nf(visits),useV?(visits>V.t&&range==='today'&&dubaiToday()===VSTART?'نفس الزيارات من GoatCounter للمقارنة. اليوم أكثر من عدادنا لأن عدادنا بدا الصبح، ومن باجر بيطلع أقل (مانع الإعلانات يمنع GoatCounter).':'نفس الزيارات من GoatCounter للمقارنة. أقل من عدادنا لأن مانع الإعلانات يمنعه.'):'كم مرة انفتحت صفحات المنصة. الشخص اللي يفتح أكثر من قسم، أو يرجع يوم ثاني، ينحسب أكثر من مرة. الرقم الحقيقي أعلى تقريباً ١٠–٢٥٪، لأن اللي عنده مانع إعلانات ما تنحسب زيارته.');
-  h+=k('📤','مشاركات',nf(shares),'كم مرة ضغط أحد «شارك» ونشر صورته أو نتيجته. كل مشاركة توصل المنصة لناس يدد.',`تشكيلتي ${nf(shT)} · توقّع التشكيلة ${nf(shP)} · منو اللاعب ${nf(shM)} · التقييم ${nf(shR)} · الأغاني ${nf(shS)}`);
-  if(pre&&!starts&&!subs){h+=k('🕵️','«منو اللاعب؟» و«قيّم اللاعبين»','قريباً','أرقام اللعب والتقييمات تبدا تنحسب مع الإطلاق: «منو اللاعب؟» الثلاثاء ١٧ نوفمبر، و«قيّم اللاعبين» الخميس ١٩ نوفمبر بعد أول مباراة.')}else{
-  h+=k('🕵️','لعبوا «منو اللاعب؟»',pre&&!starts?'—':nf(starts),pre&&!starts?'تنطلق اللعبة الثلاثاء ١٧ نوفمبر.':'كم شخص بدا التحدي اليومي (أول تخمين).',starts?`عادي ${nf(ev['start-easy'])} · خبير ${nf(ev['start-pro'])}`:'');
-  h+=k('✅','عرفوا اللاعب',(wins+loses)?pct(wins,wins+loses)+'%':'—',(wins+loses)?`من ${nf(wins+loses)} خلصوا التحدي، ${nf(wins)} عرفوه و${nf(loses)} ما عرفوه.`:'تطلع النسبة لما يخلص الناس التحدي.');
-  h+=k('⭐','تقييمات اللاعبين',subs?nf(subs):'—',subs?'كم جمهور أرسل تقييمه لمباراة.':'أول تقييم بعد الوصل × حتا، الخميس ١٩ نوفمبر.',opens?`فتحوا صفحات مباريات ${nf(opens)} مرة`:'');
-  }
-  h+=`</div>`;
-  // chart
+  if(useV){h+=k('👁️','الزيارات',nf(V.t),'',range==='today'||range==='yday'?'':'');h+=k('🙋','الزوار',nf(V.u),'');h+=k('🔁','الزوار العائدون',nf(V.r),'',V.u?`${pct(V.r,V.u)}% من الزوار`:'')}
+  else h+=k('👥','زيارات المنصة',nf(visits),'');
+  h+=k('📤','مشاركات',nf(shares),'');
+  h+=k('🕵️','لعبوا «منو اللاعب؟»',nf(starts),'',starts?`عادي ${nf(ev['start-easy'])} · خبير ${nf(ev['start-pro'])}`:'');
+  h+=k('✅','عرفوا اللاعب',(wins+loses)?pct(wins,wins+loses)+'%':'—','',(wins+loses)?`${nf(wins)} من ${nf(wins+loses)}`:'');
+  h+=k('⭐','تقييمات اللاعبين',nf(subs),'',opens?`فتحوا ${nf(opens)} صفحة مباراة`:'');
+  h+=`</div><details class="exp"><summary>شو يعني كل رقم؟</summary><ul>
+    ${useV?`<li><b>الزيارات:</b> كل فتحة صفحة. اللي يفتح أكثر من قسم ينحسب أكثر من مرة.</li>
+    <li><b>الزوار:</b> ${range==='today'||range==='yday'?'كم تلفون زار المنصة في اليوم (كل تلفون مرة وحدة).':'مجموع زوار كل يوم: التلفون اللي زار ٣ أيام ينحسب ٣ مرات.'}</li>
+    <li><b>الزوار العائدون:</b> تلفونات زارت المنصة في يوم قبل ورجعت.</li>`:''}
+    <li><b>مشاركات:</b> كم مرة ضغط أحد «شارك» ونشر صورته أو نتيجته (تشكيلتي ${nf(shT)} · توقّع التشكيلة ${nf(shP)} · منو اللاعب ${nf(shM)} · التقييم ${nf(shR)} · الأغاني ${nf(shS)}).</li>
+    <li><b>لعبوا «منو اللاعب؟»:</b> كم شخص بدا التحدي (أول تخمين).</li>
+    <li><b>عرفوا اللاعب:</b> من اللي خلصوا التحدي، كم ٪ عرفوه.</li>
+    <li><b>تقييمات اللاعبين:</b> كم جمهور أرسل تقييمه لمباراة.</li>
+    ${useV?`<li><b>للمقارنة:</b> GoatCounter حسب ${nf(visits)} زيارة في نفس الفترة (أقل من عدادنا لأن مانع الإعلانات يمنعه).</li>`:''}</ul></details>`;
   const single=b-a===DAYMS;let pts=[];
   if(single){const hr=Array(24).fill(0);DATA.tot.forEach(d=>{if(dayMs(d.day)===a)(d.hourly||[]).forEach((v,i)=>hr[i]+=v)});pts=hr.map((v,i)=>[String(i),v])}
   else{const from=Math.max(SITE_START,range==='all'?SITE_START:a),dd={};DATA.tot.forEach(d=>dd[dayMs(d.day)]=d.daily||0);
     const first=range==='all'?Math.min(...Object.keys(dd).filter(t=>dd[t]>0).map(Number),b-DAYMS):from;
     for(let t=first;t<b;t+=DAYMS)pts.push([String(new Date(t).getUTCDate()),dd[t]||0])}
-  h+=`<div class="lbl">${single?'الزوار في كل ساعة':'الزوار في كل يوم'}</div><div class="card"><p class="cap">${single?'كل عمود = ساعة من اليوم (بتوقيت الإمارات)، والرقم = كم شخص زار المنصة فيها.':'كل عمود = يوم، والرقم تحته = تاريخ اليوم في الشهر، وفوقه أعلى يوم.'}</p>${cols(pts)}</div>`;
-  // sections
-  const SEC=[['/','home','الصفحة الرئيسية'],['/tashkila','tashkila','تشكيلتي'],['/mano','mano','منو اللاعب؟'],['/rate','rate','قيّم اللاعبين'],['/predict','predict','دوري التوقعات'],['/fans','fans','دوري الجماهير'],['/songs','songs','أغاني دورينا وأنديتنا'],['/khamsa','khamsa','خماسي الفانتازي']];
-  h+=`<div class="lbl">أي قسم يدخلونه أكثر</div><div class="card"><p class="cap">كم زيارة لكل قسم في الفترة${useV?' (عدادنا)':''}.</p>${bars(SEC.map(([x,y,t])=>[t,useV?(V.p[y]||0):(pg[x]||0)]))}</div>`;
-  // referrers (async, cached)
-  h+=`<div class="lbl">من وين يجون الزوار</div><div class="card"><p class="cap">من أي مكان ضغطوا على رابط المنصة.</p><div id="refs"><div class="empty">لحظة...</div></div></div>`;
-  // mano today
-  const T=dubaiToday(),DAY=Math.floor((T-LAUNCH)/DAYMS)+1;
-  h+=`<div class="lbl">«منو اللاعب؟» اليوم ${DAY>0?'· تحدي '+DAY:''}</div><div class="card">`;
-  if(DAY<1)h+=`<div class="empty">اللعبة تنطلق الثلاثاء ١٧ نوفمبر (باقي ${Math.ceil((LAUNCH-T)/DAYMS)} أيام). هني بتشوف لاعب اليوم، وكم لعبوا، ومن أي محاولة عرفوه.</div>`;
-  else{
-    // لاعب اليوم من السيرفر (q/<يوم>، ما يتقرى قبل يومه). الخبير: لاعب عشوائي لكل مشجع
-    h+=`<div id="qToday"><div class="empty">لحظة...</div></div><div class="mini">🧠 تحدي الخبير: كل مشجع له لاعب عشوائي خاص فيه (من ${MD&&MD.pool?MD.pool.length:'—'} لاعب)</div>`;
+  h+=sec('🕐',single?'الزوار في كل ساعة':'الزوار في كل يوم',`<p class="cap">${single?'كل عمود = ساعة (بتوقيت الإمارات).':'كل عمود = يوم، والرقم تحته = التاريخ.'}</p>${cols(pts)}`);
+  const SEC=[['/','home','الصفحة الرئيسية'],['/mano','mano','منو اللاعب؟'],['/grid','grid','شبكة الدوري'],['/fans','fans','دوري الجماهير'],['/predict','predict','دوري التوقعات'],['/khamsa','khamsa','خماسي الفانتازي'],['/tashkila','tashkila','تشكيلتي'],['/rate','rate','قيّم اللاعبين'],['/songs','songs','أغاني دورينا وأنديتنا']];
+  const secRows=SEC.map(([x,y,t])=>[t,useV?(V.p[y]||0):(pg[x]||0)]).sort((p,q)=>q[1]-p[1]);
+  h+=sec('🧭','أي قسم يدخلونه أكثر',bars(secRows));
+  h+=sec('🔗','من وين يجون الزوار','<p class="cap">من أي مكان ضغطوا على رابط المنصة.</p><div id="refs"><div class="empty">لحظة...</div></div>');
+  h+=sec('🌍','من أي دولة','<p class="cap">من دولة الإنترنت. اللي يستخدم VPN يطلع من دولة الـVPN.</p><div id="geoV"><div class="empty">لحظة...</div></div>');
+  { const SS=id=>useV?(V.s[id]||{}):{play:ev['play-'+id],dl:ev['dl-'+id],share:ev['share-'+id]};const rows=SONGS.filter(o=>o.file).map(o=>({o,vi:SV[o.id]||0,pl:SS(o.id).play||0,dl:SS(o.id).dl||0,sh:SS(o.id).share||0})).sort((x,y)=>(y.vi+y.pl)-(x.vi+x.pl));
+    h+=sec('🎵','أغاني دورينا وأنديتنا',`<p class="cap">زيارات صفحة الأغاني <b>${nf(useV?(V.p.songs||0):(pg['/songs']||0))}</b>. 🔗 = دخلوا من رابط الأغنية نفسها.</p>${rows.length?`<table class="songs"><tr><th>الأغنية</th><th>🔗</th><th>▶️</th><th>⬇️</th><th>📤</th></tr>${rows.map(r=>`<tr><td><span><img src="${r.o.club?'../mano/assets/'+r.o.club+'.png':'../mano/assets/logo.png'}" alt="">${esc(r.o.title)}</span></td><td>${nf(r.vi)}</td><td>${nf(r.pl)}</td><td>${nf(r.dl)}</td><td>${nf(r.sh)}</td></tr>`).join('')}</table><p class="cap" style="margin:8px 0 0">🔗 من رابطها · ▶️ تشغيل · ⬇️ تنزيل · 📤 مشاركة</p>`:'<div class="empty">لحظة...</div>'}`)}
+  /* ② التحديات — الحين (مب حسب الفترة) */
+  h+=grp('🎮 التحديات','الحين · ما يتأثر بالفترة');
+  if(DAY>=1){
+    const day=FBS[DAY]||{};
+    h+=sec('🕵️',`منو اللاعب؟ · تحدي ${DAY}`,`<div id="qToday"><div class="empty">لحظة...</div></div>${attTable(day)}<div class="mini">🧠 الخبير: كل مشجع له لاعب عشوائي من ${MD&&MD.pool?MD.pool.length:'—'} لاعب.</div>`);
     setTimeout(async()=>{const el=document.getElementById('qToday');if(!el)return;
       const id=await fetch(FB+'/q/'+DAY+'.json').then(r=>r.ok?r.json():null).catch(()=>null)||(MD&&MD.schedule?MD.schedule[(DAY-1)%MD.schedule.length]:null);
       const p=MD&&MD.players.find(x=>x.id===id);
       el.innerHTML=p?`<div class="today"><img src="${p.ph?'../mano/assets/p/'+esc(p.id)+'.webp':'../mano/assets/'+p.c+'.png'}" onerror="this.style.visibility='hidden'" alt=""><div><div class="x">لاعب اليوم (لا تكشفه 🤫)</div><div class="nm">${esc(p.n)}</div><div class="x">${esc(MD.clubs[p.c]||'')}</div></div></div>`:'<div class="empty">ما قدرنا نجيب لاعب اليوم</div>'},0);
-    const day=FBS[DAY]||{};
-    ['easy','pro'].forEach(m=>{const s=day[m]||{};const n=s.n||0,w=s.w||0;
-      h+=`<div class="mini"><b>${m==='easy'?'🕵️ لاعب اليوم':'🧠 تحدي الخبير'}:</b> خلصوا التحدي ${nf(n)} · عرفوه ${pct(w,n)}%</div>`;
-      h+=n?bars([1,2,3,4,5,6].map(i=>[(i===1?'أول محاولة':'المحاولة '+i),s['g'+i]||0]).concat([['ما عرفوه',n-w,{cls:'lose'}]])):'<div class="empty">ما حد خلص هالوضع لين الحين</div>'});
   }
-  h+=`</div>`;
+  h+=sec('🔢','شبكة الدوري','<div class="empty">لحظة...</div>','grC');
+  h+=sec('🖐️','خماسي الفانتازي','<div class="empty">لحظة...</div>','k5C');
+  h+=sec('🧩','توقّع تشكيلة ناديك','<div class="empty">لحظة...</div>','tpC');
+  h+=sec('🔮','دوري التوقعات','<div class="empty">لحظة...</div>','predC');
+  /* ③ الجمهور — من البداية */
+  h+=grp('👥 الجمهور','من بداية المنصة');
   if(FD&&FD.v===3){const W=FD.weeks.find(w=>w.live)||FD.weeks[FD.weeks.length-1],xi=FD.xi||11;
     const rows=((W.boards.all||{}).clubs||[]).filter(r=>r[2]>0).map(r=>[r[1]+'. '+(CLUBS[r[0]]||r[0]),r[2],{img:'../mano/assets/'+r[0]+'.png',txt:nf(r[2])+(r[3]<xi?` <small style="opacity:.6">(${r[3]}/${xi})</small>`:'')}]);
-    h+=`<div class="lbl">🏆 دوري الجماهير · الأسبوع ${W.w}</div><div class="card"><p class="cap">نقاط أفضل ${xi} مشجع لكل نادي (نخبة الجمهور) من كل التحديات. (٤/١١) = النخبة ناقصة. التفاصيل في <a href="../fans/" style="color:inherit">صفحة دوري الجماهير</a>.</p>${rows.length?bars(rows):'<div class="empty">ما في نقاط لين الحين</div>'}</div>`}
-  { // جماهير الأندية: من قاعدة البيانات (كل مشجع مرة وحدة، ولو غيّر ناديه ينحسب للجديد بس)
-    const F=Object.entries(FBF).filter(([,v])=>v>0),tot=F.reduce((x,[,v])=>x+v,0),neu=FBF.none||0;
+    h+=sec('🏆',`دوري الجماهير · الأسبوع ${W.w}`,`<p class="cap">نقاط نخبة الجمهور (أفضل ${xi}). (٤/١١) = النخبة ناقصة.</p>${rows.length?bars(rows.slice(0,6))+(rows.length>6?more(rows.length-6,bars(rows.slice(6))):''):'<div class="empty">ما في نقاط لين الحين</div>'}`)}
+  { const F=Object.entries(FBF).filter(([,v])=>v>0),tot=F.reduce((x,[,v])=>x+v,0),neu=FBF.none||0;
     const picks=F.filter(([c])=>c!=='none').map(([c,v])=>[CLUBS[c]||c,v,{img:'../mano/assets/'+c+'.png',txt:nf(v)}]).sort((x,y)=>y[1]-x[1]);
-    h+=`<div class="lbl">👥 جماهير الأندية</div><div class="card"><p class="cap"><b>${nf(tot)}</b> مشجع اختاروا ناديهم في بطاقة المشجع (من بداية المنصة، مب حسب الفترة)${neu?` · منهم ${nf(neu)} محايد`:''}. كل مشجع ينحسب مرة وحدة، ولو غيّر ناديه ينحسب للجديد. هذا عدد اللي اختاروا نادي، مب عدد اللي لعبوا: اللي لعبوا وعندهم نقاط يطلعون في دوري الجماهير («أنت في المركز … من … مشجع لعبوا»).</p>${picks.length?bars(picks):'<div class="empty">للحين ما اختار أحد ناديه</div>'}</div>`}
-  { // أغاني دورينا وأنديتنا: تشغيل وتنزيل ومشاركة لكل أغنية (حسب الفترة)
-    const SS=id=>useV?(V.s[id]||{}):{play:ev['play-'+id],dl:ev['dl-'+id],share:ev['share-'+id]};const rows=SONGS.filter(o=>o.file).map(o=>({o,vi:SV[o.id]||0,pl:SS(o.id).play||0,dl:SS(o.id).dl||0,sh:SS(o.id).share||0})).sort((x,y)=>(y.vi+y.pl)-(x.vi+x.pl));
-    const td='padding:9px 4px;text-align:center;font-weight:700;font-size:15px',th='padding:4px;text-align:center;font-size:12px;opacity:.7;font-weight:600';
-    h+=`<div class="lbl">🎵 أغاني دورينا وأنديتنا</div><div class="card"><p class="cap">زيارات صفحة الأغاني <b>${nf(pg['/songs']||0)}</b> في الفترة. 🔗 = كم واحد دخل من رابط الأغنية نفسها (مثل اللي تنشره في X). ▶️ = كم مرة انشغلت: من ١٦ نوفمبر ١١ بالليل مرة وحدة لكل زيارة، وقبلها كانت كل ضغطة تشغيل تنحسب، فالأرقام القديمة أعلى من الحقيقي.</p>${rows.length?`<table style="width:100%;border-collapse:collapse"><tr><th style="${th};text-align:start">الأغنية</th><th style="${th}">🔗 من رابطها</th><th style="${th}">▶️ تشغيل</th><th style="${th}">⬇️ تنزيل</th><th style="${th}">📤 مشاركة</th></tr>${rows.map(r=>`<tr style="border-top:1px solid rgba(255,245,229,.08)"><td style="padding:9px 4px"><span style="display:flex;align-items:center;gap:8px;font-weight:600"><img src="${r.o.club?'../mano/assets/'+r.o.club+'.png':'../mano/assets/logo.png'}" style="width:24px;height:24px;object-fit:contain" alt="">${esc(r.o.title)}</span></td><td style="${td}">${nf(r.vi)}</td><td style="${td}">${nf(r.pl)}</td><td style="${td}">${nf(r.dl)}</td><td style="${td}">${nf(r.sh)}</td></tr>`).join('')}</table>`:'<div class="empty">لحظة...</div>'}</div>`}
-  h+=`<div class="lbl">🌍 من وين يدخلون؟</div><div class="card"><p class="cap"><b>الزوار</b> (${RNAME[range]}): من دولة الإنترنت. اللي يستخدم VPN يطلع من دولة الـVPN.</p><div id="geoV"><div class="empty">لحظة...</div></div>
-    <p class="cap" style="margin-top:14px"><b>أصحاب بطاقة المشجع</b> (من البداية): من توقيت التلفون. اللي ما فتح المنصة من يوم 19 نوفمبر ما نعرف منطقته لين يفتحها. أرقام بس، بدون أسماء.</p><div id="geoF"><div class="empty">لحظة...</div></div></div>`;
-  h+=`<div class="lbl">🔮 دوري التوقعات</div><div class="card" id="predC"><div class="empty">لحظة...</div></div>`;
-  h+=`<div class="lbl">🧩 توقّع تشكيلة ناديك</div><div class="card" id="tpC"><div class="empty">لحظة...</div></div>`;
-  h+=`<div class="lbl">🖐️ خماسي الفانتازي</div><div class="card" id="k5C"><div class="empty">لحظة...</div></div>`;
-  h+=`<div class="lbl">🔢 شبكة الدوري</div><div class="card" id="grC"><div class="empty">لحظة...</div></div>`;
+    h+=sec('🎽','جماهير الأندية',`<p class="cap"><b>${nf(tot)}</b> مشجع اختاروا ناديهم في بطاقة المشجع${neu?` · ${nf(neu)} محايد`:''}. هذا عدد اللي اختاروا نادي، مب عدد اللي لعبوا.</p>${picks.length?bars(picks.slice(0,6))+(picks.length>6?more(picks.length-6,bars(picks.slice(6))):''):'<div class="empty">للحين ما اختار أحد ناديه</div>'}`)}
+  h+=sec('📍','أصحاب بطاقة المشجع: من وين','<p class="cap">من توقيت التلفون. أرقام بس، بدون أسماء.</p><div id="geoF"><div class="empty">لحظة...</div></div>');
   $('#app').innerHTML=h;bindSeg();loadRefs(a,b);loadPred();loadTP();loadPlay();loadGeo(a,b);
 }
 async function loadPred(){ // المشاركين + تنبيه لو مواعيد المباريات تغيرت عن اللي في قواعد Firebase
@@ -264,22 +276,27 @@ async function loadPlay(){ // fans/play.json: أرقام مجمعة بس (من �
   const k=$('#k5C'),g=$('#grC');if(!k||!g)return;
   const nm=id=>{const p=MD&&MD.players.find(x=>x.id===id);return p?esc(p.n):esc(String(id).split('|').pop())};
   const K=S&&S.k5?Object.entries(S.k5).sort((a,b)=>b[0]-a[0]):[];
-  k.innerHTML=K.length?K.map(([w,v])=>`<p class="cap"><b>الجولة ${w}</b>: ${v.n} مشجع اختاروا خماسيهم${v.n?` · ${v.cap} حطوا قائد`:''}${v.avg!=null?` · متوسط النقاط ${v.avg} · أعلى نتيجة ${v.best}`:' · النقاط تطلع بعد أول مباراة'}</p>${v.top&&v.top.length?bars(v.top.map(([id,c])=>[nm(id),c])):'<div class="mini">أكثر اللاعبين اختياراً يطلعون هني بعد ما تبدا مبارياتهم (عشان محد ينسخ قبل القفل).</div>'}`).join(''):'<div class="empty">ما في خماسيات لين الحين. الأرقام تطلع هني مع أول جولة.</div>';
+  const kr=([w,v])=>`<div class="tpm"><div class="tt"><b>الجولة ${w}</b><span>${nf(v.n)} مشجع</span></div><div class="mini" style="margin:2px 0 6px">${v.n?`${nf(v.cap)} حطوا قائد`:''}${v.avg!=null?` · متوسط النقاط ${v.avg} · أعلى نتيجة ${v.best}`:' · النقاط تطلع بعد أول مباراة'}</div>${v.top&&v.top.length?bars(v.top.map(([id,c])=>[nm(id),c])):'<div class="mini">أكثر اللاعبين اختياراً يطلعون بعد ما تبدا مبارياتهم (عشان محد ينسخ قبل القفل).</div>'}</div>`;
+  k.innerHTML=K.length?kr(K[0])+(K.length>1?`<details><summary>الجولات اللي قبل (${K.length-1})</summary>${K.slice(1).map(kr).join('')}</details>`:''):'<div class="empty">ما في خماسي لين الحين</div>';
   const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],gd=d=>{const x=new Date(LAUNCH+(d-1)*DAYMS+4*3600e3);return x.getUTCDate()+' '+MN[x.getUTCMonth()]};
   const G=S&&S.grid?Object.entries(S.grid).sort((a,b)=>a[0]-b[0]):[];
-  g.innerHTML=G.length?`<p class="cap">كم مشجع لعب الشبكة كل يوم.</p>`+bars(G.map(([d,v])=>[gd(d),v.n]))+G.slice(-3).reverse().map(([d,v])=>`<div class="mini">${gd(d)}: ${v.n} لعبوا · ${v.fin} خلّصوا التسع محاولات · متوسط الخانات الصح ${v.avg} من 9</div>`).join(''):'<div class="empty">الشبكة تنطلق الثلاثاء 1 ديسمبر. هني بتشوف كم لعبوا كل يوم وكم خلّصوا.</div>';
+  if(!G.length){g.innerHTML='<div class="empty">ما لعب أحد الشبكة لين الحين</div>';return}
+  const [ld,lv]=G[G.length-1];
+  g.innerHTML=`<div class="tpm"><div class="tt"><b>اليوم · ${gd(ld)}</b><span>${nf(lv.n)} لعبوا</span></div><div class="mini" style="margin:2px 0 0">${nf(lv.fin)} خلّصوا التسع محاولات · متوسط الخانات الصح ${lv.avg} من 9</div></div><p class="cap" style="margin-top:12px">كم مشجع لعب كل يوم${G.length>7?' (آخر 7 أيام)':''}:</p>`+bars(G.slice(-7).reverse().map(([d,v])=>[gd(d),v.n]));
 }
 async function loadTP(){ // fans/tp.json: أعداد مجمعة لكل مباراة (من تشغيل دوري الجماهير، كل 15 دقيقة تقريباً)
   const S=await fetch('../fans/tp.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-  const el=$('#tpC');if(!el)return;const M=S?Object.values(S).sort((x,y)=>x.t-y.t):[];
-  if(!M.length){el.innerHTML='<div class="empty">الأرقام تطلع هني أول ما يتوقع الجمهور (تتحدث كل 15 دقيقة تقريباً)</div>';return}
+  const el=$('#tpC');if(!el)return;const M=S?Object.values(S).sort((x,y)=>y.t-x.t):[];
+  if(!M.length){el.innerHTML='<div class="empty">الأرقام تطلع أول ما يتوقع الجمهور (تتحدث كل 15 دقيقة تقريباً)</div>';return}
   const T=Date.now(),tot=M.reduce((x,m)=>x+m.n,0),AR=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-  let h=`<p class="cap"><b>${nf(tot)}</b> توقع في ${M.length} مباراة. كل توقع من مشجع اختار واحد من الفريقين. بعد ما تنزل التشكيلة الرسمية يطلع متوسط اللي صابوه.</p>`;
-  h+=bars(M.map(m=>[`${CLUBS[m.h]||m.h} × ${CLUBS[m.a]||m.a}`,m.n]));
-  M.filter(m=>m.n).forEach(m=>{h+=`<div class="mini"><b>${CLUBS[m.h]} × ${CLUBS[m.a]}:</b> ${nf(m[m.h]||0)} من جمهور ${CLUBS[m.h]} · ${nf(m[m.a]||0)} من جمهور ${CLUBS[m.a]}</div>`});
-  M.filter(m=>m.d).forEach(m=>{const n=m.d.reduce((x,v)=>x+v,0),avg=m.d.reduce((x,v,i)=>x+v*i,0)/n,best=m.d.reduce((x,v,i)=>v?i:x,0);
-    h+=`<div class="mini"><b>${CLUBS[m.h]} × ${CLUBS[m.a]}:</b> متوسط الصح ${avg.toFixed(1)} من 11 · أعلى نتيجة ${best} من 11${m.d[11]?` · ${nf(m.d[11])} صابوا الـ11 كلهم`:''}</div>`});
-  const nx=M.find(m=>m.t>T);if(nx)h+=`<div class="mini">⏳ أقرب قفل: ${CLUBS[nx.h]} × ${CLUBS[nx.a]}، ${AR[new Date(nx.t+4*3600e3).getUTCDay()]} قبل المباراة بساعتين</div>`;
+  const row=m=>{const n=m.d?m.d.reduce((x,v)=>x+v,0):0,avg=n?m.d.reduce((x,v,i)=>x+v*i,0)/n:null,best=n?m.d.reduce((x,v,i)=>v?i:x,0):null;
+    return `<div class="tpm"><div class="tt"><b>${CLUBS[m.h]} × ${CLUBS[m.a]}</b><span>${nf(m.n)} توقع</span></div><div class="mini" style="margin:2px 0 0">${CLUBS[m.h]} ${nf(m[m.h]||0)} · ${CLUBS[m.a]} ${nf(m[m.a]||0)}${avg!=null?` · متوسط الصح ${avg.toFixed(1)} من 11 · أعلى ${best}${m.d[11]?` · ${nf(m.d[11])} توقعوا الـ11 كلهم صح`:''}`:m.t>T?' · يقفل قبل المباراة بساعتين':' · ننتظر التشكيلة الرسمية'}</div></div>`};
+  const now=M.filter(m=>m.t>T-2*DAYMS&&m.t<T+4*DAYMS),later=M.filter(m=>m.t>=T+4*DAYMS),old=M.filter(m=>m.t<=T-2*DAYMS);
+  let h=`<p class="cap"><b>${nf(tot)}</b> توقع في ${M.length} مباراة من البداية.</p>`;
+  h+=now.length?now.slice().reverse().map(row).join(''):'<div class="empty">ما في مباريات قريبة</div>';
+  const nx=M.slice().reverse().find(m=>m.t>T);if(nx)h+=`<div class="mini">⏳ أقرب قفل: ${CLUBS[nx.h]} × ${CLUBS[nx.a]}، ${AR[new Date(nx.t+4*3600e3).getUTCDay()]} قبل المباراة بساعتين</div>`;
+  if(later.length)h+=`<details><summary>المباريات القادمة بعدها (${later.length})</summary>${later.slice().reverse().map(row).join('')}</details>`;
+  if(old.length)h+=`<details><summary>المباريات اللي طافت (${old.length})</summary>${old.map(row).join('')}</details>`;
   el.innerHTML=h;
 }
 const RGN0={SA:'السعودية',US:'أمريكا',GB:'بريطانيا',AE:'الإمارات'};
@@ -303,7 +320,7 @@ async function loadGeo(a,b){ // الزوار من GoatCounter (حسب الفتر
   h+=`<div class="mini">${nf(A.ae)} بطاقة داخل الإمارات · ${nf(A.out)} برا</div><div class="mini">اللي كاتبين أساميهم: ${nf(N.ae||0)} داخل الإمارات · ${nf(N.out||0)} برا${A.unk?` · و${nf(A.unk)} بطاقة ما عرفنا منطقتها لين الحين`:''}</div>`;
   const O=Object.entries(G.out||{}).filter(([c])=>!c.startsWith('Z:')).slice(0,6);if(O.length)h+=`<div class="mini">برا الإمارات: ${O.map(([c,v])=>`${RGN(c)} ${nf(v)}`).join(' · ')}</div>`;
   const CL=Object.entries(G.clubs||{}).map(([c,v])=>[c,v,v.ae+v.out]).filter(x=>x[2]).sort((x,y)=>y[2]-x[2]);
-  if(CL.length)h+=`<p class="cap" style="margin-top:10px">لكل نادي (٪ داخل الإمارات):</p>`+bars(CL.map(([c,v,n])=>[`${CLUBS[c]||c}${v.out?` · ${nf(v.out)} برا`:''}`,pct(v.ae,n),{img:'../mano/assets/'+c+'.png',txt:pct(v.ae,n)+'%'}]));
+  if(CL.length)h+=`<details><summary>لكل نادي (٪ داخل الإمارات)</summary>`+bars(CL.map(([c,v,n])=>[`${CLUBS[c]||c}${v.out?` · ${nf(v.out)} برا`:''}`,pct(v.ae,n),{img:'../mano/assets/'+c+'.png',txt:pct(v.ae,n)+'%'}]))+'</details>';
   el.innerHTML=h;
 }
 async function loadRefs(a,b){
