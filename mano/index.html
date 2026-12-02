@@ -390,8 +390,14 @@ const MODEN={easy:'لاعب اليوم',pro:'تحدي الخبير'};
 function setMode(m){mode=m;store.set('mode',m);load();scrollTo({top:0,behavior:'smooth'})}
 function paintSeg(){const ok=easyDone();document.querySelectorAll('#modeSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.m===mode);if(b.dataset.m==='pro')b.classList.toggle('lock',!ok)});
   const ps=$('#proSub');if(ps){const pd=(store.get('g_'+DAY+'_pro',null)||{}).done;ps.textContent=!ok?'🔒 ينفتح بعد لاعب اليوم':pd?'✓ خلّصته':'🔓 انفتح لك · لاعب ثاني';const pb=ps.closest('button');if(pb)pb.classList.toggle('glow',ok&&!pd&&mode!=='pro')}}
+/* إعادة تحدي الخبير (قرار إبراهيم 3 ديسمبر): لو لاعبه السري طلع من الدوري وانشال، المدير يحط rp/<المشجع>/<اليوم> ونتيجته تنمسح من السيرفر،
+   فالصفحة تمسح الخسارة من التلفون ويلعب الخبير مرة ثانية بلاعب ثاني. يشتغل مرة وحدة لكل يوم، ويفحص بس لو خسر الخبير */
+async function proReplay(){try{const k='g_'+DAY+'_pro',g=store.get(k,null);if(!g||!g.done||g.win||store.get('rp_'+DAY,null))return;
+  const a=PID.get('fb','el3azy_mano_fb');if(!a||!a.u)return;const t=await fbTok();
+  const ok=await fetch(FB.db+`/rp/${t.u}/${DAY}.json?auth=`+t.t).then(r=>r.ok?r.json():null).catch(()=>null);if(ok!==true)return;
+  ['g_','pa_','sub_','st_','fin_'].forEach(p=>store.set(p+DAY+(p==='pa_'?'':'_pro'),null));store.set('rp_'+DAY,1)}catch(e){}}
 async function load(){
-  CW=null;const e=await qGet(DAY);
+  CW=null;await proReplay();const e=await qGet(DAY);
   if(!e){$('#app').innerHTML=`<div class="card loading">ما قدرنا نجيب لاعب اليوم. تأكد من الإنترنت<br><button class="btn" style="margin-top:12px" onclick="location.reload()">حاول مرة ثانية</button></div>`;return}
   if(mode==='pro'){ANS=proFor(DAY,e);YEST=DAY>1?proFor(DAY-1):null}else{ANS=BY[e];YEST=DAY>1?BY[await qGet(DAY-1)]||null:null}
   if(!ANS){mode='easy';ANS=BY[e]}

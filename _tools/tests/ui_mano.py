@@ -108,6 +108,35 @@ async def main():
         await play(b, 'ua7', '', {'guesses': [], 'done': False, 'win': False}, act=E[day - 1])
         adm2 = T.get(f'r/{day}/easy/ua7', 'Vt7pBIwn9jhQCI2LSORFpnU3aCa2').json() or {}
         T.check('فوز من أول محاولة ينسجل وبنفس بصمة التلفون', (adm2.get('g'), adm2.get('dv')), (1, adm.get('dv')))
+        # إعادة الخبير (3 ديسمبر): خسر الخبير ولاعبه السري انشال، والمدير كتب rp/<uid>/<اليوم> ومسح نتيجته ← يلعب الخبير مرة ثانية
+        lostp = {'guesses': wrong[:6], 'done': True, 'win': False}
+        requests.put(T.url(f'rp/ur1/{day}'), data='true', headers=T.OWNER)
+        ctx = await b.new_context(viewport={'width': 390, 'height': 800})
+        seed = {f'g_{day}_easy': win2, f'g_{day}_pro': lostp, f'pa_{day}': 'mohamad-baker-ali-el-housseini', 'seenHow': True, 'mode': 'pro'}
+        await ctx.add_init_script(';'.join(f"localStorage.setItem('el3azy_mano_{k}',{json.dumps(json.dumps(v))})" for k, v in seed.items()) + ";localStorage.setItem('el3azy_club',JSON.stringify('ain'))" + f";localStorage.setItem('el3azy_fb',JSON.stringify({{t:{json.dumps(T.tok('ur1'))},r:'r',u:'ur1',exp:Date.now()+3e6}}))")
+        pg = await ctx.new_page()
+        await pg.route('**/identitytoolkit.googleapis.com/**', fake_signup('ur1'))
+        await pg.route('**/securetoken.googleapis.com/**', lambda r: r.abort())
+        await pg.route(PROD + '/**', to_emu())
+        await pg.goto('http://localhost:8765/mano/'); await pg.wait_for_timeout(3500)
+        r = await pg.evaluate(f"[localStorage.getItem('el3azy_mano_g_{day}_pro'),localStorage.getItem('el3azy_mano_pa_{day}'),localStorage.getItem('el3azy_mano_rp_{day}'),!!document.querySelector('#gIn')]")
+        g = json.loads(r[0]) if r[0] else None
+        T.check('إعادة الخبير: الخسارة انمسحت والصفحة جاهزة للتخمين بلاعب ثاني', (bool(g and g.get('done')), json.loads(r[1] or 'null') not in (None, 'mohamad-baker-ali-el-housseini'), r[2], r[3]), (False, True, '1', True))
+        await pg.reload(); await pg.wait_for_timeout(2500)
+        r2 = await pg.evaluate(f"localStorage.getItem('el3azy_mano_rp_{day}')")
+        T.check('الإعادة مرة وحدة بس', r2, '1')
+        await ctx.close()
+        lostme = {'guesses': wrong[:6], 'done': True, 'win': False}
+        ctx = await b.new_context(viewport={'width': 390, 'height': 800})
+        await ctx.add_init_script(';'.join(f"localStorage.setItem('el3azy_mano_{k}',{json.dumps(json.dumps(v))})" for k, v in {f'g_{day}_easy': win2, f'g_{day}_pro': lostme, 'seenHow': True, 'mode': 'pro'}.items()))
+        pg = await ctx.new_page()
+        await pg.route('**/identitytoolkit.googleapis.com/**', fake_signup('ur2'))
+        await pg.route('**/securetoken.googleapis.com/**', lambda r: r.abort())
+        await pg.route(PROD + '/**', to_emu())
+        await pg.goto('http://localhost:8765/mano/'); await pg.wait_for_timeout(3000)
+        g2 = json.loads(await pg.evaluate(f"localStorage.getItem('el3azy_mano_g_{day}_pro')") or 'null')
+        T.check('مشجع بدون إذن إعادة: خسارته تظل', bool(g2 and g2.get('done')), True)
+        await ctx.close()
         await b.close()
     print(f'\nالنتيجة: {T.ok} نجح · {T.fail} فشل')
     sys.exit(1 if T.fail else 0)
