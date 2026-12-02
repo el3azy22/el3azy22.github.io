@@ -35,6 +35,10 @@ header a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1
 .empty{padding:26px 10px;text-align:center;opacity:.7;font-size:13.5px;line-height:1.9}
 .toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(30px);background:var(--gold);color:var(--navy);padding:10px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.grp{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:26px 0 -4px;padding:10px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(215,180,101,.16),rgba(215,180,101,.03));border:1px solid rgba(215,180,101,.3)}
+.grp b{font-size:16px;color:#F6E3AE}.grp small{font-size:11.5px;opacity:.65;white-space:nowrap}
+.card h2{cursor:pointer;user-select:none}.card h2:after{content:'▾';font-size:13px;color:var(--gold);opacity:.8;transition:transform .2s}
+.card.shut h2:after{transform:rotate(90deg)}.card.shut>*:not(h2):not(.when){display:none!important}.card.shut .when{margin-bottom:0}
 html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,html.emb .sec-off{display:none!important}html.emb .card{margin-top:12px}
 </style>
 <script>const EMB=new URLSearchParams(location.search).get('embed');if(EMB)document.documentElement.classList.add('emb');</script>
@@ -720,7 +724,7 @@ async function init(){
   if(Date.now()<(K5C.launch||0)+3*864e5)await rI();else $('#cI').remove();
   await rM();
   if(Date.now()<1794859200000+17*864e5)await rG();else $('#cG').remove();   // الشبكة: لين 3 أيام بعد انطلاقها
-  if(Date.now()<1800129600000)await rJ();else $('#cJ').remove();
+  if(Date.now()>=Date.UTC(2027,0,1,20)&&Date.now()<1800129600000)await rJ();else $('#cJ').remove();   // الباص: من يومين قبل نزوله (4 يناير) لين أول تحدي
   await rN();
   await rF();
   LE=await crowdList();await rE();
@@ -735,7 +739,15 @@ async function init(){
 function embFit(){if(!EMB)return;document.querySelectorAll('section.card').forEach(c=>{const k=c.id.slice(1);c.classList.toggle('sec-off',!EMB.includes(k)||!!c.querySelector('.empty'))});
   const h=[...document.querySelectorAll('section.card')].some(c=>!c.classList.contains('sec-off'))?document.querySelector('.wrap').scrollHeight+4:0;parent.postMessage({t:'h',h},'*')}
 if(EMB){new ResizeObserver(embFit).observe(document.querySelector('.wrap'));new MutationObserver(embFit).observe(document.querySelector('.wrap'),{childList:true,subtree:true})}
-init().then(embFit).catch(e=>{document.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="empty">ما قدرنا نحمّل البيانات، حدّث الصفحة.</div>')});
+/* ترتيب الاستوديو (3 ديسمبر، قرار إبراهيم): مجموعات حسب وقت النشر، وكل بطاقة تنطوي بالضغط على عنوانها (وتتذكر) */
+const GRPS=[['📅 كل يوم','12 بالليل والصبح','A B'],['⚽ يوم المباريات','قبل المباريات','F N E M'],['🏆 كل أسبوع','نص الأسبوع ونهايته','C K H L D'],['🚀 إطلاقات','لفترة محدودة','I G J']];
+const SHUT0={has:()=>true};   // كلها مطوية أول مرة، وكل بطاقة تتذكر آخر حالة
+if(!EMB){const w=document.querySelector('.wrap');GRPS.forEach(([t,sub,ids])=>{const g=document.createElement('div');g.className='grp';g.innerHTML=`<b>${t}</b><small>${sub}</small>`;w.appendChild(g);
+  ids.split(' ').forEach(k=>{const c=document.getElementById('c'+k);if(!c)return;w.appendChild(c);let st=null;try{st=localStorage.getItem('el3azy_st_'+k)}catch(e){}
+    if(st==='0'||(st===null&&SHUT0.has(k)))c.classList.add('shut');
+    c.querySelector('h2').onclick=()=>{const sh=c.classList.toggle('shut');try{localStorage.setItem('el3azy_st_'+k,sh?'0':'1')}catch(e){}}})})}
+const grpTidy=()=>document.querySelectorAll('.grp').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&!n.classList.contains('grp')){if(n.classList.contains('card'))any=true;n=n.nextElementSibling}g.style.display=any?'':'none'});
+init().then(()=>{grpTidy();embFit()}).catch(e=>{grpTidy();document.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="empty">ما قدرنا نحمّل البيانات، حدّث الصفحة.</div>')});
 })();
 </script>
 <script>
