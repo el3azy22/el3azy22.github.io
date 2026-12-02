@@ -74,6 +74,10 @@ def lineups():
     return cache
 
 
+# أسماء غلط في تشكيلات المصدر ← لاعبنا الصح (قرار إبراهيم 2 ديسمبر: «خالد علي البلوشي» #13 في حتا = عبدالله البلوشي)
+FIX = {('hatta', 'Khaled Ali Al Baloushi'): 'abdulla-abbas-ibrahim-salem-al-balooshi'}
+
+
 def main():
     data = json.load(open(f'{R}/mano/data.json', encoding='utf8'))
     alias = json.load(open(f'{R}/mano/aliases.json', encoding='utf8')) if os.path.exists(f'{R}/mano/aliases.json') else {}
@@ -105,6 +109,8 @@ def main():
         - نفس الرقم + الاسم الأول يطابق (أو الاسم الوحيد مثل «ماركينيو»)
         - أو بدون رقم: كل كلمات الاسم تطابق ولاعب واحد بس."""
         ps = by_club.get(club) or []
+        if (club, name) in FIX:
+            return next((p for p in ps if p['id'] == FIX[(club, name)]), None)
         ft = [t for t in nrm(name) if len(t) > 2]
         if not ft:
             return None
