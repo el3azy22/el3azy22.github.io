@@ -199,6 +199,9 @@ def main():
             except Exception:
                 fa_names[club] = None
         return None if fa_names[club] is None else nk(name) in fa_names[club]
+    # لاعبين بدوا مباريات ومب في قائمة الفريق في موقع الدوري (missing_starters.py): ما نشيلهم
+    _LO = os.path.join(ROOT, '_tools', 'sync', 'lineup_only.json')
+    seen |= set(json.load(open(_LO, encoding='utf8'))) if os.path.exists(_LO) else set()
     rev = {v: k for k, v in TK_ID.items()}
     for cid, c in clubs.items():
         for e in list(c['p']):

@@ -41,6 +41,8 @@ for mp in m['players']:
   if se['n']>=3:
     top=max(se['cat'].values());tied=[k for k,v in se['cat'].items() if v==top]
     sc=next((x for x in (cc,reg) if x in tied),sorted(tied)[0])
+  elif se['n']==2 and len(se['cat'])==1:   # مباراتين أساسي بنفس المركز تكفي (قرار إبراهيم 2 ديسمبر، v3.6)
+    sc=next(iter(se['cat']))
   src,p=next(((a,b) for a,b in (('mano',MANO.get(pid)),('season',sc),('career',cc),('reg',reg)) if b),('reg',reg))
   plog[src]+=1
   if mp['p']!=p: log.append(f"   {src} {pid}: {mp['p']} -> {p}")

@@ -1215,6 +1215,15 @@
 "rw": 3
 }
 },
+"junior-flemmings": {
+"cat": {
+"FW": 5
+},
+"n": 5,
+"role": {
+"lw": 5
+}
+},
 "kahlifa-mubarak-khalfan-khairi-alhammadi": {
 "cat": {
 "DF": 3
@@ -1622,6 +1631,15 @@
 "lb": 1,
 "rb": 1,
 "rw": 1
+}
+},
+"marius-hoibraten": {
+"cat": {
+"DF": 4
+},
+"n": 4,
+"role": {
+"cb": 4
 }
 },
 "marius-mihai-marin": {
@@ -2067,6 +2085,17 @@
 "cb": 6
 }
 },
+"regi-lushkja": {
+"cat": {
+"FW": 1,
+"MD": 1
+},
+"n": 2,
+"role": {
+"cm": 1,
+"lw": 1
+}
+},
 "rejan-alivoda": {
 "cat": {
 "DF": 7
@@ -2342,6 +2371,15 @@
 "am": 1,
 "cm": 1,
 "dm": 3
+}
+},
+"simon-bokote-banza": {
+"cat": {
+"FW": 2
+},
+"n": 2,
+"role": {
+"st": 2
 }
 },
 "sory-kaba": {
