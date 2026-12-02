@@ -3,7 +3,7 @@ name: audit
 on:
   push:
     branches: [main]
-    paths: ['_tools/guard/audit_split.py', '.github/workflows/audit.yml']
+    paths: ['_tools/guard/audit_split.py', '_tools/guard/check_pro.py', '.github/workflows/audit.yml']
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
@@ -12,8 +12,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q google-auth requests
       - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}'}
-        run: python3 _tools/guard/audit_split.py
+        run: python3 _tools/guard/check_pro.py
