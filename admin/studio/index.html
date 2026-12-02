@@ -323,7 +323,7 @@ function cardF(L){
   return {cv,text};
 }
 /* G: توقّع تشكيلة ناديك — الأندية اللي تلعب اليوم، متى يقفل توقع كل نادي، وكم واحد من جمهوره توقع لين الحين */
-function cardG(L,TP){
+function cardTP(L,TP){
   const n=new Date(L[0].t+4*3600e3),tag=`${DAYS[n.getUTCDay()]} ${n.getUTCDate()} ${MONS[n.getUTCMonth()]}`,cl=D.clubs;
   const {cv,x,W}=frame(tag,'توقّع قبل القفل','تشكيلة ناديك');
   const C=[];L.forEach(m=>[m.h,m.a].forEach(c=>C.push({c,lock:m.t-2*3600e3,n:((TP||{})[m.id]||{})[c]||0})));
@@ -345,10 +345,10 @@ async function rF(){
   const r=cardF(L),blob=await blobOf(r.cv);
   OUT.F={blob,text:HT(r.text),url:URL.createObjectURL(blob),name:'el3azy-today.png'};
   const TP=await fetch('../../fans/tp.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),T=Date.now(),LG=L.filter(m=>m.t-2*3600e3>T);
-  let g='';if(LG.length){const r2=cardG(LG,TP),b2=await blobOf(r2.cv);OUT.G={blob:b2,text:HT(r2.text),url:URL.createObjectURL(b2),name:'el3azy-lineups-today.png'};
-    g=`<h3 style="margin:18px 0 8px;color:var(--gold2,#F1DDAE);font-size:15px">🧩 توقّع تشكيلة ناديك</h3><img class="prev" id="iG" alt=""><div class="tw" id="tG"></div><div class="btns"><button class="btn" data-share="G">شارك الصورة</button><button class="btn g" data-copy="G">انسخ النص</button></div>`}
+  let g='';if(LG.length){const r2=cardTP(LG,TP),b2=await blobOf(r2.cv);OUT.TP={blob:b2,text:HT(r2.text),url:URL.createObjectURL(b2),name:'el3azy-lineups-today.png'};
+    g=`<h3 style="margin:18px 0 8px;color:var(--gold2,#F1DDAE);font-size:15px">🧩 توقّع تشكيلة ناديك</h3><img class="prev" id="iTP" alt=""><div class="tw" id="tTP"></div><div class="btns"><button class="btn" data-share="TP">شارك الصورة</button><button class="btn g" data-copy="TP">انسخ النص</button></div>`}
   box.innerHTML=`<img class="prev" id="iF" alt=""><div class="tw" id="tF"></div><div class="btns"><button class="btn" data-share="F">شارك الصورة</button><button class="btn g" data-copy="F">انسخ النص</button></div>${g}`;
-  $('#iF').src=OUT.F.url;$('#tF').textContent=OUT.F.text;if(g){$('#iG').src=OUT.G.url;$('#tG').textContent=OUT.G.text}bindBtns();
+  $('#iF').src=OUT.F.url;$('#tF').textContent=OUT.F.text;if(g){$('#iTP').src=OUT.TP.url;$('#tTP').textContent=OUT.TP.text}bindBtns();
 }
 
 
