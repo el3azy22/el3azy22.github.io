@@ -26,7 +26,9 @@ def slug(x):
 
 
 # لاعبين صفحتهم في موقع الدوري باسم ما نقدر نوصله من التشكيلة (قرار إبراهيم 2 ديسمبر)
-SLUGS = {('hatta', 'Khaled Ali Al Baloushi'): 'khaled-ali-ahmed-abdulla-al-balooshi'}
+SLUGS = {}
+# أسماء في التشكيلات ما نضيفها (قرار إبراهيم 2 ديسمبر: خالد علي البلوشي مب مسجل في الفريق الأول لحتا، والاسم في المصدر غلط)
+SKIP = {('hatta', 'Khaled Ali Al Baloushi')}
 
 
 def page(sl, lang):
@@ -81,6 +83,8 @@ def main():
     fa = {}
     added, unresolved = [], []
     for (club, name), n in miss.most_common():
+        if (club, name) in SKIP:
+            continue
         no = str(nos[(club, name)] or '')
         cands = [slug(name)]
         if club not in fa:
