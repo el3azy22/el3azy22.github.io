@@ -163,7 +163,7 @@ const FB='https://el3azy-3b64e-default-rtdb.europe-west1.firebasedatabase.app';
 const DEMO=/[?&]demo\b/.test(location.search);
 const CREST={jazira:[1,1],sharjah:[.979,1.133],dhafra:[.92,1.106],ain:[.83,1.197],nasr:[1,1],wahda:[.91,1.176],wasl:[.973,1.165],baniyas:[1.234,.681],hatta:[.989,1.122],khorfakkan:[1.048,1.069],shababahli:[1.037,1.074],ajman:[1.154,1.016],kalba:[.995,1],united:[.995,.995]};
 const ORDER=['ain','wahda','jazira','shababahli','sharjah','wasl','nasr','baniyas','ajman','kalba','khorfakkan','dhafra','hatta','united'];
-const POS={GK:'حارس مرمى',DF:'مدافع',MD:'لاعب وسط',FW:'مهاجم'};
+const POS={GK:'حارس مرمى',DF:'مدافع',MD:'لاعب وسط',FW:'خط الهجوم'};
 const WEEK=7,MINP=3,F="'Readex Pro'";
 const SADU="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath d='M0 11 9 2.5 18 11' fill='none' stroke='%23D7B465' stroke-width='1.3'/%3E%3Cpath d='M9 6.6 11.2 8.8 9 11 6.8 8.8Z' fill='%23D7B465'/%3E%3C/svg%3E";
 let toastT;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1900)};
@@ -706,12 +706,12 @@ async function cardM(){
   x.strokeStyle='rgba(215,180,101,.6)';x.lineWidth=3;x.stroke();
   x.strokeStyle='rgba(215,180,101,.32)';x.lineWidth=2;x.beginPath();x.moveTo(PX,PY+PH/2);x.lineTo(PX+PW,PY+PH/2);x.stroke();
   rr(x,W/2-150,PY+PH-60,300,60,0);x.stroke();rr(x,W/2-150,PY,300,60,0);x.stroke();
-  const sl=[['مهاجم',W/2,PY+52,1],['وسط',W/2+210,PY+140],['لاعب حر',W/2-210,PY+140],['مدافع',W/2,PY+232],['حارس',W/2,PY+340]];
+  const sl=[['خط الهجوم',W/2,PY+52,1],['وسط',W/2+210,PY+140],['لاعب حر',W/2-210,PY+140],['مدافع',W/2,PY+232],['حارس',W/2,PY+340]];
   sl.forEach(([t,cx,cy,cap])=>{x.beginPath();x.arc(cx,cy,28,0,7);x.fillStyle='#0B2434';x.fill();x.strokeStyle='#D7B465';x.lineWidth=4;x.stroke();
     x.textAlign='center';x.fillStyle='rgba(215,180,101,.85)';x.font=`700 30px ${F}`;x.fillText('+',cx,cy+2);
     x.fillStyle='#FFF5E5';x.font=`600 22px ${F}`;x.fillText(t,cx,cy+46);
     if(cap){x.font=`30px ${F}`;x.fillText('👑',cx+38,cy-24)}});
-  const pts=[['🖐️','5 لاعبين · لاعبين بالكثير من نفس النادي','حارس، مدافع، وسط، مهاجم، ولاعب حر (من أي مركز غير الحارس)'],['👑','القائد نقاطه تتضاعف','وكل لاعب يقفل مع بداية مباراة ناديه'],['⚽','نقاط من أداء لاعبينك','هدف، صناعة، شباك نظيفة، نجم المباراة… وتنحسب في دوري الجماهير']];
+  const pts=[['🖐️','5 لاعبين · لاعبين بالكثير من نفس النادي','حارس، مدافع، وسط، خط الهجوم، ولاعب حر (من أي مركز غير الحارس)'],['👑','القائد نقاطه تتضاعف','وكل لاعب يقفل مع بداية مباراة ناديه'],['⚽','نقاط من أداء لاعبينك','هدف، صناعة، شباك نظيفة، نجم المباراة… وتنحسب في دوري الجماهير']];
   const y0=790,h=100;
   pts.forEach(([ic,t,d],i)=>{const y=y0+i*(h+14);rr(x,70,y,W-140,h,24);x.fillStyle='rgba(12,38,56,.88)';x.fill();x.strokeStyle='rgba(215,180,101,.35)';x.lineWidth=2;x.stroke();
     x.textAlign='center';x.font=`40px ${F}`;x.fillText(ic,W-124,y+h/2+2);
@@ -720,7 +720,7 @@ async function cardM(){
   x.textAlign='center';x.fillStyle='rgba(255,245,229,.75)';x.font=`500 28px ${F}`;
   x.fillText(started?`الجولة ${wk} شغالة · اللي ما لعبوا بعد تقدر تختارهم`:`أول مباراة في الجولة ${wk}: ${kd} · ${kt} ⏳`,W/2,1190);
   footer(x,W,started?'اختار خماسيك الحين':'اختار خماسيك قبل '+DAYS[n.getUTCDay()],'el3azy.com/khamsa');
-  const text=`🖐️ خماسي الفانتازي في منصة العازي · الجولة ${wk}\n\nاختار 5 لاعبين من أي نادي: حارس، مدافع، وسط، مهاجم، ولاعب حر (يعني من أي مركز غير الحارس).
+  const text=`🖐️ خماسي الفانتازي في منصة العازي · الجولة ${wk}\n\nاختار 5 لاعبين من أي نادي: حارس، مدافع، وسط، خط الهجوم، ولاعب حر (يعني من أي مركز غير الحارس).
 ولاعبين بالكثير من نفس النادي.\n👑 القائد نقاطه تتضاعف\n⚽ النقاط من أداء لاعبينك في المباريات، وتنحسب لك ولجمهور ناديك في دوري الجماهير 🏆\n\n`
     +(started?`الجولة شغالة، واللي ما لعبوا بعد تقدر تختارهم ⏳`:`أول مباراة ${kd} ${kt} ⏳ وكل لاعب يقفل مع بداية مباراة ناديه`)+`\nel3azy.com/khamsa`;
   return {cv,text};

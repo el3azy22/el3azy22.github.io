@@ -16,46 +16,80 @@ for c in [t['national']]+t['clubs']:
     mp=byid.get(p[5]) if p[5] else None
     if not mp: mp=next((x for x in m['players'] if x['c']==mc and str(x.get('no'))==str(p[0])),None)
     # «منو اللاعب؟» والشبكة يستخدمون المركز المسجل في الرابطة (اللي يشوفه المشجع في موقعها)، فالتصحيح هني لـ«اختار تشكيلتك» بس
-# نظام المراكز (قرار إبراهيم 27 نوفمبر 2026):
-# المركز الأساسي p = قرار إبراهيم/إعلان النادي (_mano) ← اللي بدا فيه أكثر هالموسم (3 مباريات أو أكثر، أو 2 بنفس المركز) ← الموسم اللي طاف (3+) ← مسيرته ← التسجيل المحلي pr
-# المركز الثاني p2 = أول مركز يختلف عن الأساسي من: هالموسم/المسيرة/التسجيل (3 بدايات أو أكثر) يختلف عن الأساسي. الحارس ما له مركز ثاني
-# المركز التفصيلي pd (ظهير أيسر، جناح أيمن...) من هالموسم أو المسيرة، بشرط يكون من نفس الخط
-CP=f'{R}/_tools/sync/career_pos.json';SP=f'{R}/_tools/sync/season_pos.json';PP=f'{R}/_tools/sync/prev_pos.json'
-CAR={}   # قرار إبراهيم 4 ديسمبر: «لاتعتمد على ترانسفير ماركت ابدا» — المسيرة (Transfermarkt) ما تدخل أي مركز
-SEA=json.load(open(SP,encoding='utf8')) if os.path.exists(SP) else {}
-PRV=json.load(open(PP,encoding='utf8')) if os.path.exists(PP) else {}   # الموسم اللي طاف (4 ديسمبر)
+# نظام المراكز v3.8 (قرار إبراهيم 4 ديسمبر 2026):
+# المركز الأساسي p = قرار إبراهيم (_mano) ← وإلا ثلاث أصوات: مسيرته (FotMob، كل أنديته) + تسجيله (الرابطة، ولو ناقص الاتحاد)
+#   + مبارياته في الدوري قبل هالموسم (تشكيلات الرابطة 2023-2026، الأغلبية من مباراتين أو أكثر). اللاعب الجديد على الدوري: مبارياته هالموسم بدالها.
+#   كلهم متفقين أو اثنين من ثلاثة = نعتمد. اختلاف بدون أغلبية = يبقى مركزه الحالي وينكتب في السجل «يحتاج قرار إبراهيم».
+#   مباريات هالموسم ما تغيّر المركز الأساسي للاعب اللي لعب في الدوري قبل.
+# المركز الثاني p2 = قرار إبراهيم (_mano2) ← مركز ثاني بدأ فيه هالموسم مباراتين أو أكثر ← المركز الثاني الموجود ← مركزه الأساسي القديم لو تغيّر وبدأ فيه 3+ قبل هالموسم. الحارس ما له مركز ثاني
+# المركز التفصيلي pd (ظهير أيسر، جناح أيمن...) من هالموسم أو الموسم اللي طاف، بشرط يكون من نفس الخط
+# لا نعتمد على ترانسفير ماركت أبداً (قرار إبراهيم 4 ديسمبر)
+import collections
+SY=f'{R}/_tools/sync'
+CAR={}
+SEA=json.load(open(f'{SY}/season_pos.json',encoding='utf8')) if os.path.exists(f'{SY}/season_pos.json') else {}
+PRV=json.load(open(f'{SY}/prev_pos.json',encoding='utf8')) if os.path.exists(f'{SY}/prev_pos.json') else {}
+FAP=json.load(open(f'{SY}/fa_pos.json',encoding='utf8')) if os.path.exists(f'{SY}/fa_pos.json') else {}
+CRR=json.load(open(f'{SY}/fotmob_career.json',encoding='utf8')) if os.path.exists(f'{SY}/fotmob_career.json') else {}
+PREV_SEASONS=['2023-2024','2024-2025','2025-2026'];NOW_SEASON='2026-2027'
+def lineups(seasons):
+  o={}
+  for s_ in seasons:
+    fp=f'{SY}/league_lineups_{s_}.json'
+    if not os.path.exists(fp): continue
+    for rows in json.load(open(fp,encoding='utf8')).values():
+      for c_,pid_,pos_ in rows:
+        if pos_!='GK': o.setdefault(pid_,collections.Counter())[pos_]+=1
+  return o
+LPREV=lineups(PREV_SEASONS);LNOW=lineups([NOW_SEASON])
+def maj(c,mn=2):
+  if not c or sum(c.values())<mn: return None
+  top=max(c.values());t=[k for k,v in c.items() if v==top];return t[0] if len(t)==1 else None
+def career(pid):
+  cc=CRR.get(pid) or {};n=cc.get('n') or {}
+  v=cc.get('main') or (max(n,key=n.get) if n and sum(n.values())>=3 else None)
+  return None if v=='GK' else v
+def decide(pid,reg,cur):
+  """(المركز، المصدر) بطريقة v3.8"""
+  if MANO.get(pid): return MANO[pid],'mano'
+  if reg=='GK': return 'GK','reg'
+  pm=maj(LPREV.get(pid));mt=pm if pm else maj(LNOW.get(pid))
+  votes=[v for v in (career(pid),reg,mt) if v and v!='GK']
+  if not votes: return reg,'reg'
+  top,c=collections.Counter(votes).most_common(1)[0]
+  if c==len(votes): return top,'agree'
+  if c>=2: return top,'majority'
+  return (cur if cur in votes else reg),'conflict'
+def second(pid,p,old,oldp=None):
+  if p=='GK': return None
+  if MANO2.get(pid) and MANO2[pid]!=p: return MANO2[pid]
+  oth=sorted(((v,k) for k,v in (LNOW.get(pid) or {}).items() if k!=p and v>=2),reverse=True)
+  if oth: return oth[0][1]
+  if old and old not in (p,'GK'): return old
+  # المركز الأساسي تغيّر: القديم يصير الثاني لو بدأ فيه 3 مباريات أو أكثر في المواسم اللي طافت
+  if oldp and oldp not in (p,'GK') and (LPREV.get(pid) or {}).get(oldp,0)>=3: return oldp
+  return None
 MANO={k:v for k,v in F.get('_mano',{}).items() if not k.startswith('_')}
-TMR={'Goalkeeper':None,'Centre-Back':'cb','Left-Back':'lb','Right-Back':'rb','Defensive Midfield':'dm','Central Midfield':'cm','Attacking Midfield':'am',
-     'Left Midfield':'lw','Right Midfield':'rw','Left Winger':'lw','Right Winger':'rw','Centre-Forward':'st','Second Striker':'ss'}
+MANO2={k:v for k,v in F.get('_mano2',{}).items() if not k.startswith('_')}
+TMR={}
 RC={'cb':'DF','lb':'DF','rb':'DF','lwb':'DF','rwb':'DF','dm':'MD','cm':'MD','am':'MD','lm':'MD','rm':'MD','lw':'FW','rw':'FW','st':'FW','ss':'FW'}
 RAR={'cb':'قلب دفاع','lb':'ظهير أيسر','rb':'ظهير أيمن','lwb':'ظهير أيسر','rwb':'ظهير أيمن','dm':'ارتكاز','am':'صانع ألعاب','lm':'وسط أيسر','rm':'وسط أيمن',
      'lw':'جناح أيسر','rw':'جناح أيمن','st':'رأس حربة','ss':'مهاجم ثاني'}
-plog={'mano':0,'season':0,'prev':0,'career':0,'reg':0}
+plog=collections.Counter()
 import time as _t
 NOW=int(_t.time()*1000)
+NOFREEZE=os.environ.get('POS_NOW')=='1'   # تطبيق فوري بقرار إبراهيم (4 ديسمبر: «نطبقه الحين مب باجر»)
 for mp in m['players']:
   OLD=(mp.get('p'),mp.get('p2'),mp.get('pd'))
-  pid=mp['id'];reg=mp.get('pr') or mp['p'];mp['pr']=reg
-  car=CAR.get(pid,[None,None]);cc=car[1]
+  pid=mp['id'];reg=mp.get('pr') or FAP.get(pid) or mp['p'];mp['pr']=reg
   se=SEA.get(pid) or {'n':0,'cat':{},'role':{}}
-  sc=None
-  if se['n']>=3:
-    top=max(se['cat'].values());tied=[k for k,v in se['cat'].items() if v==top]
-    sc=next((x for x in (cc,reg) if x in tied),sorted(tied)[0])
-  elif se['n']==2 and len(se['cat'])==1:   # مباراتين أساسي بنفس المركز تكفي (قرار إبراهيم 2 ديسمبر، v3.6)
-    sc=next(iter(se['cat']))
-  pv=PRV.get(pid) or {'n':0,'cat':{},'role':{}};vc=None
-  if pv['n']>=3:   # الموسم اللي طاف: 3 بدايات أو أكثر، الأكثر (قرار 4 ديسمبر: اللاعب المعروف مركزه في الدوري)
-    top=max(pv['cat'].values());tied=[k for k,v in pv['cat'].items() if v==top]
-    vc=next((x for x in (cc,reg) if x in tied),sorted(tied)[0])
-  src,p=next(((a,b) for a,b in (('mano',MANO.get(pid)),('season',sc),('prev',vc),('career',cc),('reg',reg)) if b),('reg',reg))
+  pv=PRV.get(pid) or {'n':0,'cat':{},'role':{}}
+  p,src=decide(pid,reg,mp['p'])
   plog[src]+=1
+  if src=='conflict': log.append(f"   يحتاج قرار إبراهيم {pid}: مسيرته {career(pid)} · تسجيله {reg} · مبارياته {dict(LPREV.get(pid) or LNOW.get(pid) or {})}")
   if mp['p']!=p: log.append(f"   {src} {pid}: {mp['p']} -> {p}")
   mp['p']=p;mp['ps']=src
-  p2=None
-  if p!='GK':
-    cands=[k for k,v in sorted(se['cat'].items(),key=lambda x:-x[1]) if v>=3]+[k for k,v in sorted(pv['cat'].items(),key=lambda x:-x[1]) if v>=3]+[cc,reg]   # هالموسم ← الموسم اللي طاف ← المسيرة ← التسجيل
-    p2=next((x for x in cands if x and x!=p and x!='GK'),None)
+  p2=second(pid,p,OLD[1],OLD[0])
   if p2: mp['p2']=p2
   else: mp.pop('p2',None)
   rl=None
@@ -63,13 +97,12 @@ for mp in m['players']:
     rs=sorted(((v,k) for k,v in se['role'].items() if RC.get(k)==p),reverse=True)
     if se['n']>=3 and rs: rl=rs[0][1]
     elif pv['n']>=3 and sorted(((v,k) for k,v in pv['role'].items() if RC.get(k)==p),reverse=True): rl=sorted(((v,k) for k,v in pv['role'].items() if RC.get(k)==p),reverse=True)[0][1]
-    elif TMR.get(car[0]) and RC.get(TMR[car[0]])==p: rl=TMR[car[0]]
   if rl in RAR: mp['pd']=RAR[rl]
   else: mp.pop('pd',None)
   # تثبيت اليوم (قرار إبراهيم 27 نوفمبر): لو المركز تغيّر، اليوم الحالي يكمل على القديم ويتغيّر من بداية اليوم القادم
   # (صفحة «منو اللاعب؟» تقرا pz لو وقت التغيير بعد بداية اليوم)، عشان التلميح والألوان ما يتغيرون وسط اليوم
   NEW=(mp.get('p'),mp.get('p2'),mp.get('pd'))
-  if NEW!=OLD and OLD[0]:
+  if NEW!=OLD and OLD[0] and not NOFREEZE:
     pz=mp.get('pz')
     if not (pz and NOW-pz['t']<86400000):   # تغيير ثاني بنفس اليوم: نخلي أول نسخة
       mp['pz']={'p':OLD[0],'p2':OLD[1],'pd':OLD[2],'t':NOW}

@@ -185,7 +185,7 @@ const CLUBS_ORDER=['ain','wahda','jazira','shababahli','sharjah','wasl','nasr','
 const crest=(c,s=26)=>{const f=CREST[c]||[1,1];return c?`<img src="${A}${c}.png" alt="" style="width:${Math.round(s*f[0])}px;height:${Math.round(s*f[1])}px;object-fit:contain">`:''};
 const SIL=`<svg viewBox="0 0 100 100" style="width:100%;height:100%"><circle cx="50" cy="38" r="19" fill="#14384F"/><path d="M14 100 Q16 64 50 62 Q84 64 86 100Z" fill="#14384F"/></svg>`;
 const ph=(p,s=42)=>`<span class="ph ${p.ph&&!p.ph.startsWith('../')?'fb':''}" style="width:${s}px;height:${s}px">${p.ph?`<img src="${p.ph}" alt="" loading="lazy">`:SIL}</span>`;
-const POS={GK:'حارس',D:'مدافع',M:'وسط',F:'مهاجم',C:'المدرب'};
+const POS={GK:'حارس',D:'مدافع',M:'وسط',F:'خط الهجوم',C:'المدرب'};
 const PC=n=>'⁦'+n+'%⁩';
 const nf=n=>Number(n).toLocaleString('en-US');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

@@ -35,32 +35,69 @@ for p in D['players']:
     check('التفصيلي من نفس الخط ' + p['id'], not p.get('pd') or RC.get(p['pd']) == p['p'], f"{p.get('pd')} / {p['p']}")
     check('السجل آخره نفس المركز ' + p['id'], (HIST.get(p['id']) or [[0, None]])[-1][1] == p['p'])
 
-# 2) الأولوية: قرار إبراهيم ← هالموسم (3+) ← المسيرة ← التسجيل (حساب مستقل)
+# 2) الأولوية v3.8 (قرار إبراهيم 4 ديسمبر): قرار إبراهيم ← مسيرته + تسجيله + مبارياته قبل هالموسم (أو هالموسم للجديد): متفقين أو 2 من 3 (حساب مستقل)
+import collections
+SY = f'{R}/_tools/sync'
+FAP = json.load(open(f'{SY}/fa_pos.json', encoding='utf8'))
+CRR = json.load(open(f'{SY}/fotmob_career.json', encoding='utf8'))
+MANO2 = {k: v for k, v in F.get('_mano2', {}).items() if not k.startswith('_')}
+def _ll(ss):
+    o = {}
+    for s_ in ss:
+        for rows in json.load(open(f'{SY}/league_lineups_{s_}.json', encoding='utf8')).values():
+            for c_, pid_, pos_ in rows:
+                if pos_ != 'GK': o.setdefault(pid_, collections.Counter())[pos_] += 1
+    return o
+LP, LN = _ll(['2023-2024', '2024-2025', '2025-2026']), _ll(['2026-2027'])
+def _maj(c):
+    if not c or sum(c.values()) < 2: return None
+    t = [k for k, v in c.items() if v == max(c.values())]
+    return t[0] if len(t) == 1 else None
+def _car(pid):
+    cc = CRR.get(pid) or {}; n = cc.get('n') or {}
+    v = cc.get('main') or (max(n, key=n.get) if n and sum(n.values()) >= 3 else None)
+    return None if v == 'GK' else v
 for pid, p in P.items():
-    se = SEA.get(pid) or {'n': 0, 'cat': {}}
-    cc = (CAR.get(pid) or [None, None])[1]
-    sc = None
-    if se['n'] >= 3:
-        top = max(se['cat'].values()); tied = [k for k, v in se['cat'].items() if v == top]
-        sc = next((x for x in (cc, p['pr']) if x in tied), sorted(tied)[0])
-    elif se['n'] == 2 and len(se['cat']) == 1:      # v3.6: مباراتين أساسي بنفس المركز
-        sc = next(iter(se['cat']))
-    pv = PRV.get(pid) or {'n': 0, 'cat': {}}
-    vc = None
-    if pv['n'] >= 3:     # الموسم اللي طاف (4 ديسمبر)
-        top = max(pv['cat'].values()); tied = [k for k, v in pv['cat'].items() if v == top]
-        vc = next((x for x in (cc, p['pr']) if x in tied), sorted(tied)[0])
-    exp = MANO.get(pid) or sc or vc or cc or p['pr']
+    if pid in MANO:
+        exp = MANO[pid]
+    elif p['pr'] == 'GK':
+        exp = 'GK'
+    else:
+        mt = _maj(LP.get(pid)) or _maj(LN.get(pid))
+        vs = [v for v in (_car(pid), p['pr'], mt) if v and v != 'GK']
+        if not vs:
+            exp = p['pr']
+        else:
+            top, c = collections.Counter(vs).most_common(1)[0]
+            exp = top if c >= 2 or c == len(vs) else p['p']    # اختلاف بدون أغلبية: يبقى الحالي
     check('الأولوية ' + pid, p['p'] == exp, f"{p['p']} != {exp}")
+    # المركز الثاني: قرار إبراهيم، وإلا كل مركز ثاني بدأ فيه هالموسم 2+ لازم يكون هو الثاني (الأكثر)
+    if p['p'] != 'GK':
+        if pid in MANO2:
+            check('المركز الثاني بقرار إبراهيم ' + pid, p.get('p2') == MANO2[pid])
+        else:
+            oth = sorted(((v, k) for k, v in (LN.get(pid) or {}).items() if k != p['p'] and v >= 2), reverse=True)
+            if oth:
+                check('المركز الثاني من هالموسم ' + pid, p.get('p2') == oth[0][1], f"{p.get('p2')} != {oth[0][1]}")
 for pid, pos in MANO.items():
     if pid in P:
         check('قرار إبراهيم يغلب ' + pid, P[pid]['p'] == pos)
+check('التسجيل في الاتحاد لأغلب اللاعبين', len(FAP) >= 500, len(FAP))
+check('مسيرة FotMob لأغلب اللاعبين', len(CRR) >= 400, len(CRR))
+check('تشكيلات الرابطة 4 مواسم', all(len(json.load(open(f'{SY}/league_lineups_{s_}.json'))) >= 50 for s_ in ['2023-2024', '2024-2025', '2025-2026', '2026-2027']))
+check('ما نعتمد على Transfermarkt', 'transfermarkt' not in open(f'{R}/_tools/apply_position_fixes.py', encoding='utf8').read().lower())
 
 # 3) حالات معروفة
 def g(pid, k='p'):
     return (P.get(pid) or {}).get(k)
 check('سهيل مهاجم ومركزه الثاني مدافع', (g('suhail-ahmed-alnoobi-saeed'), g('suhail-ahmed-alnoobi-saeed', 'p2')) == ('FW', 'DF'))
 check('ياسين جابري مهاجم', g('yassine-jabri') == 'FW')
+check('ميلوني مدافع والثاني وسط (4 ديسمبر)', (g('marcus-vinicius'), g('marcus-vinicius', 'p2')) == ('DF', 'MD'))
+check('بالاسيوس الوصل مهاجم والثاني وسط', (g('brahian-palacios-alzate'), g('brahian-palacios-alzate', 'p2')) == ('FW', 'MD'))
+check('ماتياس بلاسيوس العين وسط', g('matias-damian-palacios') == 'MD')
+check('لوان مارتينس مهاجم والثاني وسط (قرار إبراهيم)', (g('luan-martins-pereira'), g('luan-martins-pereira', 'p2')) == ('FW', 'MD'))
+check('أبوناموس خط الهجوم والثاني مدافع (قرار إبراهيم)', (g('ahmed-shehda-mohamed-hussin-abunamous'), g('ahmed-shehda-mohamed-hussin-abunamous', 'p2')) == ('FW', 'DF'))
+check('ماجد سرور وسط', g('majid-ibrahim-surour-khamis-salim') == 'MD')
 check('فراس بن العربي وسط', g('mohamed-firas-ben-arbi') == 'MD')
 check('أكسل أمارال حارس بدون مركز ثاني', (g('axell-amaral-gama'), g('axell-amaral-gama', 'p2')) == ('GK', None))
 check('ماريوس مارين ما ياخذ بدايات هويبراتن', g('marius-mihai-marin', 'p2') != 'DF')
@@ -147,7 +184,8 @@ check('الشبكة (البناء): الشرط المركّب يرفض اللي 
 import shutil, tempfile
 tmp = tempfile.mkdtemp()
 for rel in ['_tools/apply_position_fixes.py', '_tools/position_fixes.json', '_tools/name_fixes.json', '_tools/sync/career_pos.json',
-            '_tools/sync/season_pos.json', '_tools/sync/pos_hist.json', 'mano/data.json', 'tashkila/squads.json']:
+            '_tools/sync/season_pos.json', '_tools/sync/prev_pos.json', '_tools/sync/pos_hist.json', '_tools/sync/fa_pos.json', '_tools/sync/fotmob_career.json',
+            '_tools/sync/league_lineups_2023-2024.json', '_tools/sync/league_lineups_2024-2025.json', '_tools/sync/league_lineups_2025-2026.json', '_tools/sync/league_lineups_2026-2027.json', 'mano/data.json', 'tashkila/squads.json']:
     os.makedirs(os.path.dirname(f'{tmp}/{rel}'), exist_ok=True); shutil.copy(f'{R}/{rel}', f'{tmp}/{rel}')
 td = json.load(open(f'{tmp}/mano/data.json', encoding='utf8'))
 for p in td['players']:
