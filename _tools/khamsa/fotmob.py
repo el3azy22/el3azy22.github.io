@@ -4,7 +4,7 @@
 
 match_stats(h, a) → {'H': {رقم القميص: {...}}, 'A': {...}} أو None.
 """
-import json, urllib.request
+import json, re, urllib.request
 
 LEAGUE = 538      # دوري أدنوك للمحترفين في FotMob
 TEAM = {'102101': 'jazira', '102111': 'wasl', '102113': 'hatta', '102117': 'ain', '102118': 'dhafra', '102119': 'shababahli',
@@ -13,18 +13,24 @@ TEAM = {'102101': 'jazira', '102111': 'wasl', '102113': 'hatta', '102117': 'ain'
 _ids = None
 
 
-def get(u):
-    with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 el3azy'}), timeout=40) as r:
-        return json.loads(r.read().decode('utf8'))
+UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36'
+
+
+def page(u):
+    """بيانات الصفحة نفسها (__NEXT_DATA__). واجهة api/data صارت ترد 401 من 3 ديسمبر تقريباً، والصفحات تشتغل."""
+    with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=40) as r:
+        s = r.read().decode('utf8')
+    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', s, re.S)
+    return json.loads(m.group(1))['props']['pageProps'] if m else {}
 
 
 def match_id(h, a):
     global _ids
     if _ids is None:
-        d = get(f'https://www.fotmob.com/api/data/leagues?id={LEAGUE}')
+        d = page(f'https://www.fotmob.com/leagues/{LEAGUE}/fixtures/pro-league')
         _ids = {}
         for m in (d.get('fixtures') or {}).get('allMatches') or []:
-            _ids[(TEAM.get(str(m['home']['id'])), TEAM.get(str(m['away']['id'])))] = (m['id'], bool((m.get('status') or {}).get('finished')))
+            _ids[(TEAM.get(str(m['home']['id'])), TEAM.get(str(m['away']['id'])))] = (m.get('pageUrl') or m['id'], bool((m.get('status') or {}).get('finished')))
     return _ids.get((h, a))
 
 
@@ -40,7 +46,7 @@ def match_stats(h, a):
     mid = match_id(h, a)
     if not mid or not mid[1]:
         return None
-    d = get(f'https://www.fotmob.com/api/data/matchDetails?matchId={mid[0]}')
+    d = page('https://www.fotmob.com' + str(mid[0]).split('#')[0]) if str(mid[0]).startswith('/') else {}
     teams = (d.get('header') or {}).get('teams') or []
     ps = (d.get('content') or {}).get('playerStats') or {}
     if len(teams) < 2 or not ps:
