@@ -6,7 +6,7 @@
 """
 import json, os, sys, difflib, unicodedata, re
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'khamsa'))
-from fotmob import get, TEAM, LEAGUE
+from fotmob import page, TEAM, LEAGUE   # صفحات FotMob (واجهة api/data صارت ترد 401، 3 ديسمبر)
 
 R = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CACHE = f'{R}/_tools/sync/season_lineups.json'
@@ -53,12 +53,12 @@ def sim(a, b):
 
 def lineups():
     cache = json.load(open(CACHE, encoding='utf8')) if os.path.exists(CACHE) else {}
-    d = get(f'https://www.fotmob.com/api/data/leagues?id={LEAGUE}')
+    d = page(f'https://www.fotmob.com/leagues/{LEAGUE}/fixtures/pro-league')
     for m in (d.get('fixtures') or {}).get('allMatches') or []:
         if not (m.get('status') or {}).get('finished') or str(m['id']) in cache:
             continue
         try:
-            md = get(f'https://www.fotmob.com/api/data/matchDetails?matchId={m["id"]}')
+            md = page('https://www.fotmob.com' + str(m.get('pageUrl') or '').split('#')[0])
             lu = (md.get('content') or {}).get('lineup') or {}
             rows = []
             for side in ('homeTeam', 'awayTeam'):

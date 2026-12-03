@@ -42,6 +42,8 @@ for pid, p in P.items():
     if se['n'] >= 3:
         top = max(se['cat'].values()); tied = [k for k, v in se['cat'].items() if v == top]
         sc = next((x for x in (cc, p['pr']) if x in tied), sorted(tied)[0])
+    elif se['n'] == 2 and len(se['cat']) == 1:      # v3.6: مباراتين أساسي بنفس المركز
+        sc = next(iter(se['cat']))
     exp = MANO.get(pid) or sc or cc or p['pr']
     check('الأولوية ' + pid, p['p'] == exp, f"{p['p']} != {exp}")
 for pid, pos in MANO.items():
