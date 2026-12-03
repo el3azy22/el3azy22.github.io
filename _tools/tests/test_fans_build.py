@@ -263,5 +263,17 @@ if __name__ == '__main__':
         bad = [r[0] for r in PT['rounds']['7'] if us[r[0]]['pts'] != r[3]]
         T.check('التوقعات المؤجلة: نقاط كل مشجع = جدول التوقعات', bad[:3], [])
         T.check('التوقعات المؤجلة: الجولة 7 مقسومة على أسابيعها', '7' in {str(r) for r in FB.PWK.values()} and bool(FB.k5_postponed('7')), True)
+    # «قيّم اللاعبين» (v3.7): نقطتين لكل مباراة لناديك تقيّم فيها 11 لاعب أو أكثر
+    FB.RATE_START = 1
+    t0 = FB.START + 2 * FB.DAYMS + 3600e3
+    r11 = {str(i): 7 for i in range(11)}
+    rv = {'9_1': {'h': 'wahda', 'a': 'wasl', 't': t0, 'v': {'u_wahda_ok': {'t': t0, 'r': r11}, 'u_wasl_10': {'t': t0, 'r': {str(i): 6 for i in range(10)}},
+                                                          'u_ain_11': {'t': t0, 'r': r11}, 'u_none': {'t': t0, 'r': r11}}}}
+    U = FB.collect_rate(rv, {'u_wahda_ok': 'wahda', 'u_wasl_10': 'wasl', 'u_ain_11': 'ain'}, 1, 7)
+    T.check('التقييم: جمهور الوحدة قيّم 11 لاعب ⇒ نقطتين ولعب واحد ونادي الوحدة', (U['u_wahda_ok']['pts'], U['u_wahda_ok']['plays'], U['u_wahda_ok']['c']), (2, 1, 'wahda'))
+    T.check('التقييم: أقل من 11 لاعب أو مباراة نادي ثاني أو بدون نادي ⇒ ما تنحسب', sorted(U), ['u_wahda_ok'])
+    T.check('التقييم: ينحسب في أسبوع المباراة بس', len(FB.collect_rate(rv, {'u_wahda_ok': 'wahda'}, 8, 14)), 0)
+    FB.RATE_START = 9
+    T.check('التقييم: مباراة قبل البداية ما تنحسب', len(FB.collect_rate(rv, {'u_wahda_ok': 'wahda'}, 1, 7)), 0)
     print(f'\nالنتيجة: {T.ok} نجح · {T.fail} فشل')
     sys.exit(1 if T.fail else 0)

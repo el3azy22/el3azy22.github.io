@@ -65,6 +65,11 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <div id="bM"><img class="prev" id="iM" alt=""><div class="tw" id="tM"></div>
     <div class="btns"><button class="btn" data-share="M">شارك الصورة</button><button class="btn g" data-copy="M">انسخ النص</button></div></div>
   </section>
+  <section class="card" id="cR">
+    <h2>⭐ قيّم اللاعبين <small id="dR">بعد المباراة</small></h2>
+    <p class="when">بعد صافرة النهاية: صورة «قيّم الحين» عشان الجماهير تقيّم، وصورة «تقييم الجماهير» بالنتايج (الأعلى تقييم ونجم المباراة).</p>
+    <div id="bR"><div class="empty">لحظة...</div></div>
+  </section>
   <section class="card" id="cG">
     <h2>🧩 شبكة الدوري <small>لعبة يومية جديدة</small></h2>
     <p class="when">انشر التشويق الإثنين 30 نوفمبر بالليل، وعقب 12 بالليل تتغير الصورة والنص لـ«انطلقت».</p>
@@ -389,6 +394,66 @@ function cardN2(m){const cl=D.clubs,lock=m.t-2*3600e3;
   footer(x,W,'توقّع تشكيلة ناديك','el3azy.com/tashkila');
   const text=`🧩 جمهور ${cl[m.h]} و${cl[m.a]}: توقّع تشكيلة ناديك مفتوح الحين\nمباراة ${dateOf(m.t)} · ${hm(m.t)} ${dayPart(m.t)}\n\n11 لاعب، وكل أساسي صح = نقطة لجمهور ناديك\n⚽ ومعه «منو بيسجل؟»: لو سجّل لاعبك تاخذ نقاط\n⏳ يقفل ${dateOf(lock)} الساعة ${hm(lock)} ${dayPart(lock)}\n\nمنو يعرف ناديه أكثر؟ 👇\nel3azy.com/tashkila`;
   return {cv,text}}
+/* R: قيّم اللاعبين (3 ديسمبر، طلب إبراهيم). من rate/data.json + أعداد السيرفر العامة (ra معدلات، rs نجم المباراة، rn كم قيّموا) */
+const R_OPEN=100*60e3,R_CLOSE=50*3600e3,R_MIN=3;
+const rKey=m=>m.id+'_'+m.t;
+function scoreBox(x,W,m,y,sub){const cl=D.clubs;
+  rr(x,70,y,W-140,300,34);x.fillStyle='rgba(12,38,56,.88)';x.fill();x.strokeStyle='rgba(215,180,101,.5)';x.lineWidth=2;x.stroke();
+  crestAt(x,CR[m.h.c],m.h.c,W-230,y+120,140);crestAt(x,CR[m.a.c],m.a.c,230,y+120,140);
+  x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`700 40px ${F}`;x.fillText(cl[m.h.c],W-230,y+245);x.fillText(cl[m.a.c],230,y+245);
+  segs(x,W/2,y+125,[[String(m.h.sc),`800 104px ${F}`,'#FFF5E5'],['  -  ',`700 64px ${F}`,'rgba(215,180,101,.85)'],[String(m.a.sc),`800 104px ${F}`,'#FFF5E5']]);   // الأول ينرسم يمين = صاحب الأرض
+  x.fillStyle='#D7B465';x.font=`600 28px ${F}`;x.fillText(sub,W/2,y+232)}
+async function photoAt(x,p,cx,cy,r,c){const im=p&&p.ph?await imgOK(p.ph.replace('../mano/',A)):null;
+  x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#14384F';x.fill();x.clip();
+  if(im)x.drawImage(im,cx-r,cy-r,2*r,2*r);else crestAt(x,CR[c],c,cx,cy,r*1.3,.9);x.restore();
+  x.beginPath();x.arc(cx,cy,r,0,7);x.strokeStyle='rgba(215,180,101,.7)';x.lineWidth=3;x.stroke()}
+function cardR1(m,rn){const cl=D.clubs,end=m.t+R_CLOSE;
+  const {cv,x,W}=frame('الجولة '+m.wk,'صافرة النهاية','قيّم اللاعبين');
+  scoreBox(x,W,m,350,dateOf(m.t));
+  rowsAt(x,W,690,[['⭐','قيّم كل لاعب من 1 لين 10','لاعبين ناديك أو لاعبين الفريقين'],['🏅','اختار نجم المباراة','الأكثر أصوات يطلع نجم المباراة عند الجماهير'],['⏳','التقييم مفتوح لين '+dateOf(end),hm(end)+' '+dayPart(end)]]);
+  x.textAlign='center';x.fillStyle='rgba(255,245,229,.75)';x.font=`500 28px ${F}`;x.fillText(rn>1?`${rn} قيّموا لين الحين`:rn===1?'واحد قيّم لين الحين':'كن أول واحد يقيّم',W/2,1100);
+  footer(x,W,'قيّم الحين','el3azy.com/rate');
+  const text=`⭐ ${cl[m.h.c]} ${m.h.sc} - ${m.a.sc} ${cl[m.a.c]}\nشفت المباراة؟ قيّم كل لاعب من 1 لين 10، واختار نجم المباراة 🏅\n\n⏳ التقييم مفتوح لين ${dateOf(end)} الساعة ${hm(end)} ${dayPart(end)}\nel3azy.com/rate`;
+  return {cv,text}}
+async function cardR2(m,ra,rs,rn){const cl=D.clubs,open=Date.now()<m.t+R_CLOSE;
+  const P={};[['h',m.h],['a',m.a]].forEach(([s,t])=>(t.pl||[]).forEach(p=>P[p.i]={...p,c:t.c}));
+  const avg=i=>{const v=ra[i];return v&&v.n>=R_MIN?v.s/v.n:null};
+  const top=Object.keys(P).map(i=>[i,avg(i)]).filter(z=>z[1]!=null).sort((a,b)=>b[1]-a[1]||(ra[b[0]].n-ra[a[0]].n)).slice(0,5);
+  const st=Object.entries(rs||{}).sort((a,b)=>b[1]-a[1]||(avg(b[0])||0)-(avg(a[0])||0)),tS=st.reduce((z,v)=>z+v[1],0),mvp=st.length&&tS>=R_MIN?P[st[0][0]]:null;
+  const {cv,x,W}=frame(`${cl[m.h.c]} ${m.h.sc} - ${m.a.sc} ${cl[m.a.c]}`,open?'لين الحين':'النتيجة النهائية','تقييم الجماهير');
+  let y=350;
+  if(mvp){rr(x,70,y,W-140,190,30);const g=x.createLinearGradient(0,y,0,y+190);g.addColorStop(0,'rgba(215,180,101,.28)');g.addColorStop(1,'rgba(215,180,101,.08)');x.fillStyle=g;x.fill();x.strokeStyle='rgba(215,180,101,.75)';x.lineWidth=2;x.stroke();
+    await photoAt(x,mvp,W-170,y+95,70,mvp.c);
+    x.textAlign='right';x.fillStyle='#D7B465';x.font=`600 28px ${F}`;x.fillText('🏅 نجم المباراة عند الجماهير',W-270,y+58);
+    x.fillStyle='#FFF5E5';x.font=`700 48px ${F}`;x.fillText(mvp.n,W-270,y+112);
+    segs(x,W-270,y+158,[[cl[mvp.c]+' · ',`500 26px ${F}`,'rgba(255,245,229,.75)'],[Math.round(st[0][1]/tS*100)+'%',`600 26px ${F}`,'#F0D99A'],[' من الأصوات',`500 26px ${F}`,'rgba(255,245,229,.75)']],'right');y+=220}
+  x.textAlign='right';x.fillStyle='#D7B465';x.font=`600 30px ${F}`;x.fillText('⭐ الأعلى تقييماً',W-90,y+20);y+=52;
+  const rowH=mvp?112:130;
+  for(let k=0;k<top.length;k++){const [i,v]=top[k],p=P[i],yy=y+k*rowH;
+    rr(x,70,yy,W-140,rowH-14,22);x.fillStyle='rgba(12,38,56,.75)';x.fill();x.strokeStyle='rgba(215,180,101,.25)';x.lineWidth=2;x.stroke();
+    const cy=yy+(rowH-14)/2;x.textAlign='center';x.fillStyle='#D7B465';x.font=`700 32px ${F}`;x.fillText(String(k+1),W-110,cy+2);
+    await photoAt(x,p,W-190,cy,40,p.c);
+    x.textAlign='right';x.fillStyle='#FFF5E5';x.font=`700 34px ${F}`;x.fillText(p.n,W-250,cy-16);
+    x.fillStyle='rgba(255,245,229,.7)';x.font=`500 24px ${F}`;x.fillText(`${cl[p.c]} · ${ra[i].n} تقييم`,W-250,cy+24);
+    crestAt(x,CR[p.c],p.c,250,cy,46,.9);
+    x.textAlign='center';x.fillStyle='#F0D99A';x.font=`800 46px ${F}`;x.direction='ltr';x.fillText(v.toFixed(1),150,cy+2);x.direction='rtl'}
+  if(!top.length){x.textAlign='center';x.fillStyle='rgba(255,245,229,.7)';x.font=`500 30px ${F}`;x.fillText(`المعدل يطلع بعد ${R_MIN} تقييمات للاعب`,W/2,y+80)}
+  x.textAlign='center';x.fillStyle='rgba(255,245,229,.7)';x.font=`500 26px ${F}`;x.fillText(`👥 ${rn} قيّموا${open?' · التقييم مفتوح':''}`,W/2,1208);
+  footer(x,W,open?'قيّم الحين':'شوف التقييم كامل','el3azy.com/rate');
+  const text=`⭐ تقييم الجماهير: ${cl[m.h.c]} ${m.h.sc} - ${m.a.sc} ${cl[m.a.c]}${open?' (لين الحين)':''}\n${mvp?`🏅 نجم المباراة: ${mvp.n}\n`:''}${top.length?`🔝 الأعلى تقييماً: ${P[top[0][0]].n} ${top[0][1].toFixed(1)}\n`:''}👥 ${rn} قيّموا\n\n${open?'ما قيّمت؟ التقييم مفتوح':'التقييم كامل'}\nel3azy.com/rate`;
+  return {cv,text}}
+async function rR(){
+  const RD=await fetch('../../rate/data.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),T=Date.now();
+  const L=((RD&&RD.matches)||[]).filter(m=>m.st===6&&m.h.pl&&m.h.pl.length&&T>=m.t+R_OPEN&&T<m.t+R_CLOSE+36*3600e3).sort((a,b)=>b.t-a.t);
+  if(!L.length){$('#cR').remove();return}
+  let h='';$('#dR').textContent=L.length+(L.length>1?' مباريات':' مباراة');
+  for(const m of L){const k=rKey(m);
+    const [ra,rs,rn]=await Promise.all(['ra','rs','rn'].map(n=>fetch(`${FB}/${n}/${k}.json`).then(r=>r.ok?r.json():null).catch(()=>null)));
+    const list=[];if(T<m.t+R_CLOSE)list.push(['R1'+m.id,()=>cardR1(m,rn||0)]);if((rn||0)>=R_MIN)list.push(['R2'+m.id,()=>cardR2(m,ra||{},rs||{},rn||0)]);
+    for(const [k2,fn] of list){const r=await fn(),b=await blobOf(r.cv);OUT[k2]={blob:b,text:HT(r.text),url:URL.createObjectURL(b),name:`el3azy-rate-${k2}.png`};
+      h+=`<img class="prev" id="i${k2}" alt=""><div class="tw" id="t${k2}"></div><div class="btns"><button class="btn" data-share="${k2}">شارك الصورة</button><button class="btn g" data-copy="${k2}">انسخ النص</button></div><div style="height:22px"></div>`}}
+  $('#bR').innerHTML=h||'<div class="empty">ما في تقييمات لين الحين</div>';Object.keys(OUT).filter(k=>k.startsWith('R')).forEach(k=>{if($('#i'+k)){$('#i'+k).src=OUT[k].url;$('#t'+k).textContent=OUT[k].text}});bindBtns();
+}
 async function rN(){
   const box=$('#bN'),L=(await openList()).filter(m=>{const n=new Date(m.t+4*3600e3),t=new Date(Date.now()+4*3600e3);return n.toISOString().slice(0,10)!==t.toISOString().slice(0,10)});   // مباريات اليوم في «مباريات اليوم»
   if(!L.length){$('#cN').remove();return}
@@ -723,6 +788,7 @@ async function init(){
   K5C=await fetch('../../khamsa/config.json?v='+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));
   if(Date.now()<(K5C.launch||0)+3*864e5)await rI();else $('#cI').remove();
   await rM();
+  try{await rR()}catch(e){$('#bR').innerHTML='<div class="empty">ما قدرنا نحمّل التقييم</div>'}
   if(Date.now()<1794859200000+17*864e5)await rG();else $('#cG').remove();   // الشبكة: لين 3 أيام بعد انطلاقها
   if(Date.now()>=Date.UTC(2027,0,1,20)&&Date.now()<1800129600000)await rJ();else $('#cJ').remove();   // الباص: من يومين قبل نزوله (4 يناير) لين أول تحدي
   await rN();
@@ -740,7 +806,7 @@ function embFit(){if(!EMB)return;document.querySelectorAll('section.card').forEa
   const h=[...document.querySelectorAll('section.card')].some(c=>!c.classList.contains('sec-off'))?document.querySelector('.wrap').scrollHeight+4:0;parent.postMessage({t:'h',h},'*')}
 if(EMB){new ResizeObserver(embFit).observe(document.querySelector('.wrap'));new MutationObserver(embFit).observe(document.querySelector('.wrap'),{childList:true,subtree:true})}
 /* ترتيب الاستوديو (3 ديسمبر، قرار إبراهيم): مجموعات حسب وقت النشر، وكل بطاقة تنطوي بالضغط على عنوانها (وتتذكر) */
-const GRPS=[['📅 كل يوم','12 بالليل والصبح','A B'],['⚽ يوم المباريات','قبل المباريات','F N E M'],['🏆 كل أسبوع','نص الأسبوع ونهايته','C K H L D'],['🚀 إطلاقات','لفترة محدودة','I G J']];
+const GRPS=[['📅 كل يوم','12 بالليل والصبح','A B'],['⚽ يوم المباريات','قبل المباريات وبعدها','F N E M R'],['🏆 كل أسبوع','نص الأسبوع ونهايته','C K H L D'],['🚀 إطلاقات','لفترة محدودة','I G J']];
 const SHUT0={has:()=>true};   // كلها مطوية أول مرة، وكل بطاقة تتذكر آخر حالة
 if(!EMB){const w=document.querySelector('.wrap');GRPS.forEach(([t,sub,ids])=>{const g=document.createElement('div');g.className='grp';g.innerHTML=`<b>${t}</b><small>${sub}</small>`;w.appendChild(g);
   ids.split(' ').forEach(k=>{const c=document.getElementById('c'+k);if(!c)return;w.appendChild(c);let st=null;try{st=localStorage.getItem('el3azy_st_'+k)}catch(e){}

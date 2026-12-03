@@ -229,7 +229,7 @@ const css=`
 .fz-link{background:none;border:0;color:#D7B465;font:400 12.5px 'Readex Pro';text-decoration:underline;padding:6px;cursor:pointer}
 `;
 /* «ملف المشجع»: أول ما يفتح بطاقته يشوف نقاطه (هالأسبوع/الموسم) ومكانه في نخبة جمهور ناديه. تعديل البطاقة تحت */
-const PTN={mano:['🕵️','منو اللاعب؟'],pred:['🔮','التوقعات'],grid:['🔢','الشبكة'],k5:['🖐️','الخماسي'],tp:['🧩','التشكيلة'],bus:['🚌','الباص']};
+const PTN={mano:['🕵️','منو اللاعب؟'],pred:['🔮','التوقعات'],grid:['🔢','الشبكة'],k5:['🖐️','الخماسي'],tp:['🧩','التشكيلة'],bus:['🚌','الباص'],rate:['⭐','قيّم اللاعبين']};
 async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)return;
   const nf=n=>Number(n||0).toLocaleString('en-US'),sh=bg.querySelector('.fz-sh'),ed=bg.querySelector('.fz-ed');
   const top=[sh.querySelector('.fz-tile'),sh.querySelector('h2')];top.forEach(e=>e&&(e.hidden=true));

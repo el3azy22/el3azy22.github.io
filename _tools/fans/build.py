@@ -136,6 +136,15 @@ def k5_postponed(wk):
     return {k for k in MOPEN if PWK.get(str(k)) == str(wk)}
 if K5_START and int(os.environ.get('NOW') or time.time() * 1000) >= max(LAUNCH5 if LAUNCH5 < 10 ** 15 else 0, START + (K5_START - 1) * DAYMS):   # اللوحة تطلع من الإطلاق (الإثنين 8 المسا)
     CHALLENGES.append({'id': 'k5', 'name': 'خماسي الفانتازي', 'icon': '🖐️'})
+# «قيّم اللاعبين» (قرار إبراهيم 3 ديسمبر، v3.7): نقطتين لكل مباراة ناديه يقيّم فيها 11 لاعب أو أكثر، في أسبوع المباراة. rate/config.json → start = رقم يوم المنصة
+try:
+    RATE_START = int(json.load(open(os.path.join(ROOT, 'rate', 'config.json'), encoding='utf8')).get('start') or 0)
+except Exception:
+    RATE_START = 0
+RATE_START = int(os.environ.get('RATE_START') or RATE_START)
+RATE_PTS, RATE_MIN = 2, 11
+if RATE_START:
+    CHALLENGES.append({'id': 'rate', 'name': 'قيّم اللاعبين', 'icon': '⭐'})
 K5_POS = ['GK', 'DEF', 'MID', 'FWD', None]     # الخانات: حارس · مدافع · وسط · مهاجم · حر (أي مركز غير الحارس)
 GRID_THR, GRID_RARE = 30, 10   # النسب بعد 30 حل للخانة · النادر أقل من 10% (v3.2)
 BOARDS = ['all'] + [c['id'] for c in CHALLENGES]
@@ -512,6 +521,27 @@ def collect_tp(tp_all, lineups, d0, d1, act=None):
     return users
 
 
+def collect_rate(rv_all, clubs_of, d0, d1, act=None):
+    """rv_all = {مفتاح المباراة: {'h','a','t', 'v': {uid: {t, r, st}}}} · clubs_of = {uid: نادي المشجع}.
+    نقطتين لكل مباراة لناديه قيّم فيها 11 لاعب أو أكثر (v3.7). مباراة نادي ثاني أو أقل من 11 = ما تنحسب. اللعب = 1 لكل مباراة."""
+    users = defaultdict(stat)
+    for k, M in (rv_all or {}).items():
+        d = (int(M['t']) - START) // DAYMS + 1
+        if not (d0 <= d <= d1) or d < RATE_START:
+            continue
+        for u, x in (M.get('v') or {}).items():
+            c = clubs_of.get(u)
+            if c not in (M['h'], M['a']) or len((x or {}).get('r') or {}) < RATE_MIN:
+                continue
+            s = users[u[:12]]
+            s['plays'] += 1; s['pts'] += RATE_PTS
+            if act is not None:
+                act.setdefault(u[:12], set()).add(d)
+            if int(M['t']) >= s['ct']:
+                s['c'], s['ct'] = c, int(M['t'])
+    return users
+
+
 def boards(per, names, hide, ok=None):
     """per = {challenge: {uid12: stat}} ⇒ اللوحات (أندية + أول 10 مشجعين) + مراكز الكل + تشكيلة كل نادي."""
     allu = defaultdict(stat)
@@ -791,6 +821,17 @@ def main():
                 if v:
                     k5_all[str(w)] = v
     names = (fb('f', None, H) or {}) if H else {}
+    rv_all, clubs_of = {}, {}
+    if RATE_START and H and cur:
+        clubs_of = {u: v.get('c') for u, v in names.items() if isinstance(v, dict) and v.get('c') and v.get('c') != 'none'}
+        rd = json.load(open(os.path.join(ROOT, 'rate', 'data.json'), encoding='utf8')) if os.path.exists(os.path.join(ROOT, 'rate', 'data.json')) else {}
+        lo = START + (max(RATE_START, (first - 1) * WEEK + 1) - 1) * DAYMS
+        for m in rd.get('matches') or []:
+            if m.get('st') == 6 and lo <= int(m['t']) <= now:
+                k = f"{m['id']}_{m['t']}"
+                v = fb(f'rv/{k}', None, H)
+                if v:
+                    rv_all[k] = {'h': m['h']['c'], 'a': m['a']['c'], 't': m['t'], 'v': v}
     geo = geo_summary(names, fb('g', None, H) or {}, now) if H else None
     names = {u[:12]: v for u, v in names.items() if isinstance(v, dict)}
 
@@ -816,6 +857,8 @@ def main():
             per['tp'] = collect_tp(tp_all, lineups, d0, d1, act)
         if any(c['id'] == 'k5' for c in CHALLENGES):
             per['k5'] = collect_k5(k5_all, k5_stats, d0, d1, act)
+        if RATE_START:
+            per['rate'] = collect_rate(rv_all, clubs_of, d0, d1, act)
         final = now >= final_at(w) and w < cur
         as_of = d1 if final else min(today, d1)
         ok_set = approved(act, as_of)

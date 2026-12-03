@@ -267,7 +267,7 @@ def save_stats(matches, now_ms):
         sig = ','.join(f"{k}:{v.get('g', 0)}" for k, v in sorted(x['p'].items()) if v.get('g'))     # لو تغيّرت الأهداف نرجع نسحبها
         if not sig and not any(v.get('og') for v in x['p'].values()):
             x['ast'] = 1                      # ما في أهداف: ما في صناعة
-        elif 'ast' in o and o.get('gs') == sig:
+        elif 'ast' in o and o.get('gs') == sig and (o.get('ast') == 0 or late(m)):   # الرابطة تضيف الصناعة متأخر أحياناً: نعيد السحب لين 48 ساعة بعد المباراة (3 ديسمبر، صناعة ما انحسبت)
             x['ast'] = o['ast']
             for k, v in old.items():
                 if k in x['p'] and isinstance(v, dict) and v.get('a'):
@@ -288,6 +288,11 @@ def save_stats(matches, now_ms):
                             x['p'][k]['a'] = n
                 if r.get('miss'):
                     print('assists unmatched', m['id'], r['miss'], file=sys.stderr)
+            elif 'ast' in o and o.get('gs') == sig:      # الصفحة ما ردت هالمرة: نخلي الصناعة اللي عندنا
+                x['ast'] = o['ast']
+                for k, v in old.items():
+                    if k in x['p'] and isinstance(v, dict) and v.get('a'):
+                        x['p'][k]['a'] = v['a']
             elif late(m):
                 x['ast'] = 0
         x['gs'] = sig
