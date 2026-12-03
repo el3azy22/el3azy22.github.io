@@ -116,6 +116,11 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <div id="bB"><img class="prev" id="iB" alt=""><div class="tw" id="tB"></div>
     <div class="btns"><button class="btn" data-share="B">شارك الصورة</button><button class="btn g" data-copy="B">انسخ النص</button></div></div>
   </section>
+  <section class="card" id="cGD">
+    <h2>🔢 شبكة الدوري <small id="dGD">كل يوم</small></h2>
+    <p class="when">«شبكة اليوم» انشرها 12 بالليل (بدون أجوبة). «أندر إجابات أمس» انشرها الصبح.</p>
+    <div id="bGD"><div class="empty">لحظة...</div></div>
+  </section>
 
   <section class="card" id="cK">
     <h2>👑 الجمهور المتصدر <small>نادي الصدارة ونخبة جمهوره</small></h2>
@@ -453,6 +458,49 @@ async function rR(){
     for(const [k2,fn] of list){const r=await fn(),b=await blobOf(r.cv);OUT[k2]={blob:b,text:HT(r.text),url:URL.createObjectURL(b),name:`el3azy-rate-${k2}.png`};
       h+=`<img class="prev" id="i${k2}" alt=""><div class="tw" id="t${k2}"></div><div class="btns"><button class="btn" data-share="${k2}">شارك الصورة</button><button class="btn g" data-copy="${k2}">انسخ النص</button></div><div style="height:22px"></div>`}}
   $('#bR').innerHTML=h||'<div class="empty">ما في تقييمات لين الحين</div>';Object.keys(OUT).filter(k=>k.startsWith('R')).forEach(k=>{if($('#i'+k)){$('#i'+k).src=OUT[k].url;$('#t'+k).textContent=OUT[k].text}});bindBtns();
+}
+/* GD: شبكة الدوري كل يوم (4 ديسمبر، طلب إبراهيم). gq/<يوم> (الأندية والشروط والأجوبة) · gc عدد كل اختيار · gn كم حل كل خانة */
+let GDC=null;
+function gridFrame(d,kick,title){const {cv,x,W}=frame('الشبكة رقم '+(d-GDC.start+1),kick,title);return {cv,x,W}}
+function gridHead(x,W,q,y){const cl=D.clubs,CW=240,X0=W-70-190;   // عمود الأندية يمين بعرض 190، والخانات 3×240 (داخل الإطار)
+  q.c.forEach((c0,j)=>{const c={...c0,l:c0.l.replace(/(\d+\+)/g,'\u2066$1\u2069')},cx=X0-CW*j-CW/2;rr(x,cx-CW/2+6,y,CW-12,96,20);x.fillStyle='rgba(215,180,101,.12)';x.fill();x.strokeStyle='rgba(215,180,101,.45)';x.lineWidth=2;x.stroke();
+    x.textAlign='center';x.fillStyle='#F0D99A';let fs=30;x.font=`700 ${fs}px ${F}`;while(x.measureText(c.l).width>CW-30&&fs>20){fs--;x.font=`700 ${fs}px ${F}`}
+    const ws=c.l.split(' ');if(x.measureText(c.l).width>CW-30&&ws.length>1){const h=Math.ceil(ws.length/2);x.fillText(ws.slice(0,h).join(' '),cx,y+32);x.fillText(ws.slice(h).join(' '),cx,y+66)}else x.fillText(c.l,cx,y+50)});
+  return {CW,X0,rowY:i=>y+112+i*238,rowH:226,cl}}
+async function cardGT(d,q,yd){const g=gridFrame(d,'تحدي اليوم','شبكة الدوري'),{x,W}=g;const L=gridHead(x,W,q,350);
+  for(let i=0;i<3;i++){const y=L.rowY(i),c=q.r[i];crestAt(x,CR[c],c,W-70-95,y+L.rowH/2-22,104);x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`700 28px ${F}`;x.fillText(L.cl[c],W-70-95,y+L.rowH-22);
+    for(let j=0;j<3;j++){const cx=L.X0-L.CW*j-L.CW/2;rr(x,cx-L.CW/2+6,y,L.CW-12,L.rowH,22);x.fillStyle='rgba(12,38,56,.85)';x.fill();x.strokeStyle='rgba(215,180,101,.3)';x.lineWidth=2;x.stroke();
+      x.fillStyle='rgba(215,180,101,.55)';x.font=`700 84px ${F}`;x.fillText('؟',cx,y+L.rowH/2+4)}}
+  x.textAlign='center';x.fillStyle='rgba(255,245,229,.8)';x.font=`500 28px ${F}`;x.fillText(yd&&yd.n?`أمس لعبها ${yd.n} مشجع · تقدر تحلها كاملة؟`:'9 خانات · 9 محاولات · تقدر تحلها كاملة؟',W/2,1195);
+  footer(x,W,'العب الحين','el3azy.com/grid');
+  const text=`🔢 شبكة الدوري رقم ${d-GDC.start+1}\n${q.r.map(c=>L.cl[c]).join(' · ')}\n${q.c.map(c=>c.l).join(' · ')}\n\n9 خانات و9 محاولات، والجواب النادر بنقطتين 💎\nel3azy.com/grid`;
+  return {cv:g.cv,text}}
+async function cardGR(d,q,gc,gn,st){const g=gridFrame(d,'نتايج أمس','أندر الإجابات'),{x,W}=g;const L=gridHead(x,W,q,350);let best=null;
+  for(let i=0;i<3;i++){const y=L.rowY(i),c=q.r[i];crestAt(x,CR[c],c,W-70-95,y+L.rowH/2-22,104);x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`700 28px ${F}`;x.fillText(L.cl[c],W-70-95,y+L.rowH-22);
+    for(let j=0;j<3;j++){const k=''+i+j,cx=L.X0-L.CW*j-L.CW/2,ok=(q.a[k]||[]),cnt=gc[k]||{},n=gn[k]||0;
+      const picks=ok.filter(id=>cnt[id]>0).sort((a,b)=>cnt[a]-cnt[b]||String(a).localeCompare(String(b)));const id=picks[0],p=id&&BY[id],pc=n&&id?Math.max(1,Math.round(cnt[id]/n*100)):null;
+      rr(x,cx-L.CW/2+6,y,L.CW-12,L.rowH,22);x.fillStyle=pc!=null&&pc<10?'rgba(215,180,101,.16)':'rgba(12,38,56,.85)';x.fill();x.strokeStyle=pc!=null&&pc<10?'rgba(215,180,101,.75)':'rgba(215,180,101,.3)';x.lineWidth=2;x.stroke();
+      if(!p){x.fillStyle='rgba(255,245,229,.5)';x.font=`500 24px ${F}`;x.fillText('—',cx,y+L.rowH/2);continue}
+      await photoAt(x,{ph:p.ph?'../mano/assets/p/'+p.id+'.webp':null},cx,y+70,52,p.c);
+      let nm=p.n,fs=26;x.font=`700 ${fs}px ${F}`;while(x.measureText(nm).width>L.CW-28&&fs>18){fs--;x.font=`700 ${fs}px ${F}`}
+      if(x.measureText(nm).width>L.CW-28){const w=nm.split(' ');nm=w.length>2?w[0]+' '+w[w.length-1]:nm}
+      x.fillStyle='#FFF5E5';x.fillText(nm,cx,y+150);
+      segs(x,cx,y+192,[[pc+'%',`800 28px ${F}`,pc<10?'#F0D99A':'#FFF5E5'],[pc<10?' 💎':'',`500 22px ${F}`,'#F0D99A']]);
+      if(!best||pc<best.pc)best={pc,n:p.n}}}
+  x.textAlign='center';x.fillStyle='rgba(255,245,229,.8)';x.font=`500 26px ${F}`;x.fillText(st?`لعبها ${st.n} مشجع · ${st.fin} خلّصوها · 💎 = أقل من 10% (نقطتين)`:'💎 = أقل من 10% من اللي حلوا الخانة (نقطتين)',W/2,1195);
+  footer(x,W,'شبكة اليوم نزلت','el3azy.com/grid');
+  const text=`💎 أندر إجابات الشبكة رقم ${d-GDC.start+1}\n${best?`أندرها: ${best.n} (${best.pc}% بس)\n`:''}${st?`لعبها ${st.n} مشجع\n`:''}\nجوابك كان نادر؟ شبكة اليوم نزلت 👇\nel3azy.com/grid`;
+  return {cv:g.cv,text}}
+async function rGD(){
+  GDC=await fetch('../../grid/config.json?v='+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  if(!GDC.start||TODAY<GDC.start){$('#cGD').remove();return}
+  const j=u=>fetch(FB+'/'+u+'.json').then(r=>r.ok?r.json():null).catch(()=>null);
+  const d=TODAY,y=d-1,[q,qy,gc,gn,PL]=await Promise.all([j('gq/'+d),y>=GDC.start?j('gq/'+y):null,y>=GDC.start?j('gc/'+y):null,y>=GDC.start?j('gn/'+y):null,fetch('../../fans/play.json?v='+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  const st=(PL.grid||{})[String(y)];let h='';$('#dGD').textContent='الشبكة رقم '+(d-GDC.start+1);
+  const list=[];if(q)list.push(['GT',()=>cardGT(d,q,st)]);if(qy&&gc&&gn)list.push(['GR',()=>cardGR(y,qy,gc,gn,st)]);
+  for(const [k,fn] of list){const r=await fn(),b=await blobOf(r.cv);OUT[k]={blob:b,text:HT(r.text),url:URL.createObjectURL(b),name:`el3azy-grid-${k}.png`};
+    h+=`<img class="prev" id="i${k}" alt=""><div class="tw" id="t${k}"></div><div class="btns"><button class="btn" data-share="${k}">شارك الصورة</button><button class="btn g" data-copy="${k}">انسخ النص</button></div><div style="height:22px"></div>`}
+  $('#bGD').innerHTML=h||'<div class="empty">الشبكة ما نزلت لين الحين</div>';['GT','GR'].forEach(k=>{if(OUT[k]&&$('#i'+k)){$('#i'+k).src=OUT[k].url;$('#t'+k).textContent=OUT[k].text}});bindBtns();
 }
 async function rN(){
   const box=$('#bN'),L=(await openList()).filter(m=>{const n=new Date(m.t+4*3600e3),t=new Date(Date.now()+4*3600e3);return n.toISOString().slice(0,10)!==t.toISOString().slice(0,10)});   // مباريات اليوم في «مباريات اليوم»
@@ -796,6 +844,7 @@ async function init(){
   LE=await crowdList();await rE();
   if(EMB)return;   // داخل لوحة الإحصائيات: صور اليوم بس (الصور الثقيلة الباقية تطيّح صفحة الآيفون)
   await rA();
+  try{await rGD()}catch(e){$('#bGD').innerHTML='<div class="empty">ما قدرنا نحمّل الشبكة</div>'}
   if(TODAY<2&&!DEMO){$('#bB').innerHTML='<div class="empty">أول صورة «جواب أمس» تطلع صباح الأربعاء 18 نوفمبر.</div>';$('#dB').textContent='—'}else await rB();
   if(TODAY<1&&!DEMO){$('#bC').innerHTML='<div class="empty">دوري الجماهير يبدا مع أول تحدي الثلاثاء 17 نوفمبر.</div>';$('#dC').textContent='—'}else await rC();
   // جدول الموسم يطلع بعد ما يخلص أول أسبوع (قبلها = نفس ترتيب الأسبوع)
@@ -806,7 +855,7 @@ function embFit(){if(!EMB)return;document.querySelectorAll('section.card').forEa
   const h=[...document.querySelectorAll('section.card')].some(c=>!c.classList.contains('sec-off'))?document.querySelector('.wrap').scrollHeight+4:0;parent.postMessage({t:'h',h},'*')}
 if(EMB){new ResizeObserver(embFit).observe(document.querySelector('.wrap'));new MutationObserver(embFit).observe(document.querySelector('.wrap'),{childList:true,subtree:true})}
 /* ترتيب الاستوديو (3 ديسمبر، قرار إبراهيم): مجموعات حسب وقت النشر، وكل بطاقة تنطوي بالضغط على عنوانها (وتتذكر) */
-const GRPS=[['📅 كل يوم','12 بالليل والصبح','A B'],['⚽ يوم المباريات','قبل المباريات وبعدها','F N E M R'],['🏆 كل أسبوع','نص الأسبوع ونهايته','C K H L D'],['🚀 إطلاقات','لفترة محدودة','I G J']];
+const GRPS=[['📅 كل يوم','12 بالليل والصبح','A B GD'],['⚽ يوم المباريات','قبل المباريات وبعدها','F N E M R'],['🏆 كل أسبوع','نص الأسبوع ونهايته','C K H L D'],['🚀 إطلاقات','لفترة محدودة','I G J']];
 const SHUT0={has:()=>true};   // كلها مطوية أول مرة، وكل بطاقة تتذكر آخر حالة
 if(!EMB){const w=document.querySelector('.wrap');GRPS.forEach(([t,sub,ids])=>{const g=document.createElement('div');g.className='grp';g.innerHTML=`<b>${t}</b><small>${sub}</small>`;w.appendChild(g);
   ids.split(' ').forEach(k=>{const c=document.getElementById('c'+k);if(!c)return;w.appendChild(c);let st=null;try{st=localStorage.getItem('el3azy_st_'+k)}catch(e){}
