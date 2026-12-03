@@ -19,7 +19,7 @@ D = json.load(open(f'{R}/mano/data.json', encoding='utf8'))
 P = {p['id']: p for p in D['players']}
 F = json.load(open(f'{R}/_tools/position_fixes.json', encoding='utf8'))
 MANO = {k: v for k, v in F.get('_mano', {}).items() if not k.startswith('_')}
-CAR = json.load(open(f'{R}/_tools/sync/career_pos.json', encoding='utf8'))
+CAR = {}   # بدون Transfermarkt (قرار إبراهيم 4 ديسمبر)
 SEA = json.load(open(f'{R}/_tools/sync/season_pos.json', encoding='utf8'))
 PRV = json.load(open(f'{R}/_tools/sync/prev_pos.json', encoding='utf8'))
 HIST = json.load(open(f'{R}/_tools/sync/pos_hist.json', encoding='utf8'))

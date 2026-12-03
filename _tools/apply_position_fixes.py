@@ -21,7 +21,7 @@ for c in [t['national']]+t['clubs']:
 # المركز الثاني p2 = أول مركز يختلف عن الأساسي من: هالموسم/المسيرة/التسجيل (3 بدايات أو أكثر) يختلف عن الأساسي. الحارس ما له مركز ثاني
 # المركز التفصيلي pd (ظهير أيسر، جناح أيمن...) من هالموسم أو المسيرة، بشرط يكون من نفس الخط
 CP=f'{R}/_tools/sync/career_pos.json';SP=f'{R}/_tools/sync/season_pos.json';PP=f'{R}/_tools/sync/prev_pos.json'
-CAR=json.load(open(CP,encoding='utf8')) if os.path.exists(CP) else {}
+CAR={}   # قرار إبراهيم 4 ديسمبر: «لاتعتمد على ترانسفير ماركت ابدا» — المسيرة (Transfermarkt) ما تدخل أي مركز
 SEA=json.load(open(SP,encoding='utf8')) if os.path.exists(SP) else {}
 PRV=json.load(open(PP,encoding='utf8')) if os.path.exists(PP) else {}   # الموسم اللي طاف (4 ديسمبر)
 MANO={k:v for k,v in F.get('_mano',{}).items() if not k.startswith('_')}

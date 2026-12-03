@@ -28,7 +28,6 @@ jobs:
           git config user.email "el3azy-bot@users.noreply.github.com"
           python3 _tools/predict/build.py || echo "::warning::predict فشل"
           python3 _tools/firebase/deploy.py || echo "::warning::نشر القواعد فشل"
-          python3 _tools/sync/career_pos.py || echo "::warning::مراكز المسيرة ما تحدثت (يبقى آخر ملف)"
           python3 _tools/sync/season_pos.py || echo "::warning::مراكز هالموسم ما تحدثت (يبقى آخر ملف)"
           python3 _tools/sync/sync.py
           python3 _tools/tests/test_positions.py | tail -15 || true
