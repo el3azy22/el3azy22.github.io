@@ -17,19 +17,20 @@ for c in [t['national']]+t['clubs']:
     if not mp: mp=next((x for x in m['players'] if x['c']==mc and str(x.get('no'))==str(p[0])),None)
     # «منو اللاعب؟» والشبكة يستخدمون المركز المسجل في الرابطة (اللي يشوفه المشجع في موقعها)، فالتصحيح هني لـ«اختار تشكيلتك» بس
 # نظام المراكز (قرار إبراهيم 27 نوفمبر 2026):
-# المركز الأساسي p = قرار إبراهيم/إعلان النادي (_mano) ← اللي بدا فيه أكثر هالموسم (3 مباريات أو أكثر) ← مسيرته ← التسجيل المحلي pr
+# المركز الأساسي p = قرار إبراهيم/إعلان النادي (_mano) ← اللي بدا فيه أكثر هالموسم (3 مباريات أو أكثر، أو 2 بنفس المركز) ← الموسم اللي طاف (3+) ← مسيرته ← التسجيل المحلي pr
 # المركز الثاني p2 = أول مركز يختلف عن الأساسي من: هالموسم/المسيرة/التسجيل (3 بدايات أو أكثر) يختلف عن الأساسي. الحارس ما له مركز ثاني
 # المركز التفصيلي pd (ظهير أيسر، جناح أيمن...) من هالموسم أو المسيرة، بشرط يكون من نفس الخط
-CP=f'{R}/_tools/sync/career_pos.json';SP=f'{R}/_tools/sync/season_pos.json'
+CP=f'{R}/_tools/sync/career_pos.json';SP=f'{R}/_tools/sync/season_pos.json';PP=f'{R}/_tools/sync/prev_pos.json'
 CAR=json.load(open(CP,encoding='utf8')) if os.path.exists(CP) else {}
 SEA=json.load(open(SP,encoding='utf8')) if os.path.exists(SP) else {}
+PRV=json.load(open(PP,encoding='utf8')) if os.path.exists(PP) else {}   # الموسم اللي طاف (4 ديسمبر)
 MANO={k:v for k,v in F.get('_mano',{}).items() if not k.startswith('_')}
 TMR={'Goalkeeper':None,'Centre-Back':'cb','Left-Back':'lb','Right-Back':'rb','Defensive Midfield':'dm','Central Midfield':'cm','Attacking Midfield':'am',
      'Left Midfield':'lw','Right Midfield':'rw','Left Winger':'lw','Right Winger':'rw','Centre-Forward':'st','Second Striker':'ss'}
 RC={'cb':'DF','lb':'DF','rb':'DF','lwb':'DF','rwb':'DF','dm':'MD','cm':'MD','am':'MD','lm':'MD','rm':'MD','lw':'FW','rw':'FW','st':'FW','ss':'FW'}
 RAR={'cb':'قلب دفاع','lb':'ظهير أيسر','rb':'ظهير أيمن','lwb':'ظهير أيسر','rwb':'ظهير أيمن','dm':'ارتكاز','am':'صانع ألعاب','lm':'وسط أيسر','rm':'وسط أيمن',
      'lw':'جناح أيسر','rw':'جناح أيمن','st':'رأس حربة','ss':'مهاجم ثاني'}
-plog={'mano':0,'season':0,'career':0,'reg':0}
+plog={'mano':0,'season':0,'prev':0,'career':0,'reg':0}
 import time as _t
 NOW=int(_t.time()*1000)
 for mp in m['players']:
@@ -43,13 +44,17 @@ for mp in m['players']:
     sc=next((x for x in (cc,reg) if x in tied),sorted(tied)[0])
   elif se['n']==2 and len(se['cat'])==1:   # مباراتين أساسي بنفس المركز تكفي (قرار إبراهيم 2 ديسمبر، v3.6)
     sc=next(iter(se['cat']))
-  src,p=next(((a,b) for a,b in (('mano',MANO.get(pid)),('season',sc),('career',cc),('reg',reg)) if b),('reg',reg))
+  pv=PRV.get(pid) or {'n':0,'cat':{},'role':{}};vc=None
+  if pv['n']>=3:   # الموسم اللي طاف: 3 بدايات أو أكثر، الأكثر (قرار 4 ديسمبر: اللاعب المعروف مركزه في الدوري)
+    top=max(pv['cat'].values());tied=[k for k,v in pv['cat'].items() if v==top]
+    vc=next((x for x in (cc,reg) if x in tied),sorted(tied)[0])
+  src,p=next(((a,b) for a,b in (('mano',MANO.get(pid)),('season',sc),('prev',vc),('career',cc),('reg',reg)) if b),('reg',reg))
   plog[src]+=1
   if mp['p']!=p: log.append(f"   {src} {pid}: {mp['p']} -> {p}")
   mp['p']=p;mp['ps']=src
   p2=None
   if p!='GK':
-    cands=[k for k,v in sorted(se['cat'].items(),key=lambda x:-x[1]) if v>=3]+[cc,reg]   # الأقرب للواقع أول: هالموسم ← المسيرة ← التسجيل
+    cands=[k for k,v in sorted(se['cat'].items(),key=lambda x:-x[1]) if v>=3]+[k for k,v in sorted(pv['cat'].items(),key=lambda x:-x[1]) if v>=3]+[cc,reg]   # هالموسم ← الموسم اللي طاف ← المسيرة ← التسجيل
     p2=next((x for x in cands if x and x!=p and x!='GK'),None)
   if p2: mp['p2']=p2
   else: mp.pop('p2',None)
@@ -57,6 +62,7 @@ for mp in m['players']:
   if p!='GK':
     rs=sorted(((v,k) for k,v in se['role'].items() if RC.get(k)==p),reverse=True)
     if se['n']>=3 and rs: rl=rs[0][1]
+    elif pv['n']>=3 and sorted(((v,k) for k,v in pv['role'].items() if RC.get(k)==p),reverse=True): rl=sorted(((v,k) for k,v in pv['role'].items() if RC.get(k)==p),reverse=True)[0][1]
     elif TMR.get(car[0]) and RC.get(TMR[car[0]])==p: rl=TMR[car[0]]
   if rl in RAR: mp['pd']=RAR[rl]
   else: mp.pop('pd',None)

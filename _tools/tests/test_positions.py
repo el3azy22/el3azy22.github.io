@@ -21,6 +21,7 @@ F = json.load(open(f'{R}/_tools/position_fixes.json', encoding='utf8'))
 MANO = {k: v for k, v in F.get('_mano', {}).items() if not k.startswith('_')}
 CAR = json.load(open(f'{R}/_tools/sync/career_pos.json', encoding='utf8'))
 SEA = json.load(open(f'{R}/_tools/sync/season_pos.json', encoding='utf8'))
+PRV = json.load(open(f'{R}/_tools/sync/prev_pos.json', encoding='utf8'))
 HIST = json.load(open(f'{R}/_tools/sync/pos_hist.json', encoding='utf8'))
 RC = {'قلب دفاع': 'DF', 'ظهير أيسر': 'DF', 'ظهير أيمن': 'DF', 'ارتكاز': 'MD', 'صانع ألعاب': 'MD', 'وسط أيسر': 'MD', 'وسط أيمن': 'MD',
       'جناح أيسر': 'FW', 'جناح أيمن': 'FW', 'رأس حربة': 'FW', 'مهاجم ثاني': 'FW'}
@@ -44,7 +45,12 @@ for pid, p in P.items():
         sc = next((x for x in (cc, p['pr']) if x in tied), sorted(tied)[0])
     elif se['n'] == 2 and len(se['cat']) == 1:      # v3.6: مباراتين أساسي بنفس المركز
         sc = next(iter(se['cat']))
-    exp = MANO.get(pid) or sc or cc or p['pr']
+    pv = PRV.get(pid) or {'n': 0, 'cat': {}}
+    vc = None
+    if pv['n'] >= 3:     # الموسم اللي طاف (4 ديسمبر)
+        top = max(pv['cat'].values()); tied = [k for k, v in pv['cat'].items() if v == top]
+        vc = next((x for x in (cc, p['pr']) if x in tied), sorted(tied)[0])
+    exp = MANO.get(pid) or sc or vc or cc or p['pr']
     check('الأولوية ' + pid, p['p'] == exp, f"{p['p']} != {exp}")
 for pid, pos in MANO.items():
     if pid in P:

@@ -74,6 +74,36 @@ def lineups():
     return cache
 
 
+PREV_SEASON = '2025-2026'
+PREV_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'prev_lineups.json')
+PREV_OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'prev_pos.json')
+
+
+def lineups_prev():
+    """تشكيلات البداية للموسم اللي طاف (قرار 4 ديسمبر: اللاعب المعروف مركزه من الموسم اللي طاف). تنسحب مرة وحدة وتنحفظ."""
+    cache = json.load(open(PREV_CACHE, encoding='utf8')) if os.path.exists(PREV_CACHE) else {}
+    if len(cache) >= 170:
+        return cache
+    d = page(f'https://www.fotmob.com/leagues/{LEAGUE}/fixtures/pro-league?season={PREV_SEASON}')
+    for m in (d.get('fixtures') or {}).get('allMatches') or []:
+        if not (m.get('status') or {}).get('finished') or str(m['id']) in cache:
+            continue
+        try:
+            md = page('https://www.fotmob.com' + str(m.get('pageUrl') or '').split('#')[0])
+            lu = (md.get('content') or {}).get('lineup') or {}
+            rows = []
+            for side in ('homeTeam', 'awayTeam'):
+                t = lu.get(side) or {}
+                for p in t.get('starters') or []:
+                    rows.append([TEAM.get(str(t.get('id'))), p.get('shirtNumber'), p.get('name'), p.get('id'), p.get('positionId')])
+            if len(rows) >= 20:
+                cache[str(m['id'])] = rows
+        except Exception as e:
+            print('skip', m['id'], e)
+    json.dump(cache, open(PREV_CACHE, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    return cache
+
+
 # أسماء غلط في تشكيلات المصدر ← لاعبنا الصح (قرار إبراهيم 2 ديسمبر: «خالد علي البلوشي» #13 في حتا = عبدالله البلوشي)
 FIX = {('hatta', 'Khaled Ali Al Baloushi'): 'abdulla-abbas-ibrahim-salem-al-balooshi'}
 
@@ -137,6 +167,33 @@ def main():
         print('too few, keep old file')
         return
     json.dump(out, open(OUT, 'w', encoding='utf8'), ensure_ascii=False, indent=0, sort_keys=True)
+
+    # الموسم اللي طاف: نطابق برقم FotMob للاعب (من مباريات هالموسم)، وإذا ما لقيناه بنفس النادي والاسم
+    fm = {}
+    for rows in lineups().values():
+        for club, no, name, fmid, pos in rows:
+            p = match(club, no, name) if club else None
+            if p and fmid:
+                fm[fmid] = p
+    try:
+        prev = lineups_prev()
+    except Exception as e:
+        print('prev season fail', e); return
+    po, pm = {}, 0
+    for rows in prev.values():
+        for club, no, name, fmid, pos in rows:
+            r = role(pos)
+            p = fm.get(fmid) or (match(club, None, name) if club and r else None)
+            if not (p and r):
+                pm += 1
+                continue
+            o = po.setdefault(p['id'], {'n': 0, 'cat': {}, 'role': {}})
+            o['n'] += 1
+            o['cat'][r[0]] = o['cat'].get(r[0], 0) + 1
+            o['role'][r[1]] = o['role'].get(r[1], 0) + 1
+    print('prev players', len(po), 'unmatched', pm)
+    if len(po) >= 80:
+        json.dump(po, open(PREV_OUT, 'w', encoding='utf8'), ensure_ascii=False, indent=0, sort_keys=True)
 
 
 if __name__ == '__main__':
