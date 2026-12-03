@@ -294,7 +294,7 @@ function openMatch(m){
 function meta(p){   // تحت اسم اللاعب بكلام واضح: رقم القميص، المركز، الكابتن، التبديل، الأهداف والكروت
   const x=[];
   if(p.no!=null)x.push(`رقم ${p.no}`);
-  x.push(POS[p.p]||'');
+  x.push(POS[p.up||p.p]||'');   // مركزه في المنصة (نفس كل التحديات)
   if(p.cap)x.push('الكابتن');
   if(p.in!=null)x.push(`<i style="color:#8fe3b5">🔁 نزل <bdi>${p.in}′</bdi></i>`);
   if(p.out!=null)x.push(`<i style="color:#e79a93">🔁 طلع <bdi>${p.out}′</bdi></i>`);

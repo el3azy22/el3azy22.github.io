@@ -515,6 +515,18 @@ def main():
                 for k in ('n', 'f'):
                     if k in pl:
                         pl[k] = fixw(pl[k])
+    # المركز اللي ينكتب تحت اسم اللاعب = مركزه في المنصة (mano/data.json، نظام المراكز v3.8)، نفس كل التحديات.
+    # p يظل مركزه في تشكيلة المباراة (للترتيب والبيانات)، و up للعرض بس
+    try:
+        _U = {x['id']: {'DF': 'D', 'MD': 'M', 'FW': 'F', 'GK': 'GK'}.get(x['p']) for x in json.load(open(os.path.join(ROOT, 'mano', 'data.json'), encoding='utf8'))['players']}
+        for m in out:
+            for side in ('h', 'a'):
+                for pl in m[side].get('pl') or []:
+                    u = _U.get(pl.get('k'))
+                    if u and pl.get('p') != 'C': pl['up'] = u
+                    else: pl.pop('up', None)
+    except Exception as e:
+        print('unified positions skipped', e)
     data = {'updated': now.strftime('%Y-%m-%d %H:%M'), 'matches': out}
     # ما نكتب الملف لو ما تغيّر شي غير وقت التحديث (عشان ما تنعمل commits فاضية)
     if os.path.exists(OUT):
