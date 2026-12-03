@@ -36,6 +36,15 @@
 "gk": 2
 }
 },
+"abdaulla-mohammad-ismail-abdulghafoor-altamimi": {
+"cat": {
+"GK": 2
+},
+"n": 2,
+"role": {
+"gk": 2
+}
+},
 "abdelrahman-saleh-radi-rida-khamis": {
 "cat": {
 "DF": 4
@@ -395,13 +404,31 @@
 "rwb": 4
 }
 },
+"amen-allah-el-mejhed": {
+"cat": {
+"DF": 2
+},
+"n": 2,
+"role": {
+"lb": 2
+}
+},
 "amjad-nezar-alsayed": {
 "cat": {
-"GK": 8
+"GK": 12
 },
-"n": 8,
+"n": 12,
 "role": {
-"gk": 8
+"gk": 12
+}
+},
+"anas-mtitache": {
+"cat": {
+"MD": 2
+},
+"n": 2,
+"role": {
+"cm": 2
 }
 },
 "anderson-souza-conceicao": {
@@ -846,15 +873,6 @@
 "lw": 10
 }
 },
-"felipe-de-souza-motta-marins": {
-"cat": {
-"DF": 2
-},
-"n": 2,
-"role": {
-"cb": 2
-}
-},
 "gabriel-dos-santos-da-silva": {
 "cat": {
 "DF": 8
@@ -902,6 +920,15 @@
 "cb": 12
 }
 },
+"goncalo-moura-de-oliveira": {
+"cat": {
+"DF": 6
+},
+"n": 6,
+"role": {
+"rb": 6
+}
+},
 "guilherme-da-silva-goncalves": {
 "cat": {
 "FW": 14
@@ -929,6 +956,15 @@
 "gk": 12
 }
 },
+"hamad-abdulla-nasser-abdulla-almansoori": {
+"cat": {
+"GK": 2
+},
+"n": 2,
+"role": {
+"gk": 2
+}
+},
 "harib-abdulla-suhail": {
 "cat": {
 "FW": 4
@@ -954,6 +990,15 @@
 "n": 2,
 "role": {
 "gk": 2
+}
+},
+"hazim-mohammad-abdallah-abbaas": {
+"cat": {
+"MD": 2
+},
+"n": 2,
+"role": {
+"cm": 2
 }
 },
 "hugo-goncalves-ferreira-neto": {
@@ -1269,6 +1314,15 @@
 "rb": 8
 }
 },
+"khaled-saif-hamad-ali-alsenaani": {
+"cat": {
+"GK": 2
+},
+"n": 2,
+"role": {
+"gk": 2
+}
+},
 "khalid-abdulraheem-mohamed-salem-bawazir": {
 "cat": {
 "FW": 2
@@ -1490,6 +1544,15 @@
 "role": {
 "rw": 8,
 "st": 4
+}
+},
+"malek-moh-eddin-janeer": {
+"cat": {
+"MD": 2
+},
+"n": 2,
+"role": {
+"dm": 2
 }
 },
 "mamadou-abdoulaye-ndoye": {
@@ -2124,6 +2187,15 @@
 "st": 2
 }
 },
+"rodrigo-oliveira-d-almeida": {
+"cat": {
+"DF": 2
+},
+"n": 2,
+"role": {
+"rb": 2
+}
+},
 "rostand-delord-menpweh-djooh": {
 "cat": {
 "FW": 2,
@@ -2175,11 +2247,29 @@
 },
 "salem-suliman-salem-mobarak": {
 "cat": {
+"DF": 4
+},
+"n": 4,
+"role": {
+"rb": 4
+}
+},
+"salem-sultan-salem-saeed-alsharji": {
+"cat": {
 "DF": 2
 },
 "n": 2,
 "role": {
-"rb": 2
+"cb": 2
+}
+},
+"salim-rashid-obaid-sanad-rashid": {
+"cat": {
+"DF": 4
+},
+"n": 4,
+"role": {
+"rb": 4
 }
 },
 "sam-mark-koffie": {
@@ -2351,15 +2441,6 @@
 "n": 14,
 "role": {
 "gk": 14
-}
-},
-"sultan-omar-sultan-faraj-alzaabi": {
-"cat": {
-"DF": 2
-},
-"n": 2,
-"role": {
-"lb": 2
 }
 },
 "tarik-tissoudali": {

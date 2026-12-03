@@ -134,7 +134,7 @@ def main():
     def tm(t, ct, r=0.7):
         return any(difflib.SequenceMatcher(None, t, c).ratio() >= r or (r < 0.8 and len(t) >= 5 and len(c) >= 4 and t[:4] == c[:4]) for c in ct)
 
-    def match(club, no, name):
+    def match(club, no, name, strict=False):
         """مطابقة صارمة بنفس النادي:
         - نفس الرقم + الاسم الأول يطابق (أو الاسم الوحيد مثل «ماركينيو»)
         - أو بدون رقم: كل كلمات الاسم تطابق ولاعب واحد بس."""
@@ -147,6 +147,8 @@ def main():
         for p in ps:
             if no is not None and str(p.get('no')) == str(no) and tm(ft[0], toks(p)):
                 return p
+        if strict:
+            return None
         full = [p for p in ps if len(ft) >= 2 and all(tm(t, toks(p), 0.85) for t in ft) and tm(ft[-1], toks(p), 0.9)]   # اسم العايلة لازم يطابق بقوة
         return full[0] if len(full) == 1 else None
 
@@ -183,7 +185,7 @@ def main():
     for rows in prev.values():
         for club, no, name, fmid, pos in rows:
             r = role(pos)
-            p = fm.get(fmid) or (match(club, None, name) if club and r else None)
+            p = fm.get(fmid) or (match(club, no, name, True) if club and r else None)   # نفس الرقم والاسم بس: بدون رقم كان يطابق لاعب ثاني بنفس الاسم (سلطان الزعابي #24 الظهير ≠ سلطان عمر #55 الحارس)
             if not (p and r):
                 pm += 1
                 continue
