@@ -102,7 +102,10 @@ def assists(wk, h, a, players_h, players_a):
     home = next((c['id'] for c in cont if c.get('position') == 'home'), None)
     pd = {**_obj(s, 'homeTeamPlayerData'), **_obj(s, 'awayTeamPlayerData')}
     out = {'H': {}, 'A': {}}
+    out['gap'] = {'H': 0, 'A': 0}     # أهداف (مب جزاء ولا عكسي) الرابطة ما كتبت صناعتها ⇒ نسدها من FotMob (قرار إبراهيم 3 ديسمبر)
     for g in goals:
+        if g.get('type') == 'G' and not g.get('assistPlayerId'):
+            out['gap']['H' if g.get('contestantId') == home else 'A'] += 1
         if g.get('type') != 'G' or not g.get('assistPlayerId'):     # الجزاء: الصناعة لكاسبها لو تسجلت (من fotmob.py)
             continue
         side = 'H' if g.get('contestantId') == home else 'A'

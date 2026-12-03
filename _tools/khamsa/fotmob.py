@@ -52,5 +52,6 @@ def match_stats(h, a):
         out[side][str(p.get('shirtNumber'))] = {
             'name': p.get('name') or '',
             'sv': int(_val(p, 'Saves') or 0), 'pw': int(_val(p, 'Penalties won') or 0), 'pm': int(_val(p, 'Missed penalty') or 0),
-            'ps': int(_val(p, 'Saved penalties') or 0), 'rt': float(_val(p, 'FotMob rating') or 0)}
+            'ps': int(_val(p, 'Saved penalties') or 0), 'rt': float(_val(p, 'FotMob rating') or 0),
+            'as': int(_val(p, 'Assists') or 0)}
     return out

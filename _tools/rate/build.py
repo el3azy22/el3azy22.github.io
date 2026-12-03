@@ -240,6 +240,31 @@ LINEUPS = os.path.join(ROOT, 'tashkila', 'lineups.json')
 STATS = os.path.join(ROOT, 'khamsa', 'stats.json')
 
 
+def old_la(v, o):
+    """صناعة الرابطة المحفوظة للاعب (قبل 3 ديسمبر كانت في a، وبعدها في la)."""
+    if 'la' in v:
+        return v['la']
+    return v.get('a') if not o.get('ag') and not o.get('fv') else 0
+
+
+def fill_assists(x):
+    """الصناعة النهائية a = الرابطة (la)، وأهداف الرابطة اللي بدون صناعة (ag) نسدها من FotMob (fa) (قرار إبراهيم 3 ديسمبر).
+    الرابطة تغلب: FotMob ما ينقص ولا ينقل صناعة كتبتها الرابطة، وما يزيد عن عدد الأهداف الناقصة لكل فريق."""
+    for d in x['p'].values():
+        d.pop('a', None)
+        if d.get('la'):
+            d['a'] = d['la']
+    gap = x.get('ag') or {}
+    for sd in ('H', 'A'):
+        left = int(gap.get(sd) or 0)
+        for k, d in sorted(x['p'].items()):
+            if left <= 0:
+                break
+            if d['s'] == sd and d.get('fa', 0) > d.get('la', 0):
+                n = min(d['fa'] - d.get('la', 0), left)
+                d['a'] = d.get('la', 0) + n; d['af'] = n; left -= n
+
+
 def save_stats(matches, now_ms):
     """«خماسي الفانتازي»: إحصائيات كل لاعب في كل مباراة خلصت (ملف يتجمع طول الموسم، القوانين v3.4).
     {مباراة: {t, wk, h, a, sc: [أهداف الأرض، الضيف]، pg: [جزاءات تسجلت لكل فريق],
@@ -269,9 +294,10 @@ def save_stats(matches, now_ms):
             x['ast'] = 1                      # ما في أهداف: ما في صناعة
         elif 'ast' in o and o.get('gs') == sig and (o.get('ast') == 0 or late(m)):   # الرابطة تضيف الصناعة متأخر أحياناً: نعيد السحب لين 48 ساعة بعد المباراة (3 ديسمبر، صناعة ما انحسبت)
             x['ast'] = o['ast']
+            if o.get('ag'): x['ag'] = o['ag']
             for k, v in old.items():
-                if k in x['p'] and isinstance(v, dict) and v.get('a'):
-                    x['p'][k]['a'] = v['a']
+                if k in x['p'] and isinstance(v, dict) and old_la(v, o):
+                    x['p'][k]['la'] = old_la(v, o)
         else:
             r = None
             try:
@@ -282,24 +308,27 @@ def save_stats(matches, now_ms):
                 print('assists fail', m['id'], e, file=sys.stderr)
             if r is not None:
                 x['ast'] = 1
+                if any(r.get('gap', {}).values()): x['ag'] = r['gap']
                 for sd in ('H', 'A'):
                     for k, n in r[sd].items():
                         if k in x['p'] and x['p'][k]['s'] == sd:
-                            x['p'][k]['a'] = n
+                            x['p'][k]['la'] = n
                 if r.get('miss'):
                     print('assists unmatched', m['id'], r['miss'], file=sys.stderr)
             elif 'ast' in o and o.get('gs') == sig:      # الصفحة ما ردت هالمرة: نخلي الصناعة اللي عندنا
                 x['ast'] = o['ast']
+                if o.get('ag'): x['ag'] = o['ag']
                 for k, v in old.items():
-                    if k in x['p'] and isinstance(v, dict) and v.get('a'):
-                        x['p'][k]['a'] = v['a']
+                    if k in x['p'] and isinstance(v, dict) and old_la(v, o):
+                        x['p'][k]['la'] = old_la(v, o)
             elif late(m):
                 x['ast'] = 0
         x['gs'] = sig
         # ── التصديات والجزاءات والتقييم (FotMob) ──
-        FK = ('sv', 'pw', 'pm', 'ps', 'b')
-        if 'fm' in o:
+        FK = ('sv', 'pw', 'pm', 'ps', 'b', 'fa')
+        if 'fm' in o and (o.get('fv') == 2 or o.get('fm') == 0 or late(m)):   # fv=2: فيها صناعة FotMob (3 ديسمبر)
             x['fm'] = o['fm']
+            if o.get('fv'): x['fv'] = o['fv']
             for k, v in old.items():
                 if k in x['p'] and isinstance(v, dict):
                     x['p'][k].update({f: v[f] for f in FK if v.get(f)})
@@ -311,7 +340,7 @@ def save_stats(matches, now_ms):
             except Exception as e:
                 print('fotmob fail', m['id'], e, file=sys.stderr)
             if r is not None:
-                x['fm'] = 1
+                x['fm'] = 1; x['fv'] = 2
                 import assists as AS
                 rts = []
                 for sd, pl in side_pl.items():
@@ -327,6 +356,7 @@ def save_stats(matches, now_ms):
                         if f['pm']: d['pm'] = f['pm']
                         if f['ps']: d['ps'] = f['ps']
                         if f['pw']: d['pw'] = f['pw']
+                        if f.get('as'): d['fa'] = f['as']
                         if f['rt']: rts.append((f['rt'], p['k']))
                 # الجزاء اللي كسبه ينحسب صناعة لو تسجل (بعدد جزاءات فريقه اللي تسجلت)
                 for sd, i in (('H', 0), ('A', 1)):
@@ -341,8 +371,15 @@ def save_stats(matches, now_ms):
                     above = sum(1 for r2, _ in rts if r2 > rt)
                     if above < 3:
                         x['p'][k]['b'] = 3 - above
+            elif 'fm' in o:     # FotMob ما رد هالمرة: نخلي اللي عندنا
+                x['fm'] = o['fm']
+                if o.get('fv'): x['fv'] = o['fv']
+                for k, v in old.items():
+                    if k in x['p'] and isinstance(v, dict):
+                        x['p'][k].update({f: v[f] for f in FK if v.get(f)})
             elif late(m):
                 x['fm'] = 0
+        fill_assists(x)
         if o != x:
             S[m['id']] = x; ch = True
     if ch:

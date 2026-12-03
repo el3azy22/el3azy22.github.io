@@ -275,5 +275,16 @@ if __name__ == '__main__':
     T.check('التقييم: ينحسب في أسبوع المباراة بس', len(FB.collect_rate(rv, {'u_wahda_ok': 'wahda'}, 8, 14)), 0)
     FB.RATE_START = 9
     T.check('التقييم: مباراة قبل البداية ما تنحسب', len(FB.collect_rate(rv, {'u_wahda_ok': 'wahda'}, 1, 7)), 0)
+    # الصناعة: الرابطة أول، وFotMob يسد أهداف الرابطة اللي بدون صناعة بس (3 ديسمبر)
+    import importlib.util
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'khamsa'))
+    _sp = importlib.util.spec_from_file_location('rate_build', os.path.join(os.path.dirname(__file__), '..', 'rate', 'build.py'))
+    RB = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(RB)
+    x = {'ag': {'A': 1}, 'p': {'taremi': {'s': 'A', 'fa': 1}, 'mark': {'s': 'H', 'la': 1, 'fa': 1}, 'other': {'s': 'H', 'fa': 1}}}
+    RB.fill_assists(x)
+    T.check('الصناعة: هدف بدون صناعة عند الرابطة ⇒ تنحسب من FotMob · والفريق اللي ما ناقصه شي ما يزيد', {k: v.get('a') for k, v in x['p'].items()}, {'taremi': 1, 'mark': 1, 'other': None})
+    x = {'ag': {'A': 1}, 'p': {'b': {'s': 'A', 'fa': 1}, 'c': {'s': 'A', 'fa': 1}}}
+    RB.fill_assists(x)
+    T.check('الصناعة: FotMob ما يزيد عن عدد الأهداف الناقصة', sum(v.get('a', 0) for v in x['p'].values()), 1)
     print(f'\nالنتيجة: {T.ok} نجح · {T.fail} فشل')
     sys.exit(1 if T.fail else 0)
