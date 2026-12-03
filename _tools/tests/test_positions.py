@@ -211,4 +211,14 @@ blank = [p['n'] for p in _pd if p.get('ph') and (not os.path.exists(f"{R}/mano/a
          all(lo == hi for lo, hi in Image.open(f"{R}/mano/assets/p/{p['id']}.webp").convert('RGB').getextrema()))]
 check('كل صور اللاعبين موجودة ومب فاضية', blank == [], blank)
 
+# 10) كل الأقسام الحالية والقادمة (قرار إبراهيم 4 ديسمبر): FW = «خط الهجوم» في الصفحات، ومصدر المركز واحد
+import glob
+_pages = [p for p in glob.glob(f'{R}/**/*.html', recursive=True) if '/_mock/' not in p and '/bus/' not in p and '/_tools/' not in p and 'mock-' not in p]
+for _pg in _pages:
+    _src = open(_pg, encoding='utf8').read()
+    check('ما في «مهاجم» كاسم مركز في ' + os.path.relpath(_pg, R), not re.search(r"FW\s*:\s*'مهاجم'|FWD\s*:\s*'مهاجم'|F\s*:\s*'مهاجم'", _src))
+_pj = open(f'{R}/assets/players.js', encoding='utf8').read()
+check('players.js: EL3P.pos و«خط الهجوم» للتحديات القادمة', 'pos, POSN, POSS' in _pj and "FW: 'خط الهجوم'" in _pj)
+check('قيّم اللاعبين يعرض مركز المنصة', 'p.up||p.p' in open(f'{R}/rate/index.html', encoding='utf8').read())
+
 print(f'النتيجة: {ok} نجح · {bad} فشل')
