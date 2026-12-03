@@ -49,7 +49,7 @@ rules={"rules":{
 # عشان محد يعرف جواب يوم قبل ما يجي (الجدول مب في ملفات الموقع)
 rules["rules"]["q"]={str(d):{".read":f"now >= {L + (d - 1) * DAYMS}"} for d in range(1,401)}
 # ── «قيّم اللاعبين» ── $k = <match_id>_<kickoff ms>
-# rv/$k/$u  سجل الجهاز (مقفول): {t: وقت البداية, r: {$p: 1..10}, st: نجم المباراة}
+# rv/$k/$u  سجل الجهاز (مقفول): {t: وقت البداية, r: {$p: 1..10} أو z: {n, v} لو كلها نفس الرقم (ما يدخل المعدل), st: نجم المباراة}
 # ra/$k/$p = {n: عدد, s: مجموع}   rs/$k/$p = أصوات نجم المباراة   rn/$k = عدد المقيّمين  (كلها مقروءة)
 H=3600000
 RV=lambda after:f"{after}.child('rv').child($k).child(auth.uid)"
@@ -61,7 +61,7 @@ PID="/^c?[0-9]{1,7}$/"
 rules["rules"].update({
  "rv":{"$k":{"$u":{
    ".write":"auth != null && auth.uid == $u && !data.exists()",
-   ".validate":("newData.hasChildren(['t','r']) && $k.matches(/^[0-9]{3,8}_[0-9]{13}$/)"
+   ".validate":("newData.hasChild('t') && (newData.hasChild('r') != newData.hasChild('z')) && $k.matches(/^[0-9]{3,8}_[0-9]{13}$/)"
      " && newData.child('t').isNumber() && $k.endsWith('_' + newData.child('t').val())"
      f" && now >= newData.child('t').val() + {100*60000} && now < newData.child('t').val() + {50*H}"
      f" && newData.parent().parent().parent().child('rn').child($k).val() == (root.child('rn').child($k).exists() ? root.child('rn').child($k).val() : 0) + 1"),
@@ -71,6 +71,9 @@ rules["rules"].update({
      " && newData.parent().parent().parent().parent().parent().child('ra').child($k).child($p).child('n').val() == (root.child('ra').child($k).child($p).child('n').exists() ? root.child('ra').child($k).child($p).child('n').val() : 0) + 1"
      " && newData.parent().parent().parent().parent().parent().child('ra').child($k).child($p).child('s').val() == (root.child('ra').child($k).child($p).child('s').exists() ? root.child('ra').child($k).child($p).child('s').val() : 0) + newData.val()")}},
    "st":{".validate":f"newData.isString() && newData.val().matches({PID})"},
+   # كل التقييمات نفس الرقم (11 أو أكثر): عدد ورقم بس، وما يدخل المعدل (قرار إبراهيم 4 ديسمبر)
+   "z":{".validate":"newData.hasChildren(['n','v']) && newData.child('n').isNumber() && newData.child('n').val() >= 11 && newData.child('n').val() <= 40 && newData.child('v').isNumber() && newData.child('v').val() >= 1 && newData.child('v').val() <= 10 && newData.child('v').val() % 1 == 0",
+        "n":{".validate":True},"v":{".validate":True},"$o":{".validate":False}},
    "$other":{".validate":False}}}},
  "rn":{".read":True,"$k":{".write":rfresh(rn_after),".validate":f"newData.isNumber() && {inc}"}},
  "ra":{".read":True,"$k":{"$p":{

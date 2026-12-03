@@ -273,6 +273,8 @@ if __name__ == '__main__':
     T.check('التقييم: جمهور الوحدة قيّم 11 لاعب ⇒ نقطتين ولعب واحد ونادي الوحدة', (U['u_wahda_ok']['pts'], U['u_wahda_ok']['plays'], U['u_wahda_ok']['c']), (2, 1, 'wahda'))
     T.check('التقييم: أقل من 11 لاعب أو مباراة نادي ثاني أو بدون نادي ⇒ ما تنحسب', sorted(U), ['u_wahda_ok'])
     T.check('التقييم: ينحسب في أسبوع المباراة بس', len(FB.collect_rate(rv, {'u_wahda_ok': 'wahda'}, 8, 14)), 0)
+    rvz = {'9_1': {'h': 'wahda', 'a': 'wasl', 't': t0, 'v': {'uz': {'t': t0, 'z': {'n': 11, 'v': 5}}}}}
+    T.check('التقييم: كلها نفس الرقم (11) ⇒ النقاط تنحسب', FB.collect_rate(rvz, {'uz': 'wasl'}, 1, 7)['uz']['pts'], 2)
     FB.RATE_START = 9
     T.check('التقييم: مباراة قبل البداية ما تنحسب', len(FB.collect_rate(rv, {'u_wahda_ok': 'wahda'}, 1, 7)), 0)
     # الصناعة: الرابطة أول، وFotMob يسد أهداف الرابطة اللي بدون صناعة بس (3 ديسمبر)

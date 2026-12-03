@@ -531,7 +531,7 @@ def collect_rate(rv_all, clubs_of, d0, d1, act=None):
             continue
         for u, x in (M.get('v') or {}).items():
             c = clubs_of.get(u)
-            if c not in (M['h'], M['a']) or len((x or {}).get('r') or {}) < RATE_MIN:
+            if c not in (M['h'], M['a']) or max(len((x or {}).get('r') or {}), int(((x or {}).get('z') or {}).get('n') or 0)) < RATE_MIN:   # z = كلها نفس الرقم (ما يدخل المعدل، والنقاط تنحسب)
                 continue
             s = users[u[:12]]
             s['plays'] += 1; s['pts'] += RATE_PTS

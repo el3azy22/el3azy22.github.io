@@ -382,9 +382,11 @@ async function submit(){
   const m=M,k=key(m);
   if(now()>=m.t+CLOSE_AFTER)throw new Error('late');
   const a=await fbTok(),inc=n=>({'.sv':{increment:n}}),r={...draft.r};
-  const rec={t:m.t,r};if(draft.st)rec.st=draft.st;
+  // 11 لاعب أو أكثر كلهم نفس الرقم (قرار إبراهيم 4 ديسمبر): ينحفظ عدد ورقم بس (z) وما يدخل معدل الجماهير، والنقاط ما تتأثر
+  const vs=Object.values(r),flat=vs.length>=11&&vs.every(v=>v===vs[0]);
+  const rec=flat?{t:m.t,z:{n:vs.length,v:vs[0]}}:{t:m.t,r};if(draft.st)rec.st=draft.st;
   const b={[`rv/${k}/${a.u}`]:rec,[`rn/${k}`]:inc(1)};
-  Object.entries(r).forEach(([p,v])=>{b[`ra/${k}/${p}/n`]=inc(1);b[`ra/${k}/${p}/s`]=inc(v)});
+  if(!flat)Object.entries(r).forEach(([p,v])=>{b[`ra/${k}/${p}/n`]=inc(1);b[`ra/${k}/${p}/s`]=inc(v)});
   if(draft.st)b[`rs/${k}/${draft.st}`]=inc(1);
   let res=await fetch(dbu('','auth='+a.t),{method:'PATCH',body:JSON.stringify(b)});
   if(!res.ok){
