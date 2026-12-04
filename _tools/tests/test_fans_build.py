@@ -288,5 +288,13 @@ if __name__ == '__main__':
     x = {'ag': {'A': 1}, 'p': {'b': {'s': 'A', 'fa': 1}, 'c': {'s': 'A', 'fa': 1}}}
     RB.fill_assists(x)
     T.check('الصناعة: FotMob ما يزيد عن عدد الأهداف الناقصة', sum(v.get('a', 0) for v in x['p'].values()), 1)
+    x = {'ag': {'A': 2}, 'p': {'taremi': {'s': 'A'}, 'gim': {'s': 'A', 'fa': 0}}}
+    RB.fill_assists(x, {'taremi': 1, '_': 'ملاحظة'})
+    T.check('الصناعة: تصحيح متأكد منه (assist_fixes) يسد هدف ناقص', (x['p']['taremi'].get('a'), x['p']['taremi'].get('am')), (1, 1))
+    x = {'ag': {'A': 0}, 'p': {'taremi': {'s': 'A', 'la': 1}}}
+    RB.fill_assists(x, {'taremi': 1})
+    T.check('الصناعة: التصحيح ما يزيد لو الرابطة كتبت كل الصناعات', x['p']['taremi'].get('a'), 1)
+    S = json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', 'khamsa', 'stats.json'), encoding='utf8'))
+    T.check('طارمي: صناعة هدف خيمينيز (الوحدة × الوصل) انحسبت', S['84547']['p']['mehdi-taremi'].get('a'), 1)
     print(f'\nالنتيجة: {T.ok} نجح · {T.fail} فشل')
     sys.exit(1 if T.fail else 0)

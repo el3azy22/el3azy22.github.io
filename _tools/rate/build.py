@@ -247,9 +247,13 @@ def old_la(v, o):
     return v.get('a') if not o.get('ag') and not o.get('fv') else 0
 
 
-def fill_assists(x):
+AFIX_PATH = os.path.join(ROOT, '_tools', 'khamsa', 'assist_fixes.json')
+
+
+def fill_assists(x, fix=None):
     """الصناعة النهائية a = الرابطة (la)، وأهداف الرابطة اللي بدون صناعة (ag) نسدها من FotMob (fa) (قرار إبراهيم 3 ديسمبر).
-    الرابطة تغلب: FotMob ما ينقص ولا ينقل صناعة كتبتها الرابطة، وما يزيد عن عدد الأهداف الناقصة لكل فريق."""
+    الرابطة تغلب: FotMob ما ينقص ولا ينقل صناعة كتبتها الرابطة، وما يزيد عن عدد الأهداف الناقصة لكل فريق.
+    وبعدهم: صناعة متأكدين منها من تقارير المباراة (assist_fixes.json، قرار إبراهيم 4 ديسمبر) تسد اللي باقي ناقص بس (am)."""
     for d in x['p'].values():
         d.pop('a', None)
         if d.get('la'):
@@ -263,6 +267,16 @@ def fill_assists(x):
             if d['s'] == sd and d.get('fa', 0) > d.get('la', 0):
                 n = min(d['fa'] - d.get('la', 0), left)
                 d['a'] = d.get('la', 0) + n; d['af'] = n; left -= n
+    used = {sd: sum(d.get('af', 0) for d in x['p'].values() if d['s'] == sd) for sd in ('H', 'A')}
+    for k, n in sorted((fix or {}).items()):
+        d = x['p'].get(k)
+        if k.startswith('_') or not d:
+            continue
+        d.pop('am', None)
+        left = int(gap.get(d['s']) or 0) - used[d['s']]
+        n = min(int(n), left)
+        if n > 0:
+            d['a'] = d.get('a', 0) + n; d['am'] = n; used[d['s']] += n
 
 
 def save_stats(matches, now_ms):
@@ -272,6 +286,7 @@ def save_stats(matches, now_ms):
               p: {مفتاح اللاعب: {s: H/A، m: دقايق، g: أهداف، a: صناعة، og: عكسي، y: إنذار، r: طرد، gc: أهداف دخلت وهو في الملعب،
                                   sv: تصديات، pw: جزاء كسبه وتسجل، pm: جزاء ضيّعه، ps: جزاء صدّه، b: نجم المباراة 3/2/1}}}}"""
     S = json.load(open(STATS, encoding='utf8')) if os.path.exists(STATS) else {}
+    AFIX = json.load(open(AFIX_PATH, encoding='utf8')) if os.path.exists(AFIX_PATH) else {}
     late = lambda m: now_ms > m['t'] + 48 * 3600000
     ch = False
     for m in matches:
@@ -379,7 +394,7 @@ def save_stats(matches, now_ms):
                         x['p'][k].update({f: v[f] for f in FK if v.get(f)})
             elif late(m):
                 x['fm'] = 0
-        fill_assists(x)
+        fill_assists(x, AFIX.get(m['id']))
         if o != x:
             S[m['id']] = x; ch = True
     if ch:
