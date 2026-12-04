@@ -235,7 +235,7 @@ async function render(){
     t.querySelectorAll('button').forEach(b=>b.onclick=()=>{RD=RDS.find(r=>r.wk==b.dataset.w);xi=[null,null,null,null,null];cap=null;MINE=null;render()});app.append(t)}
   T={};RD.ms.forEach(m=>{T[m.h]=m.t;T[m.a]=m.t});
   const now=Date.now(),st=RD.op>now?'soon':now>=RD.last?'done':'open';
-  const card=el(`<div class="card"><div class="k">الجولة ${RD.wk}${RD.def?' المؤجلة':''} · ${st==='soon'?'تنطلق قريب':st==='done'?'خلصت مباريات الجولة':'اختار لاعبينك'}</div>
+  const card=el(`<div class="card"><div class="k">الجولة ${RD.wk}${RD.def?' المؤجلة':''} · ${st==='soon'?'تنطلق قريب':st==='done'?'خلصت مباريات الجولة':'اختار لاعبيك'}</div>
     <div class="t">${st==='soon'?`ينطلق ${when(RD.op)}`:RD.first===RD.last?`المباريات ${when(RD.first)}`:`المباريات من ${day(RD.first)} لين ${day(RD.last)}`}</div>
     ${st==='soon'?`<div class="lock">⏳ ينطلق بعد <b id="cd"></b></div>`:''}</div>`);
   app.append(card);
@@ -251,7 +251,7 @@ async function render(){
   if(res.any)pitch.before(el(`<div class="res"><div class="k">نقاطك في الجولة ${RD.wk}${res.pend?' لين الحين':''}</div><div class="big">${res.tot} <small>${NQ(Math.abs(res.tot))}</small></div><div class="l">${res.pend?`باقي ${res.pend} ${res.pend===1?'لاعب':'لاعبين'} ما لعبوا لين الحين`:'لك ولجمهور ناديك في دوري الجماهير'}</div></div>`));
   drawSlots(res);
   if(st==='open'){app.append(el(`<button class="go" id="go" type="button">✅ اعتمد اختياري</button>`));app.append(el(`<div class="subt" id="subt"></div>`));$('go').onclick=save;upd()}
-  else if(!MINE)app.append(el(`<div class="subt">ما اخترت لاعبينك لهالجولة.</div>`));
+  else if(!MINE)app.append(el(`<div class="subt">ما اخترت لاعبيك لهالجولة.</div>`));
 }
 function locked(c){return !!(c&&T[c]&&Date.now()>=T[c])}
 function slotClub(k){return k&&BYK[k]?BYK[k].c:null}

@@ -582,7 +582,7 @@ function rateNudge(){fetch('../rate/data.json?v='+Math.floor(Date.now()/6e4)).th
   const el=$('#rateNudge');if(!el||!d)return;const T=Date.now();
   const L=(d.matches||[]).filter(m=>m.st===6&&m.h&&m.h.pl&&m.h.pl.length&&T>=m.t+100*60e3&&T<m.t+50*3600e3).sort((a,b)=>b.t-a.t);
   if(!L.length)return;const m=L[0],left=Math.ceil((m.t+50*3600e3-T)/3600e3);
-  el.innerHTML=`<a class="btn ghost rn" href="../rate/?m=${m.id}">⭐ قيّم لاعبين ${m.h.name} و${m.a.name}<small>${L.length>1?`${L.length===2?'ومباراة ثانية':`و${AR(L.length-1)} مباريات ثانية`} · `:''}التقييم يسكّر بعد ${AR(left)} ${left<=10?'ساعات':'ساعة'}</small></a>`;
+  el.innerHTML=`<a class="btn ghost rn" href="../rate/?m=${m.id}">⭐ قيّم لاعبي ${m.h.name} و${m.a.name}<small>${L.length>1?`${L.length===2?'ومباراة ثانية':`و${AR(L.length-1)} مباريات ثانية`} · `:''}التقييم يسكّر بعد ${AR(left)} ${left<=10?'ساعات':'ساعة'}</small></a>`;
   el.querySelector('a').onclick=()=>{try{goatcounter.count({path:'mano-rate-nudge',title:'mano-rate-nudge',event:true})}catch(e){}};
 }).catch(()=>{})}
 

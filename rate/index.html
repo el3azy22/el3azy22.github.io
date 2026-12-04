@@ -6,7 +6,7 @@
 <script src="/assets/players.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>قيّم اللاعبين | العازي</title>
-<meta name="description" content="قيّم لاعبين دوري أدنوك للمحترفين بعد كل مباراة، وشوف تقييم الجماهير ونجم المباراة.">
+<meta name="description" content="قيّم لاعبي دوري أدنوك للمحترفين بعد كل مباراة، وشوف تقييم الجماهير ونجم المباراة.">
 <meta name="theme-color" content="#071D2B">
 <meta property="og:title" content="قيّم اللاعبين — منصة العازي">
 <meta property="og:description" content="بعد صافرة النهاية: قيّم كل لاعب من 1 لين 10، واختار نجم المباراة، وقارن تقييمك بالجماهير.">
@@ -474,7 +474,7 @@ async function buildCard(){
   // label
   const stp=C.mine&&RES.mine.st?findP(RES.mine.st):null;
   x.textAlign='right';x.font=`600 32px ${F}`;x.fillStyle='#D7B465';
-  x.fillText(fit(x,(C.mine?'تقييمي للاعبين ':'لاعبين ')+t.name,stp?W/2-100:W-160),W-80,450);
+  x.fillText(fit(x,(C.mine?'تقييمي للاعبي ':'لاعبي ')+t.name,stp?W/2-100:W-160),W-80,450);
   if(stp){x.textAlign='left';x.fillStyle='#F0D99A';x.fillText(fit(x,'⭐ نجم المباراة: '+stp.n,W/2-100),80,450)}
   // grid 2 cols × 8
   const rows=C.rows,n=rows.length,per=Math.ceil(n/2)||1,cw=(W-160-24)/2,rh=Math.min(100,(1180-490)/per),y0=490+((1180-490)-per*rh)/2;
@@ -504,8 +504,8 @@ function shareText(){
   const m=M,C=cardRows(),t=m[C.s];
   const res=`${m.h.name} ${m.h.sc}-${m.a.sc} ${m.a.name}`;
   if(C.mine){const stp=RES.mine.st?findP(RES.mine.st):null;
-    return `تقييمي للاعبين ${t.name} ⭐\n${res}${stp?`\nنجم المباراة: ${stp.n}`:''}\n\nقيّم أنت بعد من منصة العازي @el3azy22\n${SITE}?m=${m.id}\n\n#منصة_العازي`}
-  return `تقييم الجماهير للاعبين ${t.name} 📊\n${res}\n\nمن منصة العازي @el3azy22\n${SITE}?m=${m.id}\n\n#منصة_العازي`;
+    return `تقييمي للاعبي ${t.name} ⭐\n${res}${stp?`\nنجم المباراة: ${stp.n}`:''}\n\nقيّم أنت بعد من منصة العازي @el3azy22\n${SITE}?m=${m.id}\n\n#منصة_العازي`}
+  return `تقييم الجماهير للاعبي ${t.name} 📊\n${res}\n\nمن منصة العازي @el3azy22\n${SITE}?m=${m.id}\n\n#منصة_العازي`;
 }
 async function shareImage(){
   gc('share-rate');

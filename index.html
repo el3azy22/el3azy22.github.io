@@ -286,7 +286,7 @@ function challenges(){
         w=todo[0]||(wait.length&&!opn.length?wait[0]:opn[0]||wait[0]),wl=w&&(w+(LATE(w)?' المؤجلة':''));
       if(w){const nx=nxt(w),o=OPEN[w]||0,href='khamsa/?w='+w;
         if(o>T)L.push({k:'k5',href,s:'wait',t:'خماسي الفانتازي',st:`الجولة ${wl} · 5 لاعبين من الدوري`,tm:['ينطلق بعد',o-T],a:'شوف'});
-        else if(LS('el3azy_k5_'+w))L.push({k:'k5',href,s:'done',t:'خماسي الفانتازي',st:`<span class="st ok">✓ اخترت لاعبينك للجولة ${wl}</span>`,tm:['أقرب قفل بعد',nx-T]});
+        else if(LS('el3azy_k5_'+w))L.push({k:'k5',href,s:'done',t:'خماسي الفانتازي',st:`<span class="st ok">✓ اخترت لاعبيك للجولة ${wl}</span>`,tm:['أقرب قفل بعد',nx-T]});
         else L.push({k:'k5',href,s:'todo',dl:nx,t:'خماسي الفانتازي',st:`الجولة ${wl} · 5 لاعبين من الدوري`,tm:['أول مباراة بعد',nx-T],a:'اختار'})}}
   }
   // شبكة الدوري (grid/config.json → start = رقم يوم المنصة): قبل الإطلاق عداد، وبعده شبكة اليوم
