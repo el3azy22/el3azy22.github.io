@@ -5,6 +5,9 @@ on:
   schedule:
     - cron: '23 1 * * *'   # 5:23 الصبح بتوقيت الإمارات
   workflow_dispatch:
+  push:   # لما يتغير كود المزامنة نشغلها فوراً (درس 4 ديسمبر: فشلت الصبح وما انعادت لين اليوم الثاني)
+    branches: [main]
+    paths: ['_tools/sync/sync.py', '.github/workflows/sync.yml']
 permissions:
   contents: write
 concurrency:
