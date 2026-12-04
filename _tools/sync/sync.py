@@ -261,9 +261,9 @@ def main():
         SC.put_q(H, sched)
     json.dump(tk, open(os.path.join(ROOT, 'tashkila', 'squads.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(md, open(os.path.join(ROOT, 'mano', 'data.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
-    ap = subprocess.run([sys.executable, os.path.join(ROOT, '_tools', 'apply_position_fixes.py')], check=False, capture_output=True, text=True)
+    apf = subprocess.run([sys.executable, os.path.join(ROOT, '_tools', 'apply_position_fixes.py')], check=False, capture_output=True, text=True)
     # نظام المراكز v3.8: لاعب مصادره (مسيرته/تسجيله/مبارياته) مختلفة بدون أغلبية = يبقى مركزه ونبلّغ إبراهيم ياخذ القرار
-    need = [l.strip() for l in (ap.stdout or '').splitlines() if 'يحتاج قرار إبراهيم' in l]
+    need = [l.strip() for l in (apf.stdout or '').splitlines() if 'يحتاج قرار إبراهيم' in l]
     if need:
         pr.append(f'مراكز تحتاج قرار إبراهيم ({len(need)}): ' + ' | '.join(need[:15]))
     MANO_POS = json.load(open(os.path.join(ROOT, '_tools', 'position_fixes.json'), encoding='utf8')).get('_mano', {})   # تصحيحات مقصودة
