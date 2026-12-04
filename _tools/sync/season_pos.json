@@ -1216,15 +1216,6 @@
 "rw": 3
 }
 },
-"junior-flemmings": {
-"cat": {
-"FW": 5
-},
-"n": 5,
-"role": {
-"lw": 5
-}
-},
 "kahlifa-mubarak-khalfan-khairi-alhammadi": {
 "cat": {
 "DF": 3
@@ -1632,15 +1623,6 @@
 "lb": 1,
 "rb": 1,
 "rw": 1
-}
-},
-"marius-hoibraten": {
-"cat": {
-"DF": 4
-},
-"n": 4,
-"role": {
-"cb": 4
 }
 },
 "marius-mihai-marin": {

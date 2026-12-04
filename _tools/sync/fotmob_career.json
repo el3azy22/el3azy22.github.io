@@ -1419,14 +1419,6 @@
 "MD": 8
 }
 },
-"junior-flemmings": {
-"fm": "694002",
-"main": "MD",
-"n": {
-"FW": 6,
-"MD": 11
-}
-},
 "kahlifa-mubarak-khalfan-khairi-alhammadi": {
 "fm": "904270",
 "main": "DF",
@@ -1844,13 +1836,6 @@
 "n": {
 "DF": 25,
 "MD": 9
-}
-},
-"marius-hoibraten": {
-"fm": "256854",
-"main": "DF",
-"n": {
-"DF": 17
 }
 },
 "marius-mihai-marin": {
