@@ -53,11 +53,24 @@ def match_stats(h, a):
         return None
     home = str(teams[0]['id'])
     out = {'H': {}, 'A': {}}
+    # الكروت (4 ديسمبر): صوت ثالث مع الرابطة والاتحاد. الإنذار الثاني = طرد، وما ينحسب معه الإنذار الأول
+    cy, cr = {}, {}
+    for e in ((((d.get('content') or {}).get('matchFacts') or {}).get('events') or {}).get('events') or []):
+        if e.get('type') != 'Card':
+            continue
+        pid = str((e.get('player') or {}).get('id') or '')
+        if e.get('card') == 'Yellow':
+            cy[pid] = cy.get(pid, 0) + 1
+        elif e.get('card') in ('Red', 'YellowRed'):
+            cr[pid] = 1
+            if e.get('card') == 'YellowRed':
+                cy[pid] = cy.get(pid, 0) - 1
     for p in ps.values():
         side = 'H' if str(p.get('teamId')) == home else 'A'
         out[side][str(p.get('shirtNumber'))] = {
             'name': p.get('name') or '',
             'sv': int(_val(p, 'Saves') or 0), 'pw': int(_val(p, 'Penalties won') or 0), 'pm': int(_val(p, 'Missed penalty') or 0),
             'ps': int(_val(p, 'Saved penalties') or 0), 'rt': float(_val(p, 'FotMob rating') or 0),
-            'as': int(_val(p, 'Assists') or 0)}
+            'as': int(_val(p, 'Assists') or 0),
+            'y': max(0, min(cy.get(str(p.get('id')), 0), 1)), 'r': cr.get(str(p.get('id')), 0)}
     return out

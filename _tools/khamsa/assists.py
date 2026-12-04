@@ -116,3 +116,74 @@ def assists(wk, h, a, players_h, players_a):
         else:
             out.setdefault('miss', []).append(g.get('assistPlayerName'))
     return out
+
+
+def _sec(x):
+    """الدقيقة بالثواني من timeMinSec (مثل 59:38) ← 59.6"""
+    try:
+        mm, ss = str(x.get('timeMinSec') or '').split(':')
+        return int(mm) + int(ss) / 60
+    except Exception:
+        return float(x.get('timeMin') or 0)
+
+
+def events(wk, h, a, players_h, players_a, starters):
+    """الدقايق والكروت والأهداف اللي دخلت وهو في الملعب من صفحة المباراة في الرابطة (Opta)، قرار إبراهيم 4 ديسمبر «الرابطة أول».
+    starters = {مفتاح اللاعب: True/False} من تشكيلة المباراة. يرجع {مفتاح: {m, y, r, gc}} أو None لو الصفحة ما ردت.
+    الإنذار الثاني = طرد (ما ينحسب معه الإنذار الأول). الهدف العكسي في Opta على فريق اللي سجله."""
+    u = find_url(wk, h, a)
+    if not u:
+        return None
+    s = get(u)
+    cont = _arr(s, 'contestant') or []
+    goals, cards, subs = _arr(s, 'goal'), _arr(s, 'card'), _arr(s, 'substitute')
+    if not cont or (goals is None and subs is None):
+        return None           # الصفحة ما فيها أحداث المباراة للحين
+    goals, cards, subs = goals or [], cards or [], subs or []     # مباراة بدون كروت أو أهداف
+    home = next((c['id'] for c in cont if c.get('position') == 'home'), None)
+    pd = {**_obj(s, 'homeTeamPlayerData'), **_obj(s, 'awayTeamPlayerData')}
+    cands = {'H': players_h, 'A': players_a}
+    side = lambda c: 'H' if c == home else 'A'
+
+    def key(pid, name, sd):
+        info = pd.get(pid) or {}
+        return match_player(info.get('name') or name, info.get('slug'), cands[sd])
+    end = max([90.0] + [_sec(x) for x in goals + cards + subs]) + 1     # بعد آخر حدث (الهدف في آخر ثانية ينحسب)
+    on, off, y, r = {}, {}, {}, {}
+    mon, moff = {}, {}       # الدقيقة الرسمية (timeMin مثل Opta وFotMob: التبديل في 59:38 = الدقيقة 60) للدقايق، والثواني لترتيب الأهداف
+    for sb in subs:
+        sd = side(sb.get('contestantId'))
+        k_on, k_off = key(sb.get('playerOnId'), sb.get('playerOnName'), sd), key(sb.get('playerOffId'), sb.get('playerOffName'), sd)
+        if k_on: on[k_on] = _sec(sb); mon[k_on] = int(sb.get('timeMin') or 0)
+        if k_off: off[k_off] = _sec(sb); moff[k_off] = int(sb.get('timeMin') or 0)
+    for c in cards:
+        if not (c.get('playerId') or c.get('playerName')):
+            continue          # كرت للجهاز الفني
+        k = key(c.get('playerId'), c.get('playerName'), side(c.get('contestantId')))
+        if not k:
+            continue
+        if c.get('type') == 'YC':
+            y[k] = y.get(k, 0) + 1
+        else:                 # Y2C أو RC
+            r[k] = 1; off[k] = min(off.get(k, 999), _sec(c)); moff[k] = min(moff.get(k, 999), int(c.get('timeMin') or 0))
+            if c.get('type') == 'Y2C':
+                y[k] = max(0, y.get(k, 0) - 1)
+    conceded = []             # (الفريق اللي دخل عليه الهدف، الدقيقة)
+    for g in goals:
+        sd = side(g.get('contestantId'))
+        conceded.append((sd if g.get('type') == 'OG' else ('A' if sd == 'H' else 'H'), _sec(g)))
+    out = {}
+    for sd, pl in cands.items():
+        for p in pl:
+            k = p.get('k')
+            if not k:
+                continue
+            st = 0.0 if starters.get(k) else on.get(k)
+            if st is None:
+                continue      # ما نزل حسب الرابطة
+            fin = off.get(k, end)
+            m0, m1 = (0 if starters.get(k) else mon.get(k, 0)), min(moff.get(k, 90), 90)
+            out[k] = {'m': max(1, m1 - m0),     # نزل الملعب = دقيقة على الأقل
+                      'y': min(y.get(k, 0), 1), 'r': r.get(k, 0),
+                      'gc': sum(1 for csd, t in conceded if csd == sd and st <= t < fin)}
+    return out

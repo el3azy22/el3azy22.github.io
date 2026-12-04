@@ -250,6 +250,24 @@ def old_la(v, o):
 AFIX_PATH = os.path.join(ROOT, '_tools', 'khamsa', 'assist_fixes.json')
 
 
+def cards_vote(x, fa_cards):
+    """الإنذار والطرد (4 ديسمبر، بعد مراجعة الخماسي): ينحسب الكرت لو مصدرين من ثلاثة كاتبينه (الرابطة L، الاتحاد، FotMob fy/fr).
+    مصدر واحد غلط ما يعطي ولا يشيل كرت. لو المتوفر مصدرين واختلفوا: الرابطة."""
+    L = x.get('L') or {}
+    fm_ok = x.get('fm') == 1
+    for k, d in x['p'].items():
+        for f, fi, ff in (('y', 0, 'fy'), ('r', 1, 'fr')):
+            votes = []
+            if k in fa_cards: votes.append(bool(fa_cards[k][fi]))
+            if k in L: votes.append(bool(L[k].get(f)))
+            if fm_ok: votes.append(bool(d.get(ff)))
+            if len(votes) >= 3: v = sum(votes) >= 2
+            elif k in L: v = bool(L[k].get(f))
+            else: v = any(votes)
+            if v: d[f] = 1
+            else: d.pop(f, None)
+
+
 def fill_assists(x, fix=None):
     """الصناعة النهائية a = الرابطة (la)، وأهداف الرابطة اللي بدون صناعة (ag) نسدها من FotMob (fa) (قرار إبراهيم 3 ديسمبر).
     الرابطة تغلب: FotMob ما ينقص ولا ينقل صناعة كتبتها الرابطة، وما يزيد عن عدد الأهداف الناقصة لكل فريق.
@@ -279,6 +297,17 @@ def fill_assists(x, fix=None):
             d['a'] = d.get('a', 0) + n; d['am'] = n; used[d['s']] += n
 
 
+_MPC = None
+
+
+def _MP():
+    """لاعبين المنصة (mano/data.json) لمطابقة أسماء صفحة الرابطة"""
+    global _MPC
+    if _MPC is None:
+        _MPC = json.load(open(os.path.join(ROOT, 'mano', 'data.json'), encoding='utf8'))['players']
+    return _MPC
+
+
 def save_stats(matches, now_ms):
     """«خماسي الفانتازي»: إحصائيات كل لاعب في كل مباراة خلصت (ملف يتجمع طول الموسم، القوانين v3.4).
     {مباراة: {t, wk, h, a, sc: [أهداف الأرض، الضيف]، pg: [جزاءات تسجلت لكل فريق],
@@ -302,6 +331,27 @@ def save_stats(matches, now_ms):
                 if p.get('k'):
                     x['p'][p['k']] = {k: v for k, v in {'s': sd, 'm': p.get('mn') or 0, 'g': p.get('g'), 'og': p.get('og'), 'y': p.get('yc'),
                                                          'r': p.get('rc'), 'gc': p.get('gc')}.items() if v or k in ('s', 'm')}
+        # ── الدقايق والكروت والأهداف اللي دخلت وهو في الملعب: الرابطة (Opta) أول، وبيانات الاتحاد لو الصفحة ما ردت (4 ديسمبر) ──
+        L = o.get('L') if (late(m) and o.get('L')) else None
+        if L is None:
+            try:
+                import assists as AS
+                club = lambda c: [{'k': p['id'], 'en': p.get('e', '')} for p in _MP() if p['c'] == c]
+                starters = {p['k']: bool(p.get('s')) for pl in side_pl.values() for p in pl if p.get('k')}
+                L = AS.events(m['wk'], m['h']['c'], m['a']['c'], club(m['h']['c']), club(m['a']['c']), starters)
+            except Exception as e:
+                print('events fail', m['id'], e, file=sys.stderr); L = None
+            if L is None and o.get('L'): L = o['L']
+        fa_cards = {k: (d.get('y') or 0, d.get('r') or 0) for k, d in x['p'].items()}     # كروت الاتحاد (صوت من ثلاثة)
+        if L:
+            x['L'] = L
+            sides = {k: v['s'] for k, v in x['p'].items()}
+            for k, v in L.items():
+                sd = sides.get(k) or ('H' if any(p['id'] == k and p['c'] == m['h']['c'] for p in _MP()) else 'A')
+                d = x['p'].setdefault(k, {'s': sd})
+                d['m'] = v['m']
+                if v.get('gc'): d['gc'] = v['gc']
+                else: d.pop('gc', None)
         old = o.get('p') or {}
         # ── الصناعة (الرابطة) ──
         sig = ','.join(f"{k}:{v.get('g', 0)}" for k, v in sorted(x['p'].items()) if v.get('g'))     # لو تغيّرت الأهداف نرجع نسحبها
@@ -340,8 +390,8 @@ def save_stats(matches, now_ms):
                 x['ast'] = 0
         x['gs'] = sig
         # ── التصديات والجزاءات والتقييم (FotMob) ──
-        FK = ('sv', 'pw', 'pm', 'ps', 'b', 'fa')
-        if 'fm' in o and (o.get('fv') == 2 or o.get('fm') == 0 or late(m)):   # fv=2: فيها صناعة FotMob (3 ديسمبر)
+        FK = ('sv', 'pw', 'pm', 'ps', 'b', 'fa', 'fy', 'fr')
+        if 'fm' in o and o.get('fv') == 2 and late(m):   # FotMob يعدّل التصديات والتقييم بعد المباراة: نعيد السحب لين 48 ساعة، وبعدها نثبّت (4 ديسمبر)
             x['fm'] = o['fm']
             if o.get('fv'): x['fv'] = o['fv']
             for k, v in old.items():
@@ -372,6 +422,8 @@ def save_stats(matches, now_ms):
                         if f['ps']: d['ps'] = f['ps']
                         if f['pw']: d['pw'] = f['pw']
                         if f.get('as'): d['fa'] = f['as']
+                        if f.get('y'): d['fy'] = f['y']
+                        if f.get('r'): d['fr'] = f['r']
                         if f['rt']: rts.append((f['rt'], p['k']))
                 # الجزاء اللي كسبه ينحسب صناعة لو تسجل (بعدد جزاءات فريقه اللي تسجلت)
                 for sd, i in (('H', 0), ('A', 1)):
@@ -394,6 +446,7 @@ def save_stats(matches, now_ms):
                         x['p'][k].update({f: v[f] for f in FK if v.get(f)})
             elif late(m):
                 x['fm'] = 0
+        cards_vote(x, fa_cards)
         fill_assists(x, AFIX.get(m['id']))
         if o != x:
             S[m['id']] = x; ch = True

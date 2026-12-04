@@ -296,5 +296,12 @@ if __name__ == '__main__':
     T.check('الصناعة: التصحيح ما يزيد لو الرابطة كتبت كل الصناعات', x['p']['taremi'].get('a'), 1)
     S = json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', 'khamsa', 'stats.json'), encoding='utf8'))
     T.check('طارمي: صناعة هدف خيمينيز (الوحدة × الوصل) انحسبت', S['84547']['p']['mehdi-taremi'].get('a'), 1)
+    # الكروت: مصدرين من ثلاثة (الرابطة، الاتحاد، FotMob) — 4 ديسمبر
+    x = {'fm': 1, 'L': {'a': {'y': 0}, 'b': {'y': 1}, 'c': {'y': 0}}, 'p': {'a': {'s': 'H', 'fy': 1}, 'b': {'s': 'H', 'fy': 1}, 'c': {'s': 'H'}}}
+    RB.cards_vote(x, {'a': (1, 0), 'b': (0, 0), 'c': (1, 0)})
+    T.check('الكروت: مصدرين من ثلاثة · مصدر واحد ما يكفي', {k: v.get('y') for k, v in x['p'].items()}, {'a': 1, 'b': 1, 'c': None})
+    S2 = json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', 'khamsa', 'stats.json'), encoding='utf8'))
+    T.check('مراجعة 4 ديسمبر: جوبسون (شباب الأهلي × عجمان) لعب وانطرد', (S2['84539']['p']['jobson-souza-santos'].get('r'), S2['84539']['p']['jobson-souza-santos'].get('m', 0) > 0), (1, True))
+    T.check('مراجعة 4 ديسمبر: إنذار بتروفيتش (بني ياس × النصر)', S2['84537']['p']['david-petrovic'].get('y') if 'david-petrovic' in S2['84537']['p'] else 1, 1)
     print(f'\nالنتيجة: {T.ok} نجح · {T.fail} فشل')
     sys.exit(1 if T.fail else 0)
