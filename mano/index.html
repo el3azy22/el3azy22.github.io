@@ -560,6 +560,7 @@ function resultHTML(){
    <button class="btn" id="imgBtn">𝕏 شارك نتيجتك</button>
    ${mode==='pro'?`<button class="btn ghost" id="otherBtn">🕵️ ارجع لاعب اليوم</button>`:''}
    <div id="rateNudge"></div>
+   <div id="gridNudge"></div>
    <div class="next">اللاعب القادم بعد<b id="cd">--:--:--</b></div>
   </div>`;
 }
@@ -571,7 +572,7 @@ function bindResult(){
   clearInterval(timer);const f=x=>String(x).padStart(2,'0');
   const tick=()=>{const s=Math.floor(msToDubaiMidnight()/1000);const e=$('#cd');if(!e)return;e.textContent=`${f(s/3600|0)}:${f(s%3600/60|0)}:${f(s%60)}`;if(s<=1)setTimeout(()=>location.reload(),1500)};
   tick();timer=setInterval(tick,1000);
-  crowdFlow();rateNudge();
+  crowdFlow();rateNudge();gridNudge();
   setTimeout(askClub,S.win?1600:900);
 }
 
@@ -581,9 +582,18 @@ function rateNudge(){fetch('../rate/data.json?v='+Math.floor(Date.now()/6e4)).th
   const el=$('#rateNudge');if(!el||!d)return;const T=Date.now();
   const L=(d.matches||[]).filter(m=>m.st===6&&m.h&&m.h.pl&&m.h.pl.length&&T>=m.t+100*60e3&&T<m.t+50*3600e3).sort((a,b)=>b.t-a.t);
   if(!L.length)return;const m=L[0],left=Math.ceil((m.t+50*3600e3-T)/3600e3);
-  el.innerHTML=`<a class="btn ghost rn" href="../rate/?m=${m.id}">⭐ قيّم لاعبين ${m.h.name} و${m.a.name}<small>${L.length>1?`و${AR(L.length-1)} ${L.length===2?'مباراة ثانية':'مباريات ثانية'} · `:''}التقييم يسكّر بعد ${AR(left)} ${left<=10?'ساعات':'ساعة'}</small></a>`;
+  el.innerHTML=`<a class="btn ghost rn" href="../rate/?m=${m.id}">⭐ قيّم لاعبين ${m.h.name} و${m.a.name}<small>${L.length>1?`${L.length===2?'ومباراة ثانية':`و${AR(L.length-1)} مباريات ثانية`} · `:''}التقييم يسكّر بعد ${AR(left)} ${left<=10?'ساعات':'ساعة'}</small></a>`;
   el.querySelector('a').onclick=()=>{try{goatcounter.count({path:'mano-rate-nudge',title:'mano-rate-nudge',event:true})}catch(e){}};
 }).catch(()=>{})}
+
+/* رابط «شبكة الدوري» (4 ديسمبر، توصية تقرير النمو): بعد ما يخلص التحديين اليوم (أو في نتيجة الخبير)، لو شبكة اليوم ما خلصت */
+function gridNudge(){try{const el=$('#gridNudge');if(!el||DAY<15)return;
+  if(mode==='easy'&&!(store.get('g_'+DAY+'_pro',null)||{}).done)return;
+  let g=null;try{g=JSON.parse(localStorage.getItem('el3azy_grid_'+DAY))}catch(e){}
+  const n=g&&g.att?g.att.length:0;if(n>=9)return;
+  el.innerHTML=`<a class="btn ghost rn" href="../grid/">🔢 ${n?'كمّل شبكة اليوم':'العب شبكة اليوم'}<small>${n?(r=>r===1?'باقي لك محاولة وحدة':r===2?'باقي لك محاولتين':`باقي لك ${AR(r)} محاولات`)(9-n):'9 خانات، وكل جواب صح نقطة لك ولناديك'}</small></a>`;
+  el.querySelector('a').onclick=()=>{try{goatcounter.count({path:'mano-grid-nudge',title:'mano-grid-nudge',event:true})}catch(e){}};
+}catch(e){}}
 
 /* ---------- crowd + club challenge (Firebase RTDB via REST) ---------- */
 const FB={key:'AIzaSyCJVYgLTqvj2k1KnvLYo6Z1feOS4E8fj94',db:'https://el3azy-3b64e-default-rtdb.europe-west1.firebasedatabase.app'}; // Firebase: apiKey + databaseURL
