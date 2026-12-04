@@ -243,6 +243,10 @@ def main():
                 nw = spare.pop(0); sched[i] = nw['id']; ch.append(f'جدول منو اللاعب يوم {i + 1}: {old} ← {nw["n"]} (طلع من الدوري)')
             else:
                 pr.append(f'جدول منو اللاعب يوم {i + 1}: {old} طلع من الدوري وما في بديل')
+    # اللي طلع من الدوري ينشال من بيانات اللعب كلها (4 ديسمبر: هويبراتن وفليمينغز ظلوا في البحث والشبكة بعد ما طلعوا من القوائم)
+    if gone_ids:
+        md['players'] = [p for p in md['players'] if p['id'] not in gone_ids]
+        ch.append('انشالوا من بيانات «منو اللاعب؟» والشبكة: ' + '، '.join(mp[i]['n'] for i in gone_ids))
     # «تحدي الخبير»: لاعب عشوائي لكل مشجع من هالقائمة (شاركوا 1–4 مباريات، وموجودين في قوائم الدوري الحين)
     md['pool'] = [p['id'] for p in md['players'] if p['id'] in seen and 1 <= p.get('ap', 0) <= 4 and p.get('ph') and p.get('nat') and p.get('a') and p.get('no')]
     md.pop('schedule_pro', None)
