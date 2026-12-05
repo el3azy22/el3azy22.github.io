@@ -53,6 +53,8 @@ def decide(pid,reg,cur):
   """(المركز، المصدر) بطريقة v3.8"""
   if MANO.get(pid): return MANO[pid],'mano'
   if reg=='GK': return 'GK','reg'
+  # قرار إبراهيم 5 ديسمبر: الرابطة والاتحاد متفقين على التسجيل = المركز الأساسي (FotMob ولعب هالموسم يعطون الثاني بس)
+  if REGL.get(pid) and REGL[pid]==FAP.get(pid) and REGL[pid]!='GK': return REGL[pid],'reg2'
   pm=maj(LPREV.get(pid));mt=pm if pm else maj(LNOW.get(pid))
   votes=[v for v in (career(pid),reg,mt) if v and v!='GK']
   if not votes: return reg,'reg'
@@ -65,6 +67,8 @@ def second(pid,p,old,oldp=None):
   if MANO2.get(pid) and MANO2[pid]!=p: return MANO2[pid]
   oth=sorted(((v,k) for k,v in (LNOW.get(pid) or {}).items() if k!=p and v>=2),reverse=True)
   if oth: return oth[0][1]
+  cm=career(pid)
+  if cm and cm not in (p,'GK'): return cm   # مسيرته في FotMob بمركز ثاني (قرار إبراهيم 5 ديسمبر)
   if old and old not in (p,'GK'): return old
   # المركز الأساسي تغيّر: القديم يصير الثاني لو بدأ فيه 3 مباريات أو أكثر في المواسم اللي طافت
   if oldp and oldp not in (p,'GK') and (LPREV.get(pid) or {}).get(oldp,0)>=3: return oldp
@@ -79,6 +83,7 @@ plog=collections.Counter()
 import time as _t
 NOW=int(_t.time()*1000)
 NOFREEZE=os.environ.get('POS_NOW')=='1'   # تطبيق فوري بقرار إبراهيم (4 ديسمبر: «نطبقه الحين مب باجر»)
+REGL={x['id']:x.get('pr') for x in m['players']}
 for mp in m['players']:
   OLD=(mp.get('p'),mp.get('p2'),mp.get('pd'))
   pid=mp['id'];reg=mp.get('pr') or FAP.get(pid) or mp['p'];mp['pr']=reg
