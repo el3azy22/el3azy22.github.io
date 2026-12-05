@@ -296,6 +296,7 @@ if __name__ == '__main__':
     T.check('الصناعة: التصحيح ما يزيد لو الرابطة كتبت كل الصناعات', x['p']['taremi'].get('a'), 1)
     S = json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', 'khamsa', 'stats.json'), encoding='utf8'))
     T.check('طارمي: صناعة هدف خيمينيز (الوحدة × الوصل) انحسبت', S['84547']['p']['mehdi-taremi'].get('a'), 1)
+    T.check('فابيو ليما: صناعة هدف طارمي (الوصل × الظفرة) انحسبت مع صناعة الرابطة', (S['84527']['p']['fabio-virginio-de-lima'].get('a'), S['84527']['p']['fabio-virginio-de-lima'].get('am')), (2, 1))
     # الكروت: مصدرين من ثلاثة (الرابطة، الاتحاد، FotMob) — 4 ديسمبر
     x = {'fm': 1, 'L': {'a': {'y': 0}, 'b': {'y': 1}, 'c': {'y': 0}}, 'p': {'a': {'s': 'H', 'fy': 1}, 'b': {'s': 'H', 'fy': 1}, 'c': {'s': 'H'}}}
     RB.cards_vote(x, {'a': (1, 0), 'b': (0, 0), 'c': (1, 0)})
