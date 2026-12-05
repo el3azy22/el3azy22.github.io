@@ -67,6 +67,9 @@ def second(pid,p,old,oldp=None):
   if MANO2.get(pid) and MANO2[pid]!=p: return MANO2[pid]
   oth=sorted(((v,k) for k,v in (LNOW.get(pid) or {}).items() if k!=p and v>=2),reverse=True)
   if oth: return oth[0][1]
+  LP=LPREV.get(pid) or {};tot=sum(LP.values())
+  pr=sorted(((v,k) for k,v in LP.items() if k not in (p,'GK') and v>=3 and v>=0.2*tot),reverse=True)
+  if pr: return pr[0][1]   # بدأ بمركز ثاني في المواسم اللي طافت: 3 مباريات أو أكثر وخُمس مبارياته على الأقل (قرار إبراهيم 5 ديسمبر)
   cm=career(pid)
   if cm and cm not in (p,'GK'): return cm   # مسيرته في FotMob بمركز ثاني (قرار إبراهيم 5 ديسمبر)
   if old and old not in (p,'GK'): return old
