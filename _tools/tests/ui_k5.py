@@ -161,6 +161,23 @@ async def main():
             badges = await pg.locator('.slot .pts').all_text_contents()
             chk(any('+24' in x for x in badges) and any('+7' in x for x in badges) and 'ما لعب' in await pg.text_content('#pitch'), f'نقاط اللاعبين {badges}')
             await pg.screenshot(path=f'{OUT}/k5_done_{w}.png', full_page=True)
+            # الكرت يكبر لما ينضغط ويبين تفصيل النقاط (4 ديسمبر): البنود مجموعها = نقاط اللاعب
+            chk(all('…' not in x for x in await pg.locator('.slot .dt').all_text_contents()), 'السبب تحت الكرت')
+            for i in range(5):
+                bt = await pg.locator('.slot').nth(i).text_content()
+                if '+24' in bt:
+                    await pg.locator('.slot').nth(i).click(); await pg.wait_for_timeout(450)
+                    chk(await pg.locator('#zm.on .zc').count() == 1, 'الكرت ما كبر')
+                    rows = [int(x.replace('+', '').replace('×2', '0')) for x in await pg.locator('#zm li b').all_text_contents() if '×' not in x]
+                    tot = await pg.text_content('#zm .tot b')
+                    chk(sum(rows) * 2 == int(tot.replace('+', '')), f'البنود {rows} والمجموع {tot} (القائد ×2)')
+                    chk('القائد' in await pg.text_content('#zm'), 'سطر القائد')
+                    await pg.screenshot(path=f'{OUT}/k5_zoom_{w}.png')
+                    await pg.locator('#zm .x').click(); await pg.wait_for_timeout(350)
+                    chk(await pg.locator('#zm').is_hidden(), 'الكرت ما تسكر')
+                    break
+            else:
+                chk(False, 'ما لقينا القائد +24')
             await pg.close()
         await b.close()
     print(f'النتيجة: {ok} نجح · {fail} فشل  (الجولة {W})')

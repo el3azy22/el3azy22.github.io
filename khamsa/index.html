@@ -85,6 +85,26 @@ h1{margin:0;font-size:24px;font-weight:700;line-height:1.2;padding-bottom:.26em}
 .res{border-radius:22px;padding:14px;margin:12px 0;text-align:center;background:linear-gradient(180deg,rgba(63,178,127,.16),rgba(63,178,127,.04));border:1.5px solid rgba(63,178,127,.55)}
 .res .k{font-size:12px;color:#8fe3b5;font-weight:600}.res .big{font-size:30px;font-weight:700;color:#F6E3AE}.res .big small{font-size:15px;opacity:.8}
 .res .l{font-size:12.5px;opacity:.85;margin-top:2px}
+/* الكرت يكبر لما ينضغط مع تفصيل النقاط (4 ديسمبر، طلب إبراهيم) */
+.pc .dt i{font-style:normal;opacity:.75;margin-inline-start:3px}
+.zm{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:18px;background:rgba(2,10,16,0);transition:background .22s;pointer-events:none}
+.zm.on{background:rgba(2,10,16,.72);pointer-events:auto}
+.zc{position:relative;width:min(84vw,330px);border-radius:24px;padding:12px 12px 14px;color:#FFF5E5;text-align:center;
+ background:linear-gradient(180deg,var(--k,#14384F) 0%,color-mix(in srgb,var(--k,#14384F) 40%,#071D2B) 38%,#071D2B 100%);
+ border:2px solid rgba(215,180,101,.9);box-shadow:0 24px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.22);
+ transform-origin:center;transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s;max-height:88vh;overflow:auto}
+.zc .ph{display:block;width:62%;margin:0 auto;aspect-ratio:1/.9;border-radius:16px;object-fit:cover;object-position:50% 10%;background:rgba(4,16,24,.35)}
+.zc .cr{position:absolute;top:12px;left:12px;width:40px;height:40px;border-radius:50%;background:#071D2B;padding:4px;object-fit:contain;box-shadow:0 0 0 1.5px rgba(215,180,101,.9)}
+.zc .x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(215,180,101,.5);background:rgba(7,29,43,.7);color:#F6E3AE;font:700 16px/32px Readex;cursor:pointer}
+.zc h3{margin:10px 0 0;font:700 19px Readex}
+.zc .sub{font-size:12.5px;color:#D7B465;margin-top:2px}
+.zc ul{list-style:none;margin:12px 0 0;padding:0;text-align:start}
+.zc li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,245,229,.05);margin-top:5px;font-size:13.5px}
+.zc li b{direction:ltr;unicode-bidi:isolate;font-size:14.5px;color:#8fe3b5}.zc li b.n{color:#F0A49C}.zc li b.z{color:#a9b4bb}
+.zc li.cp{background:rgba(215,180,101,.14)}.zc li.cp b{color:#F6E3AE}
+.zc .tot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(63,178,127,.16);border:1.5px solid rgba(63,178,127,.55);font-weight:700}
+.zc .tot b{direction:ltr;unicode-bidi:isolate;font-size:20px;color:#F6E3AE}
+@media (prefers-reduced-motion:reduce){.zc,.zm{transition:none}}
 /* القوانين */
 .rules{border-radius:20px;padding:12px;background:rgba(4,16,24,.45);border:1px solid rgba(215,180,101,.25)}
 .pt{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:12px;text-align:center}
@@ -171,6 +191,7 @@ footer{text-align:center;font-size:12.5px;opacity:.6;margin-top:30px;line-height
   </div>
   <footer><div class="sadu" aria-hidden="true"></div>أداة جماهيرية غير رسمية من <a href="https://x.com/el3azy22" target="_blank" rel="noopener" dir="ltr">@el3azy22</a> · <a href="../">منصة العازي</a></footer>
 </div>
+<div class="zm" id="zm" role="dialog" aria-modal="true" aria-label="تفاصيل نقاط اللاعب" hidden></div>
 <div class="veil" id="veil"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="sh-head"><b id="shTitle">اختار اللاعب</b><button class="x" id="shClose" aria-label="إغلاق">×</button></div>
@@ -205,6 +226,29 @@ const nm=p=>p[6]||p[1];
 function pts(d,pos){const g=k=>+(d[k]||0),m=g('m');let p=m>=60?2:1;p+=({GK:6,DEF:6,MID:5,FWD:4}[pos]||4)*g('g')+3*(g('a')+g('pw'));
   if(m>=60&&!g('gc'))p+=({GK:4,DEF:4,MID:1}[pos]||0);if(pos==='GK')p+=Math.floor(g('sv')/3)+5*g('ps');if(pos==='GK'||pos==='DEF')p-=Math.floor(g('gc')/2);
   return p-2*g('pm')-g('y')-3*g('r')-2*g('og')+g('b')}
+
+/* تفصيل نقاط اللاعب بنودها (نفس pts بالضبط) والسبب الأهم تحت الكرت */
+const DQ=n=>n===1?'دقيقة':n===2?'دقيقتين':n<=10?'دقايق':'دقيقة';
+const GQ=n=>n===1?'هدف':n===2?'هدفين':n+' أهداف';
+function k5rows(d,pos){const g=k=>+(d[k]||0),m=g('m'),R=[];
+  R.push([`لعب ${m} ${DQ(m)}`,m>=60?2:1]);
+  if(g('g'))R.push([GQ(g('g')),({GK:6,DEF:6,MID:5,FWD:4}[pos]||4)*g('g')]);
+  if(g('a'))R.push([g('a')===1?'صناعة':g('a')===2?'صناعتين':g('a')+' صناعات',3*g('a')]);
+  if(g('pw'))R.push(['كسب جزاء تسجّل',3*g('pw')]);
+  const cs=({GK:4,DEF:4,MID:1}[pos]||0);if(m>=60&&!g('gc')&&cs)R.push(['شباك نظيفة',cs]);
+  if(pos==='GK'&&Math.floor(g('sv')/3))R.push([`${g('sv')} تصديات`,Math.floor(g('sv')/3)]);
+  if(pos==='GK'&&g('ps'))R.push(['صد جزاء',5*g('ps')]);
+  if((pos==='GK'||pos==='DEF')&&Math.floor(g('gc')/2))R.push([`دخل ${GQ(g('gc'))} وهو في الملعب`,-Math.floor(g('gc')/2)]);
+  if(g('pm'))R.push(['ضيّع جزاء',-2*g('pm')]);
+  if(g('y'))R.push(['إنذار',-g('y')]);
+  if(g('r'))R.push(['طرد',-3*g('r')]);
+  if(g('og'))R.push([g('og')===1?'هدف عكسي':g('og')+' أهداف عكسية',-2*g('og')]);
+  if(g('b'))R.push([`نجم المباراة (${['','الثالث','الثاني','الأول'][g('b')]||''})`,g('b')]);
+  return R}
+function k5main(d,pos){const g=k=>+(d[k]||0);
+  if(g('g'))return GQ(g('g'));if(g('a')+g('pw'))return 'صناعة';if(g('ps')&&pos==='GK')return 'صد جزاء';
+  if(g('m')>=60&&!g('gc')&&pos!=='FWD')return 'شباك نظيفة';if(g('b')===3)return 'نجم المباراة';if(g('r'))return 'طرد';
+  if(pos==='GK'&&g('sv')>=3)return g('sv')+' تصديات';return g('m')+' '+DQ(g('m'))}
 async function boot(){
   const nc={cache:'no-cache'};
   let sq;[CFG,PD,OPEN,sq,ST]=await Promise.all([fetch('config.json',nc).then(r=>r.json()).catch(()=>({})),fetch('../predict/data.json',nc).then(r=>r.json()).catch(()=>({matches:[]})),
@@ -259,12 +303,8 @@ function score(){
   let tot=0,pend=0,any=false;const per=[];
   xi.forEach((k,i)=>{per[i]=null;if(!k||!MINE||MINE.k[i]!==k)return;const c=slotClub(k),pos=BYK[k].p[2];
     const m=Object.values(ST).find(s=>s.wk==RD.wk&&(s.h===c||s.a===c));if(!m){pend++;return}
-    any=true;const s=m.p[k];let v=0,d='ما لعب';if(s&&typeof s==='object'&&!Array.isArray(s)){v=pts(s,pos);
-      const n=f=>+(s[f]||0),x=[];if(n('g'))x.push(n('g')===1?'هدف':n('g')===2?'هدفين':n('g')+' أهداف');const a=n('a')+n('pw');if(a)x.push(a===1?'صناعة':a+' صناعة');
-      if(n('ps'))x.push('صد جزاء');if(n('b')===3)x.push('نجم المباراة');if(n('m')>=60&&!n('gc')&&pos!=='FWD')x.push('شباك نظيفة');
-      if(pos==='GK'&&n('sv')>=3)x.push(n('sv')+' تصديات');if(n('pm'))x.push('ضيّع جزاء');if(n('og'))x.push('عكسي');if(n('r'))x.push('طرد');else if(n('y'))x.push('إنذار');
-      d=x.length?x.slice(0,2).join(' · '):n('m')+' دقيقة'}
-    if(MINE.cap===i)v*=2;per[i]={v,played:!!s,d};tot+=v});
+    any=true;const s=m.p[k];let v=0,d='ما لعب',rows=[['ما لعب',0]];if(s&&typeof s==='object'&&!Array.isArray(s)){v=pts(s,pos);rows=k5rows(s,pos);d=k5main(s,pos)}
+    const raw=v;if(MINE.cap===i)v*=2;per[i]={v,raw,played:!!s,d,rows,cap:MINE.cap===i,m};tot+=v});
   return{tot,pend,any,per}
 }
 function drawSlots(res){
@@ -273,16 +313,30 @@ function drawSlots(res){
     const b=document.createElement('button');b.type='button';b.className='slot'+(o?'':' empty');b.style.left=S.x+'%';b.style.top=S.y+'%';
     b.setAttribute('aria-label',o?`${nm(o.p)} · ${S.n}${cap===i?' · القائد':''}${lk?' · مقفول':''}`:'اختار '+(S.t||S.n));
     b.innerHTML=o?`<span class="pc${lk&&!r?' lkd':''}" style="--k:${(CL[c]||{}).c1||'#14384F'}">${PH(o.p)?`<img class="ph" src="${PH(o.p)}" alt="">`:`<span class="ph sil">${SIL}</span>`}<img class="cr" src="${crest(c)}" alt="">
-        ${cap===i?'<span class="cap">C</span>':''}${lk&&!r?'<span class="lk">🔒</span>':''}<span class="nm">${nm(o.p)}</span><span class="dt">${r?r.d:lk?'بدت مباراته':dm(T[c])}</span>
+        ${cap===i?'<span class="cap">C</span>':''}${lk&&!r?'<span class="lk">🔒</span>':''}<span class="nm">${nm(o.p)}</span><span class="dt">${r?r.d+'<i aria-hidden="true">ⓘ</i>':lk?'بدت مباراته':dm(T[c])}</span>
         ${r?`<span class="pts ${r.v>0?'':r.v<0?'n':'z'}">${r.v>0?'+':''}${r.v}</span>`:''}</span>`
       :`<span class="pc add"><span class="plus">+</span><span class="nm">${S.n}</span></span>`;
     if(!open||lk)b.disabled=!open||(lk&&true);
     if(open&&!lk)b.onclick=()=>openSheet(i);
+    if(r&&r.rows){b.disabled=false;b.onclick=()=>zoomCard(i,b,r);b.setAttribute('aria-label',b.getAttribute('aria-label')+' · اضغط لتفاصيل النقاط')}
     pt.append(b)});
 }
 function upd(){const g=$('go');if(!g)return;const n=xi.filter(Boolean).length,dirty=!MINE||xi.join('|')!==MINE.k.join('|')||cap!==MINE.cap;
   g.disabled=n<5||cap===null||!dirty&&!!MINE;g.textContent=n<5?`اختار ${5-n} ${5-n===1?'لاعب':5-n===2?'لاعبين':'لاعبين'} بعد`:cap===null?'👑 اختار القائد (اضغط على لاعب)':MINE&&dirty?'✅ اعتمد التعديل':MINE?'✅ تم الحفظ':'✅ اعتمد اختياري';
   $('subt').textContent=MINE?(dirty?'عدّلت اختيارك · اضغط «اعتمد التعديل» عشان ينحفظ':'تقدر تبدّل اللاعبين اللي ما بدت مبارياتهم'):''}
+/* الكرت يكبر في نص الشاشة مع كل تفاصيل نقاطه */
+function zoomCard(i,btn,r){const k=xi[i],o=BYK[k],c=o.c,z=$('zm');
+  const li=r.rows.map(([t,v])=>`<li><span>${t}</span><b class="${v>0?'':v<0?'n':'z'}">${v>0?'+':''}${v}</b></li>`).join('')+(r.cap?`<li class="cp"><span>👑 القائد: النقاط دبل</span><b>×2</b></li>`:'');
+  z.innerHTML=`<div class="zc" style="--k:${(CL[c]||{}).c1||'#14384F'}"><button class="x" type="button" aria-label="إغلاق">✕</button><img class="cr" src="${crest(c)}" alt="">
+    ${PH(o.p)?`<img class="ph" src="${PH(o.p)}" alt="">`:`<span class="ph sil">${SIL}</span>`}<h3>${nm(o.p)}</h3><div class="sub">${POSN[o.p[2]]||''} · ${(CL[c]||{}).name||''}</div>
+    <ul>${li}</ul><div class="tot"><span>نقاطه في الجولة ${RD.wk}</span><b>${r.v>0?'+':''}${r.v}</b></div></div>`;
+  z.hidden=false;const zc=z.querySelector('.zc'),a=btn.getBoundingClientRect(),bz=zc.getBoundingClientRect();
+  const dx=a.left+a.width/2-(bz.left+bz.width/2),dy=a.top+a.height/2-(bz.top+bz.height/2),sc=a.width/bz.width;
+  zc.style.transition='none';zc.style.transform=`translate(${dx}px,${dy}px) scale(${sc})`;zc.style.opacity='.6';zc.getBoundingClientRect();
+  zc.style.transition='';requestAnimationFrame(()=>{z.classList.add('on');zc.style.transform='';zc.style.opacity=''});bgLock(1);
+  const close=()=>{z.classList.remove('on');zc.style.transform=`translate(${dx}px,${dy}px) scale(${sc})`;zc.style.opacity='0';bgLock(0);setTimeout(()=>{z.hidden=true;z.innerHTML=''},230)};
+  z.onclick=e=>{if(e.target===z||e.target.closest('.x'))close()};zc.querySelector('.x').focus({preventScroll:true});
+  document.addEventListener('keydown',function esc(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',esc)}})}
 /* القائمة */
 function openSheet(i){act=i;const S=SLOTS[i];$('shTitle').textContent=xi[i]?`${S.n}: بدّل أو خلّه القائد`:'اختار '+(S.t||S.n);$('q').value='';cfil='';
   $('acts').hidden=!xi[i];const cb=$('capB');cb.setAttribute('aria-pressed',cap===i);cb.textContent=cap===i?'👑 هو القائد':'👑 خلّه القائد';
