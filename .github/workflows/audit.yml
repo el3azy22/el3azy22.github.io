@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q google-auth requests
-      - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}', REPLAY: '19:COx6M7C3bESSvVQPBLTlSGSkY3e2'}
+      - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}', REPLAY: ''}
         run: python3 _tools/guard/pro_replay.py
