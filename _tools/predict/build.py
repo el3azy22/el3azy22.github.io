@@ -260,6 +260,12 @@ def main():
         json.dump(d, open(os.path.join(OUT_DIR, 'picks', f'{wk}.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
     json.dump(table, open(os.path.join(OUT_DIR, 'table.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     print('matches', len(ms), 'read', len(picks), 'rounds', len(table['rounds']))
+    # 🧢 جائزة ROVE (القسم 3أ): فشلها ما يوقف نشر الترتيب
+    try:
+        import prize
+        prize.run(DB, OUT_DIR, ms, picks, now_ms)
+    except Exception as e:
+        print('::warning::prize فشلت', type(e).__name__)
 
 
 if __name__ == '__main__':

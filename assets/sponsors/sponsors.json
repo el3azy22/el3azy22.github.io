@@ -32,6 +32,36 @@
    "ig": "https://www.instagram.com/swanbreeze.ae/",
    "area": "الفلاح الجديدة، أبوظبي",
    "note": "الكود EL3AZY طول الموسم"
+  },
+  {
+   "id": "rove",
+   "name": "ROVE",
+   "logo": "assets/sponsors/rove/badge.webp",
+   "sub": "براند كابات إماراتي 🇦🇪 · تطريز بالخيط",
+   "offer": "خصم 20% على طلبك من موقعهم",
+   "code": "EL3AZY",
+   "codeFrom": "2026-12-08T00:00:00+04:00",
+   "photos": [
+    "assets/sponsors/rove/rove-1-1.webp",
+    "assets/sponsors/rove/rove-1-2.webp",
+    "assets/sponsors/rove/rove-1-4.webp"
+   ],
+   "rating": "5.00",
+   "reviews": 6,
+   "ratingWhere": "تقييم العملاء",
+   "perks": [
+    "توصيل مجاني لكل الإمارات",
+    "إرجاع خلال 7 أيام",
+    "دفع آمن · Apple Pay"
+   ],
+   "shop": {
+    "label": "اطلب من موقعهم",
+    "url": "https://roveae.com/collections/volume-1",
+    "codeUrl": "https://roveae.com/discount/EL3AZY?redirect=/collections/volume-1"
+   },
+   "wa": "https://wa.me/971525644059",
+   "ig": "https://www.instagram.com/roveeae/",
+   "from": "2026-12-06T21:30:00+04:00"
   }
  ]
 }

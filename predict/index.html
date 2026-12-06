@@ -210,6 +210,9 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 .lb .r{display:grid;grid-template-columns:30px 28px 1fr auto;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid rgba(255,245,229,.06);font-size:14px}
 .lb .r:last-child{border:0}
 .lb .r i{font-style:normal;text-align:center;opacity:.6;font-weight:600;font-size:13px}
+.pzb{font-style:normal;font-size:10.5px;color:#0B2232;background:linear-gradient(180deg,#F6E3AE,#D7B465);border-radius:8px;padding:1px 6px;margin-inline-start:6px;vertical-align:2px;white-space:nowrap}
+.pzl{display:flex;gap:10px;align-items:center;margin:4px 0 12px;padding:10px 12px;border-radius:14px;border:1px solid rgba(215,180,101,.55);background:linear-gradient(135deg,rgba(215,180,101,.16),rgba(11,34,50,.6));font-size:13px;line-height:1.55;text-align:right}
+.pzl img{width:40px;height:40px;border-radius:50%;flex:none}.pzl b{color:#F6E3AE}.pzl small{opacity:.75;font-size:11.5px}
 .lb .r .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:.12em 0 .3em;margin:-.12em 0 -.3em}
 .lb .r b{color:var(--gold2);direction:ltr}
 .lb .r.you{background:rgba(215,180,101,.13)}
@@ -274,6 +277,7 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
    <li><b>التعادل في الترتيب:</b> يتقدم الأقل أخطاء (التوقع اللي نقاطه صفر = خطأ)، بعدها الأكثر توقعات، بعدها اللي خلّص توقعاته أول. والأندية: الأقل أخطاء في التشكيلة، وإذا تساووا نفس المركز.</li>
    <li><b>ترتيب الموسم:</b> مجموع نقاطك في كل الجولات. <b>ترتيب الأندية:</b> نقاط أفضل 11 مشجع لكل نادي في الجولة، والموسم مجموع الجولات.</li>
    <li>توقعاتك تنحسب لناديك ولاسمك اللي في بطاقة المشجع وقت ما توقعت.</li>
+   <li id="pzDet" hidden><b>🧢 جائزة ROVE:</b> الأول في ترتيب كل جولة من الجولة 11 ياخذ كاب من ROVE، وبطل الموسم كاب بعد. ينحسب بمباريات الجولة اللي انلعبت في أسبوعها، وبنفس قانون الترتيب. الشروط: شاركت في 3 جولات أو أكثر، واسمك مكتوب في بطاقة المشجع، وكاب واحد طوال الموسم لكل مشجع ولكل رقم تلفون وعنوان. ينعلن الفايز بعد آخر مباراة في الأسبوع بيوم، ويطلع له تنبيه في المنصة يستلم منه خلال 7 أيام، وإلا يروح الكاب للي بعده. التوصيل داخل الإمارات، وبياناتك تنحذف بعد ما يوصلك.</li>
   </ul></details>
 </div>
   <button class="btn" id="howGo">يلا نتوقع</button>
@@ -330,7 +334,7 @@ async function who(a){
 const LS=FB.auth?'pred_emu':'pred';
 let MY=PID.get(LS)||{};
 const saveLocal=()=>PID.set(LS,MY);
-let LK={},OP={},MO={};const OPN=w=>OP[w]||0,OPM=m=>MO[m.id]||OPN(m.wk); // MO: مباريات تنفتح بروحها (mopen.json، مثل الجولة 7 المؤجلة) // متى تفتح الجولة (open.json، نفس القواعد)
+let LK={},OP={},MO={},PZD={};const OPN=w=>OP[w]||0,OPM=m=>MO[m.id]||OPN(m.wk); // MO: مباريات تنفتح بروحها (mopen.json، مثل الجولة 7 المؤجلة) // متى تفتح الجولة (open.json، نفس القواعد)
 const LT=m=>LK[m.id]!=null?Math.min(m.t,LK[m.id]):0; // موعد القفل (القواعد تقفل على الموعد اللي فيها)
 let D=null,TB=null,RD=[],CUR=null,TAB='me',draft={},status={},timers={};
 
@@ -556,13 +560,22 @@ function shareRound(r){
   gc('share-predict');window.open('https://x.com/intent/post?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(SITE)+'&hashtags='+encodeURIComponent('منصة_العازي'),'_blank');
 }
 
+
+/* 🧢 جائزة ROVE (v3.9): فايز كل جولة من الجولة 11 ياخذ كاب. الشارة في الترتيب، وسطر الجائزة فوق ترتيب الجولة */
+const PZON=()=>PZD&&PZD.cfg&&PZD.cfg.on;
+const pzIn=wk=>PZON()&&wk>=PZD.cfg.from&&wk<=PZD.cfg.to;
+const pzWin=k=>{const e=PZD&&PZD.r&&PZD.r[k];const o=e&&e.ch&&e.ch[e.ch.length-1];return o&&(o.st==='open'||o.st==='claimed')?o:null};
+const pzBadge=(u,k)=>{const o=pzWin(String(k));return o&&o.u===u?'<em class="pzb" title="فايز الجولة">🧢 فايز الجولة</em>':''};
+function pzLine(r){if(!r||!pzIn(r.wk))return '';const o=pzWin(String(r.wk));
+  return `<div class="pzl"><img src="../assets/sponsors/rove/badge.webp" alt="ROVE"><span>${o?`🧢 فايز ${rlabel(r)}: <b>${esc(o.nm)}</b> · ${o.p} نقطة<br><small>ياخذ كاب من ROVE</small>`:`🧢 <b>الأول في ${rlabel(r)}</b> ياخذ كاب من ROVE<br><small>ينعلن الفايز بعد آخر مباراة في الأسبوع بيوم</small>`}</span></div>`}
+function pzDet(){const e=document.getElementById('pzDet');if(e)e.hidden=!PZON()}
 /* ── الترتيب ── */
 const myU=()=>{const a=PID.get(FBK);return a?a.u.slice(0,12):null};
 const PTS=n=>n===1?'نقطة':n===2?'نقطتين':(n>=3&&n<=10?n+' نقاط':nf(n)+' نقطة');
 const nmOf=(n,c)=>n?esc(n):CL[c]?'مشجع '+CL[c]:'مشجع';   // بدون اسم ولا نادي = «مشجع» (مثل دوري الجماهير)
-function lbRows(rows,unit){
+function lbRows(rows,unit,wk){
   const me=myU(),i=rows.findIndex(r=>r[0]===me),N=20;
-  const row=(r,k)=>`<div class="r ${r[0]===me?'you':''}" ${unit==='rd'?`data-u="${r[0]}" role="button" tabindex="0"`:''}><i>${['🥇','🥈','🥉'][k]||k+1}</i><span>${crest(r[2],24)||'<span style="opacity:.55;font-size:17px">⚽</span>'}</span><span class="nm">${nmOf(r[1],r[2])}${r[0]===me?'<small class="me">أنت</small>':''}</span><b>${r[3]}</b></div>`;
+  const row=(r,k)=>`<div class="r ${r[0]===me?'you':''}" ${unit==='rd'?`data-u="${r[0]}" role="button" tabindex="0"`:''}><i>${['🥇','🥈','🥉'][k]||k+1}</i><span>${crest(r[2],24)||'<span style="opacity:.55;font-size:17px">⚽</span>'}</span><span class="nm">${nmOf(r[1],r[2])}${unit==='rd'?pzBadge(r[0],wk):''}${r[0]===me?'<small class="me">أنت</small>':''}</span><b>${r[3]}</b></div>`;
   let h=rows.slice(0,N).map(row).join('');
   if(i>=N)h+=`<div class="gap">⋯</div>`+row(rows[i],i);
   return h;
@@ -570,7 +583,7 @@ function lbRows(rows,unit){
 function renderLb(){
   const r=RD.find(x=>x.wk===CUR),rows=(TB&&TB.rounds[CUR])||[],me=myU(),i=rows.findIndex(x=>x[0]===me);
   let h='';
-  if(!rows.length){h+=`<div class="empty">الترتيب يطلع بعد صافرة أول مباراة في ${r?rlabel(r):'الجولة'}<br><span style="font-size:12.5px;opacity:.7">ويتحدث كل شوي وقت المباريات</span></div>`}
+  if(!rows.length){h+=pzLine(r)+`<div class="empty">الترتيب يطلع بعد صافرة أول مباراة في ${r?rlabel(r):'الجولة'}<br><span style="font-size:12.5px;opacity:.7">ويتحدث كل شوي وقت المباريات</span></div>`}
   else{
     if(i>=0){const R=rows[i];h+=`<div class="meb"><div class="rk"><small>ترتيبك</small>${i+1}</div><div class="t"><b>${nmOf(R[1],R[2])}</b><small>${R[3]?PTS(R[3]):'0 نقطة'} · من ${nf(rows.length)} متوقع</small></div>${crest(R[2],34)}</div>`}
     else if(r&&r.ms.some(m=>MY[m.id]))h+=`<div class="note">ترتيبك يطلع بعد صافرة أول مباراة توقعتها</div>`;
@@ -578,7 +591,7 @@ function renderLb(){
     if(i>=0&&window.EL3FAN){const fc=EL3FAN.club(),fn=(EL3FAN.name()||'').trim();
       if(fc===null)h+=`<div class="nudge"><span>🔥 أنت في المركز <b>${i+1}</b>، بس نقاطك ما تنحسب لأي جمهور.<br>اختار ناديك عشان توقعاتك القادمة تنفعه.</span><button id="nudgeB">اختار ناديك</button></div>`;
       else if(!fn)h+=`<div class="nudge"><span>✍️ في الترتيب تطلع «${fc&&CL[fc]?'مشجع '+CL[fc]:'مشجع'}».<br>اكتب اسمك عشان يطلع.</span><button id="nudgeB">اكتب اسمك</button></div>`;}
-    h+=`<div class="h3">🏆 ترتيب ${r?rlabel(r):''}</div><div class="note" style="margin:-4px 0 8px;font-size:12px">اضغط أي اسم وشوف توقعاته في المباريات اللي بدت</div><div class="lb">${lbRows(rows,'rd')}</div>`;
+    h+=pzLine(r)+`<div class="h3">🏆 ترتيب ${r?rlabel(r):''}</div><div class="note" style="margin:-4px 0 8px;font-size:12px">اضغط أي اسم وشوف توقعاته في المباريات اللي بدت</div><div class="lb">${lbRows(rows,'rd',CUR)}</div>`;
     if(i>=0)h+=`<button class="btn ghost" id="shareR">𝕏 شارك ترتيبك</button>`;
   }
   const S=(TB&&TB.season)||[],done=TB?Object.values(TB.rounds||{}).filter(x=>x.some(y=>y[3]>0)).length:0;
@@ -637,6 +650,7 @@ async function load(){
   const v=Math.floor(Date.now()/12e4);
   try{
     [D,TB,LK,OP,MO]=await Promise.all([fetch('data.json?v='+v).then(r=>r.json()),fetch('table.json?v='+v).then(r=>r.json()).catch(()=>null),fetch('lock.json?v='+v).then(r=>r.json()).catch(()=>({})),fetch('open.json?v='+v).then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('mopen.json?v='+v).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+    PZD=await fetch('prize.json?v='+v).then(r=>r.ok?r.json():{}).catch(()=>({}));pzDet();
   }catch(e){$('#app').innerHTML='<div class="empty">ما قدرنا نجيب المباريات، حدّث الصفحة</div>';return}
   RD=roundsOf(D.matches);if(CUR==null||!RD.some(r=>r.wk===CUR))CUR=+(Q.get('r')||pickRound());
   renderRounds();render();

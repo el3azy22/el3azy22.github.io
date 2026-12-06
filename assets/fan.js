@@ -230,7 +230,7 @@ const css=`
 `;
 /* «ملف المشجع»: أول ما يفتح بطاقته يشوف نقاطه (هالأسبوع/الموسم) ومكانه في نخبة جمهور ناديه. تعديل البطاقة تحت */
 const PTN={mano:['🕵️','منو اللاعب؟'],pred:['🔮','التوقعات'],grid:['🔢','الشبكة'],k5:['🖐️','الخماسي'],tp:['🧩','التشكيلة'],bus:['🚌','الباص'],rate:['⭐','قيّم اللاعبين']};
-async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)return;
+async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)return;try{await pzLoad()}catch(e){}
   const nf=n=>Number(n||0).toLocaleString('en-US'),sh=bg.querySelector('.fz-sh'),ed=bg.querySelector('.fz-ed');
   const top=[sh.querySelector('.fz-tile'),sh.querySelector('h2')];top.forEach(e=>e&&(e.hidden=true));
   const toEdit=()=>{box.hidden=true;ed.hidden=false;top.forEach(e=>e&&(e.hidden=false));sh.scrollTop=0};
@@ -250,7 +250,7 @@ async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)retur
     const sum=all?all[1]:0,per=T==='week'?'هذا الأسبوع':'في الموسم',PT=v=>v===1?'نقطة':v===2?'نقطتين':v>=3&&v<=10?'نقاط':'نقطة';
     const rows=ks.map(k=>[k,M[k]?M[k][1]:0]).sort((a,b)=>b[1]-a[1]),top=rows.filter(r=>r[1]>0).slice(0,3),show=more?rows:(top.length?top:rows.slice(0,3));
     const tiles=all?`<div class="pf-rks">${c&&c!=='none'&&all[4]?`<div><small>بين جمهور ${CL[c]}</small><b>${nf(all[4])}</b><span>من ${nf(all[5])} مشجع</span></div>`:''}<div${c&&c!=='none'&&all[4]?'':' style="grid-column:1/-1"'}><small>في المنصة</small><b>${nf(all[0])}</b><span>من ${nf(all[2])} مشجع</span></div></div>`:'';
-    box.innerHTML=`<div class="pf-head"><div class="pf-cz">${c&&c!=='none'?crest(c,42):'<span style="font-size:28px">⚽</span>'}</div>
+    box.innerHTML=`${pzRow()}<div class="pf-head"><div class="pf-cz">${c&&c!=='none'?crest(c,42):'<span style="font-size:28px">⚽</span>'}</div>
       <div class="pf-nm"><b>${n?esc(n):'مشجع'}</b><span>${c&&c!=='none'?'جمهور '+CL[c]:'ما يشجع نادي معيّن'}</span>${b55()}</div>
       <button class="pf-ed" type="button">✏️ تعديل</button></div>
      <div class="pf-seg"><button type="button" data-t="week" class="${T==='week'?'on':''}">هذا الأسبوع</button><button type="button" data-t="season" class="${T==='season'?'on':''}">الموسم</button></div>
@@ -263,6 +263,7 @@ async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)retur
      <div class="pf-rkc" hidden></div>
      <div class="fz-row"><button class="fz-link pf-mk" type="button">📲 انقل بطاقتك لتلفون ثاني</button><button class="fz-link pf-x2" type="button" style="opacity:.7">إغلاق</button></div>`;
     rkRow(box.querySelector('.pf-rkc'));
+    const pzb=box.querySelector('.pz-row .pz-go');pzb&&(pzb.onclick=()=>{const m=pzMine();m&&pzForm(m)});
     box.querySelectorAll('.pf-seg button').forEach(b=>b.onclick=()=>{T=b.dataset.t;draw()});
     const mb=box.querySelector('.pf-more');mb&&(mb.onclick=()=>{more=!more;draw()});
     box.querySelector('.pf-ed').onclick=toEdit;box.querySelector('.pf-x2').onclick=close;box.querySelector('.pf-mk').onclick=()=>moveOut(bg);
@@ -409,7 +410,82 @@ function banner(){
   const slot=document.getElementById('fanSlot'),nav=document.querySelector('.wrap>.topnav');
   if(slot)slot.parentNode.insertBefore(b,slot);else if(nav)nav.after(b);else return;
   gc(INAPP?'wb-show-app':'wb-show-saf')}
-window.EL3FAN={club,name,set,open,render,sync,tok,lock};
+
+/* ---------- 🧢 جائزة ROVE لدوري التوقعات (v3.9، القسم 3أ) ----------
+   predict/prize.json (عام: أول 12 حرف من المعرّف). الفايز يطلع له تنبيه ثابت في كل الصفحات + سطر في بطاقته لين يستلم أو تخلص المهلة.
+   الاستلام: prize/claim/<الجولة>/<uid> (السيرفر يقبله من الفايز بس، مرة وحدة، قبل المهلة). المسودة تنحفظ في التلفون */
+const PZ_EM={abudhabi:'أبوظبي',dubai:'دبي',sharjah:'الشارقة',ajman:'عجمان',uaq:'أم القيوين',rak:'رأس الخيمة',fujairah:'الفجيرة'};
+const PZ_CAP={'1.1':"Let's Rove Together",'1.2':'Free Bird','1.3':'Rooted in Abu Dhabi','1.4':'Still a Kid with Dreams','1.5':'Lost in Life'};
+let PZ=null,PZp=null;
+const pzLoad=()=>PZp||(PZp=fetch(ROOT+'predict/prize.json?v='+Math.floor(Date.now()/6e4)).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>PZ=d||{}));
+const pzLbl=k=>k==='S'?'بطل الموسم':'الجولة '+k;
+function pzMine(){const a=PID.get('fb'),u=a&&a.u?a.u.slice(0,12):null;if(!u||!PZ||!PZ.cfg||!PZ.cfg.on)return null;
+  for(const [k,v] of Object.entries(PZ.r||{})){const o=(v.ch||[])[(v.ch||[]).length-1];if(o&&o.u===u&&(o.st==='open'||o.st==='claimed'))
+    return {k,o,sent:o.st==='claimed'||!!PID.get('pz_sent_'+k),late:o.st==='open'&&Date.now()>o.d}}return null}
+const pzLeft=d=>{const h=Math.max(1,Math.ceil((d-Date.now())/36e5));if(h<24)return h===1?'ساعة':h===2?'ساعتين':h<=10?h+' ساعات':h+' ساعة';const n=Math.ceil(h/24);return n===1?'يوم':n===2?'يومين':n<=10?n+' أيام':n+' يوم'};
+const pzCss=`.pz-b{margin:8px 0 2px;padding:10px 12px;border-radius:14px;border:1px solid #D7B465;background:linear-gradient(135deg,rgba(215,180,101,.24),rgba(11,34,50,.92));display:flex;gap:10px;align-items:center;font:400 13px 'Readex Pro',system-ui,sans-serif;color:#FFF5E5;direction:rtl}
+.pz-b>span{flex:1;line-height:1.5}.pz-b b{color:#F6E3AE}.pz-b small{display:block;opacity:.8;font-size:11.5px}
+.pz-go{flex:none;background:linear-gradient(180deg,#F6E3AE,#D7B465);color:#0B2232;border:0;border-radius:10px;padding:8px 12px;font:700 12.5px 'Readex Pro';cursor:pointer}
+.pz-b .pz-x{background:none;border:0;color:#FFF5E5;opacity:.45;font-size:17px;padding:0 2px;cursor:pointer}
+.pz-row{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px solid rgba(215,180,101,.55);background:rgba(215,180,101,.1);font-size:13px;line-height:1.6;text-align:right;display:flex;gap:8px;align-items:center}
+.pz-row>span{flex:1}
+.pz-f{display:grid;gap:9px;text-align:right;margin:6px 0 4px}.pz-f label{font-size:12.5px;opacity:.85;display:grid;gap:4px}
+.pz-f input,.pz-f select,.pz-f textarea{width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1px solid rgba(215,180,101,.35);border-radius:10px;color:#FFF5E5;font:400 14px 'Readex Pro';padding:9px 10px;direction:rtl}
+.pz-f select option{color:#0B2232}.pz-f textarea{min-height:64px;resize:vertical}
+.pz-ck{display:flex!important;grid-template-columns:none!important;gap:8px!important;align-items:flex-start;opacity:1!important;font-size:12.5px;line-height:1.6}
+.pz-ck input{width:18px!important;height:18px;flex:none;margin-top:2px;accent-color:#D7B465}
+.pz-top{display:flex;gap:10px;align-items:center;justify-content:center;margin:2px 0 6px}.pz-top img{width:52px;height:52px;border-radius:50%}`;
+function pzCssOn(){if(!document.getElementById('pz-css')){const c=document.createElement('style');c.id='pz-css';c.textContent=pzCss;document.head.appendChild(c)}}
+function pzForm(m){addCss();pzCssOn();
+  const K='pz_draft_'+m.k,d=PID.get(K)||{nm:name()||''},bg=document.createElement('div');bg.className='fz-bg';
+  const opt=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
+  bg.innerHTML=`<div class="fz-sh" role="dialog" aria-modal="true"><div class="pz-top"><img src="${ROOT}assets/sponsors/rove/badge.webp" alt="ROVE"></div>
+    <h2>🧢 مبروك! فزت بكاب ROVE</h2><p class="fz-why">${pzLbl(m.k)} في دوري التوقعات · باقي <b>${pzLeft(m.o.d)}</b> على الاستلام<br>يوصلك من ROVE داخل الإمارات بدون رسوم</p>
+    <div class="pz-f">
+     <label>الاسم<input name="nm" maxlength="40" value="${esc(d.nm||'')}" autocomplete="name"></label>
+     <label>رقم التلفون<input name="ph" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="${esc(d.ph||'')}" autocomplete="tel"></label>
+     <label>الإمارة<select name="em"><option value="">اختار</option>${opt(PZ_EM,d.em)}</select></label>
+     <label>العنوان<textarea name="ad" maxlength="200" placeholder="المنطقة، الشارع، رقم البيت أو الشقة">${esc(d.ad||'')}</textarea></label>
+     <label>الكاب (الإصدار الأول)<select name="cap"><option value="">اختار</option>${opt(PZ_CAP,d.cap)}</select></label>
+     <label>اللون (حسب المتوفر)<input name="col" maxlength="20" value="${esc(d.col||'')}"></label>
+     <label class="pz-ck"><input type="checkbox" name="ok"${d.ok?' checked':''}><span>أوافق إن بياناتي تستخدم للتوصيل بس، وتنحذف بعد ما يوصلني الكاب</span></label>
+    </div><p class="fz-err"></p>
+    <button class="fz-ok pz-send" type="button" disabled>أرسل بياناتي</button>
+    <div class="fz-row" style="justify-content:center"><button class="fz-link fz-close" type="button">بعدين</button></div></div>`;
+  document.body.appendChild(bg);const $=n=>bg.querySelector(`[name="${n}"]`),go=bg.querySelector('.pz-send'),err=bg.querySelector('.fz-err');
+  const val=()=>{const ph=$('ph').value.replace(/[\s-]/g,'').replace(/^(\+|00)971/,'0');return{nm:$('nm').value.replace(/[<>"'`\\]/g,'').trim(),ph,em:$('em').value,ad:$('ad').value.replace(/[<>"'`\\]/g,'').trim(),cap:$('cap').value,col:$('col').value.replace(/[<>"'`\\]/g,'').trim(),ok:$('ok').checked}};
+  const upd=()=>{const v=val();PID.set(K,v);go.disabled=!v.ok;};
+  bg.querySelectorAll('input,select,textarea').forEach(e=>{e.oninput=upd;e.onchange=upd});upd();
+  bg.onclick=e=>{if(e.target===bg)bg.remove()};bg.querySelector('.fz-close').onclick=()=>bg.remove();
+  go.onclick=async()=>{const v=val();
+    const bad=v.nm.length<2?'اكتب اسمك':!/^05[0-9]{8}$/.test(v.ph)?'رقم التلفون لازم يبدا بـ05 ويكون 10 أرقام':!v.em?'اختار الإمارة':v.ad.length<6?'اكتب العنوان':!v.cap?'اختار الكاب':'';
+    if(bad){err.textContent=bad;return}
+    go.disabled=true;go.textContent='...';err.textContent='';
+    try{const a=await tok();const body={nm:v.nm.slice(0,40),ph:v.ph,em:v.em,ad:v.ad.slice(0,200),cap:v.cap,ok:true,t:{'.sv':'timestamp'},...(v.col?{col:v.col.slice(0,20)}:{})};
+      const r=await fetch(`${FB.db}/prize/claim/${m.k}/${a.u}.json?auth=${a.t}`,{method:'PUT',body:JSON.stringify(body)});
+      if(!r.ok)throw new Error(r.status===401?'deny':'net');
+      PID.set('pz_sent_'+m.k,1);try{localStorage.removeItem('el3azy_'+K)}catch(e){}gc('prize-claim');
+      bg.querySelector('.fz-sh').innerHTML=`<div class="pz-top"><img src="${ROOT}assets/sponsors/rove/badge.webp" alt=""></div><h2>✅ استلمنا بياناتك</h2><p class="fz-why">الكاب في الطريق، ونتواصل وياك على رقمك قبل التوصيل.</p><button class="fz-ok fz-close" type="button">تم</button>`;
+      bg.querySelector('.fz-close').onclick=()=>{bg.remove();pzPaint()}}
+    catch(e){go.disabled=false;go.textContent='أرسل بياناتي';err.textContent=e.message==='deny'?'ما قدرنا نرسل: المهلة انتهت أو هذي مب البطاقة الفايزة':'ما قدرنا نرسل، تأكد من الإنترنت وجرب مرة ثانية'}};
+}
+function pzRow(){const m=pzMine();if(!m)return '';pzCssOn();
+  return m.sent?`<div class="pz-row"><span>✅ <b>كاب ROVE</b> (${pzLbl(m.k)}): استلمنا بياناتك، والكاب في الطريق</span></div>`
+    :m.late?`<div class="pz-row"><span>انتهت مهلة استلام كاب ROVE (${pzLbl(m.k)})</span></div>`
+    :`<div class="pz-row"><span>🧢 عندك جائزة ما استلمتها: <b>كاب ROVE</b> (${pzLbl(m.k)}) · باقي ${pzLeft(m.o.d)}</span><button class="pz-go" type="button">استلم</button></div>`}
+function pzPaint(){document.querySelectorAll('.pz-b').forEach(e=>e.remove());const m=pzMine();if(!m||m.sent||m.late)return;
+  if(/\/admin\//.test(location.pathname))return;
+  const X='pz_x_'+m.k,v=PID.get(X);if(v&&Date.now()<v)return;
+  pzCssOn();
+  const b=document.createElement('div');b.className='pz-b';b.setAttribute('role','status');
+  b.innerHTML=`<span>🧢 <b>مبروك! فزت بكاب ROVE</b><small>${pzLbl(m.k)} في دوري التوقعات · باقي ${pzLeft(m.o.d)} على الاستلام</small></span><button class="pz-go" type="button">استلم جائزتك</button><button class="pz-x" type="button" aria-label="إغلاق">×</button>`;
+  b.querySelector('.pz-go').onclick=()=>pzForm(m);
+  b.querySelector('.pz-x').onclick=()=>{PID.set(X,Date.now()+12*36e5);b.remove();gc('prize-x')};
+  const slot=document.getElementById('fanSlot'),nav=document.querySelector('.wrap>.topnav'),w=document.querySelector('.wrap');
+  if(slot)slot.parentNode.insertBefore(b,slot);else if(nav)nav.after(b);else if(w)w.insertBefore(b,w.firstChild);else return;
+  if(!sessionStorage.getItem('el3azy_pzs')){sessionStorage.setItem('el3azy_pzs','1');gc('prize-show')}}
+pzLoad().then(()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pzPaint);else pzPaint()});
+window.EL3FAN={club,name,set,open,render,sync,tok,lock,pzForm,pzMine,pzLoad};
 const go=()=>{healedNote();render();sync();heal();
   const m=location.hash.match(/nql=([A-Za-z0-9-]{8,9})/);if(m){history.replaceState(null,'',location.pathname+location.search);moveIn(null,m[1])}};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();

@@ -1,0 +1,20 @@
+# ربط تلفون إبراهيم بلوحة الإحصائيات (جوائز ROVE) — _tools/guard/adm_grant.py. السجل بدون معرّفات
+name: adm
+on:
+  push:
+    branches: [main]
+    paths: ['_tools/guard/adm.json']
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: adm, cancel-in-progress: false}
+jobs:
+  adm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q google-auth requests
+      - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}'}
+        run: python3 _tools/guard/adm_grant.py

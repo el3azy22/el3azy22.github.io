@@ -88,6 +88,11 @@ details summary{cursor:pointer;color:var(--gold);font-size:12.5px;margin-top:10p
 table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
 td,th{padding:5px 4px;border-bottom:1px solid rgba(255,245,229,.08);text-align:right}
 td:last-child,th:last-child{text-align:left;font-variant-numeric:tabular-nums}
+.pzr{border-top:1px solid rgba(215,180,101,.2);padding:12px 0 6px}.pzr:first-of-type{border-top:0}
+.pzh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pzh b{color:var(--gold2)}.pzh span{font-size:12px;color:var(--muted)}
+.pzd{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(215,180,101,.07);font-size:13px;line-height:1.8}
+.pzbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pzbtn{border:1px solid var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--navy);font:700 12.5px 'Readex Pro';padding:7px 11px;border-radius:10px;cursor:pointer}.pzbtn.ghost{background:none;color:var(--ivory);border-color:rgba(215,180,101,.4)}
+.pzcode{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--gold);font-size:14px;line-height:1.8}.pzcode b{font-size:20px;letter-spacing:2px;color:var(--gold2)}.pzcode small{color:var(--muted);font-size:11.5px}
 </style></head><body>
 <div class="wrap">
 <header>
@@ -184,6 +189,56 @@ async function boot(){
 }
 function bindSeg(){document.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{range=x.dataset.r;try{localStorage.setItem('el3azy_adm_range',range)}catch(e){}render()})}
 
+
+/* 🧢 جوائز ROVE (v3.9، القسم 3أ): بيانات التوصيل للمدير وإبراهيم بس (قاعدة السيرفر). الحساب = بطاقة المشجع في هالتلفون.
+   أول مرة: «اربط هالتلفون» يكتب admq/<uid> ويعرض رمز الربط؛ Claude يضيفه في _tools/guard/adm.json */
+const FBKEY='AIzaSyCJVYgLTqvj2k1KnvLYo6Z1feOS4E8fj94';
+async function fbTok(){let a=null;try{a=JSON.parse(localStorage.getItem('el3azy_fb')||'null')}catch(e){}
+  if(!a||!a.r)return null;if(a.t&&a.exp>Date.now()+6e4)return a;
+  const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FBKEY,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.r)}).then(x=>x.ok?x.json():null).catch(()=>null);
+  if(!r||!r.id_token)return null;a={t:r.id_token,r:r.refresh_token,u:r.user_id,exp:Date.now()+r.expires_in*1e3};try{localStorage.setItem('el3azy_fb',JSON.stringify(a))}catch(e){}return a}
+const PZEM={abudhabi:'أبوظبي',dubai:'دبي',sharjah:'الشارقة',ajman:'عجمان',uaq:'أم القيوين',rak:'رأس الخيمة',fujairah:'الفجيرة'};
+const PZCAP={'1.1':"Let's Rove Together",'1.2':'Free Bird','1.3':'Rooted in Abu Dhabi','1.4':'Still a Kid with Dreams','1.5':'Lost in Life'};
+const PZST={open:'⏳ ينتظر الاستلام',claimed:'✅ استلمنا بياناته',expired:'⌛ انتهت مهلته',dq:'⛔ مستبعد'};
+async function loadPrize(){const el=$('#pzC');if(!el)return;
+  const a=await fbTok();
+  if(!a){el.innerHTML='<div class="empty">افتح المنصة مرة من هالتلفون (عشان تنسوى بطاقة المشجع)، وارجع هني.</div>';return}
+  const get=p=>fetch(`${FB}/${p}.json?auth=${a.t}`).then(r=>r.ok?r.json():Promise.reject(r.status));
+  let S,C,T,Q;
+  try{[S,C,T,Q]=await Promise.all([get('prize/state'),get('prize/claim'),get('prize/st'),get('prize/dq')])}
+  catch(e){
+    el.innerHTML=`<p class="cap">هالقسم فيه بيانات توصيل الفايزين، ويفتح لتلفونك بس.</p><button class="pzbtn" id="pzLink">🔗 اربط هالتلفون باللوحة</button><div id="pzCode"></div>`;
+    $('#pzLink').onclick=async()=>{const r=await fetch(`${FB}/admq/${a.u}.json?auth=${a.t}`,{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'}})});
+      $('#pzCode').innerHTML=r.ok?`<div class="pzcode">رمز الربط: <b dir="ltr">${a.u.slice(0,8)}</b><br><small>طرّشه لـClaude، وبعد دقايق يفتح لك القسم. لا تمسح بيانات المتصفح في هالتلفون، ورمز الاسترجاع في بطاقتك يرجّعه.</small></div>`:'<div class="err">ما قدرنا نرسل الطلب، جرّب مرة ثانية</div>'};
+    return}
+  S=S||{};C=C||{};T=T||{};Q=Q||{};
+  const keys=Object.keys(S).sort((x,y)=>(x==='S')-(y==='S')||(+y)-(+x));
+  if(!keys.length){el.innerHTML='<div class="empty">ما انعلن أي فايز لين الحين. أول فايز بعد الجولة 11.</div>';return}
+  // تكرار التلفون أو العنوان بين الجولات (كاب واحد بالموسم)
+  const seen={};Object.entries(C).forEach(([k,v])=>Object.entries(v||{}).forEach(([u,c])=>{[c.ph,(c.ad||'').replace(/\s+/g,'')].forEach(x=>{if(x)(seen[x]=seen[x]||[]).push(k)})}));
+  const dup=c=>[c.ph,(c.ad||'').replace(/\s+/g,'')].some(x=>x&&seen[x]&&seen[x].length>1);
+  const lbl=k=>k==='S'?'بطل الموسم':'الجولة '+k,dt=t=>new Date(t).toLocaleString('ar-AE',{timeZone:'Asia/Dubai',weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  el.innerHTML=`<p class="cap">كل جولة: الفايز وبيانات التوصيل. «انسخ للراعي» يجهز رسالة واتساب لـROVE. بعد «وصل» ينمسح التلفون والعنوان.</p>`+keys.map(k=>{
+    const e=S[k],ch=e.ch||[],o=ch[ch.length-1],c=o&&C[k]&&C[k][o.fu],st=T[k];
+    return `<div class="pzr"><div class="pzh"><b>🧢 ${lbl(k)}</b><span>${o?PZST[o.st]||o.st:''}${st==='sent'?' · 🚚 انرسل':st==='done'?' · 📦 وصل':''}</span></div>
+     ${o?`<div class="mini">الفايز: <b>${esc(o.nm)}</b> · ${o.p} نقطة · المهلة لين ${dt(o.d)}</div>`:''}
+     ${ch.length>1?`<div class="mini" style="opacity:.7">قبله: ${ch.slice(0,-1).map(x=>esc(x.nm)+' ('+(PZST[x.st]||x.st)+')').join(' · ')}</div>`:''}
+     ${c?`<div class="pzd">${dup(c)?'<div class="err">⚠️ التلفون أو العنوان مكرر مع جولة ثانية</div>':''}
+       <div>👤 ${esc(c.nm)}</div>${c.ph?`<div dir="ltr" style="text-align:right">📞 ${esc(c.ph)}</div>`:''}<div>📍 ${esc(PZEM[c.em]||c.em)}${c.ad?' · '+esc(c.ad):''}</div><div>🧢 ${esc(PZCAP[c.cap]||c.cap)}${c.col?' · '+esc(c.col):''}</div>
+       <div class="pzbs">${c.ph?`<button class="pzbtn" data-a="copy" data-k="${k}">📋 انسخ للراعي</button>`:''}${st?'':`<button class="pzbtn" data-a="sent" data-k="${k}">🚚 انرسل</button>`}${st!=='done'?`<button class="pzbtn" data-a="done" data-k="${k}">📦 وصل</button>`:''}<button class="pzbtn ghost" data-a="dq" data-k="${k}">⛔ استبعد</button></div></div>`
+      :o&&o.st==='open'?`<div class="pzbs"><button class="pzbtn ghost" data-a="dq" data-k="${k}">⛔ استبعد (اسم غير مقبول)</button></div>`:''}
+     <details><summary>ملف التحقق (أول 5)</summary><table class="att"><tr><th>المشجع</th><th>نقاط</th><th>أخطاء</th><th>توقعات</th><th>آخر توقع</th></tr>${(e.top||[]).map(t=>`<tr><td style="text-align:right">${esc(t[1]||'—')}</td><td>${t[2]}</td><td>${t[3]}</td><td>${t[4]}</td><td style="font-size:11px">${dt(t[5])}</td></tr>`).join('')}</table></details></div>`}).join('');
+  el.querySelectorAll('.pzbtn[data-a]').forEach(b=>b.onclick=async()=>{const k=b.dataset.k,e=S[k],o=e.ch[e.ch.length-1],c=C[k]&&C[k][o.fu],A=b.dataset.a;
+    const put=(p,v)=>fetch(`${FB}/${p}.json?auth=${a.t}`,{method:v===null?'DELETE':'PUT',body:v===null?undefined:JSON.stringify(v)}).then(r=>{if(!r.ok)throw 0});
+    try{
+      if(A==='copy'){const t=`طلب كاب ROVE · فايز ${lbl(k)} في منصة العازي\nالاسم: ${c.nm}\nالتلفون: ${c.ph}\nالإمارة: ${PZEM[c.em]||c.em}\nالعنوان: ${c.ad}\nالكاب: ${PZCAP[c.cap]||c.cap}${c.col?'\nاللون: '+c.col:''}`;
+        try{await navigator.clipboard.writeText(t);b.textContent='✓ انسخ'}catch(_){prompt('انسخ:',t)}return}
+      if(A==='sent')await put('prize/st/'+k,'sent');
+      if(A==='done'){if(!confirm('وصل الكاب؟ بينمسح التلفون والعنوان.'))return;await put('prize/st/'+k,'done');const w={...c};delete w.ph;delete w.ad;await put(`prize/claim/${k}/${o.fu}`,w)}
+      if(A==='dq'){if(!confirm('تستبعد '+o.nm+'؟ الكاب يروح للي بعده في الترتيب (خلال 15 دقيقة تقريباً).'))return;await put(`prize/dq/${k}/${o.fu}`,true)}
+      loadPrize()}catch(_){alert('ما قدرنا نحفظ، جرّب مرة ثانية')}});
+}
+
 function grp(t,sub){return `<div class="grp"><b>${t}</b><small>${sub}</small></div>`}
 function sec(icon,t,body,id){return `<div class="lbl">${icon} ${t}</div><div class="card"${id?` id="${id}"`:''}>${body}</div>`}
 const more=(n,body)=>`<details><summary>شوف الباقي (${nf(n)})</summary>${body}</details>`;
@@ -249,6 +304,7 @@ function render(){
   h+=sec('🖐️','خماسي الفانتازي','<div class="empty">لحظة...</div>','k5C');
   h+=sec('🧩','توقّع تشكيلة ناديك','<div class="empty">لحظة...</div>','tpC');
   h+=sec('🔮','دوري التوقعات','<div class="empty">لحظة...</div>','predC');
+  h+=sec('🧢','جوائز ROVE','<div class="empty">لحظة...</div>','pzC');
   /* ③ الجمهور — من البداية */
   h+=grp('👥 الجمهور','من بداية المنصة');
   if(FD&&FD.v===3){const W=FD.weeks.find(w=>w.live)||FD.weeks[FD.weeks.length-1],xi=FD.xi||11;
@@ -258,7 +314,7 @@ function render(){
     const picks=F.filter(([c])=>c!=='none').map(([c,v])=>[CLUBS[c]||c,v,{img:'../mano/assets/'+c+'.png',txt:nf(v)}]).sort((x,y)=>y[1]-x[1]);
     h+=sec('🎽','جماهير الأندية',`<p class="cap"><b>${nf(tot)}</b> مشجع اختاروا ناديهم في بطاقة المشجع${neu?` · ${nf(neu)} محايد`:''}. هذا عدد اللي اختاروا نادي، مب عدد اللي لعبوا.</p>${picks.length?bars(picks.slice(0,6))+(picks.length>6?more(picks.length-6,bars(picks.slice(6))):''):'<div class="empty">للحين ما اختار أحد ناديه</div>'}`)}
   h+=sec('📍','أصحاب بطاقة المشجع: من وين','<p class="cap">من توقيت التلفون. أرقام بس، بدون أسماء.</p><div id="geoF"><div class="empty">لحظة...</div></div>');
-  $('#app').innerHTML=h;bindSeg();loadRefs(a,b);loadPred();loadTP();loadPlay();loadGeo(a,b);
+  $('#app').innerHTML=h;bindSeg();loadRefs(a,b);loadPred();loadTP();loadPlay();loadGeo(a,b);loadPrize();
 }
 async function loadPred(){ // المشاركين + تنبيه لو مواعيد المباريات تغيرت عن اللي في قواعد Firebase
   const v=Date.now(),[D,L,TB]=await Promise.all(['data','lock','table'].map(f=>fetch('../predict/'+f+'.json?v='+v).then(r=>r.ok?r.json():null).catch(()=>null)));

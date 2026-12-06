@@ -378,11 +378,39 @@ def launch_tests():
     check('الخماسي في جولة انفتحت قبل الإطلاق يرفض', put('p1', 'k5/1/p1', {'c': 'ain', 'cap': 0, 'w': TS, 'p': P(*[('ain', f'k{i}') for i in range(5)])}), 401)
 
 
+def prize_tests():
+    """🧢 جائزة ROVE (القسم 3أ): الاستلام للفايز بس، مرة وحدة، قبل المهلة؛ البيانات للمدير وإبراهيم بس."""
+    now = int(time.time() * 1000)
+    load_rules(now - 30 * DAY, [])
+    reset({'prize': {'win': {'11': {'u': 'w1', 'd': now + DAY}, '12': {'u': 'w2', 'd': now - 1000}}}, 'adm': {'ibr': True}})
+    print('\n— 🧢 جائزة ROVE —')
+    c = {'nm': 'سعيد علي', 'ph': '0501234567', 'em': 'abudhabi', 'ad': 'خليفة سي، شارع 12', 'cap': '1.2', 'col': 'أسود', 'ok': True, 't': TS}
+    check('غير الفايز يرسل بيانات ← يرفض', put('x9', 'prize/claim/11/x9', c), 401)
+    check('الفايز يرسل باسم ثاني (مسار غيره) ← يرفض', put('x9', 'prize/claim/11/w1', c), 401)
+    check('تلفون غلط ← يرفض', put('w1', 'prize/claim/11/w1', {**c, 'ph': '12345'}), 401)
+    check('بدون موافقة ← يرفض', put('w1', 'prize/claim/11/w1', {k: v for k, v in c.items() if k != 'ok'}), 401)
+    check('كاب مب من الإصدار الأول ← يرفض', put('w1', 'prize/claim/11/w1', {**c, 'cap': '2.1'}), 401)
+    check('الفايز قبل المهلة ← ينقبل', put('w1', 'prize/claim/11/w1', c), 200)
+    check('مرة ثانية (يعدّل) ← يرفض', put('w1', 'prize/claim/11/w1', {**c, 'nm': 'غيره'}), 401)
+    check('بعد المهلة ← يرفض', put('w2', 'prize/claim/12/w2', c), 401)
+    check('الفايز نفسه ما يقرا البيانات', get('prize/claim', 'w1').status_code, 401)
+    check('مشجع ثاني ما يقرا', get('prize/claim', 'x9').status_code, 401)
+    check('إبراهيم يقرا', get('prize/claim', 'ibr').status_code, 200)
+    check('إبراهيم يحط «انرسل»', put('ibr', 'prize/st/11', 'sent'), 200)
+    check('مشجع يحط الحالة ← يرفض', put('x9', 'prize/st/11', 'done'), 401)
+    wipe = get('prize/claim/11/w1').json(); wipe.pop('ph'); wipe.pop('ad')
+    check('إبراهيم يمسح التلفون والعنوان بعد التوصيل', put('ibr', 'prize/claim/11/w1', wipe), 200)
+    check('مشجع يعطي نفسه صلاحية المدير ← يرفض', put('x9', 'adm/x9', True), 401)
+    check('طلب ربط اللوحة بوقت السيرفر ← ينقبل', put('x9', 'admq/x9', {'t': TS}), 200)
+    check('مشجع يكتب العرض المفتوح ← يرفض', put('x9', 'prize/win/13', {'u': 'x9', 'd': now + DAY}), 401)
+    check('مشجع يستبعد غيره ← يرفض', put('x9', 'prize/dq/11/w1', True), 401)
+
+
 if __name__ == '__main__':
     try:
         requests.get(f'{B}/.json?ns={NS}', timeout=3)
     except Exception:
         sys.exit('المحاكي مب شغال على ' + B)
-    mano_tests(); predict_tests(); rate_tests(); fan_tests(); grid_tests(); tp_tests(); k5_tests(); launch_tests(); x_tests(); rk_tests(); r_tests()
+    mano_tests(); predict_tests(); rate_tests(); fan_tests(); grid_tests(); tp_tests(); k5_tests(); launch_tests(); x_tests(); rk_tests(); r_tests(); prize_tests()
     print(f'\nالنتيجة: {ok} نجح · {fail} فشل')
     sys.exit(1 if fail else 0)
