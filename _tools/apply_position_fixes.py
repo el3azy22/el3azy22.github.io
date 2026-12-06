@@ -41,7 +41,42 @@ def lineups(seasons):
       for c_,pid_,pos_ in rows:
         if pos_!='GK': o.setdefault(pid_,collections.Counter())[pos_]+=1
   return o
-LPREV=lineups(PREV_SEASONS);LNOW=lineups([NOW_SEASON])
+REG0={x['id']:x.get('pr') for x in m['players']}
+RC0={'cb':'DF','lb':'DF','rb':'DF','lwb':'DF','rwb':'DF','dm':'MD','cm':'MD','am':'FW','lm':'MD','rm':'MD','lw':'FW','rw':'FW','st':'FW','ss':'FW'}
+def fm_or_league(fm,lg):
+  """تشكيلات FotMob فيها مكان كل لاعب بالتفصيل (الجناح وصانع الألعاب = خط الهجوم، الارتكاز = وسط)؛ تشكيلات الرابطة بالخطوط بس.
+  ناخذ FotMob لو مبارياته فيه تغطي 60% أو أكثر من مبارياته في الرابطة، وإلا الرابطة."""
+  o={}
+  for pid in set(fm)|set(lg):
+    f=collections.Counter()
+    for r,v in ((fm.get(pid) or {}).get('role') or {}).items():
+      if r in ('lwb','rwb') and REG0.get(pid) not in ('DF',None): continue   # ظهير الجناح في خطة 3 مدافعين: للمهاجم والوسط ما ينحسب مدافع (محمد الخلوي، 6 ديسمبر)
+      if RC0.get(r): f[RC0[r]]+=v
+    l=lg.get(pid) or collections.Counter()
+    o[pid]=f if f else l   # FotMob يعطي مكان اللاعب بالضبط؛ رسم خطوط الرابطة ممكن يحط لاعب الوسط في خط الهجوم (روميرو)
+  return o
+# مكان كل لاعب بالضبط في كل مبارياته من FotMob (fm_pos.json، fotmob_seasons.py). رسم خطوط الرابطة ما نعتمد عليه للمراكز (قرار 6 ديسمبر: كان يحط روميرو هجوم وعمر كيتا هجوم)
+FMP=json.load(open(f'{SY}/fm_pos.json',encoding='utf8')) if os.path.exists(f'{SY}/fm_pos.json') else {}
+def fm_cat(season):
+  o={}
+  for pid,roles in (FMP.get(season) or {}).items():
+    c=collections.Counter()
+    for r,v in roles.items():
+      if r in ('lwb','rwb') and REG0.get(pid) not in ('DF',None): continue   # ظهير الجناح في خطة 3 مدافعين: للمهاجم والوسط ما ينحسب مدافع (محمد الخلوي)
+      if RC0.get(r): c[RC0[r]]+=v
+    if c: o[pid]=c
+  return o
+if FMP:
+  LNOW=fm_cat(NOW_SEASON);LLAST=fm_cat(PREV_SEASONS[-1])
+  LOLD={}
+  for s_ in PREV_SEASONS[:-1]:
+    for pid,c in fm_cat(s_).items(): LOLD[pid]=LOLD.get(pid,collections.Counter())+c
+  for s_,dst in ((NOW_SEASON,'SEA'),(PREV_SEASONS[-1],'PRV')):   # التفصيلي (pd) من نفس المصدر
+    d={pid:{'n':sum(r.values()),'cat':dict(fm_cat(s_).get(pid) or {}),'role':dict(r)} for pid,r in (FMP.get(s_) or {}).items()}
+    globals()[dst].update(d)
+else:
+  LNOW=fm_or_league(SEA,lineups([NOW_SEASON]));LLAST=fm_or_league(PRV,lineups(PREV_SEASONS[-1:]));LOLD=lineups(PREV_SEASONS[:-1])
+LPREV={pid:collections.Counter(LLAST.get(pid) or {})+collections.Counter(LOLD.get(pid) or {}) for pid in set(LLAST)|set(LOLD)}
 def maj(c,mn=2):
   if not c or sum(c.values())<mn: return None
   top=max(c.values());t=[k for k,v in c.items() if v==top];return t[0] if len(t)==1 else None
@@ -49,22 +84,42 @@ def career(pid):
   cc=CRR.get(pid) or {};n=cc.get('n') or {}
   v=cc.get('main') or (max(n,key=n.get) if n and sum(n.values())>=3 else None)
   return None if v=='GK' else v
+def dom(c,mn=3,share=0.6):
+  """المركز اللي لعب فيه «أساساً»: 3 مباريات أو أكثر و60% منها على الأقل بنفس المركز"""
+  if not c: return None
+  t=sum(c.values());k,v=c.most_common(1)[0]
+  return k if t>=mn and v>=share*t and k!='GK' else None
 def decide(pid,reg,cur):
-  """(المركز، المصدر) بطريقة v3.8"""
+  """(المركز، المصدر) · v4.1 (قرار إبراهيم 6 ديسمبر):
+  كل المصادر متفقة = هذا مركزه.
+  لاعب له مواسم في دورينا: المركز اللي لعب فيه أساساً في دورينا (هالموسم والموسم اللي طاف أول، وإلا المواسم اللي قبلها) = الأساسي، والتسجيل يصير الثاني.
+  لاعب جديد على دورينا أو صاعد: الرابطة + الاتحاد + FotMob، الأغلب (لو FotMob بروحه مختلف نمشي على التسجيل)."""
   if MANO.get(pid): return MANO[pid],'mano'
-  if reg=='GK': return 'GK','reg'
-  # قرار إبراهيم 5 ديسمبر: الرابطة والاتحاد متفقين على التسجيل = المركز الأساسي (FotMob ولعب هالموسم يعطون الثاني بس)
-  if REGL.get(pid) and REGL[pid]==FAP.get(pid) and REGL[pid]!='GK': return REGL[pid],'reg2'
-  pm=maj(LPREV.get(pid));mt=pm if pm else maj(LNOW.get(pid))
-  votes=[v for v in (career(pid),reg,mt) if v and v!='GK']
-  if not votes: return reg,'reg'
-  top,c=collections.Counter(votes).most_common(1)[0]
-  if c==len(votes): return top,'agree'
-  if c>=2: return top,'majority'
-  return (cur if cur in votes else reg),'conflict'
+  if reg=='GK' or cur=='GK' and not LNOW.get(pid) and not LPREV.get(pid): return ('GK' if reg=='GK' else cur),'reg'
+  cm=career(pid)
+  have=[v for v in (REGL.get(pid),FAP.get(pid),cm,maj(LNOW.get(pid),1),maj(LPREV.get(pid),1)) if v and v!='GK']
+  if have and len(set(have))==1: return have[0],'agree'
+  # التسجيل المتفق (الرابطة والاتحاد) + مسيرته أو مبارياته في دورينا كلها بنفس المركز = هذا الأساسي، حتى لو تحول بعدين لمركز ثاني (قرار إبراهيم 6 ديسمبر: غرباني)
+  rl,rf=REGL.get(pid),FAP.get(pid)
+  if rl and rl==rf and rl!='GK':
+    allg=collections.Counter(LPREV.get(pid) or {})+collections.Counter(LNOW.get(pid) or {})
+    if (maj(allg,3)==rl) or (not allg and cm==rl): return rl,'reg2'   # مبارياته في دورينا تغلب FotMob؛ FotMob بس للي ما لعب في دورينا
+  if LPREV.get(pid) or LNOW.get(pid):   # لعب في دورينا (المواسم اللي طافت أو هالموسم)
+    rec=collections.Counter(LNOW.get(pid) or {})+collections.Counter(LLAST.get(pid) or {})
+    v=dom(rec) or dom(LOLD.get(pid),5) or dom(collections.Counter(LPREV.get(pid))+collections.Counter(LNOW.get(pid) or {}),8)
+    if v: return v,'league'
+  vs=[v for v in (REGL.get(pid),FAP.get(pid),cm) if v and v!='GK']
+  if vs:
+    top,c=collections.Counter(vs).most_common(1)[0]
+    if c>=2: return top,'vote'
+  rg=REGL.get(pid) or FAP.get(pid)
+  if rg and rg!='GK': return rg,'reg'
+  return (cm or reg),'reg'
 def second(pid,p,old,oldp=None):
   if p=='GK': return None
   if MANO2.get(pid) and MANO2[pid]!=p: return MANO2[pid]
+  for rg in (REGL.get(pid),FAP.get(pid)):
+    if rg and rg not in (p,'GK'): return rg   # v4.1: التسجيل (الرابطة ثم الاتحاد): التسجيل (الرابطة والاتحاد) = المركز الثاني لو يختلف
   oth=sorted(((v,k) for k,v in (LNOW.get(pid) or {}).items() if k!=p and v>=2),reverse=True)
   if oth: return oth[0][1]
   LP=LPREV.get(pid) or {};tot=sum(LP.values())
@@ -79,7 +134,7 @@ def second(pid,p,old,oldp=None):
 MANO={k:v for k,v in F.get('_mano',{}).items() if not k.startswith('_')}
 MANO2={k:v for k,v in F.get('_mano2',{}).items() if not k.startswith('_')}
 TMR={}
-RC={'cb':'DF','lb':'DF','rb':'DF','lwb':'DF','rwb':'DF','dm':'MD','cm':'MD','am':'MD','lm':'MD','rm':'MD','lw':'FW','rw':'FW','st':'FW','ss':'FW'}
+RC={'cb':'DF','lb':'DF','rb':'DF','lwb':'DF','rwb':'DF','dm':'MD','cm':'MD','am':'FW','lm':'MD','rm':'MD','lw':'FW','rw':'FW','st':'FW','ss':'FW'}
 RAR={'cb':'قلب دفاع','lb':'ظهير أيسر','rb':'ظهير أيمن','lwb':'ظهير أيسر','rwb':'ظهير أيمن','dm':'ارتكاز','am':'صانع ألعاب','lm':'وسط أيسر','rm':'وسط أيمن',
      'lw':'جناح أيسر','rw':'جناح أيمن','st':'رأس حربة','ss':'مهاجم ثاني'}
 plog=collections.Counter()

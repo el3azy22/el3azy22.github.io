@@ -1,11 +1,13 @@
 {
 "abdalla-ali-hassan-mohamed-alnaqbi": {
 "cat": {
-"MD": 10
+"FW": 2,
+"MD": 8
 },
 "n": 10,
 "role": {
-"am": 4,
+"am": 2,
+"cm": 2,
 "dm": 6
 }
 },
@@ -140,7 +142,7 @@
 },
 "adam-gnezda-cerin": {
 "cat": {
-"MD": 4
+"FW": 4
 },
 "n": 4,
 "role": {
@@ -207,14 +209,13 @@
 },
 "n": 6,
 "role": {
-"am": 2,
-"cm": 4
+"cm": 6
 }
 },
 "ahmad-noorollah-noorolahi": {
 "cat": {
-"FW": 2,
-"MD": 8
+"FW": 4,
+"MD": 6
 },
 "n": 10,
 "role": {
@@ -273,7 +274,7 @@
 },
 "ahmed-mohmoud-hasan-ahmed-alhammadi": {
 "cat": {
-"MD": 2
+"FW": 2
 },
 "n": 2,
 "role": {
@@ -291,12 +292,13 @@
 },
 "ajdin-hrustic": {
 "cat": {
-"FW": 2,
-"MD": 8
+"FW": 6,
+"MD": 4
 },
 "n": 10,
 "role": {
-"am": 8,
+"am": 4,
+"cm": 4,
 "st": 2
 }
 },
@@ -326,7 +328,7 @@
 },
 "n": 6,
 "role": {
-"am": 4,
+"cm": 4,
 "dm": 2
 }
 },
@@ -503,13 +505,13 @@
 },
 "azizjon-ganiev": {
 "cat": {
-"FW": 10,
-"MD": 22
+"FW": 16,
+"MD": 16
 },
 "n": 32,
 "role": {
-"am": 8,
-"cm": 14,
+"am": 6,
+"cm": 16,
 "rw": 10
 }
 },
@@ -570,7 +572,8 @@
 },
 "breno-cascardo-lemos": {
 "cat": {
-"MD": 12
+"FW": 4,
+"MD": 8
 },
 "n": 12,
 "role": {
@@ -607,7 +610,7 @@
 },
 "n": 10,
 "role": {
-"am": 2,
+"cm": 2,
 "dm": 6,
 "rw": 2
 }
@@ -808,7 +811,7 @@
 },
 "fabio-virginio-de-lima": {
 "cat": {
-"MD": 4
+"FW": 4
 },
 "n": 4,
 "role": {
@@ -817,8 +820,7 @@
 },
 "facundo-daniel-kruspzky": {
 "cat": {
-"FW": 6,
-"MD": 2
+"FW": 8
 },
 "n": 8,
 "role": {
@@ -1017,7 +1019,7 @@
 },
 "n": 2,
 "role": {
-"am": 2
+"cm": 2
 }
 },
 "ibrahim-cisse": {
@@ -1049,13 +1051,13 @@
 },
 "igor-caique-coronado": {
 "cat": {
-"FW": 2,
-"MD": 8
+"FW": 4,
+"MD": 6
 },
 "n": 10,
 "role": {
-"am": 4,
-"cm": 4,
+"am": 2,
+"cm": 6,
 "lw": 2
 }
 },
@@ -1093,8 +1095,7 @@
 },
 "n": 10,
 "role": {
-"am": 2,
-"cm": 8
+"cm": 10
 }
 },
 "ismaila-okpoti-ahmed": {
@@ -1112,8 +1113,7 @@
 },
 "n": 6,
 "role": {
-"am": 2,
-"cm": 2,
+"cm": 4,
 "dm": 2
 }
 },
@@ -1123,7 +1123,7 @@
 },
 "n": 8,
 "role": {
-"am": 4,
+"cm": 4,
 "dm": 4
 }
 },
@@ -1153,7 +1153,7 @@
 },
 "n": 4,
 "role": {
-"am": 2,
+"cm": 2,
 "lw": 2
 }
 },
@@ -1246,7 +1246,7 @@
 },
 "n": 2,
 "role": {
-"am": 2
+"cm": 2
 }
 },
 "kahlifa-mubarak-khalfan-khairi-alhammadi": {
@@ -1290,12 +1290,13 @@
 },
 "kevin-andres-agudelo-ardila": {
 "cat": {
-"FW": 8,
-"MD": 4
+"FW": 10,
+"MD": 2
 },
 "n": 12,
 "role": {
-"am": 4,
+"am": 2,
+"cm": 2,
 "rw": 8
 }
 },
@@ -1467,8 +1468,7 @@
 },
 "luan-martins-pereira": {
 "cat": {
-"FW": 2,
-"MD": 2
+"FW": 4
 },
 "n": 4,
 "role": {
@@ -1636,8 +1636,7 @@
 },
 "n": 10,
 "role": {
-"am": 2,
-"cm": 2,
+"cm": 4,
 "dm": 6
 }
 },
@@ -1712,8 +1711,7 @@
 },
 "mehdi-taremi": {
 "cat": {
-"FW": 8,
-"MD": 4
+"FW": 12
 },
 "n": 12,
 "role": {
@@ -1782,7 +1780,7 @@
 },
 "mohamed-firas-ben-arbi": {
 "cat": {
-"MD": 2
+"FW": 2
 },
 "n": 2,
 "role": {
@@ -1926,18 +1924,20 @@
 },
 "nguessan-jean-frederic-kouadio": {
 "cat": {
-"MD": 10
+"FW": 2,
+"MD": 8
 },
 "n": 10,
 "role": {
-"am": 6,
+"am": 2,
+"cm": 4,
 "dm": 4
 }
 },
 "nicolas-ezequiel-gimenez": {
 "cat": {
-"FW": 2,
-"MD": 6
+"FW": 6,
+"MD": 2
 },
 "n": 8,
 "role": {
@@ -1948,8 +1948,7 @@
 },
 "omar-maher-khrbin": {
 "cat": {
-"FW": 6,
-"MD": 2
+"FW": 8
 },
 "n": 8,
 "role": {
@@ -2044,11 +2043,13 @@
 },
 "ramiro-vaca-ponce": {
 "cat": {
-"MD": 4
+"FW": 2,
+"MD": 2
 },
 "n": 4,
 "role": {
-"am": 4
+"am": 2,
+"cm": 2
 }
 },
 "ramon-nazareno-mierez": {
@@ -2269,8 +2270,7 @@
 },
 "sam-mark-koffie": {
 "cat": {
-"FW": 4,
-"MD": 2
+"FW": 6
 },
 "n": 6,
 "role": {
@@ -2280,13 +2280,13 @@
 },
 "saman-ghoddos": {
 "cat": {
-"FW": 6,
-"MD": 10
+"FW": 12,
+"MD": 4
 },
 "n": 16,
 "role": {
-"am": 8,
-"cm": 2,
+"am": 6,
+"cm": 4,
 "lw": 2,
 "st": 4
 }
@@ -2472,7 +2472,7 @@
 },
 "n": 12,
 "role": {
-"am": 2,
+"cm": 2,
 "lw": 2,
 "rw": 4,
 "st": 4
@@ -2564,8 +2564,7 @@
 },
 "yahya-ali-said-al-ghassani": {
 "cat": {
-"FW": 6,
-"MD": 4
+"FW": 10
 },
 "n": 10,
 "role": {
@@ -2620,8 +2619,7 @@
 },
 "yuri-cesar-santos-de-oliveira-silva": {
 "cat": {
-"FW": 4,
-"MD": 6
+"FW": 10
 },
 "n": 10,
 "role": {

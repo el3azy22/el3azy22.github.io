@@ -33,8 +33,10 @@ def role(pid):
         return 'MD', 'dm' if s == 'c' else ('rm' if s == 'r' else 'lm')
     if row == 7:
         return ('MD', 'cm') if s == 'c' else ('FW', 'rw' if s == 'r' else 'lw')
-    if row == 8:
-        return ('MD', 'am') if s == 'c' else ('FW', 'rw' if s == 'r' else 'lw')
+    if row == 8:   # صانع الألعاب (85 في 4-2-3-1) = خط الهجوم، ووسط صف من 4 (84/86 في 4-1-4-1) = ارتكاز وسط (قرار إبراهيم 6 ديسمبر)
+        if s == 'c':
+            return ('FW', 'am') if side == 5 else ('MD', 'cm')
+        return ('FW', 'rw' if s == 'r' else 'lw')
     return ('FW', 'st') if s == 'c' else ('FW', 'rw' if s == 'r' else 'lw')
 
 
@@ -58,7 +60,7 @@ def lineups():
         if not (m.get('status') or {}).get('finished') or str(m['id']) in cache:
             continue
         try:
-            md = page('https://www.fotmob.com' + str(m.get('pageUrl') or '').split('#')[0])
+            md = page(f"https://www.fotmob.com/match/{m['id']}")   # برقم المباراة (pageUrl بدون الرقم يفتح آخر مواجهة بين الناديين)
             lu = (md.get('content') or {}).get('lineup') or {}
             rows = []
             for side in ('homeTeam', 'awayTeam'):
@@ -89,7 +91,7 @@ def lineups_prev():
         if not (m.get('status') or {}).get('finished') or str(m['id']) in cache:
             continue
         try:
-            md = page('https://www.fotmob.com' + str(m.get('pageUrl') or '').split('#')[0])
+            md = page(f"https://www.fotmob.com/match/{m['id']}")   # برقم المباراة (pageUrl بدون الرقم يفتح آخر مواجهة بين الناديين)
             lu = (md.get('content') or {}).get('lineup') or {}
             rows = []
             for side in ('homeTeam', 'awayTeam'):

@@ -32,13 +32,14 @@ jobs:
           python3 _tools/predict/build.py || echo "::warning::predict فشل"
           python3 _tools/firebase/deploy.py || echo "::warning::نشر القواعد فشل"
           python3 _tools/sync/season_pos.py || echo "::warning::مراكز هالموسم ما تحدثت (يبقى آخر ملف)"
+          python3 _tools/sync/fotmob_seasons.py || echo "::warning::مكان اللاعبين من FotMob ما تحدث (يبقى آخر ملف)"
           python3 _tools/sync/league_lineups.py 2026-2027 || echo "::warning::تشكيلات الرابطة ما تحدثت (يبقى آخر ملف)"
           python3 _tools/sync/fa_pos.py || echo "::warning::تسجيل الاتحاد ما تحدث (يبقى آخر ملف)"
           python3 _tools/sync/fotmob_career.py || echo "::warning::مسيرة FotMob ما تحدثت (يبقى آخر ملف)"
           python3 _tools/sync/sync.py
           python3 _tools/tests/test_positions.py | tail -15 || true
           python3 _tools/tests/test_positions.py | grep -q " 0 فشل" || echo "::warning::اختبار المراكز فشل بعد المزامنة"
-          git add -A tashkila/squads.json mano/data.json mano/assets/p _tools/sync/report.json _tools/sync/career_pos.json _tools/sync/season_pos.json _tools/sync/season_lineups.json _tools/sync/prev_pos.json _tools/sync/prev_lineups.json _tools/sync/pos_hist.json _tools/sync/lineup_only.json _tools/sync/league_lineups_2026-2027.json _tools/sync/fa_pos.json _tools/sync/fotmob_career.json predict/data.json predict/table.json _tools/predict/cache _tools/firebase/rules.json predict/lock.json predict/open.json predict/mopen.json setup/rules.html
+          git add -A tashkila/squads.json mano/data.json mano/assets/p _tools/sync/report.json _tools/sync/career_pos.json _tools/sync/season_pos.json _tools/sync/season_lineups.json _tools/sync/prev_pos.json _tools/sync/prev_lineups.json _tools/sync/pos_hist.json _tools/sync/lineup_only.json _tools/sync/league_lineups_2026-2027.json _tools/sync/fa_pos.json _tools/sync/fotmob_career.json _tools/sync/fm_pos.json _tools/sync/fm_lineups_2026-2027.json predict/data.json predict/table.json _tools/predict/cache _tools/firebase/rules.json predict/lock.json predict/open.json predict/mopen.json setup/rules.html
           if ! git diff --cached --quiet; then
             git commit -m "مزامنة القوائم من المواقع الرسمية" -q
             git pull --rebase -q && git push -q

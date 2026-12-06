@@ -1,7 +1,8 @@
 {
 "abdalla-ali-hassan-mohamed-alnaqbi": {
 "cat": {
-"MD": 4
+"FW": 1,
+"MD": 3
 },
 "n": 4,
 "role": {
@@ -71,19 +72,19 @@
 },
 "n": 7,
 "role": {
-"am": 3,
-"cm": 2,
+"cm": 5,
 "dm": 2
 }
 },
 "adam-gnezda-cerin": {
 "cat": {
-"MD": 7
+"FW": 3,
+"MD": 4
 },
 "n": 7,
 "role": {
-"am": 6,
-"cm": 1
+"am": 3,
+"cm": 4
 }
 },
 "adama-alain-diallo": {
@@ -148,7 +149,7 @@
 },
 "n": 2,
 "role": {
-"am": 1,
+"cm": 1,
 "lw": 1
 }
 },
@@ -159,8 +160,7 @@
 },
 "n": 8,
 "role": {
-"am": 1,
-"cm": 2,
+"cm": 3,
 "lw": 2,
 "st": 3
 }
@@ -171,8 +171,7 @@
 },
 "n": 7,
 "role": {
-"am": 1,
-"cm": 1,
+"cm": 2,
 "dm": 5
 }
 },
@@ -226,12 +225,13 @@
 },
 "ajdin-hrustic": {
 "cat": {
-"FW": 2,
-"MD": 6
+"FW": 5,
+"MD": 3
 },
 "n": 8,
 "role": {
-"am": 6,
+"am": 3,
+"cm": 3,
 "rw": 1,
 "st": 1
 }
@@ -303,8 +303,8 @@
 },
 "alhassan-koroma": {
 "cat": {
-"FW": 7,
-"MD": 2
+"FW": 8,
+"MD": 1
 },
 "n": 9,
 "role": {
@@ -403,7 +403,7 @@
 },
 "n": 9,
 "role": {
-"am": 9
+"cm": 9
 }
 },
 "antonio-fialho-de-carvalho-neto": {
@@ -486,7 +486,7 @@
 },
 "azizjon-ganiev": {
 "cat": {
-"MD": 4
+"FW": 4
 },
 "n": 4,
 "role": {
@@ -518,7 +518,7 @@
 },
 "n": 2,
 "role": {
-"am": 2
+"cm": 2
 }
 },
 "benjamin-tetteh": {
@@ -605,8 +605,7 @@
 },
 "n": 4,
 "role": {
-"am": 1,
-"cm": 1,
+"cm": 2,
 "rw": 2
 }
 },
@@ -631,8 +630,7 @@
 },
 "carlos-alberto-gomes-da-silva-filho": {
 "cat": {
-"FW": 6,
-"MD": 1
+"FW": 7
 },
 "n": 7,
 "role": {
@@ -720,8 +718,7 @@
 },
 "n": 3,
 "role": {
-"am": 1,
-"cm": 2
+"cm": 3
 }
 },
 "dominique-mendy": {
@@ -821,7 +818,7 @@
 },
 "fabio-virginio-de-lima": {
 "cat": {
-"MD": 1
+"FW": 1
 },
 "n": 1,
 "role": {
@@ -830,8 +827,7 @@
 },
 "facundo-daniel-kruspzky": {
 "cat": {
-"FW": 7,
-"MD": 1
+"FW": 8
 },
 "n": 8,
 "role": {
@@ -1046,11 +1042,13 @@
 },
 "igor-caique-coronado": {
 "cat": {
-"MD": 6
+"FW": 5,
+"MD": 1
 },
 "n": 6,
 "role": {
-"am": 6
+"am": 5,
+"cm": 1
 }
 },
 "igor-eduardo-schlemper": {
@@ -1087,8 +1085,7 @@
 },
 "n": 6,
 "role": {
-"am": 2,
-"cm": 4
+"cm": 6
 }
 },
 "issam-faiz": {
@@ -1097,8 +1094,7 @@
 },
 "n": 5,
 "role": {
-"am": 2,
-"cm": 1,
+"cm": 3,
 "dm": 2
 }
 },
@@ -1195,7 +1191,7 @@
 },
 "n": 6,
 "role": {
-"am": 6
+"cm": 6
 }
 },
 "jonatas-da-anunciacao-santos": {
@@ -1231,8 +1227,7 @@
 },
 "n": 8,
 "role": {
-"am": 1,
-"cm": 4,
+"cm": 5,
 "dm": 3
 }
 },
@@ -1446,7 +1441,7 @@
 },
 "lionel-sebastian-verde": {
 "cat": {
-"MD": 1
+"FW": 1
 },
 "n": 1,
 "role": {
@@ -1460,7 +1455,7 @@
 },
 "n": 3,
 "role": {
-"am": 1,
+"cm": 1,
 "rw": 1,
 "st": 1
 }
@@ -1485,7 +1480,8 @@
 },
 "luan-martins-pereira": {
 "cat": {
-"MD": 6
+"FW": 1,
+"MD": 5
 },
 "n": 6,
 "role": {
@@ -1547,7 +1543,7 @@
 },
 "n": 2,
 "role": {
-"am": 1,
+"cm": 1,
 "dm": 1
 }
 },
@@ -1744,8 +1740,7 @@
 },
 "mehdi-abdolhamid-ghayedi": {
 "cat": {
-"FW": 4,
-"MD": 1
+"FW": 5
 },
 "n": 5,
 "role": {
@@ -1755,8 +1750,7 @@
 },
 "mehdi-taremi": {
 "cat": {
-"FW": 6,
-"MD": 1
+"FW": 7
 },
 "n": 7,
 "role": {
@@ -1812,8 +1806,7 @@
 },
 "mohamed-firas-ben-arbi": {
 "cat": {
-"FW": 5,
-"MD": 3
+"FW": 8
 },
 "n": 8,
 "role": {
@@ -1887,7 +1880,7 @@
 },
 "n": 1,
 "role": {
-"am": 1
+"cm": 1
 }
 },
 "moustapha-name": {
@@ -1956,23 +1949,25 @@
 },
 "nguessan-jean-frederic-kouadio": {
 "cat": {
-"MD": 7
-},
-"n": 7,
-"role": {
-"am": 3,
-"cm": 2,
-"dm": 2
-}
-},
-"nicolas-ezequiel-gimenez": {
-"cat": {
 "FW": 1,
 "MD": 6
 },
 "n": 7,
 "role": {
-"am": 6,
+"am": 1,
+"cm": 4,
+"dm": 2
+}
+},
+"nicolas-ezequiel-gimenez": {
+"cat": {
+"FW": 6,
+"MD": 1
+},
+"n": 7,
+"role": {
+"am": 5,
+"cm": 1,
 "st": 1
 }
 },
@@ -2040,7 +2035,7 @@
 },
 "n": 4,
 "role": {
-"am": 1,
+"cm": 1,
 "lw": 3
 }
 },
@@ -2086,11 +2081,13 @@
 },
 "ramiro-vaca-ponce": {
 "cat": {
-"MD": 3
+"FW": 2,
+"MD": 1
 },
 "n": 3,
 "role": {
-"am": 3
+"am": 2,
+"cm": 1
 }
 },
 "ramon-nazareno-mierez": {
@@ -2199,8 +2196,7 @@
 },
 "rocky-marciano-tchatchoua-tchato": {
 "cat": {
-"FW": 2,
-"MD": 2
+"FW": 4
 },
 "n": 4,
 "role": {
@@ -2300,8 +2296,7 @@
 },
 "n": 8,
 "role": {
-"am": 1,
-"cm": 4,
+"cm": 5,
 "st": 3
 }
 },
@@ -2403,8 +2398,7 @@
 },
 "n": 5,
 "role": {
-"am": 1,
-"cm": 1,
+"cm": 2,
 "dm": 3
 }
 },
@@ -2480,8 +2474,7 @@
 },
 "n": 2,
 "role": {
-"am": 1,
-"cm": 1
+"cm": 2
 }
 },
 "tarik-tissoudali": {
@@ -2518,7 +2511,7 @@
 },
 "n": 7,
 "role": {
-"am": 1,
+"cm": 1,
 "rw": 2,
 "st": 4
 }
@@ -2567,8 +2560,8 @@
 },
 "n": 3,
 "role": {
-"am": 1,
 "cb": 1,
+"cm": 1,
 "rb": 1
 }
 },
@@ -2621,8 +2614,7 @@
 },
 "yahya-ali-said-al-ghassani": {
 "cat": {
-"FW": 1,
-"MD": 2
+"FW": 3
 },
 "n": 3,
 "role": {
@@ -2677,8 +2669,7 @@
 },
 "yuri-cesar-santos-de-oliveira-silva": {
 "cat": {
-"FW": 2,
-"MD": 5
+"FW": 7
 },
 "n": 7,
 "role": {

@@ -1,7 +1,6 @@
 """تشكيلات البداية من صفحات المباريات في موقع الرابطة (بيانات Opta الرسمية): الخطة + خطوط الملعب + رابط اللاعب (= معرّفنا).
 قرار إبراهيم 4 ديسمبر: المركز من المباريات اللي لعبها في الدوري، والمصدر الرابطة.
-الخط → المركز: الحارس GK · أول خط DF · آخر خط FW · اللي بينهم MD، مع:
-  خط من 5 بعد دفاع من 3 (3-5-2): أطرافه أظهرة = DF (4-5-1: وسط) · خط من 3 قبل مهاجم واحد (4-2-3-1): أطرافه أجنحة = FW."""
+الخط → المركز: line_pos (قرار إبراهيم 6 ديسمبر: الجناح والمهاجم وصانع الألعاب خط الهجوم، والارتكاز وسط)."""
 import json, os, re, sys, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'khamsa'))
 import assists as AS
@@ -19,6 +18,30 @@ def fixtures(comp):
         for f in re.findall(r'fixtures/([0-9a-f-]{36})', d.get('html', '')):
             out[f] = wk
     return out
+
+
+def line_pos(outf, i, j):
+    """مركز اللاعب من مكانه في الخطة (قرار إبراهيم 6 ديسمبر): الجناح والمهاجم وصانع الألعاب = خط الهجوم، والارتكاز (6 و8) = وسط.
+    أول خط مدافعين · آخر خط هجوم · الخط الثاني: أطرافه أظهرة لو الدفاع 3 (3-5-2، 3-4-3)، وأجنحة لو بعده الهجوم مباشرة (4-4-2، 4-5-1)، وغيره وسط
+    · الخطوط اللي بعده (منطقة صانع الألعاب): لاعب واحد أو 3 قبل مهاجم واحد (4-2-3-1) أو 2 قبل الهجوم (3-4-2-1) = هجوم، وخط من 4 أو 5 أطرافه أجنحة ووسطه ارتكاز (4-1-4-1)، وغيره وسط."""
+    n, L = len(outf), len(outf[i])
+    end = j in (0, L - 1) and L >= 3
+    if i == 0:
+        return 'DF'
+    if i == n - 1:
+        return 'FW'
+    if i == 1:
+        if len(outf[0]) == 3 and L in (4, 5):
+            return 'DF' if end else 'MD'
+        if L in (4, 5) and n == 3:   # 4-4-2 و4-5-1: الأطراف أجنحة
+            return 'FW' if end else 'MD'
+        return 'MD'
+    nxt = len(outf[i + 1])
+    if L == 1 or (L == 3 and nxt == 1) or (L == 2 and i == n - 2):
+        return 'FW'
+    if L >= 4:
+        return 'FW' if end else 'MD'
+    return 'MD'
 
 
 def parse(s):
@@ -46,19 +69,8 @@ def parse(s):
             if g == 'golk':
                 rows += [[club, x, 'GK'] for x in ps[:1]]
         for i, ps in enumerate(outf):
-            last = i == len(outf) - 1
             for j, x in enumerate(ps):
-                end = j in (0, len(ps) - 1) and len(ps) >= 3
-                if i == 0:
-                    pos = 'DF'
-                elif last:
-                    pos = 'FW'
-                elif len(ps) == 5 and i == 1 and len(outf[0]) == 3:     # 3-5-2: الأطراف أظهرة
-                    pos = 'DF' if end else 'MD'
-                elif len(ps) == 3 and i == len(outf) - 2 and len(outf[-1]) == 1:
-                    pos = 'FW' if end else 'MD'
-                else:
-                    pos = 'MD'
+                pos = line_pos(outf, i, j)
                 rows.append([club, x, pos])
     return rows
 
