@@ -193,23 +193,31 @@ function bindSeg(){document.querySelectorAll('.seg button').forEach(x=>x.onclick
 /* 🧢 جوائز ROVE (v3.9، القسم 3أ): بيانات التوصيل للمدير وإبراهيم بس (قاعدة السيرفر). الحساب = بطاقة المشجع في هالتلفون.
    أول مرة: «اربط هالتلفون» يكتب admq/<uid> ويعرض رمز الربط؛ Claude يضيفه في _tools/guard/adm.json */
 const FBKEY='AIzaSyCJVYgLTqvj2k1KnvLYo6Z1feOS4E8fj94';
-async function fbTok(){let a=null;try{a=JSON.parse(localStorage.getItem('el3azy_fb')||'null')}catch(e){}
-  if(!a||!a.r)return null;if(a.t&&a.exp>Date.now()+6e4)return a;
-  const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FBKEY,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.r)}).then(x=>x.ok?x.json():null).catch(()=>null);
-  if(!r||!r.id_token)return null;a={t:r.id_token,r:r.refresh_token,u:r.user_id,exp:Date.now()+r.expires_in*1e3};try{localStorage.setItem('el3azy_fb',JSON.stringify(a))}catch(e){}return a}
+/* حساب اللوحة: بطاقة المشجع لو موجودة في هالمتصفح، وإلا حساب خاص باللوحة (el3azy_adm_fb) ما يلمس بطاقة المشجع.
+   السبب (6 ديسمبر): المنصة من أيقونة الشاشة الرئيسية لها تخزين غير سفاري، فاللوحة ما كانت تلقى البطاقة */
+async function fbTok(){let K='el3azy_fb',a=null;try{a=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+  if(!a||!a.r){K='el3azy_adm_fb';try{a=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}}
+  if(a&&a.t&&a.exp>Date.now()+6e4)return a;
+  let r=null;
+  if(a&&a.r){r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FBKEY,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.r)}).then(x=>x.ok?x.json():null).catch(()=>null);
+    if(r&&r.id_token)a={t:r.id_token,r:r.refresh_token,u:r.user_id,exp:Date.now()+r.expires_in*1e3};else if(K==='el3azy_fb')return null;else r=null}
+  if(!r||!r.id_token){if(K!=='el3azy_adm_fb')return null;
+    r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FBKEY,{method:'POST',headers:{'content-type':'application/json'},body:'{"returnSecureToken":true}'}).then(x=>x.ok?x.json():null).catch(()=>null);
+    if(!r||!r.idToken)return null;a={t:r.idToken,r:r.refreshToken,u:r.localId,exp:Date.now()+r.expiresIn*1e3}}
+  try{localStorage.setItem(K,JSON.stringify(a))}catch(e){}return a}
 const PZEM={abudhabi:'أبوظبي',dubai:'دبي',sharjah:'الشارقة',ajman:'عجمان',uaq:'أم القيوين',rak:'رأس الخيمة',fujairah:'الفجيرة'};
 const PZCAP={'1.1':"Let's Rove Together",'1.2':'Free Bird','1.3':'Rooted in Abu Dhabi','1.4':'Still a Kid with Dreams','1.5':'Lost in Life'};
 const PZST={open:'⏳ ينتظر الاستلام',claimed:'✅ استلمنا بياناته',expired:'⌛ انتهت مهلته',dq:'⛔ مستبعد'};
 async function loadPrize(){const el=$('#pzC');if(!el)return;
   const a=await fbTok();
-  if(!a){el.innerHTML='<div class="empty">افتح المنصة مرة من هالتلفون (عشان تنسوى بطاقة المشجع)، وارجع هني.</div>';return}
+  if(!a){el.innerHTML='<div class="empty">ما قدرنا نتصل، حدّث الصفحة.</div>';return}
   const get=p=>fetch(`${FB}/${p}.json?auth=${a.t}`).then(r=>r.ok?r.json():Promise.reject(r.status));
   let S,C,T,Q;
   try{[S,C,T,Q]=await Promise.all([get('prize/state'),get('prize/claim'),get('prize/st'),get('prize/dq')])}
   catch(e){
     el.innerHTML=`<p class="cap">هالقسم فيه بيانات توصيل الفايزين، ويفتح لتلفونك بس.</p><button class="pzbtn" id="pzLink">🔗 اربط هالتلفون باللوحة</button><div id="pzCode"></div>`;
     $('#pzLink').onclick=async()=>{const r=await fetch(`${FB}/admq/${a.u}.json?auth=${a.t}`,{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'}})});
-      $('#pzCode').innerHTML=r.ok?`<div class="pzcode">رمز الربط: <b dir="ltr">${a.u.slice(0,8)}</b><br><small>طرّشه لـClaude، وبعد دقايق يفتح لك القسم. لا تمسح بيانات المتصفح في هالتلفون، ورمز الاسترجاع في بطاقتك يرجّعه.</small></div>`:'<div class="err">ما قدرنا نرسل الطلب، جرّب مرة ثانية</div>'};
+      $('#pzCode').innerHTML=r.ok?`<div class="pzcode">رمز الربط: <b dir="ltr">${a.u.slice(0,8)}</b><br><small>طرّشه لـClaude، وبعد دقايق يفتح لك القسم. افتح اللوحة دايماً من نفس المتصفح، ولو انمسحت بياناته اربطه مرة ثانية.</small></div>`:'<div class="err">ما قدرنا نرسل الطلب، جرّب مرة ثانية</div>'};
     return}
   S=S||{};C=C||{};T=T||{};Q=Q||{};
   const keys=Object.keys(S).sort((x,y)=>(x==='S')-(y==='S')||(+y)-(+x));
