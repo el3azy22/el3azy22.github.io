@@ -46,6 +46,35 @@ h1{font-size:31px;font-weight:700;margin-top:2px;line-height:1.25;padding:0 4px 
 @keyframes mq{to{transform:translateX(-50%)}}
 
 h2{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--gold);font-weight:600;margin:26px 4px 12px}
+.prt{margin:30px 0 4px;text-align:center}
+.prt .pl{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:1px;color:rgba(215,180,101,.8);margin:0 30px 12px}
+.prt .pl:before,.prt .pl:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(215,180,101,.35),transparent)}
+.prt .pr{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.prt button{all:unset;cursor:pointer;width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 1px rgba(215,180,101,.45),0 4px 12px rgba(0,0,0,.35);transition:transform .15s}
+.prt button:active{transform:scale(.94)}.prt button img{width:100%;height:100%;border-radius:50%;display:block}
+.psh{position:fixed;inset:0;z-index:60;background:rgba(3,12,19,.6);display:flex;align-items:flex-end;justify-content:center;animation:pf .2s}
+.psh>div{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:linear-gradient(170deg,#14384F,#071D2B);border-top:1px solid rgba(215,180,101,.55);border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));text-align:center}
+.psh .lgo{width:76px;height:76px;border-radius:50%;box-shadow:0 0 0 2px rgba(215,180,101,.6)}
+.psh b{display:block;margin-top:10px;font:600 22px Georgia,'Times New Roman',serif;letter-spacing:1px;color:var(--ivory)}
+.psh p{margin:4px 0 14px;font-size:14px;opacity:.85}
+.psh .cd{display:inline-flex;align-items:center;gap:10px}
+.psh code{font:700 20px/1 'Readex Pro',system-ui;letter-spacing:4px;padding:10px 14px;border:1.5px dashed var(--gold);border-radius:12px;color:var(--gold2);direction:ltr}
+.psh .cp{all:unset;cursor:pointer;font-size:14px;font-weight:700;padding:11px 16px;border-radius:12px;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--gold3));color:var(--navy)}
+.psh .x{all:unset;cursor:pointer;display:block;margin:16px auto 0;font-size:13px;opacity:.65}
+@keyframes pf{from{opacity:0}}
+.psh .sb{font-size:14px;opacity:.85;margin-top:2px}
+.psh .rt{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;padding:4px 12px;border-radius:20px;background:rgba(215,180,101,.12);border:1px solid rgba(215,180,101,.35)}
+.psh .rt b{all:unset;font-weight:700;color:var(--gold2)}
+.psh .ph3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}
+.psh .ph3 img{width:100%;aspect-ratio:1;height:auto;border-radius:14px;box-shadow:0 0 0 1px rgba(215,180,101,.45)}
+.psh .of{font-size:15px;font-weight:600;margin:4px 0 10px}
+.psh .wn{font-size:12.5px;color:var(--gold2);margin-top:8px}
+.psh .pk{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0 4px}
+.psh .pk span{font-size:12px;padding:5px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.psh .go{all:unset;cursor:pointer;display:block;margin:14px auto 0;width:100%;max-width:340px;box-sizing:border-box;padding:14px;border-radius:14px;font-size:15px;font-weight:700;text-align:center;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--gold3));color:var(--navy)}
+.psh .hint{font-size:12px;opacity:.75;margin-top:6px}
+.psh .ln{display:flex;justify-content:center;gap:18px;margin-top:12px}
+.psh .ln a{font-size:13px;color:var(--gold);text-decoration:none;font-weight:600}
 h2:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(215,180,101,.45))}
 
 .ic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;flex-shrink:0;position:relative;
@@ -217,6 +246,8 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
   <div class="more">الترتيب الكامل ‹</div>
 </a>
 
+<!-- شركاء المنصة (29 نوفمبر): شريط شعارات صغير فوق الباركود، من assets/sponsors/sponsors.json. الضغط يفتح العرض والكود -->
+<div class="prt" id="prt" hidden><div class="pl">شركاء المنصة</div><div class="pr" id="prtL"></div></div>
 <div class="qr"><img src="assets/qr/portal.png" alt="باركود منصة العازي"><div>صوّر الباركود وشارك المنصة</div></div>
 <footer>
   <div class="sadu" aria-hidden="true"></div>
@@ -341,6 +372,32 @@ addEventListener('el3fan',()=>{lastSig='';drawCh();drawLg()});
 addEventListener('pageshow',()=>{lastSig='';drawCh()});
 </script>
 <script src="assets/fan.js"></script>
+<script>
+/* شركاء المنصة: شعارات الرعاة الفعّالين (بين from و to) في شريط صغير، والضغط يفتح العرض والكود. فتح العرض ونسخ الكود ينعدون */
+fetch('assets/sponsors/sponsors.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).then(d=>{
+  const T=Date.now(),L=((d&&d.list)||[]).filter(x=>(!x.from||T>=Date.parse(x.from))&&(!x.to||T<=Date.parse(x.to)));if(!L.length)return;
+  const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ev=n=>{try{goatcounter.count({path:n,title:n,event:true})}catch(_){}};
+  document.getElementById('prtL').innerHTML=L.map((x,k)=>`<button type="button" data-k="${k}" aria-label="${e(x.name)}"><img src="${e(x.logo)}" alt="${e(x.name)}" loading="lazy"></button>`).join('');
+  document.getElementById('prt').hidden=false;
+  document.querySelectorAll('#prtL button').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.k];ev('sponsor-open-'+x.id);
+    const bg=document.createElement('div');bg.className='psh';
+    const live=!x.codeFrom||T>=Date.parse(x.codeFrom),ap=x.app||{},sh=x.shop,ios=/iPhone|iPad|iPod/.test(navigator.userAgent),aurl=sh?((x.code&&live&&sh.codeUrl)||sh.url):(ap.link||(ios?ap.ios:ap.android)||ap.ios||'');
+    const dFrom=x.codeFrom?new Date(x.codeFrom).toLocaleDateString('ar-AE',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Dubai',numberingSystem:'latn'}):'';
+    bg.innerHTML=`<div role="dialog" aria-modal="true"><img class="lgo" src="${e(x.logo)}" alt=""><b>${e(x.name)}</b>${x.sub?`<div class="sb">${e(x.sub)}</div>`:''}${x.rating?`<div class="rt">⭐ <b>${e(x.rating)}</b> ${x.ratingWhere?e(x.ratingWhere)+' ('+e(x.reviews)+')':'من '+e(x.reviews)+' تقييم في '+e(ap.name||'التطبيق')}</div>`:''}
+      ${(x.photos||[]).length?`<div class="ph3">${x.photos.map(u=>`<img src="${e(u)}" alt="" loading="lazy">`).join('')}</div>`:''}
+      <div class="of">${e(x.offer)}</div>${x.code?`<div class="cd"><code>${e(x.code)}</code><button type="button" class="cp">انسخ الكود</button></div>${live?'':`<div class="wn">الكود فعال من ${e(dFrom)}</div>`}`:''}
+      ${(x.perks||[]).length?`<div class="pk">${x.perks.map(k=>`<span>${e(k)}</span>`).join('')}</div>`:''}
+      ${aurl?`<button type="button" class="go">${sh?(x.code&&live&&sh.codeUrl?e(sh.label)+' · الخصم ينضاف بروحه':e(sh.label)):(x.code&&live?'انسخ الكود واطلب من '+e(ap.name):'اطلب من '+e(ap.name))}</button>${(sh||ap.link)?'':`<div class="hint">ابحث في التطبيق عن <span style="direction:ltr;unicode-bidi:isolate;font-weight:700;color:var(--gold2)">${e(ap.search||x.name)}</span></div>`}`:''}
+      <div class="ln">${x.map?`<a href="${e(x.map)}" target="_blank" rel="noopener" data-ev="map">📍 موقعهم</a>`:''}${x.wa?`<a href="${e(x.wa)}" target="_blank" rel="noopener" data-ev="wa">💬 واتساب</a>`:''}${x.ig?`<a href="${e(x.ig)}" target="_blank" rel="noopener" data-ev="ig">📷 انستقرام</a>`:''}</div>
+      <button type="button" class="x">إغلاق</button></div>`;
+    document.body.appendChild(bg);const close=()=>bg.remove();bg.onclick=ev2=>{if(ev2.target===bg)close()};bg.querySelector('.x').onclick=close;
+    const copy=(then)=>{const c=x.code,cp=bg.querySelector('.cp'),ok=()=>{if(cp){cp.textContent='✓ انتسخ';setTimeout(()=>cp.textContent='انسخ الكود',1800)}};
+      (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(ok).catch(()=>{const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(_){}t.remove()}).finally(()=>then&&then())};
+    const cp=bg.querySelector('.cp');if(cp)cp.onclick=()=>{copy();ev('sponsor-copy-'+x.id)};
+    const go=bg.querySelector('.go');if(go)go.onclick=()=>{ev('sponsor-order-'+x.id);if(x.code&&live&&!(sh&&sh.codeUrl))copy();const w=window.open(aurl,'_blank','noopener');if(!w)location.href=aurl};
+    bg.querySelectorAll('.ln a').forEach(a=>a.onclick=()=>ev('sponsor-'+a.dataset.ev+'-'+x.id));});
+}).catch(()=>{});
+</script>
 <!-- 🇦🇪 عيد الاتحاد الـ55: عداد لين 12 بالليل 2 ديسمبر، بعدها ألعاب نارية وتهنئة (2 و3 ديسمبر)، ويختفي من 4 ديسمبر (قرار إبراهيم 1 ديسمبر) -->
 <style>
 #eid{margin:0 0 16px}

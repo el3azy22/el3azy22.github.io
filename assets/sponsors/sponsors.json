@@ -1,0 +1,37 @@
+{
+ "_": "رعاة المنصة: شريط «شركاء المنصة» في آخر الرئيسية (فوق الباركود). الراعي يطلع من from (ووقت الإمارات) لين to لو موجود (بدونه = بدون نهاية). الضغط على الشعار يفتح العرض والكود (code اختياري). فتح العرض ونسخ الكود ينعدون في GoatCounter (sponsor-open-<id> و sponsor-copy-<id>). الحقول: sub, photos, rating/reviews (تقييمهم في التطبيق), perks, app {link = رابط صفحتهم في التطبيق لو موجود، وإلا ios/android مع search}, map, ig, area, codeFrom (الكود يطلع مع «فعال من…» قبل هالتاريخ).",
+ "list": [
+  {
+   "id": "swanbreeze",
+   "name": "Swan Breeze Cafe",
+   "logo": "assets/sponsors/swanbreeze.webp",
+   "offer": "خصم 10% على طلبك من تطبيق BEANZ",
+   "code": "EL3AZY",
+   "from": "2026-12-06T19:00:00+04:00",
+   "sub": "مقهى من أبوظبي ☕",
+   "codeFrom": "2026-12-08T00:00:00+04:00",
+   "photos": [
+    "assets/sponsors/swanbreeze/cinna.webp",
+    "assets/sponsors/swanbreeze/choc.webp",
+    "assets/sponsors/swanbreeze/bday.webp"
+   ],
+   "rating": "4.9",
+   "reviews": 88,
+   "perks": [
+    "مشروب مجاني كل 5 طلبات",
+    "طلبك يجهز خلال 5 دقايق"
+   ],
+   "app": {
+    "name": "BEANZ",
+    "search": "Swan Breeze Cafe",
+    "ios": "https://apps.apple.com/ae/app/id1532652635",
+    "android": "https://play.google.com/store/apps/details?id=ae.beanz.client",
+    "link": ""
+   },
+   "map": "https://maps.app.goo.gl/jLbQvsQXxd8vfsUb8",
+   "ig": "https://www.instagram.com/swanbreeze.ae/",
+   "area": "الفلاح الجديدة، أبوظبي",
+   "note": "الكود EL3AZY طول الموسم"
+  }
+ ]
+}
