@@ -411,4 +411,40 @@ rules["rules"]["e55"]={
      " && newData.parent().parent().child('s').child('' + newData.val()).exists()"
      " && (newData.val() == 1 || root.child('e55').child('s').child('' + (newData.val() - 1)).exists())")}}}
 
+# ── 🧢 جائزة ROVE لدوري التوقعات (قرار إبراهيم 6 ديسمبر، v3.9، README القسم 3أ) ──
+# adm/<uid> = true: حساب إبراهيم في لوحة الإحصائيات (يكتبه حساب الخدمة بس: _tools/guard/adm_grant.py)
+# admq/<uid> = {t}: طلب ربط تلفون إبراهيم باللوحة (يكتبه صاحبه، ما ينقرا إلا للمدير)
+# prize/state, prize/win: يكتبها حساب الخدمة (_tools/predict/prize.py). prize/win/<الجولة> = {u, d} العرض المفتوح
+# prize/claim/<الجولة>/<uid>: بيانات التوصيل. يكتبها الفايز بس، مرة وحدة، قبل المهلة. يقراها المدير وإبراهيم بس
+# prize/st/<الجولة> و prize/dq/<الجولة>/<uid>: حالة التوصيل والاستبعاد (المدير وإبراهيم)
+IBR="(auth != null && root.child('adm').child(auth.uid).val() == true)"
+PADM=f"({ISADM} || {IBR})"
+EMS="abudhabi|dubai|sharjah|ajman|uaq|rak|fujairah"
+CAPS="1.1|1.2|1.3|1.4|1.5"
+rules["rules"]["adm"]={".read":ISADM,"$u":{".read":"auth != null && auth.uid == $u"}}
+rules["rules"]["admq"]={".read":ISADM,"$u":{".write":"auth != null && auth.uid == $u",
+   ".validate":"newData.hasChildren(['t'])","t":{".validate":"newData.val() == now"},"$o":{".validate":False}}}
+rules["rules"]["prize"]={
+ "state":{".read":PADM},
+ "win":{".read":PADM},
+ "claim":{".read":PADM,"$r":{"$u":{
+   ".write":(f"(auth != null && auth.uid == $u && !data.exists()"
+             " && root.child('prize').child('win').child($r).child('u').val() == auth.uid"
+             " && now <= root.child('prize').child('win').child($r).child('d').val())"
+             f" || ({PADM} && data.exists())"),
+   ".validate":"newData.hasChildren(['nm','em','cap','t']) && $r.matches(/^([0-9]{1,2}|S)$/) && (data.exists() || newData.hasChildren(['ph','ad','ok']))",
+   "nm":{".validate":"newData.isString() && newData.val().length >= 2 && newData.val().length <= 40"},
+   # التلفون والعنوان ينمسحون بعد التوصيل (المدير)، فمب شرط وقت التعديل
+   "ph":{".validate":"newData.isString() && newData.val().matches(/^05[0-9]{8}$/)"},
+   "em":{".validate":f"newData.isString() && newData.val().matches(/^({EMS})$/)"},
+   "ad":{".validate":"newData.isString() && newData.val().length >= 6 && newData.val().length <= 200"},
+   "cap":{".validate":f"newData.isString() && newData.val().matches(/^({CAPS})$/)"},
+   "col":{".validate":"newData.isString() && newData.val().length <= 20"},
+   "ok":{".validate":"newData.val() == true"},
+   "t":{".validate":"data.exists() ? newData.val() == data.val() : newData.val() == now"},
+   "$o":{".validate":False}}}},
+ "st":{".read":PADM,"$r":{".write":PADM,".validate":"newData.isString() && newData.val().matches(/^(sent|done)$/)"}},
+ "dq":{".read":PADM,"$r":{"$u":{".write":PADM,".validate":"newData.val() == true"}}},
+}
+
 json.dump(rules,open('rules.json','w'),ensure_ascii=False,separators=(',',':'))
