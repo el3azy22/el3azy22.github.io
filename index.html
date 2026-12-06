@@ -391,7 +391,7 @@ fetch('assets/sponsors/sponsors.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.
       <div class="ln">${x.map?`<a href="${e(x.map)}" target="_blank" rel="noopener" data-ev="map">📍 موقعهم</a>`:''}${x.wa?`<a href="${e(x.wa)}" target="_blank" rel="noopener" data-ev="wa">💬 واتساب</a>`:''}${x.ig?`<a href="${e(x.ig)}" target="_blank" rel="noopener" data-ev="ig">📷 انستقرام</a>`:''}</div>
       <button type="button" class="x">إغلاق</button></div>`;
     document.body.appendChild(bg);const close=()=>bg.remove();bg.onclick=ev2=>{if(ev2.target===bg)close()};bg.querySelector('.x').onclick=close;
-    const copy=(then)=>{const c=x.code,cp=bg.querySelector('.cp'),ok=()=>{if(cp){cp.textContent='✓ انتسخ';setTimeout(()=>cp.textContent='انسخ الكود',1800)}};
+    const copy=(then)=>{const c=x.code,cp=bg.querySelector('.cp'),ok=()=>{if(cp){cp.textContent='✓ تم النسخ';setTimeout(()=>cp.textContent='انسخ الكود',1800)}};
       (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(ok).catch(()=>{const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(_){}t.remove()}).finally(()=>then&&then())};
     const cp=bg.querySelector('.cp');if(cp)cp.onclick=()=>{copy();ev('sponsor-copy-'+x.id)};
     const go=bg.querySelector('.go');if(go)go.onclick=()=>{ev('sponsor-order-'+x.id);if(x.code&&live&&!(sh&&sh.codeUrl))copy();const w=window.open(aurl,'_blank','noopener');if(!w)location.href=aurl};
