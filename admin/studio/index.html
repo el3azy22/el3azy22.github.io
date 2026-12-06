@@ -83,6 +83,19 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <div class="btns"><button class="btn" data-share="J">شارك الصورة</button><button class="btn g" data-copy="J">انسخ النص</button></div></div>
   </section>
 
+  <section class="card" id="cQ">
+    <h2>🧢 جائزة ROVE <small>كاب لفايز كل جولة</small></h2>
+    <p class="when">انشرها الأربعاء 9 ديسمبر، وذكّر فيها الجمعة قبل أول مباراة في الجولة 11.</p>
+    <div id="bQ"><img class="prev" id="iQ" alt=""><div class="tw" id="tQ"></div>
+    <div class="btns"><button class="btn" data-share="Q">شارك الصورة</button><button class="btn g" data-copy="Q">انسخ النص</button></div></div>
+  </section>
+  <section class="card" id="cP">
+    <h2>🧢 فايز الجولة <small id="dP">دوري التوقعات × ROVE</small></h2>
+    <p class="when">تطلع تلقائياً بعد إعلان الفايز (بعد آخر مباراة في الجولة بيوم). انشرها نفس الليلة.</p>
+    <div class="step"><button data-d="-1">›</button><b id="dPw">—</b><button data-d="1">‹</button></div>
+    <div id="bP"><img class="prev" id="iP" alt=""><div class="tw" id="tP"></div>
+    <div class="btns"><button class="btn" data-share="P">شارك الصورة</button><button class="btn g" data-copy="P">انسخ النص</button></div></div>
+  </section>
   <section class="card" id="cN">
     <h2>📣 مفتوح الحين <small>توقع النتيجة · توقّع تشكيلة ناديك</small></h2>
     <p class="when">المباريات اللي توقعها انطلق وما بدت. انشرها عشان الجماهير تنتبه قبل يوم المباراة.</p>
@@ -796,6 +809,46 @@ async function show(k,fn,arg,label,emptyMsg){
   OUT[k]={blob,text:HT(r.text),url:URL.createObjectURL(blob),name:`el3azy-${k}-${arg}.png`};
   $('#i'+k).src=OUT[k].url;$('#t'+k).textContent=OUT[k].text;
 }
+/* 🧢 جائزة ROVE (القسم 3أ، v3.9): Q = إعلان الجائزة · P = فايز الجولة (predict/prize.json) */
+let PZ=null,PDM=null,PTB=null;const RV='../../assets/sponsors/rove/';
+async function pzLoad(){const v=Date.now();[PZ,PDM,PTB]=await Promise.all(['prize','data','table'].map(f=>fetch('../../predict/'+f+'.json?v='+v).then(r=>r.ok?r.json():null).catch(()=>null)));PZ=PZ||{};PDM=(PDM&&PDM.matches)||[];if(!PZ.cfg)PZ.cfg=await fetch('../../predict/prize_cfg.json?v='+v).then(r=>r.ok?r.json():null).catch(()=>null)}
+const pzRounds=()=>Object.keys((PZ&&PZ.r)||{}).filter(k=>{const e=PZ.r[k],o=e.ch&&e.ch[e.ch.length-1];return o&&(o.st==='open'||o.st==='claimed')}).sort((a,b)=>(a==='S'?99:+a)-(b==='S'?99:+b));
+const rdEnd=w=>{const t=PDM.filter(m=>m.wk===w).map(m=>m.t);return t.length?Math.max(...t)+26*3600e3:0};
+function capRow(x,W,y,ims,s){const g=26,tot=ims.length*s+(ims.length-1)*g;let X=W/2-tot/2;
+  ims.forEach(im=>{rr(x,X,y,s,s,30);x.fillStyle='#F3F4F6';x.fill();if(im){x.save();rr(x,X,y,s,s,30);x.clip();const r=Math.max(s/im.width,s/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,X+(s-w)/2,y+(s-h)/2,w,h);x.restore()}
+    rr(x,X,y,s,s,30);x.strokeStyle='rgba(215,180,101,.75)';x.lineWidth=3;x.stroke();X+=s+g})}
+async function cardQ(){await pzLoad();
+  const c=(PZ&&PZ.cfg)||{from:11,to:26},T=Date.now(),won=pzRounds().filter(k=>k!=='S');
+  let nx=null;for(let w=c.from;w<=c.to;w++){if(won.includes(String(w)))continue;const e=rdEnd(w);if(e>T){nx={w,t:e};break}}
+  const {cv,x,W}=frame('دوري التوقعات','منصة العازي × ROVE','جائزة كل جولة');
+  const ims=await Promise.all(['rove-1-1','rove-1-2','rove-1-4'].map(n=>imgOK(RV+n+'.webp')));
+  capRow(x,W,345,ims,270);
+  x.textAlign='center';x.direction='rtl';x.fillStyle='#FFF5E5';x.font=`700 50px ${F}`;x.fillText('كاب من ROVE لفايز كل جولة',W/2,682);
+  segs(x,W/2,740,[['من الجولة ',`500 32px ${F}`,'rgba(255,245,229,.85)'],[String(c.from),`700 32px ${F}`,'#F0D99A'],[' لين آخر الموسم · ',`500 32px ${F}`,'rgba(255,245,229,.85)'],['وكاب لبطل الموسم',`700 32px ${F}`,'#F0D99A']]);
+  rowsAt(x,W,795,[['🔮','توقع نتايج مباريات الجولة','الأعلى نقاط في الجولة ياخذ الكاب'],['✏️','اكتب اسمك في بطاقة المشجع','عشان يطلع اسمك لو فزت'],['🗓️','شارك في 3 جولات أو أكثر','والجولة نفسها منهم']]);
+  let when='';if(nx){const n=new Date(nx.t+4*3600e3);when=`${DAYS[n.getUTCDay()]} ${n.getUTCDate()} ${MONS[n.getUTCMonth()]}`}
+  x.textAlign='center';x.fillStyle='rgba(255,245,229,.75)';x.font=`500 28px ${F}`;if(nx)x.fillText(`${won.length?'فايز الجولة '+nx.w:'أول فايز'} يطلع ${when}`,W/2,1192);
+  footer(x,W,'توقّع الحين','el3azy.com/predict');
+  const text=`🧢 كاب من ROVE لفايز كل جولة في «دوري التوقعات»\n\nمن الجولة ${c.from} لين آخر الموسم، وكاب لبطل الموسم\n\n✅ توقع نتايج مباريات الجولة\n✅ اكتب اسمك في بطاقة المشجع\n✅ شارك في 3 جولات أو أكثر\n${nx?`\n${won.length?'فايز الجولة '+nx.w:'أول فايز'} يطلع ${when} 👇\n`:'\n'}el3azy.com/predict\n\n@roveeae`;
+  return {cv,text,empty:!PZ||!PZ.cfg||!PZ.cfg.on}}
+async function cardP(k){if(!PZ)await pzLoad();
+  const e=PZ.r&&PZ.r[k],o=e&&e.ch&&e.ch[e.ch.length-1];if(!o||!(o.st==='open'||o.st==='claimed'))return {empty:true};
+  const S=k==='S',rows=PTB?(S?PTB.season:(PTB.rounds||{})[k])||[]:[],row=rows.find(r=>r[0]===o.u),club=row&&row[2]&&row[2]!=='none'?row[2]:null,cn=club&&D.clubs[club];
+  const {cv,x,W}=frame(S?'بطل الموسم':'الجولة '+k,'دوري التوقعات × ROVE',S?'بطل الموسم':'فايز الجولة');
+  const cx=W/2;let g=x.createRadialGradient(cx,520,0,cx,520,260);g.addColorStop(0,'rgba(215,180,101,.28)');g.addColorStop(1,'rgba(215,180,101,0)');x.fillStyle=g;x.fillRect(0,300,W,460);
+  x.beginPath();x.arc(cx,520,150,0,7);x.fillStyle='#0C2638';x.fill();x.strokeStyle='#D7B465';x.lineWidth=5;x.stroke();
+  if(club&&CR[club])crestAt(x,CR[club],club,cx,520,190);else if(LOGO)x.drawImage(LOGO,cx-110,410,220,220);
+  x.textAlign='center';x.direction='rtl';x.fillStyle='#F6E3AE';x.font=`700 84px ${F}`;x.fillText(o.nm,cx,770);
+  segs(x,cx,872,[...(cn?[[cn,`600 38px ${F}`,'#FFF5E5'],[' · ',`500 38px ${F}`,'rgba(255,245,229,.6)']]:[]),[String(o.p),`700 38px ${F}`,'#F0D99A'],[' نقطة',`600 38px ${F}`,'#FFF5E5']]);
+  const ims=await Promise.all(['rove-1-1','rove-1-2','rove-1-4'].map(n=>imgOK(RV+n+'.webp')));capRow(x,W,945,ims,170);
+  x.fillStyle='#FFF5E5';x.font=`600 36px ${F}`;x.fillText('🧢 فاز بكاب من ROVE',cx,1166);
+  footer(x,W,S?'شكراً لكل اللي توقعوا':'كاب الجولة القادمة لك؟','el3azy.com/predict');
+  const text=S?`🏆 بطل موسم «دوري التوقعات»: ${o.nm}${cn?' ('+cn+')':''} بـ${o.p} نقطة\n\nمبروك! كابك من ROVE يوصلك 🧢\n\nشكراً لكل اللي توقعوا طول الموسم 🤍\n\n@roveeae`
+    :`🧢 فايز الجولة ${k} في «دوري التوقعات»: ${o.nm}${cn?' ('+cn+')':''} بـ${o.p} نقطة\n\nمبروك! كابك من ROVE يوصلك 🎉\n\nالجولة القادمة نفس الجائزة، توقّع الحين 👇\nel3azy.com/predict\n\n@roveeae`;
+  return {cv,text}}
+let kP;const rQ=()=>show('Q',cardQ,'rove','','الجائزة مب شغالة.');
+const rP=()=>show('P',cardP,kP,kP==='S'?'بطل الموسم':'الجولة '+kP,'أول فايز يطلع بعد الجولة 11.');
+
 let dA,dB,wC,wH,wK;
 const rA=()=>show('A',cardA,dA,(dA===1?'التحدي الأول':'تحدي '+dA)+(dA===Math.max(1,TODAY)?' · اليوم':dA===TODAY+1?' · باجر':''));
 const rB=()=>show('B',cardB,dB,'جواب تحدي '+dB+(dB===TODAY-1?' · أمس':''),'ما في أرقام لهاليوم بعد.<br>الصورة تطلع عقب أول يوم من التحدي.');
@@ -839,6 +892,9 @@ async function init(){
   try{await rR()}catch(e){$('#bR').innerHTML='<div class="empty">ما قدرنا نحمّل التقييم</div>'}
   if(Date.now()<1794859200000+17*864e5)await rG();else $('#cG').remove();   // الشبكة: لين 3 أيام بعد انطلاقها
   if(Date.now()>=Date.UTC(2027,0,1,20)&&Date.now()<1800129600000)await rJ();else $('#cJ').remove();   // الباص: من يومين قبل نزوله (4 يناير) لين أول تحدي
+  try{await rQ()}catch(e){$('#cQ').remove()}
+  try{const ks=pzRounds();kP=ks[ks.length-1];if(kP){$('#dPw').textContent=kP==='S'?'بطل الموسم':'الجولة '+kP;await rP()}else{$('#bP').innerHTML=`<div class="empty">أول فايز يطلع ${(()=>{const t=rdEnd((PZ.cfg||{}).from||11);if(!t)return 'بعد الجولة 11';const n=new Date(t+4*3600e3);return DAYS[n.getUTCDay()]+' '+n.getUTCDate()+' '+MONS[n.getUTCMonth()]+' '+hm(t)+' بالليل'})()}.</div>`;$('#cP .step').style.display='none'}
+    document.querySelectorAll('#cP [data-d]').forEach(b=>b.onclick=()=>{const ks=pzRounds(),i=ks.indexOf(kP)+(+b.dataset.d);if(i>=0&&i<ks.length){kP=ks[i];$('#dPw').textContent=kP==='S'?'بطل الموسم':'الجولة '+kP;rP()}})}catch(e){$('#cP').remove()}
   await rN();
   await rF();
   LE=await crowdList();await rE();
@@ -855,7 +911,7 @@ function embFit(){if(!EMB)return;document.querySelectorAll('section.card').forEa
   const h=[...document.querySelectorAll('section.card')].some(c=>!c.classList.contains('sec-off'))?document.querySelector('.wrap').scrollHeight+4:0;parent.postMessage({t:'h',h},'*')}
 if(EMB){new ResizeObserver(embFit).observe(document.querySelector('.wrap'));new MutationObserver(embFit).observe(document.querySelector('.wrap'),{childList:true,subtree:true})}
 /* ترتيب الاستوديو (3 ديسمبر، قرار إبراهيم): مجموعات حسب وقت النشر، وكل بطاقة تنطوي بالضغط على عنوانها (وتتذكر) */
-const GRPS=[['📅 كل يوم','12 بالليل والصبح','A B GD'],['⚽ يوم المباريات','قبل المباريات وبعدها','F N E M R'],['🏆 كل أسبوع','نص الأسبوع ونهايته','C K H L D'],['🚀 إطلاقات','لفترة محدودة','I G J']];
+const GRPS=[['📅 كل يوم','12 بالليل والصبح','A B GD'],['⚽ يوم المباريات','قبل المباريات وبعدها','F N E M R'],['🏆 كل أسبوع','نص الأسبوع ونهايته','P C K H L D'],['🚀 إطلاقات','لفترة محدودة','Q I G J']];
 const SHUT0={has:()=>true};   // كلها مطوية أول مرة، وكل بطاقة تتذكر آخر حالة
 if(!EMB){const w=document.querySelector('.wrap');GRPS.forEach(([t,sub,ids])=>{const g=document.createElement('div');g.className='grp';g.innerHTML=`<b>${t}</b><small>${sub}</small>`;w.appendChild(g);
   ids.split(' ').forEach(k=>{const c=document.getElementById('c'+k);if(!c)return;w.appendChild(c);let st=null;try{st=localStorage.getItem('el3azy_st_'+k)}catch(e){}
