@@ -35,7 +35,7 @@ for p in D['players']:
     check('التفصيلي من نفس الخط ' + p['id'], not p.get('pd') or RC.get(p['pd']) == p['p'], f"{p.get('pd')} / {p['p']}")
     check('السجل آخره نفس المركز ' + p['id'], (HIST.get(p['id']) or [[0, None]])[-1][1] == p['p'])
 
-# 2) الأولوية v4.0 (قرار إبراهيم 6 ديسمبر): قرار إبراهيم ← كل المصادر متفقة ← أكثر مركز بدأ فيه هالموسم ← المواسم اللي طافت ← مسيرته ← التسجيل · الثاني = التسجيل (حساب مستقل)
+# 2) الأولوية v3.8 (قرار إبراهيم 4 ديسمبر): قرار إبراهيم ← مسيرته + تسجيله + مبارياته قبل هالموسم (أو هالموسم للجديد): متفقين أو 2 من 3 (حساب مستقل)
 import collections
 SY = f'{R}/_tools/sync'
 FAP = json.load(open(f'{SY}/fa_pos.json', encoding='utf8'))
@@ -57,30 +57,28 @@ def _car(pid):
     cc = CRR.get(pid) or {}; n = cc.get('n') or {}
     v = cc.get('main') or (max(n, key=n.get) if n and sum(n.values()) >= 3 else None)
     return None if v == 'GK' else v
-def _m1(c):
-    if not c: return None
-    t = [k for k, v in c.items() if v == max(c.values())]
-    return t[0] if len(t) == 1 else None
 for pid, p in P.items():
     if pid in MANO:
         exp = MANO[pid]
-    elif p['pr'] == 'GK' or p['p'] == 'GK':
-        exp = p['p']
+    elif p['pr'] == 'GK':
+        exp = 'GK'
     else:
-        now, prev, cm = _m1(LN.get(pid)), _m1(LP.get(pid)), _car(pid)
-        have = [v for v in (p['pr'], FAP.get(pid), cm, now, prev) if v and v != 'GK']
-        if have and len(set(have)) == 1: exp = have[0]
-        else: exp = now or prev or cm or p['pr']
-    check('الأولوية v4.0 ' + pid, p['p'] == exp, f"{p['p']} != {exp}")
-    # المركز الثاني: قرار إبراهيم، وإلا التسجيل (الرابطة ثم الاتحاد) لو يختلف عن الأساسي
+        mt = _maj(LP.get(pid)) or _maj(LN.get(pid))
+        vs = [v for v in (_car(pid), p['pr'], mt) if v and v != 'GK']
+        if not vs:
+            exp = p['pr']
+        else:
+            top, c = collections.Counter(vs).most_common(1)[0]
+            exp = top if c >= 2 or c == len(vs) else p['p']    # اختلاف بدون أغلبية: يبقى الحالي
+    check('الأولوية ' + pid, p['p'] == exp, f"{p['p']} != {exp}")
+    # المركز الثاني: قرار إبراهيم، وإلا كل مركز ثاني بدأ فيه هالموسم 2+ لازم يكون هو الثاني (الأكثر)
     if p['p'] != 'GK':
         if pid in MANO2:
             check('المركز الثاني بقرار إبراهيم ' + pid, p.get('p2') == MANO2[pid])
         else:
-            rg = p['pr'] if p['pr'] != 'GK' else None
-            rg = rg or FAP.get(pid)
-            if rg and rg not in (p['p'], 'GK'):
-                check('المركز الثاني = التسجيل ' + pid, p.get('p2') == rg, f"{p.get('p2')} != {rg}")
+            oth = sorted(((v, k) for k, v in (LN.get(pid) or {}).items() if k != p['p'] and v >= 2), reverse=True)
+            if oth:
+                check('المركز الثاني من هالموسم ' + pid, p.get('p2') == oth[0][1], f"{p.get('p2')} != {oth[0][1]}")
 for pid, pos in MANO.items():
     if pid in P:
         check('قرار إبراهيم يغلب ' + pid, P[pid]['p'] == pos)
@@ -94,8 +92,8 @@ def g(pid, k='p'):
     return (P.get(pid) or {}).get(k)
 check('سهيل مهاجم ومركزه الثاني مدافع', (g('suhail-ahmed-alnoobi-saeed'), g('suhail-ahmed-alnoobi-saeed', 'p2')) == ('FW', 'DF'))
 check('ياسين جابري مهاجم', g('yassine-jabri') == 'FW')
-check('ميلوني وسط (هالموسم) والثاني مدافع (التسجيل) v4.0', (g('marcus-vinicius'), g('marcus-vinicius', 'p2')) == ('MD', 'DF'))
-check('بالاسيوس الوصل وسط (هالموسم) والثاني خط الهجوم (التسجيل) v4.0', (g('brahian-palacios-alzate'), g('brahian-palacios-alzate', 'p2')) == ('MD', 'FW'))
+check('ميلوني مدافع والثاني وسط (4 ديسمبر)', (g('marcus-vinicius'), g('marcus-vinicius', 'p2')) == ('DF', 'MD'))
+check('بالاسيوس الوصل مهاجم والثاني وسط', (g('brahian-palacios-alzate'), g('brahian-palacios-alzate', 'p2')) == ('FW', 'MD'))
 check('ماتياس بلاسيوس العين وسط', g('matias-damian-palacios') == 'MD')
 check('لوان مارتينس مهاجم والثاني وسط (قرار إبراهيم)', (g('luan-martins-pereira'), g('luan-martins-pereira', 'p2')) == ('FW', 'MD'))
 check('أبوناموس خط الهجوم والثاني مدافع (قرار إبراهيم)', (g('ahmed-shehda-mohamed-hussin-abunamous'), g('ahmed-shehda-mohamed-hussin-abunamous', 'p2')) == ('FW', 'DF'))
