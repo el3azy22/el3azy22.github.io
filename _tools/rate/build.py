@@ -583,7 +583,7 @@ def main():
                 for k in ('n', 'f'):
                     if k in pl:
                         pl[k] = fixw(pl[k])
-    # المركز اللي ينكتب تحت اسم اللاعب = مركزه في المنصة (mano/data.json، نظام المراكز v3.8)، نفس كل التحديات.
+    # المركز اللي ينكتب تحت اسم اللاعب = مركزه في المنصة (mano/data.json، نظام المراكز v4.0)، نفس كل التحديات.
     # p يظل مركزه في تشكيلة المباراة (للترتيب والبيانات)، و up للعرض بس
     try:
         _U = {x['id']: {'DF': 'D', 'MD': 'M', 'FW': 'F', 'GK': 'GK'}.get(x['p']) for x in json.load(open(os.path.join(ROOT, 'mano', 'data.json'), encoding='utf8'))['players']}

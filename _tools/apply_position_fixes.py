@@ -16,7 +16,9 @@ for c in [t['national']]+t['clubs']:
     mp=byid.get(p[5]) if p[5] else None
     if not mp: mp=next((x for x in m['players'] if x['c']==mc and str(x.get('no'))==str(p[0])),None)
     # «منو اللاعب؟» والشبكة يستخدمون المركز المسجل في الرابطة (اللي يشوفه المشجع في موقعها)، فالتصحيح هني لـ«اختار تشكيلتك» بس
-# نظام المراكز v3.8 (قرار إبراهيم 4 ديسمبر 2026):
+# نظام المراكز v4.0 (قرار إبراهيم 6 ديسمبر 2026) — يحل محل v3.8 تحت للمركز الأساسي والثاني (التفاصيل في decide و second):
+#   قرار إبراهيم ← كل المصادر متفقة ← أكثر مركز بدأ فيه هالموسم ← المواسم اللي طافت ← مسيرته ← التسجيل · الثاني = التسجيل لو يختلف
+# (القديم) نظام المراكز v3.8 (قرار إبراهيم 4 ديسمبر 2026):
 # المركز الأساسي p = قرار إبراهيم (_mano) ← وإلا ثلاث أصوات: مسيرته (FotMob، كل أنديته) + تسجيله (الرابطة، ولو ناقص الاتحاد)
 #   + مبارياته في الدوري قبل هالموسم (تشكيلات الرابطة 2023-2026، الأغلبية من مباراتين أو أكثر). اللاعب الجديد على الدوري: مبارياته هالموسم بدالها.
 #   كلهم متفقين أو اثنين من ثلاثة = نعتمد. اختلاف بدون أغلبية = يبقى مركزه الحالي وينكتب في السجل «يحتاج قرار إبراهيم».
@@ -50,21 +52,25 @@ def career(pid):
   v=cc.get('main') or (max(n,key=n.get) if n and sum(n.values())>=3 else None)
   return None if v=='GK' else v
 def decide(pid,reg,cur):
-  """(المركز، المصدر) بطريقة v3.8"""
+  """(المركز، المصدر) · v4.0 (قرار إبراهيم 6 ديسمبر):
+  كل المصادر المتوفرة متفقة (الرابطة، الاتحاد، FotMob، هالموسم، المواسم اللي طافت) = هذا مركزه.
+  غير كذا: المركز اللي بدأ فيه أكثر هالموسم ← لو ما لعب هالموسم (أو تعادل): المواسم اللي طافت ← لو لاعب جديد: مسيرته في FotMob ← التسجيل.
+  التسجيل (الرابطة والاتحاد) يصير مركزه الثاني (second)."""
   if MANO.get(pid): return MANO[pid],'mano'
-  if reg=='GK': return 'GK','reg'
-  # قرار إبراهيم 5 ديسمبر: الرابطة والاتحاد متفقين على التسجيل = المركز الأساسي (FotMob ولعب هالموسم يعطون الثاني بس)
-  if REGL.get(pid) and REGL[pid]==FAP.get(pid) and REGL[pid]!='GK': return REGL[pid],'reg2'
-  pm=maj(LPREV.get(pid));mt=pm if pm else maj(LNOW.get(pid))
-  votes=[v for v in (career(pid),reg,mt) if v and v!='GK']
-  if not votes: return reg,'reg'
-  top,c=collections.Counter(votes).most_common(1)[0]
-  if c==len(votes): return top,'agree'
-  if c>=2: return top,'majority'
-  return (cur if cur in votes else reg),'conflict'
+  if reg=='GK' or cur=='GK' and not LNOW.get(pid) and not LPREV.get(pid): return ('GK' if reg=='GK' else cur),'reg'
+  now=maj(LNOW.get(pid),1);prev=maj(LPREV.get(pid),1);cm=career(pid)
+  have=[v for v in (REGL.get(pid),FAP.get(pid),cm,now,prev) if v and v!='GK']
+  if have and len(set(have))==1: return have[0],'agree'
+  if now: return now,'season'
+  if prev: return prev,'prev'
+  if cm: return cm,'career'
+  return reg,'reg'
 def second(pid,p,old,oldp=None):
   if p=='GK': return None
   if MANO2.get(pid) and MANO2[pid]!=p: return MANO2[pid]
+  # v4.0 (قرار إبراهيم 6 ديسمبر): التسجيل في الرابطة والاتحاد = المركز الثاني لو يختلف عن الأساسي
+  rg=REGL.get(pid) or FAP.get(pid)
+  if rg and rg not in (p,'GK'): return rg
   oth=sorted(((v,k) for k,v in (LNOW.get(pid) or {}).items() if k!=p and v>=2),reverse=True)
   if oth: return oth[0][1]
   LP=LPREV.get(pid) or {};tot=sum(LP.values())
