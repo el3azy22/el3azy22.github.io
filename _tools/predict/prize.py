@@ -9,7 +9,7 @@
 المخرجات: predict/prize.json (عام: أول 12 حرف من المعرّف بس) و prize/win/<الجولة> في Firebase (خاص: المعرّف الكامل
 والمهلة، تعتمد عليه قاعدة السيرفر للاستلام). الاستلام والاستبعاد يتقرون من Firebase بحساب الخدمة (بدون أي بيانات شخصية).
 """
-import copy, json, os, time, urllib.request
+import copy, json, os, time, urllib.request, urllib.error
 from collections import defaultdict
 
 DAY1 = 1794859200000          # اليوم 1 = الثلاثاء 17 نوفمبر 2026 00:00 الإمارات
@@ -175,11 +175,18 @@ def _token():
 
 
 def _req(db, path, tok, method='GET', body=None, q=''):
-    url = f'{db}/{path}.json?access_token={tok}{q}'
+    # PUT بقيمة فاضية (None) = حذف: Firebase يرفض PUT بدون بيانات (400)، وهذا اللي كان يفشّل الحساب لما ما في فايز مفتوح
+    if method == 'PUT' and body is None:
+        method = 'DELETE'
+    url = f'{db}/{path}.json' + (('?' + q.lstrip('&')) if q else '')
     data = None if body is None else json.dumps(body).encode()
-    r = urllib.request.Request(url, data=data, method=method, headers={'content-type': 'application/json'})
-    with urllib.request.urlopen(r, timeout=30) as f:
-        return json.loads(f.read() or b'null')
+    r = urllib.request.Request(url, data=data, method=method,
+                               headers={'content-type': 'application/json', 'Authorization': 'Bearer ' + tok})
+    try:
+        with urllib.request.urlopen(r, timeout=30) as f:
+            return json.loads(f.read() or b'null')
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'prize {method} {path}: {e.code} {e.read()[:200]!r}')
 
 
 def run(db, out_dir, ms, picks, now):

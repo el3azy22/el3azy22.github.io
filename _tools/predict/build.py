@@ -265,7 +265,7 @@ def main():
         import prize
         prize.run(DB, OUT_DIR, ms, picks, now_ms)
     except Exception as e:
-        print('::warning::prize فشلت', type(e).__name__)
+        print('::warning::prize فشلت', type(e).__name__, str(e)[:300])
 
 
 if __name__ == '__main__':
