@@ -58,8 +58,13 @@ def fetch(u, xhr=False, tries=3):
             time.sleep(4 + 6 * k)
 
 
+ALIAS = {k: v for k, v in json.load(open(os.path.join(ROOT, '_tools', 'sync', 'slug_alias.json'), encoding='utf8')).items() if k != '_'}   # رابط الرابطة ← معرّفنا (7 ديسمبر)
+UNALIAS = {v: k for k, v in ALIAS.items()}
+
+
 def other_photo(slug):
     """صورة اللاعب من صفحته في أي مسابقة ثانية (مثل محمد ناصر: صورته في دوري تحت 21 بس)."""
+    slug = UNALIAS.get(slug, slug)
     for comp in ('adnoc-pro-league', 'pro-league-u23-1', 'pro-league-u23', 'pro-league-u21-2', 'pro-league-u21', 'arabian-gulf-league-u21', 'arabian-gulf-league-u23'):
         try:
             h = fetch(f'https://www.uaeproleague.ae/ar/player/{slug}/{comp}', tries=1).decode('utf8', 'replace')
@@ -101,6 +106,8 @@ def scrape_pl():
         ar = {p['slug']: p for p in res['ar']}
         for p in res['en']:
             a = ar.get(p['slug'], {}); p['name_ar'] = a.get('name', ''); p['nat_ar'] = a.get('nat', '')
+        for p in res['en']:
+            p['slug'] = ALIAS.get(p['slug'], p['slug'])   # رابط الرابطة ← معرّفنا (slug_alias.json)
         data[c] = res['en']
     return data
 

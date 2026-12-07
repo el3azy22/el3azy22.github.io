@@ -5,6 +5,7 @@ import json, os, re, sys, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'khamsa'))
 import assists as AS
 HERE = os.path.dirname(os.path.abspath(__file__))
+ALIAS = {k: v for k, v in json.load(open(os.path.join(HERE, 'slug_alias.json'), encoding='utf8')).items() if k != '_'}   # رابط الرابطة ← معرّفنا (عبيد الزعابي، 7 ديسمبر)
 SEASONS = {'2023-2024': 'b657ff00-0f33-11ee-9af7-a3b983d62145', '2024-2025': '4191a490-3c62-11ef-9586-1d1cfcc58710', '2025-2026': '5c8e6ba0-5728-11f0-9b1f-e3f62e1405e2', '2026-2027': AS.SEASON_COMP}
 
 
@@ -54,7 +55,7 @@ def parse(s):
         if m:
             club = AS.SLUG.get(m.group(1), m.group(1))
         groups = re.findall(r'lineups-footballGround__group--(\w+)">(.*?)(?=lineups-footballGround__group--|lineups-postions__club-name|$)', part, re.S)
-        lines = [(g, re.findall(r'/player/([a-z0-9-]+)/', body)) for g, body in groups]
+        lines = [(g, [ALIAS.get(x, x) for x in re.findall(r'/player/([a-z0-9-]+)/', body)]) for g, body in groups]
         lines = [(g, ps) for g, ps in lines if ps]
         if not lines:
             continue

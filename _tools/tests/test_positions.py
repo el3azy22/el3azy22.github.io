@@ -240,4 +240,16 @@ _pj = open(f'{R}/assets/players.js', encoding='utf8').read()
 check('players.js: EL3P.pos و«خط الهجوم» للتحديات القادمة', 'pos, POSN, POSS' in _pj and "FW: 'خط الهجوم'" in _pj)
 check('قيّم اللاعبين يعرض مركز المنصة', 'p.up||p.p' in open(f'{R}/rate/index.html', encoding='utf8').read())
 
+# رابط اللاعب في الرابطة يختلف عن معرّفنا (عبيد الزعابي، 7 ديسمبر): التشكيلات والمزامنة تربطه بلاعبنا
+import league_lineups as _LL
+_AL = {k: v for k, v in json.load(open(f'{SY}/slug_alias.json', encoding='utf8')).items() if k != '_'}
+_ids = {p['id'] for p in json.load(open(f'{R}/mano/data.json', encoding='utf8'))['players']}
+check('روابط الرابطة البديلة كلها للاعبين عندنا', all(v in _ids and k not in _ids for k, v in _AL.items()), _AL)
+_html = ('<a href="https://uaeproleague.ae/ar/clubs/ajman"></a><div class="lineups-postions__club-name">عجمان'
+         + '<div class="lineups-footballGround__group--golk"><a href="/ar/player/gk-x/c"></a></div>'
+         + ''.join(f'<div class="lineups-footballGround__group--l{i}">' + ''.join(f'<a href="/ar/player/{s_}/c"></a>' for s_ in grp) + '</div>'
+                   for i, grp in enumerate([['d1', 'd2', 'd3', 'd4'], ['m1', 'm2', 'm3'], ['f1', 'f2', 'obaid-raed-obaid-mohammed-obaid-alzaabi']])))
+_rows = _LL.parse(_html)
+check('تشكيلات الرابطة: عبيد الزعابي بمعرّفنا', ['ajman', 'obaid-raed-obaid-mohammed-alzaabi', 'FW'] in _rows, _rows)
+
 print(f'النتيجة: {ok} نجح · {bad} فشل')
