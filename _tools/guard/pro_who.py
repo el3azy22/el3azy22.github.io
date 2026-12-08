@@ -22,8 +22,8 @@ def score(h, x):
     return sum(1 for j in range(1, len(h)) if all(fb(h[i], h[j]) == F_[i] for i in range(j)))
 day, pid = os.environ['PRO_DAY'], os.environ['PRO_ID']
 P = F.req('GET', f'p/{day}/pro', F.G.hdrs()) or {}
-pool = d.get('pool') or []
-win = lose = sure = likely = 0
+pool = list(set(d.get('pool') or []) | {pid})
+win = lose = sure = likely = tied = 0
 for u, r in P.items():
     h = [x for x in (r or {}).get('h') or [] if x]
     if (r or {}).get('g'):
@@ -35,4 +35,5 @@ for u, r in P.items():
     sc = {x: score(h, x) for x in pool}
     best = max(sc.values()); top = [x for x, v in sc.items() if v == best]
     if pid in top and len(top) == 1: likely += 1
-print(f'اليوم {day}: لعبوا {len(P)} (فازوا {win}، خسروا {lose}) · فازوا وهو لاعبهم: {sure} · خسروا وعلى الأغلب هو لاعبهم: {likely}')
+    elif pid in top: tied += 1
+print(f'اليوم {day}: لعبوا {len(P)} (فازوا {win}، خسروا {lose}) · فازوا وهو لاعبهم: {sure} · خسروا وعلى الأغلب هو لاعبهم: {likely} · ممكن (مع غيره): {tied}')
