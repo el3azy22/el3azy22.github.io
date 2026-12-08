@@ -31,13 +31,15 @@ def read_match(f):
     slug = lambda pid: (pd.get(pid) or {}).get('slug')
     return {'on': sorted({slug(x.get('playerOnId')) for x in subs or [] if slug(x.get('playerOnId'))}),
             'g': [slug(x.get('scorerId')) for x in goals or [] if x.get('type') != 'OG' and slug(x.get('scorerId'))],
-            'og': [slug(x.get('scorerId')) for x in goals or [] if x.get('type') == 'OG' and slug(x.get('scorerId'))]}
+            'og': [slug(x.get('scorerId')) for x in goals or [] if x.get('type') == 'OG' and slug(x.get('scorerId'))],
+            # قائمة المباراة كاملة (الأساسيين والدكة): اللي فيها = مع الفريق الأول (sync.py، قرار إبراهيم 9 ديسمبر)
+            'sq': sorted({v['slug'] for v in pd.values() if v.get('slug')})}
 
 
 def main():
     lineups = json.load(open(os.path.join(SYNC, 'league_lineups_2026-2027.json'), encoding='utf8'))
     cache = json.load(open(CACHE, encoding='utf8')) if os.path.exists(CACHE) else {}
-    todo = [f for f in lineups if f not in cache or 'og' not in cache[f]]
+    todo = [f for f in lineups if f not in cache or 'sq' not in cache[f]]
     with ThreadPoolExecutor(8) as ex:
         for f, r in zip(todo, ex.map(read_match, todo)):
             if r is not None:

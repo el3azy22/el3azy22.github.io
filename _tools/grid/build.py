@@ -181,7 +181,8 @@ def make_grid(players, C, rng, club_use, recent, V=None, tries=20000, cond_use=N
 
 
 def players():
-    return json.load(open(os.path.join(ROOT, 'mano', 'data.json'), encoding='utf8'))['players']
+    # nf = مب مع الفريق الأول وينشال بعد شبكة اليوم (sync.py، 9 ديسمبر): ما يدخل الشبكات الجديدة
+    return [p for p in json.load(open(os.path.join(ROOT, 'mano', 'data.json'), encoding='utf8'))['players'] if not p.get('nf')]
 
 
 def today():

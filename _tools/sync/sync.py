@@ -266,6 +266,51 @@ def main():
     _LO = os.path.join(ROOT, '_tools', 'sync', 'lineup_only.json')
     seen |= set(json.load(open(_LO, encoding='utf8'))) if os.path.exists(_LO) else set()
     rev = {v: k for k, v in TK_ID.items()}
+    # الفريق الأول بس (قرار إبراهيم 9 ديسمبر: «اي واحد مب مع الفريق الأول ومب مسجل معاهم ومالعب معاهم مايحتاي يكون موجود»).
+    # قائمة الرابطة فيها لاعبين الفرق السنية بعد (العين 57 لاعب)، فاللاعب يظل بس لو: لعب في الدوري هالموسم (صفحته أو صفحات المباريات)،
+    # أو كان في قائمة مباراة للفريق الأول (أساسي أو دكة)، أو مسجل في الاتحاد «الفريق الأول المحترفين»، أو ناديه أعلنه (first_keep.json).
+    # لو صفحات المباريات ناقصة أو موقع الاتحاد ما رد لنادي: ما نشيل أحد منه.
+    _MA = os.path.join(ROOT, '_tools', 'sync', 'match_apps.json')
+    _LL = os.path.join(ROOT, '_tools', 'sync', 'league_lineups_2026-2027.json')
+    _FK = os.path.join(ROOT, '_tools', 'sync', 'first_keep.json')
+    ma = json.load(open(_MA, encoding='utf8')) if os.path.exists(_MA) else {}
+    ll = json.load(open(_LL, encoding='utf8')) if os.path.exists(_LL) else {}
+    fkeep = set(json.load(open(_FK, encoding='utf8'))) if os.path.exists(_FK) else set()
+    not_first = set()
+    if ll and all('sq' in ma.get(f, {}) for f in ll):
+        sq = {ALIAS.get(x, x) for f in ll for x in ma[f]['sq']}
+        for p in md['players']:
+            s = p['id']
+            if p.get('ap', 0) > 0 or p.get('apm', 0) > 0 or s in sq or s in fkeep:
+                continue
+            ok = fa_has(p['c'], s, p['n'])
+            if ok is False:
+                not_first.add(s)
+        # شبكة اليوم أجوبتها ثابتة: اللي من أجوبتها يظل لين يخلص يومها (عشان البحث يلقاه)، وينشال من المزامنة القادمة
+        try:
+            dn = (now.date() - datetime.fromisoformat(md['start']).date()).days + 1
+            ga = json.loads(fetch(f'https://el3azy-3b64e-default-rtdb.europe-west1.firebasedatabase.app/gq/{dn}/a.json') or b'null') or {}
+            today_ans = {x for v in ga.values() for x in (v or [])}
+        except Exception:
+            today_ans = None
+        if today_ans is None:
+            pr.append('ما قدرنا نقرا أجوبة شبكة اليوم: ما شلنا أحد من «الفريق الأول بس» اليوم'); not_first = set()
+        elif not_first & today_ans:
+            for p in md['players']:
+                if p['id'] in not_first & today_ans: p['nf'] = 1   # ما يدخل الشبكات الجديدة (_tools/grid/build.py)
+            ch.append(f'يظلون لين نهاية اليوم لأنهم من أجوبة شبكة اليوم: {len(not_first & today_ans)}'); not_first -= today_ans
+        if len(not_first) > 250:
+            pr.append(f'«الفريق الأول بس» طلع {len(not_first)} لاعب، كثير: ما شلنا أحد. لازم مراجعة'); not_first = set()
+    else:
+        pr.append('صفحات المباريات ناقصة (قائمة المباراة): ما فحصنا «الفريق الأول بس» اليوم')
+    if not_first:
+        seen -= not_first; fa_only -= not_first
+        nf_names = []
+        for c in clubs.values():
+            for e in list(c['p']):
+                if e[5] in not_first:
+                    c['p'].remove(e); nf_names.append(e[1])
+        ch.append(f'مب مع الفريق الأول ({len(not_first)}، انشالوا من تشكيلتي): ' + '، '.join(nf_names))
     for cid, c in clubs.items():
         for e in list(c['p']):
             s = e[5]
