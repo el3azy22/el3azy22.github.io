@@ -31,6 +31,7 @@ for u, r in P.items():
         if h and h[-1] == pid: sure += 1
         continue
     lose += 1
+    print('  خسر: تخمينات', len(h), '· من الجزيرة', sum(1 for g in h if (B.get(g) or {}).get('c') == 'jazira'), '· أفضل مرشح يطابق', max(score(h, x) for x in pool) if len(h) > 1 else '-', '· لارتي يطابق', score(h, pid) if len(h) > 1 else '-')
     if len(h) < 6: continue
     sc = {x: score(h, x) for x in pool}
     best = max(sc.values()); top = [x for x, v in sc.items() if v == best]
