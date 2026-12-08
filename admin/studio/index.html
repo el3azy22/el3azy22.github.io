@@ -579,8 +579,14 @@ async function cardL(){
   if(!FANS||!DEMO)FANS=await fetch('../../fans/data.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
   const S=FANS&&FANS.season&&FANS.season.all;if(!S)return {cv:frame('','','').cv,text:'',empty:true};
   const won={};(FANS.weeks||[]).filter(w=>w.final).forEach(w=>w.boards.all.clubs.filter(r=>r[1]===1&&r[2]>0).forEach(r=>won[r[0]]=(won[r[0]]||0)+1));
-  const fw=(FANS.weeks||[]).filter(w=>w.final).length;
-  const rows=S.clubs.map(r=>({k:r[0],rk:r[1],pts:r[2],w:won[r[0]]||0}));
+  const FW=(FANS.weeks||[]).filter(w=>w.final),fw=FW.length;
+  // «بعد N أسابيع» = مجموع الأسابيع اللي خلصت بس (8 ديسمبر: كان ياخذ الموسم مع نقاط الأسبوع الشغال، فالأرقام تختلف عن صورة الأسبوع)
+  let rows;
+  if(fw){const T={};S.clubs.forEach(r=>T[r[0]]={k:r[0],pts:0,mis:0,sec:0});
+    FW.forEach(w=>w.boards.all.clubs.forEach(r=>{const o=T[r[0]]||(T[r[0]]={k:r[0],pts:0,mis:0,sec:0});o.pts+=r[2]||0;o.mis+=r[5]||0;o.sec+=r[6]||0}));
+    rows=Object.values(T).sort((a,b)=>b.pts-a.pts||a.mis-b.mis||a.sec-b.sec);
+    rows.forEach((o,i)=>{const p=rows[i-1];o.rk=p&&p.pts===o.pts&&p.mis===o.mis&&p.sec===o.sec?p.rk:i+1;o.w=won[o.k]||0})}
+  else rows=S.clubs.map(r=>({k:r[0],rk:r[1],pts:r[2],w:won[r[0]]||0}));
   const {cv,x,W}=frame(fw?`بعد ${fw===1?'أسبوع واحد':fw===2?'أسبوعين':fw+' أسابيع'}`:'الأسبوع الأول · لين الحين','دوري الجماهير','جدول الترتيب');
   const y0=372,rh=58,cl=D.clubs;
   x.font=`500 22px ${F}`;x.fillStyle='rgba(255,245,229,.5)';x.textAlign='center';x.fillText('النقاط',150,y0-4);x.fillText('بطل الأسبوع',300,y0-4);
