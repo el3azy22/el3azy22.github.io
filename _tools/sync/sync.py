@@ -164,7 +164,10 @@ def main():
     small = [c for c, v in pl.items() if len(v) < 15]
     if small:
         pr.append('قائمة ناقصة من الرابطة (ما طبقنا شي): ' + '، '.join(small)); return finish(rep, False)
-    rep['stats'] = dict(STATS)   # أرقام اللاعبين: من صفحاتهم / من القائمة
+    rep['stats'] = dict(STATS)
+    nost = [f"{q['name']} ({c})" for c, v in pl.items() for q in v if not ST.get(q.get('status'))]
+    if nost:
+        pr.append(f'لاعبين بدون فئة (مواطن/مقيم…) حتى في صفحتهم: {len(nost)}: ' + '، '.join(nost[:10]))   # أرقام اللاعبين: من صفحاتهم / من القائمة
     if STATS['list'] > 30:
         pr.append(f"أرقام {STATS['list']} لاعب من قائمة الفريق لأن صفحاتهم ما ردت (الباقي {STATS['page']} من صفحاتهم)")
 

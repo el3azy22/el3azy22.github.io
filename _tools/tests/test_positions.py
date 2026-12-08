@@ -252,4 +252,19 @@ _html = ('<a href="https://uaeproleague.ae/ar/clubs/ajman"></a><div class="lineu
 _rows = _LL.parse(_html)
 check('تشكيلات الرابطة: عبيد الزعابي بمعرّفنا', ['ajman', 'obaid-raed-obaid-mohammed-alzaabi', 'FW'] in _rows, _rows)
 
+# مراجعة 8 ديسمبر: بيانات كل لاعب كاملة، وشروط الشبكة تطابق النص المكتوب للمشجع
+_PL = json.load(open(f'{R}/mano/data.json', encoding='utf8'))['players']
+_miss = [(p['n'], k) for p in _PL for k in ('c', 'p', 'nat', 'f', 'a', 'no', 'st') if p.get(k) in (None, '', '-')]
+check('كل لاعب عنده نادي ومركز وجنسية وعمر ورقم وفئة', _miss == [], _miss[:10])
+check('الأهداف ما تزيد عن المباريات', [p['n'] for p in _PL if (p.get('gl') or 0) > (p.get('ap') or 0)] == [])
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location('grid_build', f'{R}/_tools/grid/build.py'); _GB = _iu.module_from_spec(_sp); _sp.loader.exec_module(_GB)
+_C = _GB.catalog(_PL)
+_uae = [p for p in _PL if p.get('nat') == 'الإمارات']
+check('الشبكة: «مواطن» يقبل كل اللي جنسيتهم إماراتية (النص: الحاصل على الجنسية يعتبر مواطن)',
+      all(_C['st:cit']['f'](p) for p in _uae) and not any(_C['st:cit']['f'](p) for p in _PL if p.get('nat') != 'الإمارات'))
+check('الشبكة: «مقيم» = فئة مقيم بس', all(_C['st:res']['f'](p) == (p.get('st') == 'res') for p in _PL))
+_gs = open(f'{R}/grid/index.html', encoding='utf8').read()
+check('صفحة الشبكة تكتب قاعدة المواطن', 'الحاصل على الجنسية الإماراتية يعتبر مواطن' in _gs)
+
 print(f'النتيجة: {ok} نجح · {bad} فشل')
