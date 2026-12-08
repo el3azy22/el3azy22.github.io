@@ -230,6 +230,24 @@ def fill(existing, first, last, P, rng):
     return out
 
 
+def add_answers(g, P):
+    """شبكة ثابتة (اليوم): نضيف لأجوبة خاناتها أي لاعب صار يحقق الشرط بعد تصحيح البيانات، وما نشيل أحد.
+    مثل محمود داوود (8 ديسمبر): سجّل بس قائمة الرابطة كانت ناقصة أرقامه. نقاط اللي اختاروه تنحسب من gq نفسه."""
+    C = catalog(P)
+    g = json.loads(json.dumps(g))
+    for i, r in enumerate(g.get('r') or []):
+        for j, c in enumerate(g.get('c') or []):
+            k = f'{i}{j}'
+            if c['id'] not in C or k not in (g.get('a') or {}):
+                continue
+            now = [p['id'] for p in P if p.get('c') == r and C[c['id']]['f'](p)]
+            add = [x for x in now if x not in g['a'][k]]
+            if add:
+                print(f'  الخانة {k} ({r} × {c["l"]}): أضفت {len(add)}')
+                g['a'][k] = sorted(g['a'][k] + add)
+    return g
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'preview'
     ahead = int(sys.argv[2]) if len(sys.argv) > 2 else 21
@@ -261,7 +279,7 @@ def main():
         new = fill(ex, first, last, P, random.SystemRandom())
         for k in list(new):   # التشغيل الليلي يتأخر أحياناً لين بعد 12: اليوم اللي بدا خلال البناء يظل مثل ما هو
             if int(k) <= today() and k in ex:
-                new[k] = ex[k]
+                new[k] = add_answers(ex[k], P)
         req('PATCH', 'gq', h, new)
         back = req('GET', 'gq', h) or {}
         if isinstance(back, list):

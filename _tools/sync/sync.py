@@ -94,6 +94,27 @@ def parse(h):  # نفس محلل _tools/mano/scrape.py
     return out
 
 
+def season_label(now=None):
+    t = time.gmtime(now or time.time())
+    y = t.tm_year if t.tm_mon >= 7 else t.tm_year - 1
+    return f'{y}/{y + 1}'
+
+
+def page_stats(slug):
+    """أرقام اللاعب في الدوري هالموسم من صفحته في الرابطة ⇒ (مباريات، أهداف، إنذارات) أو None."""
+    try:
+        h = fetch(f'https://uaeproleague.ae/en/player/{slug}/adnoc-pro-league-5').decode('utf8')
+    except Exception:
+        return None
+    t = re.sub(r'<script.*?</script>|<style.*?</style>', '', h, flags=re.S)
+    t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t)))
+    m = re.search(r'Show details by seasons --> Season Matches Goals Playtime Yellow cards Red cards (.*?) Total', t)
+    if not m:
+        return None
+    r = re.search(re.escape(season_label()) + r' (\d+) (\d+) (\d+) (\d+) (\d+)', m.group(1))
+    return (int(r.group(1)), int(r.group(2)), int(r.group(4))) if r else (0, 0, 0)
+
+
 def scrape_pl():
     data = {}
     for pc, c in PL_CLUBS.items():
@@ -106,6 +127,13 @@ def scrape_pl():
         ar = {p['slug']: p for p in res['ar']}
         for p in res['en']:
             a = ar.get(p['slug'], {}); p['name_ar'] = a.get('name', ''); p['nat_ar'] = a.get('nat', '')
+        # قائمة الفريق أحياناً ما فيها أرقام اللاعب («-») وهو لاعب: ناخذها من صفحته (محمود داوود، 8 ديسمبر)
+        miss = [p for p in res['en'] if len(p['apps']) < 4 or p['apps'][1].strip() in ('-', '')]
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(6) as ex:
+            for p, st in zip(miss, ex.map(lambda q: page_stats(q['slug']), miss)):
+                if st:
+                    p['apps'] = [(p['apps'] or [''])[0], str(st[0]), str(st[2]), str(st[1])]
         for p in res['en']:
             p['slug'] = ALIAS.get(p['slug'], p['slug'])   # رابط الرابطة ← معرّفنا (slug_alias.json)
         data[c] = res['en']
