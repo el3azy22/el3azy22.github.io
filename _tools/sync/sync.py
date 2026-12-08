@@ -110,14 +110,18 @@ def page_stats(slug):
         h = fetch(f'https://uaeproleague.ae/en/player/{slug}/adnoc-pro-league-5').decode('utf8')
     except Exception:
         return None
-    t = re.sub(r'<script.*?</script>|<style.*?</style>', '', h, flags=re.S)
-    t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t)))
+    txt = lambda x: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', x)))
+    t = txt(re.sub(r'<script.*?</script>|<style.*?</style>', '', h, flags=re.S))
     sm = re.search(r'(' + '|'.join(map(re.escape, ST)) + r') Weight:', t)
     status = sm.group(1) if sm else None
-    m = re.search(r'Show details by seasons --> Season Matches Goals Playtime Yellow cards Red cards (.*?) Total', t)
-    if not m:
+    # كل مسابقة لها جدول بروحها (statsclub-result-<رقم المسابقة>)، ودوري أدنوك = 1. الجداول الثانية كأس وتحت 23:
+    # روبرت لارتي (الجزيرة) ما لعب دوري، ومبارياته تحت 23 كانت تنقرا دوري (9 ديسمبر).
+    if 'statsclub-result-' not in h:
         return (None, None, None, status) if status else None
-    r = re.search(re.escape(season_label()) + r' (\d+) (\d+) (\d+) (\d+) (\d+)', m.group(1))
+    m = re.search(r'id="statsclub-result-1"(.*?)</table>', h, re.S)
+    if not m:
+        return (0, 0, 0, status)          # ما لعب في الدوري أبداً
+    r = re.search(re.escape(season_label()) + r' (\d+) (\d+) (\d+) (\d+) (\d+)', txt(m.group(1)))
     return (int(r.group(1)), int(r.group(2)), int(r.group(4)), status) if r else (0, 0, 0, status)
 
 
