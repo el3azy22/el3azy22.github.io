@@ -295,9 +295,24 @@ def grid_points(attempts, q, gc, gn):
     return pts, mis, good
 
 
+try:   # «النادر يتثبت 12 بالليل»: لو تصحيح عدادات بعدين نقّص نقاط مشجع في أسبوع مقفول، تظل نقاطه الأولى (8 ديسمبر)
+    GRID_FLOOR = json.load(open(os.path.join(ROOT, '_tools', 'fans', 'grid_floor.json'), encoding='utf8'))
+except Exception:
+    GRID_FLOOR = {}
+
+
 def collect_grid(g_all, d0, d1, act=None):
     """g_all = {يوم: {'q': الشبكة، 'p': {uid: سجل}, 'c': gc، 'n': gn}}."""
     users = defaultdict(stat)
+    users = _collect_grid(users, g_all, d0, d1, act)
+    wk = str((d0 - 1) // 7 + 1)
+    for u, f in GRID_FLOOR.items():
+        if u in users and wk in f and d1 - d0 == 6 and users[u]['pts'] < f[wk]:
+            users[u]['pts'] = f[wk]
+    return users
+
+
+def _collect_grid(users, g_all, d0, d1, act=None):
     for d, v in (g_all or {}).items():
         d = int(d)
         if not v or not (d0 <= d <= d1) or d < GRID_START or not v.get('q'):
