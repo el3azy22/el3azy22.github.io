@@ -20,3 +20,5 @@ jobs:
         run: python3 _tools/guard/grid_fix.py
       - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}', GRID_REPLAY: ''}   # "<يوم>:<المعرّف>" لمرة وحدة، وبعدها يرجع فاضي
         run: python3 _tools/guard/grid_replay.py
+      - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}', REPLAY: '23:cjWJgoAISibL'}
+        run: python3 _tools/guard/pro_replay.py
