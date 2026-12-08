@@ -359,6 +359,7 @@ Promise.all([
   if(!store.get('el3azy_grid_tut')&&!S.att.length)setTimeout(tut,300);
 });
 window.addEventListener('el3fan',()=>{if(G){draw();gridReplay()}});
+window.addEventListener('pageshow',e=>{if(e.persisted)gridReplay()});
 })();
 </script>
 <script src="../assets/fan.js"></script>
