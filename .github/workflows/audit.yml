@@ -3,7 +3,7 @@ name: audit
 on:
   push:
     branches: [main]
-    paths: ['_tools/guard/grid_replay.py', '_tools/guard/grid_fix.py', '_tools/guard/audit_split.py', '_tools/guard/check_pro.py', '_tools/guard/pro_replay.py', '.github/workflows/audit.yml']
+    paths: ['_tools/guard/pro_who.py', '_tools/guard/grid_replay.py', '_tools/guard/grid_fix.py', '_tools/guard/audit_split.py', '_tools/guard/check_pro.py', '_tools/guard/pro_replay.py', '.github/workflows/audit.yml']
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
@@ -20,3 +20,5 @@ jobs:
         run: python3 _tools/guard/grid_fix.py
       - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}', GRID_REPLAY: ''}   # "<يوم>:<المعرّف>" لمرة وحدة، وبعدها يرجع فاضي
         run: python3 _tools/guard/grid_replay.py
+      - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}', PRO_DAY: '23', PRO_ID: 'robert-lartey'}
+        run: python3 _tools/guard/pro_who.py
