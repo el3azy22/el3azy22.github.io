@@ -41,6 +41,11 @@ def flag(code):
     return ''.join(chr(0x1F1E6 + ord(ch) - 65) for ch in code) if len(code) == 2 and code.isalpha() else '🏳️'
 
 
+def cit(p):
+    """مواطن = يحمل الجنسية الإماراتية (مواطن، أبناء مواطنات، جواز). مثل ما تقول الشبكة نفسها (حامد يحيى، 8 ديسمبر)."""
+    return p.get('st') == 'cit' or p.get('nat') == 'الإمارات'
+
+
 def catalog(players):
     """كل الشروط الممكنة: {id: {t: نوع, l: عنوان العمود, q: نص السؤال, ic: أيقونة, f: دالة}}."""
     C = {}
@@ -60,7 +65,7 @@ def catalog(players):
     C['no:1-11'] = {'t': 'num', 'l': 'رقم القميص من 1 إلى 11', 'q': 'لاعب رقم قميصه من 1 إلى 11', 'ic': 'shirt',
                     'f': lambda p: str(p.get('no') or '').isdigit() and 1 <= int(p['no']) <= 11}
     # وضع اللاعب في قائمة الدوري (من بيانات الرابطة): مواطن · مقيم
-    C['st:cit'] = {'t': 'st', 'l': 'مواطن', 'q': 'لاعب مواطن', 'ic': 'flag:AE', 'f': lambda p: p.get('st') == 'cit'}
+    C['st:cit'] = {'t': 'st', 'l': 'مواطن', 'q': 'لاعب مواطن', 'ic': 'flag:AE', 'f': lambda p: cit(p)}
     C['st:res'] = {'t': 'st', 'l': 'مقيم', 'q': 'لاعب مقيم', 'ic': 'txt:مقيم', 'f': lambda p: p.get('st') == 'res'}
     # الأهداف: سجّل في الدوري هالموسم (حسب آخر تحديث للبيانات قبل الشبكة)
     C['gl:1'] = {'t': 'gl', 'l': 'سجّل هدف هالموسم', 'q': 'لاعب سجّل هدف أو أكثر في الدوري هالموسم', 'ic': 'ball', 'f': lambda p: (p.get('gl') or 0) >= 1}
@@ -74,21 +79,21 @@ def catalog(players):
             C[f'p:{k}+st:res'] = {'t': 'mix', 'l': f'{nm} مقيم', 'q': f'لاعب مركزه {nm}، ومقيم', 'ic': 'pos:' + k,
                                   'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and p.get('st') == 'res')(k)}
             C[f'p:{k}+st:cit'] = {'t': 'mix', 'l': f'{nm} مواطن', 'q': f'لاعب مركزه {nm}، ومواطن', 'ic': 'pos:' + k,
-                                  'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and p.get('st') == 'cit')(k)}
+                                  'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and cit(p))(k)}
             C[f'p:{k}+n:البرازيل'] = {'t': 'mix', 'l': f'{nm} من البرازيل', 'q': f'لاعب مركزه {nm}، وجنسيته البرازيل', 'ic': 'pos:' + k,
                                       'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and p.get('nat') == 'البرازيل')(k)}
     # شروط «شبكة الاتحاد» (تطلع بس في الأيام اللي لها موضوع cit): كل عمود فيه مواطن
     for k, nm in POS.items():
         C[f'st:cit+p:{k}'] = {'t': 'cit', 'l': f'{nm} مواطن', 'q': f'لاعب مواطن مركزه {nm}', 'ic': 'pos:' + k,
-                         'f': (lambda k: lambda p: p.get('st') == 'cit' and k in (p.get('p'), p.get('p2')))(k)}
+                         'f': (lambda k: lambda p: cit(p) and k in (p.get('p'), p.get('p2')))(k)}
     C['st:cit+a:30'] = {'t': 'cit', 'l': 'مواطن والعمر 30+', 'q': 'لاعب مواطن عمره 30 سنة أو أكثر', 'ic': 'flag:AE',
-                    'f': lambda p: p.get('st') == 'cit' and (p.get('a') or 0) >= 30}
+                    'f': lambda p: cit(p) and (p.get('a') or 0) >= 30}
     C['st:cit+a:21'] = {'t': 'cit', 'l': 'مواطن والعمر 21 أو أقل', 'q': 'لاعب مواطن عمره 21 سنة أو أقل', 'ic': 'flag:AE',
-                    'f': lambda p: p.get('st') == 'cit' and 0 < (p.get('a') or 0) <= 21}
+                    'f': lambda p: cit(p) and 0 < (p.get('a') or 0) <= 21}
     C['st:cit+gl:1'] = {'t': 'cit', 'l': 'مواطن سجّل هدف هالموسم', 'q': 'لاعب مواطن سجّل هدف أو أكثر في الدوري هالموسم', 'ic': 'flag:AE',
-                   'f': lambda p: p.get('st') == 'cit' and (p.get('gl') or 0) >= 1}
+                   'f': lambda p: cit(p) and (p.get('gl') or 0) >= 1}
     C['st:cit+no:1-11'] = {'t': 'cit', 'l': 'مواطن رقمه من 1 إلى 11', 'q': 'لاعب مواطن رقم قميصه من 1 إلى 11', 'ic': 'flag:AE',
-                   'f': lambda p: p.get('st') == 'cit' and str(p.get('no') or '').isdigit() and 1 <= int(p['no']) <= 11}
+                   'f': lambda p: cit(p) and str(p.get('no') or '').isdigit() and 1 <= int(p['no']) <= 11}
     return C
 
 
