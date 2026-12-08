@@ -94,6 +94,9 @@ def parse(h):  # نفس محلل _tools/mano/scrape.py
     return out
 
 
+STATS = {'page': 0, 'list': 0}   # كم لاعب أرقامه من صفحته وكم من القائمة (لو الصفحة ما ردت)
+
+
 def season_label(now=None):
     t = time.gmtime(now or time.time())
     y = t.tm_year if t.tm_mon >= 7 else t.tm_year - 1
@@ -127,13 +130,17 @@ def scrape_pl():
         ar = {p['slug']: p for p in res['ar']}
         for p in res['en']:
             a = ar.get(p['slug'], {}); p['name_ar'] = a.get('name', ''); p['nat_ar'] = a.get('nat', '')
-        # قائمة الفريق أحياناً ما فيها أرقام اللاعب («-») وهو لاعب: ناخذها من صفحته (محمود داوود، 8 ديسمبر)
-        miss = [p for p in res['en'] if len(p['apps']) < 4 or p['apps'][1].strip() in ('-', '')]
+        # أرقام كل لاعب (مباريات، أهداف، إنذارات) من صفحته في الرابطة كل يوم، مب من قائمة الفريق:
+        # القائمة أحياناً تكتب «-» أو تتأخر (محمود داوود، 8 ديسمبر · قرار إبراهيم: «يومياً تدخل على صفحة اللاعبين كلهم»).
+        # لو الصفحة ما ردت: يظل رقم القائمة.
         from concurrent.futures import ThreadPoolExecutor
-        with ThreadPoolExecutor(6) as ex:
-            for p, st in zip(miss, ex.map(lambda q: page_stats(q['slug']), miss)):
+        with ThreadPoolExecutor(8) as ex:
+            for p, st in zip(res['en'], ex.map(lambda q: page_stats(q['slug']), res['en'])):
                 if st:
                     p['apps'] = [(p['apps'] or [''])[0], str(st[0]), str(st[2]), str(st[1])]
+                    STATS['page'] += 1
+                else:
+                    STATS['list'] += 1
         for p in res['en']:
             p['slug'] = ALIAS.get(p['slug'], p['slug'])   # رابط الرابطة ← معرّفنا (slug_alias.json)
         data[c] = res['en']
@@ -152,6 +159,9 @@ def main():
     small = [c for c, v in pl.items() if len(v) < 15]
     if small:
         pr.append('قائمة ناقصة من الرابطة (ما طبقنا شي): ' + '، '.join(small)); return finish(rep, False)
+    rep['stats'] = dict(STATS)   # أرقام اللاعبين: من صفحاتهم / من القائمة
+    if STATS['list'] > 30:
+        pr.append(f"أرقام {STATS['list']} لاعب من قائمة الفريق لأن صفحاتهم ما ردت (الباقي {STATS['page']} من صفحاتهم)")
 
     tk = json.load(open(os.path.join(ROOT, 'tashkila', 'squads.json'), encoding='utf8'))
     md = json.load(open(os.path.join(ROOT, 'mano', 'data.json'), encoding='utf8'))
