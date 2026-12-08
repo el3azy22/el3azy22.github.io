@@ -3,7 +3,7 @@ name: audit
 on:
   push:
     branches: [main]
-    paths: ['_tools/guard/grid_fix.py', '_tools/guard/audit_split.py', '_tools/guard/check_pro.py', '_tools/guard/pro_replay.py', '.github/workflows/audit.yml']
+    paths: ['_tools/guard/grid_replay.py', '_tools/guard/grid_fix.py', '_tools/guard/audit_split.py', '_tools/guard/check_pro.py', '_tools/guard/pro_replay.py', '.github/workflows/audit.yml']
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
@@ -18,3 +18,5 @@ jobs:
       - run: pip install -q google-auth requests
       - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}', APPLY: ''}
         run: python3 _tools/guard/grid_fix.py
+      - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}', GRID_REPLAY: '22:cjWJgoAISibLkYbgO5WMOcd4mIV2'}
+        run: python3 _tools/guard/grid_replay.py

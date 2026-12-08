@@ -184,6 +184,11 @@ const norm=s=>(s||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const K='el3azy_grid_'+DNUM;
 let G=null,P=[],PM={},CLN={},CR={},ALIAS={},GC={},GN={},cur=null,S=store.get(K)||{att:[],ex:{},t0:0,sent:0,sec:0};
+/* إعادة شبكة اليوم لمشجع (قرار إبراهيم 8 ديسمبر): المدير يمسح محاولاته من السيرفر ويكتب rg/<المشجع>/<اليوم>،
+   فالصفحة تمسحها من التلفون مرة وحدة ويلعب الشبكة من جديد */
+async function gridReplay(){try{if(!S.att.length||store.get('rg_'+DNUM)||!window.EL3FAN)return;const a=await EL3FAN.tok();
+  const ok=await fetch(DB+`/rg/${a.u}/${DNUM}.json?auth=`+a.t).then(r=>r.ok?r.json():null).catch(()=>null);if(ok!==true)return;
+  S={att:[],ex:{},t0:0,sent:0,sec:0};save();store.set('rg_'+DNUM,1);cur=null;if(G)draw()}catch(e){}}
 const crest=(c,s)=>{const f=CR[c]||[1,1];return `<img src="../mano/assets/${c}.png" alt="" style="width:${Math.round(s*f[0])}px;height:${Math.round(s*f[1])}px;object-fit:contain">`};
 const ph=p=>p&&p.ph?`../mano/assets/p/${p.id}.webp`:`../mano/assets/${p?p.c:'logo'}.png`;
 const save=()=>store.set(K,S);
@@ -350,10 +355,10 @@ Promise.all([
     return}
   G=g;draw();clk();setInterval(clk,1000);
   setInterval(()=>{if(now()>=START+DNUM*DAY)location.reload()},30000);
-  restore().then(flush);loadCounts();setInterval(loadCounts,60000);
+  gridReplay().then(restore).then(flush);loadCounts();setInterval(loadCounts,60000);
   if(!store.get('el3azy_grid_tut')&&!S.att.length)setTimeout(tut,300);
 });
-window.addEventListener('el3fan',()=>G&&draw());
+window.addEventListener('el3fan',()=>{if(G){draw();gridReplay()}});
 })();
 </script>
 <script src="../assets/fan.js"></script>
