@@ -21,6 +21,7 @@ PL_CLUBS = {'ajman': 'ajman', 'al-ain': 'ain', 'al-dhafra': 'dhafra', 'al-jazira
             'al-wasl': 'wasl', 'bani-yas': 'baniyas', 'hatta': 'hatta', 'kalba': 'kalba', 'khorfakkan': 'khorfakkan',
             'shabab-alahli': 'shababahli', 'sharjah': 'sharjah', 'united': 'united'}
 TK_ID = {'shababahli': 'shabab'}  # اسم النادي في tashkila/squads.json
+FA_FIRST = 'الفريق الأول المحترفين'  # اسم فريق دوري المحترفين في موقع الاتحاد
 FA_CLUB = {'nasr': '4', 'kalba': '12', 'wahda': '8', 'ajman': '21', 'dhafra': '31', 'sharjah': '3', 'wasl': '2', 'united': '464',
            'khorfakkan': '11', 'shababahli': '6', 'hatta': '20', 'jazira': '9', 'baniyas': '5', 'ain': '1'}
 KNOWN_NO_PHOTO = set()  # ما له صورة لا في الرابطة ولا في الاتحاد (نشيكه لو تغيّر: نشيله من هني)
@@ -255,7 +256,9 @@ def main():
                 def fx(x):
                     for a_, b_ in NF.get('phrases', {}).items(): x = x.replace(a_, b_)
                     return ' '.join(NF['words'].get(w, w) for w in x.split(' '))
-                fa_names[club] = {nk(fx(p.get('shortname') or '')) for p in d.get('players', [])}
+                # الفريق الأول بس (محترف أو هاوي مسجل فيه، قرار 7 ديسمبر): فرق تحت 23/21/19 والدرجة الثانية والثالثة ما تحسب (قرار إبراهيم 9 ديسمبر)
+                fa_names[club] = {nk(fx(p.get(k) or '')) for p in d.get('players', []) if p.get('team') == FA_FIRST for k in ('shortname', 'name')}
+                fa_names[club] = fa_names[club] or None   # فاضي = موقع الاتحاد تغيّر: ما نشيل أحد
             except Exception:
                 fa_names[club] = None
         return None if fa_names[club] is None else nk(name) in fa_names[club]
@@ -269,10 +272,15 @@ def main():
             if not s or s in seen: continue
             club = rev.get(cid, cid)
             if s in fa_only:
+                # يبقى لو لعب مع الفريق الأول هالموسم أو مسجل في الفريق الأول؛ غير جي ينشال من كل مكان (قرار إبراهيم 9 ديسمبر)
+                if s in mp and mp[s].get('ap', 0) > 0: continue
                 ok = fa_has(club, s, e[1])
                 if ok is None: pr.append(f'ما قدرنا نتأكد من {e[1]} في موقع الاتحاد'); continue
                 if ok: continue
+                fa_only.discard(s)
             c['p'].remove(e); ch.append(f'طلع من قائمة {cid}: {e[1]} #{e[0]}')
+    if fa_only != set(json.load(open(UAEFA_ONLY))):
+        json.dump(sorted(fa_only), open(UAEFA_ONLY, 'w'), ensure_ascii=False)
     gone = [p for p in md['players'] if p['id'] not in seen and p['id'] not in fa_only]
 
     # جدول «لاعب اليوم»: في Firebase (q) ومخفي لين يومه. نبدّل اللي طلعوا من الدوري في الأيام الجاية بس
