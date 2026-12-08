@@ -104,18 +104,21 @@ def season_label(now=None):
 
 
 def page_stats(slug):
-    """أرقام اللاعب في الدوري هالموسم من صفحته في الرابطة ⇒ (مباريات، أهداف، إنذارات) أو None."""
+    """أرقام اللاعب في الدوري هالموسم من صفحته في الرابطة ⇒ (مباريات، أهداف، إنذارات، فئته) أو None.
+    الفئة (مواطن/مقيم/أبناء مواطنات…) من الصفحة بعد: القائمة أحياناً ما تكتبها (كاوي ريكاردو، 8 ديسمبر)."""
     try:
         h = fetch(f'https://uaeproleague.ae/en/player/{slug}/adnoc-pro-league-5').decode('utf8')
     except Exception:
         return None
     t = re.sub(r'<script.*?</script>|<style.*?</style>', '', h, flags=re.S)
     t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', t)))
+    sm = re.search(r'(' + '|'.join(map(re.escape, ST)) + r') Weight:', t)
+    status = sm.group(1) if sm else None
     m = re.search(r'Show details by seasons --> Season Matches Goals Playtime Yellow cards Red cards (.*?) Total', t)
     if not m:
-        return None
+        return (None, None, None, status) if status else None
     r = re.search(re.escape(season_label()) + r' (\d+) (\d+) (\d+) (\d+) (\d+)', m.group(1))
-    return (int(r.group(1)), int(r.group(2)), int(r.group(4))) if r else (0, 0, 0)
+    return (int(r.group(1)), int(r.group(2)), int(r.group(4)), status) if r else (0, 0, 0, status)
 
 
 def scrape_pl():
@@ -136,7 +139,9 @@ def scrape_pl():
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(8) as ex:
             for p, st in zip(res['en'], ex.map(lambda q: page_stats(q['slug']), res['en'])):
-                if st:
+                if st and st[3] and not ST.get(p.get('status')):
+                    p['status'] = st[3]
+                if st and st[0] is not None:
                     p['apps'] = [(p['apps'] or [''])[0], str(st[0]), str(st[2]), str(st[1])]
                     STATS['page'] += 1
                 else:

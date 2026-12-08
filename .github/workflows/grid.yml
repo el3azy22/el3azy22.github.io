@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
     paths: ['_tools/grid/build.py', 'grid/config.json']
+  workflow_run:              # بعد المزامنة اليومية: أي لاعب صار يحقق شرط خانة ينضاف لشبكة اليوم على طول (8 ديسمبر)
+    workflows: [squads-sync]
+    types: [completed]
   schedule:
     - cron: '17 17 * * *'   # 9:17 بالليل الإمارات (قبل 12 بوقت كافي حتى لو تأخر التشغيل)
 permissions:
@@ -13,13 +16,18 @@ permissions:
 jobs:
   push:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install google-auth requests
+      # أول شي: الأجوبة الناقصة في الشبكات اللي طافت وعدادات النسب (قبل البناء عشان يعد اللي تأثروا)
+      - env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          APPLY: '1'
+        run: python3 _tools/guard/grid_fix.py
       - env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
         run: python3 _tools/grid/build.py push 21
