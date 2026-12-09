@@ -6,7 +6,7 @@
   - الأهداف (gl): صفحة اللاعب ناقص الأهداف العكسية (الصفحة تحسبها له، و«سجّل هدف» بدون العكسي).
   - أي اختلاف ينكتب في التقرير (check.diffs) عشان المراجعة الليلية تحله قبل اليوم الجديد (مب تنبيه لإبراهيم).
 الصفحات اللي انقرت تنحفظ في _tools/sync/match_apps.json (المباراة اللي خلصت ما تتغير)."""
-import json, os, sys
+import json, os, re, sys
 from concurrent.futures import ThreadPoolExecutor
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(R, '_tools', 'khamsa'))
@@ -15,9 +15,11 @@ import assists as AS
 SYNC = os.path.join(R, '_tools', 'sync')
 CACHE = os.path.join(SYNC, 'match_apps.json')
 ALIAS = {k: v for k, v in json.load(open(os.path.join(SYNC, 'slug_alias.json'), encoding='utf8')).items() if k != '_'}
+# صفحة اللاعب رقمها غلط وصفحات المباريات وFotMob متفقين: الرقم المنشور من صفحات المباريات (المراجعة الليلية تضيف هني)
+FIX = {k: v for k, v in json.load(open(os.path.join(SYNC, 'stat_fix.json'), encoding='utf8')).items() if k != '_'}
 
 
-def read_match(f):
+def read_match(f, ours=None, everyone=None):
     """{'on': [روابط اللي نزلوا بديل], 'g': [روابط المسجلين]} أو None لو الصفحة ما فيها أحداث."""
     try:
         s = AS.get(AS.BASE + 'fixtures/' + f)
@@ -28,20 +30,50 @@ def read_match(f):
     goals, subs = AS._arr(s, 'goal'), AS._arr(s, 'substitute')
     if not pd or (goals is None and subs is None):
         return None
-    slug = lambda pid: (pd.get(pid) or {}).get('slug')
-    return {'on': sorted({slug(x.get('playerOnId')) for x in subs or [] if slug(x.get('playerOnId'))}),
-            'g': [slug(x.get('scorerId')) for x in goals or [] if x.get('type') != 'OG' and slug(x.get('scorerId'))],
-            'og': [slug(x.get('scorerId')) for x in goals or [] if x.get('type') == 'OG' and slug(x.get('scorerId'))],
+    # بيانات اللاعبين في الصفحة أحياناً ناقصها لاعبين (أنس الطويل ودومينيك سيمون في كل مباريات حتا)، أو معرّفه في التبديل غير
+    # (صالح مالكوتش أوغلو)، أو ما له رابط في الصفحة أبداً (جواو موريرا)، فالبديل أو المسجّل ما كان ينقرا (9 ديسمبر).
+    # نربطه باسمه («A. Taouil») مع روابط اللاعبين في نفس الصفحة ولاعبين الناديين عندنا، بشرط يطلع لاعب واحد بس.
+    links = set(re.findall(r'/player/([a-z0-9-]+)/adnoc', s))
+    cand = {}
+    for x in links:
+        cand.setdefault(ALIAS.get(x, x), set()).update(AS.toks(x.replace('-', ' ')))
+    for i, e in ours or []:
+        cand.setdefault(i, set()).update(AS.toks(i.replace('-', ' ')) | AS.toks(e))
+
+    # لاعب انتقل بعدها لنادي ثالث (يحيى الغساني لعب مع شباب الأهلي وبعدين الشارقة): لو ما لقيناه، ندوّر في كل لاعبين الدوري
+    allc = {i: AS.toks(i.replace('-', ' ')) | AS.toks(e) for i, e in everyone or []}
+
+    def slug(pid, name=None):
+        sl = (pd.get(pid) or {}).get('slug')
+        if sl or not name:
+            return sl
+        t = AS.toks(name)
+        for pool in (cand, allc):
+            c = [x for x, ts in pool.items() if t and t <= ts]
+            if c:
+                return c[0] if len(c) == 1 else None
+        return None
+    on = {slug(x.get('playerOnId'), x.get('playerOnName')) for x in subs or []}
+    off = {slug(x.get('playerOffId'), x.get('playerOffName')) for x in subs or []}
+    return {'v': 4, 'on': sorted(x for x in on if x),
+            # اللي طلع بتبديل وما نزل بديل = بدأ المباراة (بعض الصفحات ناقص من رسم الملعب لاعب أساسي)
+            'off': sorted(x for x in off - on if x),
+            'g': [y for x in goals or [] if x.get('type') != 'OG' and (y := slug(x.get('scorerId'), x.get('scorerName')))],
+            'og': [y for x in goals or [] if x.get('type') == 'OG' and (y := slug(x.get('scorerId'), x.get('scorerName')))],
             # قائمة المباراة كاملة (الأساسيين والدكة): اللي فيها = مع الفريق الأول (sync.py، قرار إبراهيم 9 ديسمبر)
-            'sq': sorted({v['slug'] for v in pd.values() if v.get('slug')})}
+            'sq': sorted({v['slug'] for v in pd.values() if v.get('slug')} | links)}
 
 
 def main():
     lineups = json.load(open(os.path.join(SYNC, 'league_lineups_2026-2027.json'), encoding='utf8'))
     cache = json.load(open(CACHE, encoding='utf8')) if os.path.exists(CACHE) else {}
-    todo = [f for f in lineups if f not in cache or 'sq' not in cache[f]]
+    todo = [f for f in lineups if f not in cache or cache[f].get('v') != 4]
+    club_pl = {}
+    for p in json.load(open(os.path.join(R, 'mano', 'data.json'), encoding='utf8'))['players']:
+        club_pl.setdefault(p['c'], []).append((p['id'], p.get('e') or ''))
+    ours = lambda f: [x for c in {r[0] for r in lineups[f]} for x in club_pl.get(c, [])]
     with ThreadPoolExecutor(8) as ex:
-        for f, r in zip(todo, ex.map(read_match, todo)):
+        for f, r in zip(todo, ex.map(lambda f: read_match(f, ours(f), [x for v in club_pl.values() for x in v]), todo)):
             if r is not None:
                 cache[f] = r
     json.dump(cache, open(CACHE, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
@@ -50,7 +82,7 @@ def main():
     for f, st in lineups.items():
         if f not in cache:
             continue
-        played = {x[1] for x in st} | set(cache[f]['on'])
+        played = {x[1] for x in st} | set(cache[f]['on']) | set(cache[f].get('off') or [])
         for sl in played:
             k = ALIAS.get(sl, sl); apps[k] = apps.get(k, 0) + 1
         for sl in cache[f]['g']:
@@ -65,13 +97,19 @@ def main():
         p['apm'], p['glm'] = apps.get(p['id'], 0), goals.get(p['id'], 0)
         if missing:
             continue                      # مباراة ما انقرت: ما نحكم على أحد هالمرة
+        fx = FIX.get(p['id']) or {}
+        if 'ap' in fx:                    # صفحته غلط وصفحات المباريات وFotMob متفقين (stat_fix.json)
+            p['ap'] = p['apm']
         if (p.get('ap') or 0) != p['apm']:
             diff_ap.append(f"{p['n']} ({p['c']}) صفحته {p.get('ap') or 0} · المباريات {p['apm']}")
         # صفحة اللاعب تحسب الهدف العكسي هدف له (هوجو نيتو، ناجورو داو). «سجّل هدف» = بدون العكسي، فالأهداف من المباريات
         # صفحة اللاعب تحسب الهدف العكسي هدف له (هوجو نيتو، ناجورو داو)، و«سجّل هدف» بدون العكسي: ننقصه.
         # صفحات المباريات أحياناً ناقصها حدث (هدف يونايتد أمام النصر)، فما تغلب الصفحة؛ الاختلاف ينكتب للمراجعة.
-        if ogs.get(p['id']):
-            p['gl'] = max(0, (p.get('gl') or 0) - ogs[p['id']])
+        # مرة وحدة بس: لو الفحص انعاد بدون مزامنة جديدة، رقم الصفحة = الحالي + اللي انقص قبل (ogx)
+        raw = (p.get('gl') or 0) + (p.pop('ogx', 0) or 0)
+        p['gl'] = p['glm'] if 'gl' in fx else max(0, raw - ogs.get(p['id'], 0))
+        if raw - p['gl']:
+            p['ogx'] = raw - p['gl']
         if (p.get('gl') or 0) != p['glm']:
             diff_gl.append(f"{p['n']} ({p['c']}) صفحته {p.get('gl') or 0} · المباريات {p['glm']}")
     by = {p['id']: p for p in md['players']}

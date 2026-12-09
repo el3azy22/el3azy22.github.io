@@ -251,6 +251,36 @@ _html = ('<a href="https://uaeproleague.ae/ar/clubs/ajman"></a><div class="lineu
                    for i, grp in enumerate([['d1', 'd2', 'd3', 'd4'], ['m1', 'm2', 'm3'], ['f1', 'f2', 'obaid-raed-obaid-mohammed-obaid-alzaabi']])))
 _rows = _LL.parse(_html)
 check('تشكيلات الرابطة: عبيد الزعابي بمعرّفنا', ['ajman', 'obaid-raed-obaid-mohammed-alzaabi', 'FW'] in _rows, _rows)
+# رسم الملعب ناقص لاعب أساسي: قسم البدلاء بعده ما ينقرا أساسي (الحارس الاحتياطي كان ينحسب مهاجم، 9 ديسمبر)
+_html2 = ('<a href="https://uaeproleague.ae/ar/clubs/ajman"></a><div class="lineups-postions__club-name">عجمان'
+          + '<div class="lineups-footballGround__group--golk"><a href="/ar/player/gk-x/c"></a></div>'
+          + ''.join(f'<div class="lineups-footballGround__group--l{i}">' + ''.join(f'<a href="/ar/player/{s_}/c"></a>' for s_ in grp) + '</div>'
+                    for i, grp in enumerate([['d1', 'd2', 'd3', 'd4'], ['m1', 'm2', 'm3', 'm4'], ['f1']]))
+          + '<div class="squad-groupMathes"><a href="/ar/player/gk-bench/c"></a><a href="/ar/player/sub2/c"></a></div>')
+_rows2 = _LL.parse(_html2)
+check('تشكيلات الرابطة: البدلاء ما ينقرون أساسيين لو الرسم ناقص', [r[1] for r in _rows2 if r[1] in ('gk-bench', 'sub2')] == [] and len(_rows2) == 10, _rows2)
+
+# فحص المصدرين: البديل أو المسجّل اللي مب في بيانات الصفحة ينربط باسمه (أنس الطويل، جواو موريرا، يحيى الغساني، 9 ديسمبر)
+sys.path.insert(0, f'{R}/_tools/guard')
+import data_check as _DC
+_pg = ('var homeTeamPlayerData = {"a1":{"slug":"known-one"}};var awayTeamPlayerData = {"b1":{"slug":"known-two"}};'
+       '<a href="/en/player/anass-taouil/adnoc-pro-league-5"></a>'
+       '{"substitute":[{"playerOnId":"x1","playerOnName":"A. Taouil","playerOffId":"x2","playerOffName":"D. Simon"},'
+       '{"playerOnId":"x3","playerOnName":"João Moreira","playerOffId":"a1"},{"playerOnId":"x4","playerOnName":"Yahya Al Ghassani","playerOffId":"b1"},'
+       '{"playerOnId":"x5","playerOnName":"M. Nobody","playerOffId":"x6"}],'
+       '"goal":[{"type":"G","scorerId":"x7","scorerName":"Dominique Simon"},{"type":"OG","scorerId":"a1"}]}')
+_orig = _DC.AS.get
+_DC.AS.get = lambda u, *a: _pg
+try:
+    _m = _DC.read_match('f', [('joao-moreira-sanmartin-souza', 'João Moreira'), ('dominique-celidor-simon', 'Dominique Simon')],
+                        [('yahya-ali-said-al-ghassani', 'Yahya Al Ghassani'), ('joao-moreira-sanmartin-souza', 'João Moreira')])
+finally:
+    _DC.AS.get = _orig
+check('فحص المصدرين: البدلاء بالاسم', _m['on'] == ['anass-taouil', 'joao-moreira-sanmartin-souza', 'yahya-ali-said-al-ghassani'], _m)
+check('فحص المصدرين: اللي طلع بتبديل = بدأ', _m['off'] == ['dominique-celidor-simon', 'known-one', 'known-two'], _m)
+check('فحص المصدرين: المسجّل بالاسم والعكسي بروحه', (_m['g'], _m['og']) == (['dominique-celidor-simon'], ['known-one']), _m)
+_FX = json.load(open(f'{SY}/stat_fix.json', encoding='utf8'))
+check('تصحيح الأرقام الثابت للاعبين عندنا بس (ap أو gl)', all(k in _ids and set(v) <= {'ap', 'gl'} for k, v in _FX.items() if k != '_'), _FX)
 
 # مراجعة 8 ديسمبر: بيانات كل لاعب كاملة، وشروط الشبكة تطابق النص المكتوب للمشجع
 _PL = json.load(open(f'{R}/mano/data.json', encoding='utf8'))['players']

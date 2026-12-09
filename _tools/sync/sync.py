@@ -148,6 +148,7 @@ def scrape_pl():
                     p['status'] = st[3]
                 if st and st[0] is not None:
                     p['apps'] = [(p['apps'] or [''])[0], str(st[0]), str(st[2]), str(st[1])]
+                    p['_pg'] = True
                     STATS['page'] += 1
                 else:
                     STATS['list'] += 1
@@ -225,7 +226,12 @@ def main():
                 if m['c'] != c: ch.append(f"انتقال: {m['n']} من {m['c']} إلى {c}"); m['c'] = c
                 if no and m.get('no') != no: ch.append(f"رقم {m['n']}: {m.get('no')} ← {no}"); m['no'] = no
                 if age and m.get('a') != age: m['a'] = age
-                m['ap'] = B.ap(q); m['gl'] = B.gl(q)
+                # لو صفحة اللاعب ما ردت، رقم القائمة أحياناً قديم (محمد ناصر حارس عجمان: القائمة 1 وهو لاعب 9، 9 ديسمبر):
+                # الأرقام في الموسم ما تنقص، فنظل على آخر رقم من صفحته لو أكبر
+                if q.get('_pg'):
+                    m['ap'] = B.ap(q); m['gl'] = B.gl(q); m.pop('ogx', None)   # ogx: الأهداف العكسية اللي نقصها data_check من رقم الصفحة
+                else:
+                    m['ap'] = max(B.ap(q), m.get('ap') or 0); m['gl'] = max(B.gl(q), (m.get('gl') or 0) + (m.pop('ogx', 0) or 0))
                 if B.ST.get(q.get('status')): m['st'] = B.ST[q['status']]
                 # المركز المسجل محلياً ينحفظ في pr دايماً؛ المركز الأساسي p يحسبه apply_position_fixes.py (قرار إبراهيم 27 نوفمبر)
                 if q.get('pos') in POS4: m['pr'] = q['pos']

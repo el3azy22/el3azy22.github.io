@@ -55,6 +55,9 @@ def parse(s):
         if m:
             club = AS.SLUG.get(m.group(1), m.group(1))
         groups = re.findall(r'lineups-footballGround__group--(\w+)">(.*?)(?=lineups-footballGround__group--|lineups-postions__club-name|$)', part, re.S)
+        # آخر خط في الملعب يلحقه قسم البدلاء (squad-groupMathes): ننقص قبله. بعض الصفحات ناقص من رسمها لاعب أساسي،
+        # وكان العدد يكمل من البدلاء فينقرا الحارس الاحتياطي مهاجم أساسي (إبراهيم عيسى وعلي خصيف وأمجد السيد، 9 ديسمبر)
+        groups = [(g, body.split('squad-groupMathes')[0]) for g, body in groups]
         lines = [(g, [ALIAS.get(x, x) for x in re.findall(r'/player/([a-z0-9-]+)/', body)]) for g, body in groups]
         lines = [(g, ps) for g, ps in lines if ps]
         if not lines:
@@ -64,7 +67,7 @@ def parse(s):
             if g == 'golk' or left <= 0:
                 continue
             ps = ps[:left]; left -= len(ps); outf.append(ps)
-        if left:
+        if left > 2:          # الرسم ناقص لاعب أو اثنين: ناخذ اللي فيه بس (فحص المصدرين يكمّل من التبديلات)
             continue
         for g, ps in lines:
             if g == 'golk':
