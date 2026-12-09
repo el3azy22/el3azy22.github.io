@@ -368,7 +368,7 @@ AT0="root.child('alam').child('t')"
 a2="newData.parent().parent()"; a3="newData.parent().parent().parent()"
 rules["rules"]["alam"]={
  "g":{".read":True,".indexOn":["t"],"$u":{
-   ".write":"auth != null && auth.uid == $u && !data.exists()",
+   ".write":"auth != null && auth.uid == $u && !data.exists() && now < 1796846400000",   # «بصمة وطن» تسكّرت 10 ديسمبر 2026 الساعة 12 بالليل (الإمارات)
    # بصمة يديدة: العدادات لازم تزيد ويا البصمة. تعديل لاحق: بس الاسم (n) ينضاف مرة وحدة، والباقي ما يتغير
    ".validate":("newData.hasChildren(['e','m','t']) && (data.exists() ? (newData.child('e').val() == data.child('e').val() && newData.child('m').val() == data.child('m').val() && newData.child('t').val() == data.child('t').val() && newData.child('c').val() == data.child('c').val()) : ("
      f"{a2}.child('t').child('n').val() == ({AT0}.child('n').exists() ? {AT0}.child('n').val() : 0) + 1"
