@@ -6,12 +6,12 @@
 <script src="/assets/stat.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#071D2B">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-title" content="تشكيلتك">
 <meta name="description" content="اختار ناديك وخطتك وتشكيلتك في دوري أدنوك واحفظها صورة — العازي @el3azy22">
 <meta property="og:title" content="اختار تشكيلتك — منصة العازي">
 <meta property="og:description" content="ركّب تشكيلة ناديك أو المنتخب من 10 خطط، وشاركها صورة. مب لعبة فانتازي.">
-<meta property="og:image" content="https://el3azy.com/tashkila/og.jpg">
+<meta property="og:image" content="https://el3azy.com/tashkila/og2.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@el3azy22">
@@ -19,7 +19,7 @@
 <style>
 :root{--navy:#071D2B;--navy2:#0C2638;--navy3:#14384F;--gold:#D7B465;--gold2:#F6E3AE;--gold3:#B08A3E;--ivory:#FFF5E5;
  --c1:#071D2B;--c2:#D7B465;--ink:#FFF5E5;--soft:rgba(255,245,229,.72);--club:rgba(215,180,101,.0);
- --sadu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath d='M0 11 9 2.5 18 11' fill='none' stroke='%23D7B465' stroke-width='1.3'/%3E%3Cpath d='M9 6.6 11.2 8.8 9 11 6.8 8.8Z' fill='%23D7B465'/%3E%3C/svg%3E")}
+ --sadu:url('/assets/brand/divider-tile.svg')}
 @font-face{font-family:Readex;src:url(assets/ReadexPro.ttf);font-weight:160 700}
 /* خانات الكتابة: مسافة تحت أكبر عشان نقاط الياء الأخيرة ما تنقص */
 @font-face{font-family:'Readex In';src:url(assets/ReadexPro.ttf);font-weight:160 700;ascent-override:100%;descent-override:50%}
@@ -39,7 +39,7 @@ header img{height:62px;width:auto;object-fit:contain}
 h1{margin:0;font-size:24px;font-weight:700;line-height:1.2;padding-bottom:.26em}
 .sub{margin:0;line-height:1.5;font-size:12px;color:var(--gold);font-weight:600}
 @media (max-width:360px){h1{font-size:20px}header img{height:50px}}
-.sadu{height:12px;margin:14px auto 0;background:var(--sadu) center/18px 12px repeat-x;opacity:.75;
+.sadu{height:12px;margin:14px auto 0;background:var(--sadu) center/15px 12px repeat-x;opacity:.75;
  -webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
 .lbl{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin:20px 2px 10px;color:var(--gold)}
 .lbl:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(215,180,101,.45))}
@@ -188,7 +188,7 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
     <div class="note" id="note" hidden></div>
   </div>
 
-  <footer><div class="sadu" aria-hidden="true"></div>أداة جماهيرية غير رسمية من <a href="https://x.com/el3azy22" target="_blank" rel="noopener" dir="ltr">@el3azy22</a> · <a href="../">منصة العازي</a></footer>
+  <footer><div class="sadu" aria-hidden="true"></div><a href="/#about" style="color:inherit">منصة العازي · عن المنصة</a> · <a href="../">منصة العازي</a></footer>
 </div>
 
 <div class="veil" id="veil"></div>
@@ -491,9 +491,9 @@ async function drawCard(o={}){
   g=x.createRadialGradient(W*.88,-30,0,W*.88,-30,520);g.addColorStop(0,'rgba(215,180,101,.22)');g.addColorStop(1,'rgba(215,180,101,0)');x.fillStyle=g;x.fillRect(0,0,W,TOP);
   g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(215,180,101,.15)');g.addColorStop(.5,'#D7B465');g.addColorStop(1,'rgba(215,180,101,.15)');x.fillStyle=g;x.fillRect(0,TOP-3,W,3);
   const crestImg=c.crestFile||'assets/crests/'+c.id+'.png';
-  const SADU="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='12'%3E%3Cpath d='M0 11 9 2.5 18 11' fill='none' stroke='%23D7B465' stroke-width='1.3'/%3E%3Cpath d='M9 6.6 11.2 8.8 9 11 6.8 8.8Z' fill='%23D7B465'/%3E%3C/svg%3E";
+  const SADU='/assets/brand/divider-tile.svg';
   const [crest,logo,sadu]=await Promise.all([loadImg(crestImg),loadImg('assets/el3azy.png'),loadImg(SADU).catch(()=>null)]);
-  if(sadu){x.globalAlpha=.55;for(let i=0;i<14;i++)x.drawImage(sadu,62+i*18,TOP-26,18,12);x.globalAlpha=1}
+  if(sadu){x.globalAlpha=.55;for(let i=0;i<17;i++)x.drawImage(sadu,62+i*15,TOP-26,15,12);x.globalAlpha=1}
   drawContain(x,crest,W-62-128,44,128,128);
   const R0=W-62-128-30;x.direction='rtl';x.textAlign='right';x.textBaseline='middle';
   x.fillStyle='#FFF5E5';x.font='700 62px Readex';x.fillText(o.title||'تشكيلتي',R0,82);const RY=146;
@@ -560,7 +560,7 @@ async function drawCard(o={}){
    x.strokeStyle=gg;x.lineWidth=2;x.beginPath();x.moveTo(60,FY);x.lineTo(W-60,FY);x.stroke();
    const cy=FY+52;x.textBaseline='middle';x.direction='ltr';x.textAlign='center';x.fillStyle='rgba(215,180,101,.8)';x.font='500 30px Readex';const U=o.url||'el3azy.com/tashkila';x.fillText(U,W/2,cy);
    const dw=x.measureText(U).width/2+34;
-   if(sadu){x.globalAlpha=.35;for(let i=0;i<6;i++){x.drawImage(sadu,W/2+dw+i*18,cy-6,18,12);x.drawImage(sadu,W/2-dw-18-i*18,cy-6,18,12)}x.globalAlpha=1}
+   if(sadu){x.globalAlpha=.35;for(let i=0;i<7;i++){x.drawImage(sadu,W/2+dw+i*15,cy-6,15,12);x.drawImage(sadu,W/2-dw-15-i*15,cy-6,15,12)}x.globalAlpha=1}
    // إطار ذهبي
    x.strokeStyle='rgba(215,180,101,.55)';x.lineWidth=3;rr(x,14,14,W-28,H-28,34);x.stroke();}
   x.textBaseline='alphabetic';x.globalAlpha=1;
