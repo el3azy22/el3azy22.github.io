@@ -183,9 +183,14 @@ for mp in m['players']:
   if not h: h.append([0,mp['p']])
   elif h[-1][1]!=mp['p']: h.append([now,mp['p']])
 json.dump(H,open(HP,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
-for pid,(nat,cc) in {k:v for k,v in F.get('_nat',{}).items() if not k.startswith('_')}.items():
+# الجنسية الأساسية والثانية (قرار إبراهيم 9 ديسمبر): [الأساسية، رمزها، الثانية، رمزها] — الثانية = المسجلة لو تختلف
+for mp in m['players']: mp.pop('nat2',None);mp.pop('f2',None)
+for pid,v in {k:v for k,v in F.get('_nat',{}).items() if not k.startswith('_')}.items():
   mp=byid.get(pid)
-  if mp and (mp['nat'],mp['f'])!=(nat,cc): log.append(f"   mano {pid}: {mp['nat']} -> {nat}");mp['nat'],mp['f']=nat,cc
+  if not mp: continue
+  nat,cc=v[0],v[1]
+  if (mp['nat'],mp['f'])!=(nat,cc): log.append(f"   mano {pid}: {mp['nat']} -> {nat}");mp['nat'],mp['f']=nat,cc
+  if len(v)>=4 and v[2]!=nat: mp['nat2'],mp['f2']=v[2],v[3]
 # توحيد إملاء الأسماء (_tools/name_fixes.json): كلمة كاملة بكلمة، في الاسم الكامل والاسم القصير
 # اسم لاعب معيّن بالمعرف (ids في name_fixes.json): لما يكون الاسم العربي المسجل غلط كله (مثلاً أحمد فوزي مسجل «أحمد عبدالله»)
 for pid,nm in json.load(open(f'{R}/_tools/name_fixes.json')).get('ids',{}).items():

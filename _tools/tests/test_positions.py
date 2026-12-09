@@ -266,5 +266,16 @@ check('الشبكة: «مواطن» يقبل كل اللي جنسيتهم إما
 check('الشبكة: «مقيم» = فئة مقيم بس', all(_C['st:res']['f'](p) == (p.get('st') == 'res') for p in _PL))
 _gs = open(f'{R}/grid/index.html', encoding='utf8').read()
 check('صفحة الشبكة تكتب قاعدة المواطن', 'الحاصل على الجنسية الإماراتية يعتبر مواطن' in _gs)
+# الجنسية الأساسية والثانية (قرار إبراهيم 9 ديسمبر)
+_BY = {p['id']: p for p in _PL}
+_co = _BY['igor-caique-coronado']
+check('كورونادو: البرازيل أساسية وإيطاليا ثانية', (_co['nat'], _co['f'], _co.get('nat2'), _co.get('f2')) == ('البرازيل', 'BR', 'إيطاليا', 'IT'), _co)
+check('الدوليين على منتخبهم والمسجلة ثانية', [(_BY[i]['nat'], _BY[i].get('nat2')) for i in ('willy-johosn-semedo-afonso', 'dominique-celidor-simon', 'charles-monginda-pickel')]
+      == [('الرأس الأخضر', 'فرنسا'), ('هايتي', 'فرنسا'), ('الكونغو الديمقراطية', 'سويسرا')])
+check('الجنسية الثانية دايماً غير الأساسية ومعها علم', all(p['nat2'] != p['nat'] and len(p.get('f2') or '') == 2 for p in _PL if p.get('nat2')))
+check('الشبكة: شرط الجنسية يقبل الأساسية والثانية', _C['n:البرازيل']['f'](_co) and _GB.hasnat(_co, 'إيطاليا') and not _GB.hasnat(_co, 'فرنسا'))
+check('صفحة الشبكة: الجنسية الثانية في الشرط', "p.nat===v||p.nat2===v" in _gs)
+_ms = open(f'{R}/mano/index.html', encoding='utf8').read()
+check('منو اللاعب: الأصفر لجنسية السري الثانية', "a.nat2&&p.nat===a.nat2?'near'" in _ms)
 
 print(f'النتيجة: {ok} نجح · {bad} فشل')

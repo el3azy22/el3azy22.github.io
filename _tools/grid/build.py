@@ -46,17 +46,22 @@ def cit(p):
     return p.get('st') == 'cit' or p.get('nat') == 'الإمارات'
 
 
+def hasnat(p, nat):
+    """الجنسية الأساسية أو الثانية (قرار إبراهيم 9 ديسمبر): كورونادو ينحسب للبرازيل ولإيطاليا."""
+    return nat in (p.get('nat'), p.get('nat2'))
+
+
 def catalog(players):
     """كل الشروط الممكنة: {id: {t: نوع, l: عنوان العمود, q: نص السؤال, ic: أيقونة, f: دالة}}."""
     C = {}
-    nats = Counter(p['nat'] for p in players if p.get('nat') and p['nat'] != 'الإمارات')
+    nats = Counter(n for p in players for n in {p.get('nat'), p.get('nat2')} if n and n != 'الإمارات')
     fl = {}
     for p in players:
-        fl.setdefault(p.get('nat'), p.get('f'))
+        fl.setdefault(p.get('nat'), p.get('f')); fl.setdefault(p.get('nat2'), p.get('f2'))
     for nat, n in nats.items():
         if n >= 6:   # الجنسيات اللي فيها لاعبين يكفون عشان تطلع في أكثر من نادي
             C['n:' + nat] = {'t': 'nat', 'l': nat, 'q': f'لاعب جنسيته {nat}', 'ic': flag(fl.get(nat)),
-                             'f': (lambda nat: lambda p: p.get('nat') == nat)(nat)}
+                             'f': (lambda nat: lambda p: hasnat(p, nat))(nat)}
     for k, nm in POS.items():
         C['p:' + k] = {'t': 'pos', 'l': nm, 'q': f'لاعب مركزه {nm}', 'ic': 'pos:' + k,
                        'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')))(k)}   # المركز الأساسي أو الثاني (نظام المراكز 27 نوفمبر)
@@ -81,7 +86,7 @@ def catalog(players):
             C[f'p:{k}+st:cit'] = {'t': 'mix', 'l': f'{nm} مواطن', 'q': f'لاعب مركزه {nm}، ومواطن', 'ic': 'pos:' + k,
                                   'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and cit(p))(k)}
             C[f'p:{k}+n:البرازيل'] = {'t': 'mix', 'l': f'{nm} من البرازيل', 'q': f'لاعب مركزه {nm}، وجنسيته البرازيل', 'ic': 'pos:' + k,
-                                      'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and p.get('nat') == 'البرازيل')(k)}
+                                      'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and hasnat(p, 'البرازيل'))(k)}
     # شروط «شبكة الاتحاد» (تطلع بس في الأيام اللي لها موضوع cit): كل عمود فيه مواطن
     for k, nm in POS.items():
         C[f'st:cit+p:{k}'] = {'t': 'cit', 'l': f'{nm} مواطن', 'q': f'لاعب مواطن مركزه {nm}', 'ic': 'pos:' + k,
