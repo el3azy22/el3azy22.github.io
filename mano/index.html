@@ -83,12 +83,12 @@ header .day{font-size:12px;color:var(--gold);font-weight:600}
 .legend{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0 8px}
 .legend span{background:rgba(7,29,43,.7);border-radius:9px;padding:6px 2px;font-size:11px;text-align:center}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:4px;vertical-align:middle}
-.heads,.row{display:grid;grid-template-columns:1.45fr repeat(5,1fr);gap:5px}
+.heads,.row{display:grid;grid-template-columns:minmax(0,1.45fr) repeat(5,minmax(0,1fr));gap:5px}   /* minmax(0,…): الاسم الطويل ما يوسّع عموده، فالمربعات على نفس الخط في كل الصفوف */
 .heads{font-size:12px;font-weight:600;color:var(--gold);text-align:center;margin:10px 0 6px;align-items:end;line-height:1.25}
 .heads div:first-child{text-align:right}
 .row{margin-bottom:6px}
 .row>div{border-radius:10px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:600;background:var(--gray);padding:3px;animation:flip .5s both;line-height:1.15}
-.row>div:first-child{background:transparent;align-items:flex-start;text-align:right;font-size:12.5px;font-weight:500}
+.row>div:first-child{background:transparent;align-items:flex-start;text-align:right;font-size:12.5px;font-weight:500;min-width:0}
 .row small{font-size:9.5px;font-weight:600;opacity:.95;margin-top:2px;line-height:1.2}
 .row small.arw{font-size:19px;line-height:1;margin-top:1px;opacity:1}
 .row .fl{font-size:22px}
@@ -436,6 +436,10 @@ function cmp(p){
   r.no=p.no==null?'':p.no===a.no?'ok':(Math.abs(p.no-a.no)<=3?'near':'');
   return r;
 }
+// لو الكلمة بعدها أعرض من العمود (تلفون صغير): نصغّر الخط شوي شوي لين تدخل (أصغر شي 8.5px)
+function fitNames(){document.querySelectorAll('.row>div:first-child').forEach(e=>{let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>8.5){f-=.5;e.style.fontSize=f+'px'}})}
+// الاسم اللي فيه كلمة طويلة يصغر خطه بدل ما ينكسر نص الكلمة (ميليفويفيتش)
+const nmS=n=>{const L=Math.max(...String(n).split(/\s+/).map(w=>w.length));return L>=11?' style="font-size:10px"':L>=9?' style="font-size:11px"':''};
 const parrow=(g,a)=>g===a?'':`<small class="arw" aria-label="${LINE[a]>LINE[g]?'مركزه متقدم عن تخمينك':'مركزه متأخر عن تخمينك'}">${LINE[a]>LINE[g]?'⬆':'⬇'}</small>`;
 const arrow=(g,a)=>g==null||g===a?'':`<small class="arw" aria-label="${a>g?'أكبر':'أصغر'}">${a>g?'⬆':'⬇'}</small>`;
 
@@ -470,12 +474,12 @@ function render(){
     h+=S.guesses.slice().reverse().map(id=>{const p=BY[id],w=id===ANS.id;return `<div class="eg ${w?'w':''}">${ph(p,34)}<span>${p.n}</span><b>${w?'✅ صح!':'❌ مب هو'}</b></div>`}).join('');
   }else if(used){
     h+=`<div class="heads"><div>تخمينك</div><div>النادي</div><div>المركز</div><div>الجنسية</div><div>العمر</div><div>رقم القميص</div></div>`;
-    h+=S.guesses.slice().reverse().map(id=>{const p=BY[id],r=cmp(p);return `<div class="row tap" data-id="${id}"><div>${p.n}</div><div class="${r.c}">${crest(p.c,28)}</div><div class="${r.p}">${POSS[p.p]}${parrow(p.p,ANS.p)}</div><div class="${r.n}"><span class="fl">${flag(p.f)}</span></div><div class="${r.a}">${p.a!=null?AR(p.a):'—'}${arrow(p.a,ANS.a)}</div><div class="${r.no}">${p.no!=null?AR(p.no):'—'}${arrow(p.no,ANS.no)}</div></div><div class="rdet" hidden><b>${p.n}</b> · ${D.clubs[p.c]} · ${POSD(p)}${p.p2?`، ويلعب ${POSS[p.p2]} أحياناً`:''}</div>`}).join('');
+    h+=S.guesses.slice().reverse().map(id=>{const p=BY[id],r=cmp(p);return `<div class="row tap" data-id="${id}"><div${nmS(p.n)}>${p.n}</div><div class="${r.c}">${crest(p.c,28)}</div><div class="${r.p}">${POSS[p.p]}${parrow(p.p,ANS.p)}</div><div class="${r.n}"><span class="fl">${flag(p.f)}</span></div><div class="${r.a}">${p.a!=null?AR(p.a):'—'}${arrow(p.a,ANS.a)}</div><div class="${r.no}">${p.no!=null?AR(p.no):'—'}${arrow(p.no,ANS.no)}</div></div><div class="rdet" hidden><b>${p.n}</b> · ${D.clubs[p.c]} · ${POSD(p)}${p.p2?`، ويلعب ${POSS[p.p2]} أحياناً`:''}</div>`}).join('');
   }
   h+=`</div>`;
   if(S.done)h+=resultHTML()+(CROWD?'<div id="crowd"></div><div id="clubs"></div>':'');
   if(YEST)h+=`<div class="card yest">${ph(YEST,60)}<div style="flex:1;min-width:0"><div class="lbl">جواب أمس · ${MODEN[mode]} رقم ${AR(DAY-1)}</div><div class="nm">${YEST.n}</div><div class="en">${YEST.e}</div><div class="facts"><span>${D.clubs[YEST.c]}</span><span>${POSD(YEST)}</span><span>${flag(YEST.f)} ${YEST.nat}${YEST.nat2?` · ${flag(YEST.f2)} ${YEST.nat2}`:''}</span><span>رقم ${AR(YEST.no)}</span></div></div></div>`;
-  $('#app').innerHTML=h;
+  $('#app').innerHTML=h;fitNames();
   if(!S.done)bindInput();else bindResult();
 }
 
