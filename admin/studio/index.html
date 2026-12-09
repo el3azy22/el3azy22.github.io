@@ -85,14 +85,14 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
   </section>
 
   <section class="card" id="cQ">
-    <h2>🧢 جائزة ROVE <small>كاب لفايز كل جولة</small></h2>
+    <h2>🧢 جائزة ROVE <small>كاب لبطل كل جولة</small></h2>
     <p class="when">انشرها الأربعاء 9 ديسمبر، وذكّر فيها الجمعة قبل أول مباراة في الجولة 11.</p>
     <div id="bQ"><img class="prev" id="iQ" alt=""><div class="tw" id="tQ"></div>
     <div class="btns"><button class="btn" data-share="Q">شارك الصورة</button><button class="btn g" data-copy="Q">انسخ النص</button></div></div>
   </section>
   <section class="card" id="cP">
-    <h2>🧢 فايز الجولة <small id="dP">دوري التوقعات × ROVE</small></h2>
-    <p class="when">تطلع تلقائياً بعد إعلان الفايز (بعد آخر مباراة في الجولة بيوم). انشرها نفس الليلة.</p>
+    <h2>🧢 فائز الجولة <small id="dP">دوري التوقعات × ROVE</small></h2>
+    <p class="when">تطلع تلقائياً بعد إعلان الفائز (بعد آخر مباراة في الجولة بيوم). انشرها نفس الليلة.</p>
     <div class="step"><button data-d="-1">›</button><b id="dPw">—</b><button data-d="1">‹</button></div>
     <div id="bP"><img class="prev" id="iP" alt=""><div class="tw" id="tP"></div>
     <div class="btns"><button class="btn" data-share="P">شارك الصورة</button><button class="btn g" data-copy="P">انسخ النص</button></div></div>
@@ -830,18 +830,18 @@ async function cardQ(){await pzLoad();
   const {cv,x,W}=frame('دوري التوقعات','منصة العازي × ROVE','جائزة كل جولة');
   const ims=await Promise.all(['rove-1-1','rove-1-2','rove-1-4'].map(n=>imgOK(RV+n+'.webp')));
   capRow(x,W,345,ims,270);
-  x.textAlign='center';x.direction='rtl';x.fillStyle='#FFF5E5';x.font=`700 50px ${F}`;x.fillText('كاب من ROVE لفايز كل جولة',W/2,682);
-  segs(x,W/2,740,[['من الجولة ',`500 32px ${F}`,'rgba(255,245,229,.85)'],[String(c.from),`700 32px ${F}`,'#F0D99A'],[' لين آخر الموسم · ',`500 32px ${F}`,'rgba(255,245,229,.85)'],['وكاب لبطل الموسم',`700 32px ${F}`,'#F0D99A']]);
-  rowsAt(x,W,795,[['🔮','توقع نتايج مباريات الجولة','الأعلى نقاط في الجولة ياخذ الكاب'],['✏️','اكتب اسمك في بطاقة المشجع','عشان يطلع اسمك لو فزت'],['🗓️','شارك في 3 جولات أو أكثر','والجولة نفسها منهم']]);
+  x.textAlign='center';x.direction='rtl';x.fillStyle='#FFF5E5';x.font=`700 50px ${F}`;x.fillText('كاب ROVE لبطل كل جولة',W/2,682);
+  segs(x,W/2,740,[['من الجولة ',`500 32px ${F}`,'rgba(255,245,229,.85)'],[String(c.from),`700 32px ${F}`,'#F0D99A'],[' حتى نهاية الموسم · ',`500 32px ${F}`,'rgba(255,245,229,.85)'],['وكاب لبطل الموسم',`700 32px ${F}`,'#F0D99A']]);
+  rowsAt(x,W,795,[['🔮','توقع نتائج مباريات الجولة','صاحب أعلى رصيد في الجولة يفوز بالكاب'],['✏️','سجل اسمك في بطاقة المشجع','ليظهر اسمك عند إعلان الفائز'],['🗓️','شارك في 3 جولات على الأقل','على أن تكون جولة الجائزة من ضمنها']]);
   let when='';if(nx){const n=new Date(nx.t+4*3600e3);when=`${DAYS[n.getUTCDay()]} ${n.getUTCDate()} ${MONS[n.getUTCMonth()]}`}
-  x.textAlign='center';x.fillStyle='rgba(255,245,229,.75)';x.font=`500 28px ${F}`;if(nx)x.fillText(`${won.length?'فايز الجولة '+nx.w:'أول فايز'} يطلع ${when}`,W/2,1192);
-  footer(x,W,'توقّع الحين','el3azy.com/predict');
-  const text=`🧢 كاب من ROVE لفايز كل جولة في «دوري التوقعات»\n\nمن الجولة ${c.from} لين آخر الموسم، وكاب لبطل الموسم\n\n✅ توقع نتايج مباريات الجولة\n✅ اكتب اسمك في بطاقة المشجع\n✅ شارك في 3 جولات أو أكثر\n${nx?`\n${won.length?'فايز الجولة '+nx.w:'أول فايز'} يطلع ${when} 👇\n`:'\n'}el3azy.com/predict\n\n@roveeae`;
+  x.textAlign='center';x.fillStyle='rgba(255,245,229,.75)';x.font=`500 28px ${F}`;if(nx)x.fillText(`إعلان ${won.length?'فائز الجولة '+nx.w:'أول فائز'}: ${when}`,W/2,1192);
+  footer(x,W,'توقع الآن','el3azy.com/predict');
+  const text=`🧢 كاب ROVE لبطل كل جولة في «دوري التوقعات»\n\nمن الجولة ${c.from} حتى نهاية الموسم، وكاب لبطل الموسم\n\n✅ توقع نتائج مباريات الجولة\n✅ سجل اسمك في بطاقة المشجع\n✅ شارك في 3 جولات على الأقل\n${nx?`\nإعلان ${won.length?'فائز الجولة '+nx.w:'أول فائز'}: ${when} 👇\n`:'\n'}el3azy.com/predict\n\n@roveeae`;
   return {cv,text,empty:!PZ||!PZ.cfg||!PZ.cfg.on}}
 async function cardP(k){if(!PZ)await pzLoad();
   const e=PZ.r&&PZ.r[k],o=e&&e.ch&&e.ch[e.ch.length-1];if(!o||!(o.st==='open'||o.st==='claimed'))return {empty:true};
   const S=k==='S',rows=PTB?(S?PTB.season:(PTB.rounds||{})[k])||[]:[],row=rows.find(r=>r[0]===o.u),club=row&&row[2]&&row[2]!=='none'?row[2]:null,cn=club&&D.clubs[club];
-  const {cv,x,W}=frame(S?'بطل الموسم':'الجولة '+k,'دوري التوقعات × ROVE',S?'بطل الموسم':'فايز الجولة');
+  const {cv,x,W}=frame(S?'بطل الموسم':'الجولة '+k,'دوري التوقعات × ROVE',S?'بطل الموسم':'فائز الجولة');
   const cx=W/2;let g=x.createRadialGradient(cx,520,0,cx,520,260);g.addColorStop(0,'rgba(215,180,101,.28)');g.addColorStop(1,'rgba(215,180,101,0)');x.fillStyle=g;x.fillRect(0,300,W,460);
   x.beginPath();x.arc(cx,520,150,0,7);x.fillStyle='#0C2638';x.fill();x.strokeStyle='#D7B465';x.lineWidth=5;x.stroke();
   if(club&&CR[club])crestAt(x,CR[club],club,cx,520,190);else if(LOGO)x.drawImage(LOGO,cx-110,410,220,220);
@@ -849,12 +849,12 @@ async function cardP(k){if(!PZ)await pzLoad();
   segs(x,cx,872,[...(cn?[[cn,`600 38px ${F}`,'#FFF5E5'],[' · ',`500 38px ${F}`,'rgba(255,245,229,.6)']]:[]),[String(o.p),`700 38px ${F}`,'#F0D99A'],[' نقطة',`600 38px ${F}`,'#FFF5E5']]);
   const ims=await Promise.all(['rove-1-1','rove-1-2','rove-1-4'].map(n=>imgOK(RV+n+'.webp')));capRow(x,W,945,ims,170);
   x.fillStyle='#FFF5E5';x.font=`600 36px ${F}`;x.fillText('🧢 فاز بكاب من ROVE',cx,1166);
-  footer(x,W,S?'شكراً لكل اللي توقعوا':'كاب الجولة القادمة لك؟','el3azy.com/predict');
+  footer(x,W,S?'شكرا لكل من شارك':'كاب الجولة القادمة ينتظرك','el3azy.com/predict');
   const text=S?`🏆 بطل موسم «دوري التوقعات»: ${o.nm}${cn?' ('+cn+')':''} بـ${o.p} نقطة\n\nمبروك! كابك من ROVE يوصلك 🧢\n\nشكراً لكل اللي توقعوا طول الموسم 🤍\n\n@roveeae`
-    :`🧢 فايز الجولة ${k} في «دوري التوقعات»: ${o.nm}${cn?' ('+cn+')':''} بـ${o.p} نقطة\n\nمبروك! كابك من ROVE يوصلك 🎉\n\nالجولة القادمة نفس الجائزة، توقّع الحين 👇\nel3azy.com/predict\n\n@roveeae`;
+    :`🧢 فائز الجولة ${k} في «دوري التوقعات»: ${o.nm}${cn?' ('+cn+')':''} بـ${o.p} نقطة\n\nمبروك! كابك من ROVE يوصلك 🎉\n\nالجولة القادمة نفس الجائزة، توقّع الحين 👇\nel3azy.com/predict\n\n@roveeae`;
   return {cv,text}}
 let kP;const rQ=()=>show('Q',cardQ,'rove','','الجائزة مب شغالة.');
-const rP=()=>show('P',cardP,kP,kP==='S'?'بطل الموسم':'الجولة '+kP,'أول فايز يطلع بعد الجولة 11.');
+const rP=()=>show('P',cardP,kP,kP==='S'?'بطل الموسم':'الجولة '+kP,'أول فائز يعلن بعد الجولة 11.');
 
 let dA,dB,wC,wH,wK;
 const rA=()=>show('A',cardA,dA,(dA===1?'التحدي الأول':'تحدي '+dA)+(dA===Math.max(1,TODAY)?' · اليوم':dA===TODAY+1?' · باجر':''));
