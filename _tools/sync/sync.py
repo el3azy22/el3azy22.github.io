@@ -267,8 +267,8 @@ def main():
     seen |= set(json.load(open(_LO, encoding='utf8'))) if os.path.exists(_LO) else set()
     rev = {v: k for k, v in TK_ID.items()}
     # الفريق الأول بس (قرار إبراهيم 9 ديسمبر: «اي واحد مب مع الفريق الأول ومب مسجل معاهم ومالعب معاهم مايحتاي يكون موجود»).
-    # قائمة الرابطة فيها لاعبين الفرق السنية بعد (العين 57 لاعب)، فاللاعب يظل بس لو: لعب في الدوري هالموسم (صفحته أو صفحات المباريات)،
-    # أو كان في قائمة مباراة للفريق الأول (أساسي أو دكة)، أو مسجل في الاتحاد «الفريق الأول المحترفين»، أو ناديه أعلنه (first_keep.json).
+    # اللاعب يظل لو: في قائمة الفريق الأول في صفحة النادي في الرابطة (= مسجل مع الفريق الأول، تصحيح إبراهيم 9 ديسمبر: عيد الحمادي)،
+    # أو لعب في الدوري هالموسم، أو كان في قائمة مباراة للفريق الأول، أو مسجل في الاتحاد «الفريق الأول المحترفين»، أو ناديه أعلنه (first_keep.json).
     # لو صفحات المباريات ناقصة أو موقع الاتحاد ما رد لنادي: ما نشيل أحد منه.
     _MA = os.path.join(ROOT, '_tools', 'sync', 'match_apps.json')
     _LL = os.path.join(ROOT, '_tools', 'sync', 'league_lineups_2026-2027.json')
@@ -281,7 +281,7 @@ def main():
         sq = {ALIAS.get(x, x) for f in ll for x in ma[f]['sq']}
         for p in md['players']:
             s = p['id']
-            if p.get('ap', 0) > 0 or p.get('apm', 0) > 0 or s in sq or s in fkeep:
+            if s in seen or p.get('ap', 0) > 0 or p.get('apm', 0) > 0 or s in sq or s in fkeep:
                 continue
             ok = fa_has(p['c'], s, p['n'])
             if ok is False:
