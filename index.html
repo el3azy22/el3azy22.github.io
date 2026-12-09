@@ -22,19 +22,18 @@
 <style>@font-face{font-family:'Readex Pro';src:url(/tashkila/assets/ReadexPro.ttf);font-weight:160 700;font-display:swap}.plogo{margin:-14px auto 2px;width:200px}.plogo img{width:100%;height:auto;display:block}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 header .sadu{opacity:.5}
-.about{margin:26px 0 0;padding:20px 18px 18px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));border:1px solid rgba(215,180,101,.24);position:relative;overflow:hidden}
-.about:before{content:'';position:absolute;top:0;left:0;right:0;height:10px;background:var(--sadu) center/15px 12px repeat-x;opacity:.35;transform:scaleY(-1)}
-.ab-k{font-size:12.5px;letter-spacing:.4px;color:#D7B465;text-align:center;margin-top:4px}
-.ab-p{font-size:14px;line-height:1.7;opacity:.8;text-align:center;margin:6px 6px 16px}
-.fd{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:rgba(7,29,43,.55);border:1px solid rgba(215,180,101,.18)}
-.fd img{width:76px;height:auto;flex-shrink:0}
-.fd-t{flex:1;min-width:0}
-.fd-l{font-size:12px;color:#D7B465;opacity:.9}
-.fd-n{font-size:21px;font-weight:700;margin:1px 0 8px}
-.about .so{display:flex;gap:8px;align-items:center}
-.about .so a{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(215,180,101,.35);background:rgba(255,255,255,.03)}
-.about .so svg{width:16px;height:16px;fill:#D7B465}
-.about .so .h{font-size:12.5px;opacity:.6;margin-inline-start:4px}
+.ft{margin-top:34px;padding:0 6px 8px;text-align:center;opacity:1;font-size:13px}
+.ft .sadu{width:150px;margin:0 auto 26px;opacity:.3}
+.ft-logo{width:190px;height:auto;display:block;margin:0 auto}
+.ft-d{margin:12px 0 22px;font-size:13.5px;line-height:1.8;color:rgba(255,245,229,.62)}
+.ft-f{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 0;border-top:1px solid rgba(215,180,101,.16);border-bottom:1px solid rgba(215,180,101,.16)}
+.ft-f img{width:64px;height:auto}
+.ft-f>div{text-align:start}
+.ft-l{font-size:12px;letter-spacing:.5px;color:#D7B465;margin-bottom:8px}
+.ft-so{display:flex;gap:16px}
+.ft-so a{display:block;line-height:0;opacity:.85}
+.ft-so svg{width:18px;height:18px;fill:#FFF5E5}
+.ft-c{margin-top:14px;font-size:11.5px;color:rgba(255,245,229,.38);letter-spacing:.3px}
 </style>
 <style>
 :root{--navy:#071D2B;--navy2:#0C2638;--navy3:#14384F;--gold:#D7B465;--gold2:#F6E3AE;--gold3:#B08A3E;--ivory:#FFF5E5;--green:#2E9E66;
@@ -259,23 +258,19 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 
 <!-- شركاء المنصة (29 نوفمبر): شريط شعارات صغير فوق الباركود، من assets/sponsors/sponsors.json. الضغط يفتح العرض والكود -->
 <div class="prt" id="prt" hidden><div class="pl">شركاء المنصة</div><div class="pr" id="prtL"></div></div>
-<!-- عن المنصة والمؤسس (9 ديسمبر، قرار إبراهيم): شعاره الشخصي هني بس، والمنصة لها شعارها -->
-<section class="about" id="about">
-  <div class="ab-k">عن المنصة</div>
-  <p class="ab-p">منصة جماهيرية غير رسمية لجماهير دوري أدنوك للمحترفين، مجانية ومن غير تسجيل.</p>
-  <div class="fd">
+<!-- آخر الصفحة (9 ديسمبر، قرار إبراهيم): شعار المنصة وتعريفها، والمؤسس بشعاره الشخصي. الباركود انشال من الصفحة -->
+<footer class="ft" id="about">
+  <div class="sadu" aria-hidden="true"></div>
+  <img class="ft-logo" src="assets/brand/logo-h.svg" alt="منصة العازي" width="2400" height="940">
+  <p class="ft-d">منصة جماهيرية غير رسمية · مجانية ومن غير تسجيل</p>
+  <div class="ft-f">
     <img src="assets/brand/founder.png" alt="العازي · @el3azy22" loading="lazy">
-    <div class="fd-t">
-      <div class="fd-l">فكرة وتأسيس</div>
-      <div class="fd-n">العازي</div>
-      <div class="so"><a href="https://x.com/el3azy22" target="_blank" rel="noopener" aria-label="X" data-gc="about-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.7-8.8L1.8 2h6.8l4.7 6.2L18.9 2zm-1.2 18h1.7L7.4 3.9H5.6L17.7 20z"/></svg></a><a href="https://instagram.com/el3azy22" target="_blank" rel="noopener" aria-label="انستقرام" data-gc="about-ig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM17.3 5.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM21.9 7.6c-.1-1.6-.4-3-1.6-4.1S17.6 2 16 2H8C6.4 2 5 2.4 3.9 3.5S2.1 6 2.1 7.6v8.8c.1 1.6.4 3 1.6 4.1S6.4 22 8 22h8c1.6 0 3-.4 4.1-1.5s1.5-2.5 1.6-4.1V7.6zM20 16.2c0 1-.3 1.9-1 2.6s-1.6 1-2.6 1H7.6c-1 0-1.9-.3-2.6-1s-1-1.6-1-2.6V7.8c0-1 .3-1.9 1-2.6s1.6-1 2.6-1h8.8c1 0 1.9.3 2.6 1s1 1.6 1 2.6v8.4z"/></svg></a><a href="https://snapchat.com/add/el3azy22" target="_blank" rel="noopener" aria-label="سناب" data-gc="about-sc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.1 2c2.4 0 4.6 1.5 5.4 3.9.3.9.2 2.4.2 3.3l.1.1c.4.2.9-.2 1.3-.2.5 0 1 .3 1 .8 0 .7-1.1 1-1.6 1.2-.5.2-1 .3-.9.9.4 1.5 1.8 3 3.3 3.5.3.1.6.2.6.5 0 .7-1.6 1-2.1 1.1-.3.5-.1 1.2-.8 1.2-.5 0-1-.2-1.6-.2-1.3 0-1.9 1.6-4.9 1.6s-3.6-1.6-4.9-1.6c-.6 0-1.1.2-1.6.2-.7 0-.5-.7-.8-1.2-.5-.1-2.1-.4-2.1-1.1 0-.3.3-.4.6-.5 1.5-.5 2.9-2 3.3-3.5.1-.6-.4-.7-.9-.9-.5-.2-1.6-.5-1.6-1.2 0-.5.5-.8 1-.8.4 0 .9.4 1.3.2l.1-.1c0-.9-.1-2.4.2-3.3C7.5 3.5 9.7 2 12.1 2z"/></svg></a><span class="h" dir="ltr">@el3azy22</span></div>
+    <div>
+      <div class="ft-l">المؤسس</div>
+      <div class="ft-so"><a href="https://x.com/el3azy22" target="_blank" rel="noopener" aria-label="X" data-gc="about-x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.7-8.8L1.8 2h6.8l4.7 6.2L18.9 2zm-1.2 18h1.7L7.4 3.9H5.6L17.7 20z"/></svg></a><a href="https://instagram.com/el3azy22" target="_blank" rel="noopener" aria-label="انستقرام" data-gc="about-ig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM17.3 5.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM21.9 7.6c-.1-1.6-.4-3-1.6-4.1S17.6 2 16 2H8C6.4 2 5 2.4 3.9 3.5S2.1 6 2.1 7.6v8.8c.1 1.6.4 3 1.6 4.1S6.4 22 8 22h8c1.6 0 3-.4 4.1-1.5s1.5-2.5 1.6-4.1V7.6zM20 16.2c0 1-.3 1.9-1 2.6s-1.6 1-2.6 1H7.6c-1 0-1.9-.3-2.6-1s-1-1.6-1-2.6V7.8c0-1 .3-1.9 1-2.6s1.6-1 2.6-1h8.8c1 0 1.9.3 2.6 1s1 1.6 1 2.6v8.4z"/></svg></a><a href="https://snapchat.com/add/el3azy22" target="_blank" rel="noopener" aria-label="سناب" data-gc="about-sc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.1 2c2.4 0 4.6 1.5 5.4 3.9.3.9.2 2.4.2 3.3l.1.1c.4.2.9-.2 1.3-.2.5 0 1 .3 1 .8 0 .7-1.1 1-1.6 1.2-.5.2-1 .3-.9.9.4 1.5 1.8 3 3.3 3.5.3.1.6.2.6.5 0 .7-1.6 1-2.1 1.1-.3.5-.1 1.2-.8 1.2-.5 0-1-.2-1.6-.2-1.3 0-1.9 1.6-4.9 1.6s-3.6-1.6-4.9-1.6c-.6 0-1.1.2-1.6.2-.7 0-.5-.7-.8-1.2-.5-.1-2.1-.4-2.1-1.1 0-.3.3-.4.6-.5 1.5-.5 2.9-2 3.3-3.5.1-.6-.4-.7-.9-.9-.5-.2-1.6-.5-1.6-1.2 0-.5.5-.8 1-.8.4 0 .9.4 1.3.2l.1-.1c0-.9-.1-2.4.2-3.3C7.5 3.5 9.7 2 12.1 2z"/></svg></a></div>
     </div>
   </div>
-</section>
-<div class="qr"><img src="assets/qr/portal.png?v=3" alt="باركود منصة العازي"><div>صوّر الباركود وشارك المنصة</div></div>
-<footer>
-  <div class="sadu" aria-hidden="true"></div>
-  <div style="font-size:13px;opacity:.75">منصة العازي · <span dir="ltr">el3azy.com</span></div>
+  <div class="ft-c"><span dir="ltr">© 2026 el3azy.com</span></div>
 </footer>
 </div>
 <script>
