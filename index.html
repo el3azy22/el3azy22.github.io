@@ -219,11 +219,6 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 </a>
 
 <h2 class="in" style="animation-delay:.6s">أدوات المنصة</h2>
-<a class="tool in" style="animation-delay:.62s" href="rate/">
-  <div class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><polygon class="s" points="16.0,5.0 19.2,12.6 27.4,13.3 21.1,18.7 23.1,26.7 16.0,22.4 8.9,26.7 10.9,18.7 4.6,13.3 12.8,12.6"/></svg></div>
-  <div><b>قيّم اللاعبين</b><span class="d">قيّم كل لاعب بعد الصافرة، وشوف تقييم الجماهير</span><div class="timer mini" id="rateBox" hidden><span id="rateLbl"></span><time id="rateLine"></time></div></div>
-  <div class="go">‹</div>
-</a>
 <div class="tiles">
   <a class="tile in" style="animation-delay:.66s" href="tashkila/">
     <div class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="s" x="5" y="3" width="22" height="26" rx="3"/><path d="M5 16h22M11.5 3v4.2h9V3M11.5 29v-4.2h9V29"/><circle cx="16" cy="16" r="3.2"/><circle class="f" cx="10" cy="10.5" r="1.5"/><circle class="f" cx="22" cy="10.5" r="1.5"/><circle class="f" cx="10.5" cy="21.5" r="1.5"/><circle class="f" cx="21.5" cy="21.5" r="1.5"/></svg></div>
@@ -271,7 +266,7 @@ const ICO={
  rate:'<svg viewBox="0 0 32 32" aria-hidden="true"><polygon class="s" points="16.0,5.0 19.2,12.6 27.4,13.3 21.1,18.7 23.1,26.7 16.0,22.4 8.9,26.7 10.9,18.7 4.6,13.3 12.8,12.6"/></svg>',
  mano:'<svg viewBox="0 0 32 32" aria-hidden="true"><path class="s" d="M11 5 6 7.5 3 13l4 2 1.5-2.5V27h15V12.5L25 15l4-2-3-5.5L21 5c-1 2-2.8 3-5 3s-4-1-5-3Z"/><path d="M13.7 15.3c0-1.5 1-2.5 2.4-2.5s2.4.9 2.4 2.2c0 1.8-2.5 2-2.5 4"/><circle class="f" cx="16" cy="22.3" r="1.15"/></svg>',
  pred:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle class="s" cx="15" cy="17" r="11"/><circle cx="15" cy="17" r="6.3"/><circle class="f" cx="15" cy="17" r="2"/><path d="M15 17 26.5 5.5M23 5l3.5.5.5 3.5"/></svg>',
- k5:'<svg viewBox="0 0 32 32" aria-hidden="true"><path class="s" d="M10 28V15.5c0-1.4 1-2.5 2.3-2.5s2.2 1.1 2.2 2.5V8.3c0-1.4 1-2.5 2.3-2.5s2.2 1.1 2.2 2.5v6.9-5.1c0-1.4 1-2.5 2.3-2.5s2.2 1.1 2.2 2.5V20c0 4.6-3.2 8-7.6 8Z"/><path d="M10 18.5 7.6 15c-.8-1.1-2.3-1.3-3.3-.5s-1.1 2.2-.3 3.2L10 26"/></svg>',
+ k5:'<svg viewBox="0 0 32 32" aria-hidden="true"><g transform="translate(16 16) scale(1.16) translate(-17.5 -15.6)"><rect class="s" x="6" y="4.5" width="17" height="23" rx="3"/><circle cx="14.5" cy="12.6" r="3.2"/><path d="M8.9 23.5c.6-3.6 2.9-5.6 5.6-5.6s5 2 5.6 5.6"/><circle class="f" cx="24" cy="8" r="5"/><path d="M25.9 6.4a2.6 2.6 0 1 0 0 3.2" stroke="#0d2a40" stroke-width="1.7"/></g></svg>',
  grid:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="s" x="4" y="4" width="24" height="24" rx="3"/><path d="M12 4v24M20 4v24M4 12h24M4 20h24"/><circle class="f" cx="16" cy="16" r="2"/></svg>',
  tp:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect class="s" x="5" y="3" width="22" height="26" rx="3"/><path d="M5 16h22M11.5 3v4.2h9V3M11.5 29v-4.2h9V29"/><circle cx="16" cy="16" r="3.2"/><circle class="f" cx="10" cy="10.5" r="1.5"/><circle class="f" cx="22" cy="10.5" r="1.5"/><circle class="f" cx="10.5" cy="21.5" r="1.5"/><circle class="f" cx="21.5" cy="21.5" r="1.5"/></svg>'};
 let P=null,OPEN={},MO={},FD=null,RK=null,R=null,K5={},GR={};
@@ -306,7 +301,10 @@ function challenges(){
     if(c&&R&&R.matches){const rm=R.matches.filter(m=>m.st===6&&(m.h.c===c||m.a.c===c)&&T>=m.t+100*60e3&&T<m.t+50*3600e3).sort((a,b)=>b.t-a.t)[0];
       if(rm){const end=rm.t+50*3600e3;
         if(LS('el3azy_rate_sub_'+rm.id+'_'+rm.t))L.push({k:'rate',href:'rate/',s:'done',t:'قيّم اللاعبين',st:`<span class="st ok">✓ قيّمت مباراة ${CN[c]}</span>`,tm:['يسكّر بعد',end-T]});
-        else L.push({k:'rate',href:'rate/',s:'todo',dl:end,t:'قيّم اللاعبين',st:`${CN[c]} · نقطتين لناديك`,tm:['يسكّر بعد',end-T],a:'قيّم'})}}
+        else L.push({k:'rate',href:'rate/',s:'todo',dl:end,t:'قيّم اللاعبين',st:`${CN[c]} · نقطتين لناديك`,tm:['يسكّر بعد',end-T],a:'قيّم'})}
+      else if(P){const nx=P.matches.filter(m=>(m.h===c||m.a===c)&&m.t+100*60e3>T).sort((a,b)=>a.t-b.t)[0];   // التحدي مكانه هني دايماً: المباراة القادمة لناديك
+        if(nx)L.push({k:'rate',href:'rate/',s:'wait',t:'قيّم اللاعبين',st:`${CN[nx.h]} × ${CN[nx.a]} · نقطتين لناديك`,tm:['يفتح بعد',nx.t+100*60e3-T],a:'شوف'})}}
+    if(!c)L.push({k:'rate',href:'rate/',s:'wait',t:'قيّم اللاعبين',st:'اختار ناديك، وقيّم لاعبيه بعد كل مباراة',a:'ناديك'});
     // خماسي الفانتازي (khamsa/config.json → launch): أقرب جولة ما خلصت
     if(K5.launch&&T>=K5.launch){const by={},K5O={};P.matches.forEach(m=>(by[m.wk]=by[m.wk]||[]).push(m.t));
       // جولة مؤجلة متفرقة: الخماسي مع المباريات المنفصلة بس (نفس صفحة الخماسي)
@@ -354,20 +352,13 @@ function drawLg(){
 }
 
 /* «قيّم اللاعبين»: مفتوح الحين، أو متى يفتح */
-function drawRate(){
-  const T=Date.now(),show=(lbl,html,on)=>{$('rateBox').hidden=false;$('rateBox').classList.toggle('on',!!on);$('rateLbl').textContent=lbl;$('rateLine').innerHTML=html};
-  const open=R?R.matches.filter(m=>m.st===6&&T>=m.t+100*60e3&&T<m.t+50*3600e3):[];
-  if(open.length){const m=open[open.length-1];show('🟢 مفتوح الحين',open.length>1?(open.length===2?'مباراتين':open.length+(open.length<=10?' مباريات':' مباراة')):`${CN[m.h.c]} × ${CN[m.a.c]}`,true)}
-  else if(P){const nx=P.matches.filter(m=>m.t>T-4*3600e3&&m.st!==6).sort((a,b)=>a.t-b.t)[0];
-    if(nx){const end=nx.t+105*60e3;end>T?show('يفتح بعد',cd(end-T).replace(/^([^<]+)/,'<em>$1</em>')):show('يفتح بعد شوي','<bdi>…</bdi>')}else $('rateBox').hidden=true}
-}
 
 drawCh();
 const v=Math.floor(Date.now()/12e4),J=u=>fetch(u+'?v='+v).then(r=>r.ok?r.json():null).catch(()=>null);
 {const T=Date.now(),pv=/[?&]bus\b/.test(location.search),c=document.getElementById('busCard');if(c&&(pv||T>=1799006400000)){c.hidden=false;if(T>=1800129600000)document.getElementById('busWhen').remove()}}
-Promise.all([J('predict/data.json'),J('predict/open.json'),J('rate/data.json'),J('fans/data.json'),J('khamsa/config.json'),J('predict/mopen.json'),J('grid/config.json')]).then(([p,o,r,f,k,mo,gc])=>{P=p;OPEN=o||{};window.OPENG=OPEN;MO=mo||{};R=r;FD=f;K5=k||{};GR=gc||{};drawCh();drawLg();drawRate();
+Promise.all([J('predict/data.json'),J('predict/open.json'),J('rate/data.json'),J('fans/data.json'),J('khamsa/config.json'),J('predict/mopen.json'),J('grid/config.json')]).then(([p,o,r,f,k,mo,gc])=>{P=p;OPEN=o||{};window.OPENG=OPEN;MO=mo||{};R=r;FD=f;K5=k||{};GR=gc||{};drawCh();drawLg();
   J('fans/ranks.json').then(k=>{RK=k;drawLg()})});
-setInterval(()=>{drawCh();drawRate()},1000);
+setInterval(drawCh,1000);
 addEventListener('el3fan',()=>{lastSig='';drawCh();drawLg()});
 addEventListener('pageshow',()=>{lastSig='';drawCh()});
 </script>
