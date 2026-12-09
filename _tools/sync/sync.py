@@ -182,6 +182,26 @@ def main():
     clubs = {c['id']: c for c in tk['clubs']}
     where = {p[5]: (cid, p) for cid, c in clubs.items() for p in c['p'] if p[5]}
     mp = {p['id']: p for p in md['players']}
+    # لاعبين لعبوا في تشكيلة رسمية وما كانوا في قوائمنا: تحديث «قيّم اللاعبين» يكتبهم في _tools/rate/added.json،
+    # وهني نضيفهم مرة وحدة لكل لاعب (المنضافين في _tools/sync/added_done.json). كل تشغيل يكتب في ملفاته بس (9 ديسمبر).
+    _AD = os.path.join(ROOT, '_tools', 'rate', 'added.json')
+    _DN = os.path.join(ROOT, '_tools', 'sync', 'added_done.json')
+    done = set(json.load(open(_DN, encoding='utf8'))) if os.path.exists(_DN) else set()
+    P2 = {'GK': 'GK', 'DEF': 'DF', 'MID': 'MD', 'FWD': 'FW'}
+    for x in (json.load(open(_AD, encoding='utf8')) if os.path.exists(_AD) else []):
+        club, e = x['club'], x['e']
+        if e[5] in done or club not in clubs:
+            continue
+        done.add(e[5])
+        if e[5] not in where:
+            clubs[club]['p'].append(e); where[e[5]] = (club, e)
+            fa_only.add(e[5])
+            ch.append(f'انضاف من التشكيلة الرسمية لقائمة {club}: {e[1]} #{e[0]}')
+        if e[5] not in mp:
+            p = dict(id=e[5], n=e[1], e=' '.join(w.capitalize() for w in e[5].split('-')[:2]), c='shababahli' if club == 'shabab' else club,
+                     p=P2.get(e[2], 'MD'), nat='', f='', a=None, no=e[0], ap=1, ph=0, gl=0, st=None)
+            md['players'].append(p); mp[e[5]] = p
+    json.dump(sorted(done), open(_DN, 'w', encoding='utf8'), ensure_ascii=False)
     seen = set()
     # مراكز مقصودة (مركز المسيرة + قرارات إبراهيم): الرابطة ما تغيّرها يومياً، و apply_position_fixes يثبّتها
     _F = json.load(open(os.path.join(ROOT, '_tools', 'position_fixes.json'), encoding='utf8')).get('_mano', {})

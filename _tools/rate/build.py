@@ -104,37 +104,19 @@ def auto_add(club, squad, pa):
 
 
 def save_added():
+    """اللاعبين اللي انضافوا من التشكيلة الرسمية ينكتبون في ملف خاص بهالتحديث (_tools/rate/added.json) بس،
+    والمزامنة (_tools/sync/sync.py) تضيفهم لقوائم «تشكيلتي» وبحث «منو اللاعب؟». كل تشغيل يكتب في ملفاته بس،
+    عشان المزامنة وهالتحديث يشتغلون في نفس الوقت بدون تعارض (9 ديسمبر)."""
     if not ADDED:
         return
-    f = os.path.join(ROOT, 'tashkila', 'squads.json')
-    tk = json.load(open(f, encoding='utf8'))
-    byc = {c['id']: c for c in tk['clubs']}
-    fo = os.path.join(ROOT, '_tools', 'sync', 'uaefa_only.json')
-    only = json.load(open(fo, encoding='utf8')) if os.path.exists(fo) else []
+    fa = os.path.join(ROOT, '_tools', 'rate', 'added.json')
+    cur = json.load(open(fa, encoding='utf8')) if os.path.exists(fa) else []
+    have = {(x['club'], x['e'][5]) for x in cur}
     for club, e in ADDED:
-        c = byc.get(club)
-        if not c or any(x[5] == e[5] for x in c['p']):
-            continue
-        c['p'].append(e)
-        c['p'].sort(key=lambda x: (['GK', 'DEF', 'MID', 'FWD'].index(x[2]) if x[2] in ('GK', 'DEF', 'MID', 'FWD') else 9, x[0] if x[0] is not None else 99))
-        if e[5] not in only:
-            only.append(e[5])
-        print('انضاف لقائمة %s: %s #%s' % (club, e[1], e[0]))
-    json.dump(tk, open(f, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
-    json.dump(sorted(only), open(fo, 'w', encoding='utf8'), ensure_ascii=False)
-    # ونفس اللاعب في بحث «منو اللاعب؟» (كان ينضاف للتشكيلة بس، ومحمد ناصر ما كان يطلع في البحث — 23 نوفمبر)
-    fm = os.path.join(ROOT, 'mano', 'data.json')
-    md = json.load(open(fm, encoding='utf8'))
-    have = {x['id'] for x in md['players']}
-    P2 = {'GK': 'GK', 'DEF': 'DF', 'MID': 'MD', 'FWD': 'FW'}
-    for club, e in ADDED:
-        if e[5] in have:
-            continue
-        md['players'].append(dict(id=e[5], n=e[1], e=' '.join(w.capitalize() for w in e[5].split('-')[:2]), c='shababahli' if club == 'shabab' else club,
-                                  p=P2.get(e[2], 'MD'), nat='', f='', a=None, no=e[0], ap=1, ph=0, gl=0, st=None))
-        have.add(e[5])
-        print('انضاف لبحث «منو اللاعب؟»: %s' % e[1])
-    json.dump(md, open(fm, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+        if (club, e[5]) not in have:
+            cur.append({'club': club, 'e': e}); have.add((club, e[5]))
+            print('لاعب جديد من التشكيلة (تضيفه المزامنة): %s · %s #%s' % (club, e[1], e[0]))
+    json.dump(cur, open(fa, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 
 
 def match_squad(sq, a):
