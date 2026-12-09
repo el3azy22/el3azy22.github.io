@@ -1,5 +1,5 @@
 {
- "_": "رعاة المنصة: شريط «شركاء المنصة» في آخر الرئيسية (فوق الباركود). الراعي يطلع من from (ووقت الإمارات) لين to لو موجود (بدونه = بدون نهاية). الضغط على الشعار يفتح العرض والكود (code اختياري). فتح العرض ونسخ الكود ينعدون في GoatCounter (sponsor-open-<id> و sponsor-copy-<id>). الحقول: sub, photos, rating/reviews (تقييمهم في التطبيق), perks, app {link = رابط صفحتهم في التطبيق لو موجود، وإلا ios/android مع search}, map, ig, area, codeFrom (الكود يطلع مع «فعال من…» قبل هالتاريخ).",
+ "_": "رعاة المنصة: شريط «شركاء المنصة» في آخر الرئيسية (فوق الباركود). الراعي يطلع من from (ووقت الإمارات) لين to لو موجود (بدونه = بدون نهاية). الضغط على الشعار يفتح العرض والكود (code اختياري). فتح العرض ونسخ الكود ينعدون في GoatCounter (sponsor-open-<id> و sponsor-copy-<id>). الحقول: sub, photos, rating/reviews (تقييمهم في التطبيق), perks, app {link = رابط صفحتهم في التطبيق لو موجود، وإلا ios/android مع search}, map, ig, area, codeFrom (الكود يطلع مع «فعال من…» قبل هالتاريخ). · روابط حسابات إضافية: x, snap, tt (9 ديسمبر).",
  "list": [
   {
    "id": "swanbreeze",
@@ -62,6 +62,23 @@
    "wa": "https://wa.me/971525644059",
    "ig": "https://www.instagram.com/roveeae/",
    "from": "2026-12-06T21:30:00+04:00"
+  },
+  {
+   "id": "m7momar",
+   "name": "محمد عمر",
+   "logo": "assets/sponsors/m7momar/logo.webp",
+   "sub": "مصوّر المنصة 🎙️ · ⁦@m7m.omar⁩",
+   "offer": "مصوّر قناة منصة العازي في ملاعب دورينا",
+   "photos": [
+    "assets/sponsors/m7momar/p1.webp",
+    "assets/sponsors/m7momar/p2.webp",
+    "assets/sponsors/m7momar/p3.webp"
+   ],
+   "ig": "https://www.instagram.com/m7m.omar/",
+   "x": "https://x.com/m7m.omar",
+   "snap": "https://www.snapchat.com/add/m7m.omar",
+   "tt": "https://www.tiktok.com/@m7m.omar",
+   "from": "2026-12-09T22:00:00+04:00"
   }
  ]
 }

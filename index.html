@@ -88,7 +88,7 @@ h2{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--gold);fon
 .psh .pk span{font-size:12px;padding:5px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 .psh .go{all:unset;cursor:pointer;display:block;margin:14px auto 0;width:100%;max-width:340px;box-sizing:border-box;padding:14px;border-radius:14px;font-size:15px;font-weight:700;text-align:center;background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--gold3));color:var(--navy)}
 .psh .hint{font-size:12px;opacity:.75;margin-top:6px}
-.psh .ln{display:flex;justify-content:center;gap:18px;margin-top:12px}
+.psh .ln{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;margin-top:12px}
 .psh .ln a{font-size:13px;color:var(--gold);text-decoration:none;font-weight:600}
 h2:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(215,180,101,.45))}
 
@@ -395,7 +395,7 @@ fetch('assets/sponsors/sponsors.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.
       <div class="of">${e(x.offer)}</div>${x.code?`<div class="cd"><code>${e(x.code)}</code><button type="button" class="cp">انسخ الكود</button></div>${live?'':`<div class="wn">الكود فعال من ${e(dFrom)}</div>`}`:''}
       ${(x.perks||[]).length?`<div class="pk">${x.perks.map(k=>`<span>${e(k)}</span>`).join('')}</div>`:''}
       ${aurl?`<button type="button" class="go">${sh?(x.code&&live&&sh.codeUrl?e(sh.label)+' · الخصم ينضاف بروحه':e(sh.label)):(x.code&&live?'انسخ الكود واطلب من '+e(ap.name):'اطلب من '+e(ap.name))}</button>${(sh||ap.link)?'':`<div class="hint">ابحث في التطبيق عن <span style="direction:ltr;unicode-bidi:isolate;font-weight:700;color:var(--gold2)">${e(ap.search||x.name)}</span></div>`}`:''}
-      <div class="ln">${x.map?`<a href="${e(x.map)}" target="_blank" rel="noopener" data-ev="map">📍 موقعهم</a>`:''}${x.wa?`<a href="${e(x.wa)}" target="_blank" rel="noopener" data-ev="wa">💬 واتساب</a>`:''}${x.ig?`<a href="${e(x.ig)}" target="_blank" rel="noopener" data-ev="ig">📷 انستقرام</a>`:''}</div>
+      <div class="ln">${x.map?`<a href="${e(x.map)}" target="_blank" rel="noopener" data-ev="map">📍 موقعهم</a>`:''}${x.wa?`<a href="${e(x.wa)}" target="_blank" rel="noopener" data-ev="wa">💬 واتساب</a>`:''}${x.ig?`<a href="${e(x.ig)}" target="_blank" rel="noopener" data-ev="ig">📷 انستقرام</a>`:''}${x.x?`<a href="${e(x.x)}" target="_blank" rel="noopener" data-ev="x">𝕏 إكس</a>`:''}${x.snap?`<a href="${e(x.snap)}" target="_blank" rel="noopener" data-ev="snap">👻 سناب</a>`:''}${x.tt?`<a href="${e(x.tt)}" target="_blank" rel="noopener" data-ev="tt">🎵 تيك توك</a>`:''}</div>
       <button type="button" class="x">إغلاق</button></div>`;
     document.body.appendChild(bg);const close=()=>bg.remove();bg.onclick=ev2=>{if(ev2.target===bg)close()};bg.querySelector('.x').onclick=close;
     const copy=(then)=>{const c=x.code,cp=bg.querySelector('.cp'),ok=()=>{if(cp){cp.textContent='✓ تم النسخ';setTimeout(()=>cp.textContent='انسخ الكود',1800)}};
