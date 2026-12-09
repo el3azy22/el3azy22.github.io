@@ -131,11 +131,14 @@ function span(r){const T=dubaiToday();r=r||range;
   const n=+r;return [T-(n-1)*DAYMS,T+DAYMS]}
 const iso=dub=>new Date(dub-OFF).toISOString().slice(0,19)+'Z';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function gc(path,params){
+// طلبات GoatCounter وحدة ورا الثانية (حده كم طلب في الثانية): لو انطلبت مع بعض يرد 429 وتطلع «ما قدرنا نجيبها»
+let GCQ=Promise.resolve();
+function gc(path,params){const run=GCQ.then(()=>gc1(path,params));GCQ=run.catch(()=>{}).then(()=>sleep(350));return run}
+async function gc1(path,params){
   const u=new URL(GC+path);Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));
-  for(let i=0;i<3;i++){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);   // GoatCounter أحياناً يعلّق: ما ننتظره للأبد
-    const r=await fetch(u,{headers:{Authorization:'Bearer '+KEY()},signal:ctl.signal}).finally(()=>clearTimeout(to));
-    if(r.status===429){await sleep(1100);continue}
+  for(let i=0;i<6;i++){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);   // GoatCounter أحياناً يعلّق: ما ننتظره للأبد
+    let r;try{r=await fetch(u,{headers:{Authorization:'Bearer '+KEY()},signal:ctl.signal}).finally(()=>clearTimeout(to))}catch(e){if(i<5){await sleep(1200);continue}throw e}
+    if(r.status===429){const ra=+(r.headers.get('Retry-After')||r.headers.get('X-Rate-Limit-Reset')||0);await sleep(Math.min(8000,Math.max(1200,ra*1000)));continue}
     if(r.status===401||r.status===403)throw new Error('auth');
     if(!r.ok)throw new Error('gc '+r.status);return r.json()}
   throw new Error('rate');
