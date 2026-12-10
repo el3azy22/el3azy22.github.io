@@ -395,6 +395,7 @@ async function submit(){
     if(!chk)throw new Error('fail');
   }
   store.set('sub_'+k,{r,st:draft.st||''});
+  try{const fc=window.EL3FAN&&EL3FAN.club();if(vs.length>=11&&fc&&(fc===(m.h&&m.h.c)||fc===(m.a&&m.a.c)))try{window.EL3FAN&&EL3FAN.mark&&EL3FAN.mark('r',m.t)}catch(e){}}catch(e){}   // حلقة الأسبوع: نفس شرط دوري الجماهير، في يوم المباراة
   RN[k]=(RN[k]||0)+1;
 }
 

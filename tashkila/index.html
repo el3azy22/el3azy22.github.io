@@ -878,7 +878,7 @@ async function save(){
   try{localStorage.setItem('el3azy_tp_'+M.id,JSON.stringify(sc?{k,f:fm,s:sc}:{k,f:fm}))}catch(e){}
   try{const F=EL3FAN;try{await F.sync()}catch(e){}const a=await F.tok();
     const r=await fetch(`${DB}/tp/${M.id}/${a.u}.json?auth=${a.t}`,{method:'PUT',body:JSON.stringify({c:F.club(),x:k.join('~'),f:fm,...(sc?{s:sc}:{}),w:{'.sv':'timestamp'}})});
-    if(!r.ok)throw 0;MINE=k;MINES=sc;q('tpSub').textContent='توقعك محفوظ ✅ وتقدر تعدّله لين ما يقفل';toast('✅ انحفظ توقعك');try{window.el3stat&&el3stat('tashkila','tp')}catch(e){}
+    if(!r.ok)throw 0;MINE=k;MINES=sc;try{window.EL3FAN&&EL3FAN.mark&&EL3FAN.mark('t')}catch(e){};q('tpSub').textContent='توقعك محفوظ ✅ وتقدر تعدّله لين ما يقفل';toast('✅ انحفظ توقعك');try{window.el3stat&&el3stat('tashkila','tp')}catch(e){}
   }catch(e){toast(Date.now()>=M.t-LOCK?'انقفل التوقع':'ما انحفظ، تأكد من الإنترنت وجرب مرة ثانية')}
   upd();
 }

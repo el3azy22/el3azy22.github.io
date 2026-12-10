@@ -446,7 +446,7 @@ async function save(id,extra){
     let r=await put();
     if(!r.ok&&(r.status===401||r.status===403)&&now()<LT(m)){WHO=null;r=await put()} // بطاقة المشجع تغيرت: نجيبها من جديد ونعيد
     if(!r.ok)throw new Error('w'+r.status)
-    MY[id]={h,a};if(x)MY[id].x=true;saveLocal();
+    MY[id]={h,a};if(x)MY[id].x=true;saveLocal();try{window.EL3FAN&&EL3FAN.mark&&EL3FAN.mark('p')}catch(e){};
     const nd=draft[id];if(!nd||((nd.h==null||nd.h===h)&&(nd.a==null||nd.a===a)))delete draft[id]; // لو ضغط وهو يحفظ، نخلي آخر قيمة لين تنحفظ
     status[id]=draft[id]?'saving':'ok';gc('predict-save');
   }catch(e){status[id]='err';toast(navigator.onLine?'ما انحفظ التوقع، جرب مرة ثانية':'ما في إنترنت، التوقع ما انحفظ')}
@@ -577,7 +577,7 @@ const nrm=t=>String(t||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,
 const nmOf=(n,c)=>n?esc(n):CL[c]?'مشجع '+CL[c]:'مشجع';   // بدون اسم ولا نادي = «مشجع» (مثل دوري الجماهير)
 function lbRows(rows,unit,wk,only){
   const me=myU(),i=rows.findIndex(r=>r[0]===me),N=20;
-  const row=(r,k)=>`<div class="r ${r[0]===me?'you':''}" ${unit==='rd'?`data-u="${r[0]}" role="button" tabindex="0"`:''}><i>${['🥇','🥈','🥉'][k]||k+1}</i><span>${crest(r[2],24)||'<span style="opacity:.55;font-size:17px">⚽</span>'}</span><span class="nm">${nmOf(r[1],r[2])}${unit==='rd'?pzBadge(r[0],wk):''}${r[0]===me?'<small class="me">أنت</small>':''}</span><b>${r[3]}</b></div>`;
+  const row=(r,k)=>`<div class="r ${r[0]===me?'you':''}" ${unit==='rd'?`data-u="${r[0]}" role="button" tabindex="0"`:''}><i>${['🥇','🥈','🥉'][k]||k+1}</i><span>${crest(r[2],24)||'<span style="opacity:.55;font-size:17px">⚽</span>'}</span><span class="nm">${nmOf(r[1],r[2])}${window.EL3FAN&&EL3FAN.badge?EL3FAN.badge(r[0]):''}${unit==='rd'?pzBadge(r[0],wk):''}${r[0]===me?'<small class="me">أنت</small>':''}</span><b>${r[3]}</b></div>`;
   if(only)return only.slice(0,30).map(k=>row(rows[k],k)).join('')+(only.length>30?`<div class="gap">و${nf(only.length-30)} غيرهم، اكتب الاسم كامل</div>`:'');
   let h=rows.slice(0,N).map(row).join('');
   if(i>=N)h+=`<div class="gap">⋯</div>`+row(rows[i],i);
@@ -649,6 +649,7 @@ async function renderCl(){
   document.querySelectorAll('.cl[data-c]').forEach(el=>el.onclick=()=>{CLO=CLO===el.dataset.c?null:el.dataset.c;renderCl()});
 }
 function render(){TAB==='me'?renderMe():TAB==='lb'?renderLb():renderCl()}
+(function tr(k){if(window.EL3FAN&&EL3FAN.ring)EL3FAN.ring().then(j=>{if(j&&j.prev&&(j.prev.done||[]).length&&TAB==='lb')render()});else if(k<40)setTimeout(()=>tr(k+1),250)})(0);   // شارة حلقة الأسبوع في الترتيب
 
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));render();gc('predict-tab-'+TAB)});
 setInterval(()=>{const e=$('#cd');if(!e)return;const ms=+e.dataset.t-now();if(ms<=0){render();return}e.textContent=dur(ms)},1000);

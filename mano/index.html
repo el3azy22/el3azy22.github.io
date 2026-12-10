@@ -652,7 +652,7 @@ async function submitMode(m){
   if(g){b[`s/${d}/${m}/w`]=inc(1);b[`s/${d}/${m}/g${g}`]=inc(1)}
   if(c){b[`c/${d}/${m}/${c}/n`]=inc(1);if(g)b[`c/${d}/${m}/${c}/t`]=inc(7-g)}
   const r=await fetch(FB.db+'/.json?auth='+a.t,{method:'PATCH',body:JSON.stringify(b)});
-  if(r.ok){store.set(k,{g,c});return}
+  if(r.ok){store.set(k,{g,c});try{window.EL3FAN&&EL3FAN.mark&&EL3FAN.mark(m==='pro'?'e':'m')}catch(e){};return}
   // لو النتيجة وصلت السيرفر قبل وانقطع الاتصال قبل التأكيد: السيرفر يرفض التكرار، فنقرا المحفوظ ونعتمده
   try{const x=await fetch(FB.db+`/p/${d}/${m}/${a.u}.json?auth=`+a.t).then(r=>r.ok?r.json():null);if(x&&x.d===d)store.set(k,{g:x.g,c:x.c})}catch(e){}
 }

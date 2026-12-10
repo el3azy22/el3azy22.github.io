@@ -956,6 +956,11 @@ def main():
         print('fans/data.json ✓', 'الأسبوع', cur, 'نهائي', len(done))
     else:
         print('fans/data.json ما تغير')
+    if H and cur:
+        try:
+            write_ring(cur, now, H, pred_d, p_all, g_all, k5_all, rv_all, bv_all, names)
+        except Exception as e:
+            print('ring.json:', e)
     if H:
         json.dump(acc, open(acc_path, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
         if geo is not None:
@@ -975,6 +980,36 @@ def main():
             json.dump(tp_sum, open(os.path.join(ROOT, 'fans/tp.json'), 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
         json.dump({'w': cur, 'week': week_ranks, 'season': s_ranks}, open(os.path.join(ROOT, 'fans/ranks.json'), 'w', encoding='utf8'),
                   ensure_ascii=False, separators=(',', ':'))
+
+
+def write_ring(cur, now, H, pred_d, p_all, g_all, k5_all, rv_all, bv_all, names):
+    """حلقة الأسبوع (fans/ring.json): شكل بس، ما تدخل النقاط. التفاصيل في _tools/fans/ring.py"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from ring import collect_events, build_ring
+    d0, d1 = (cur - 1) * WEEK + 1, cur * WEEK
+    lo = START + (d0 - 1) * DAYMS
+    pr_all, tp_all = {}, {}
+    for m in pred_d.get('matches', []):       # الحفظ ما يصير بعد الصافرة، فيكفي مباريات من بداية الأسبوع
+        if lo <= int(m.get('t') or 0) <= lo + 28 * DAYMS:
+            v = fb(f'pr/{m["id"]}', None, H)
+            if v:
+                pr_all[str(m['id'])] = v
+            if TP_START:
+                v = fb(f'tp/{m["id"]}', None, H)
+                if v:
+                    tp_all[str(m['id'])] = v
+    club_of = {u[:12]: (v or {}).get('c') for u, v in names.items() if isinstance(v, dict)}
+    ev = collect_events(d0, d1, START, DAYMS, p_all=p_all, g_all=g_all, pr_all=pr_all, tp_all=tp_all,
+                        k5_all=k5_all, rv_all=rv_all, bv_all=bv_all, rate_min=RATE_MIN, club_of=club_of)
+    path = os.path.join(ROOT, 'fans/ring.json')
+    try:
+        old = json.load(open(path, encoding='utf8'))
+    except Exception:
+        old = None
+    out = build_ring(cur, d0, now, ev, club_of, old)
+    if not old or {k: v for k, v in old.items() if k != 't'} != {k: v for k, v in out.items() if k != 't'}:
+        json.dump(out, open(path, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+        print('fans/ring.json ✓', len(out['u']), 'مشجع')
 
 
 if __name__ == '__main__':

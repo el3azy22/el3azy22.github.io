@@ -310,6 +310,7 @@ async function flush(){if(busy||!window.EL3FAN)return;busy=true;
       if(n===1)b[`gp/${DNUM}/${a.u}/c`]=EL3FAN.club()||'';
       if(x.ok){b[`gc/${DNUM}/${x.k}/${x.p}`]={'.sv':{increment:1}};b[`gn/${DNUM}/${x.k}`]={'.sv':{increment:1}}}
       const r=await fetch(DB+'/.json?auth='+a.t,{method:'PATCH',body:JSON.stringify(b)});
+      if(r.ok)try{window.EL3FAN&&EL3FAN.mark&&EL3FAN.mark('g')}catch(e){};
       if(!r.ok){ // ممكن انكتبت قبل (انقطع الاتصال بعد الكتابة): نقرا السجل ونكمل منه
         const s=await fetch(DB+`/gp/${DNUM}/${a.u}/n.json?auth=`+a.t).then(r=>r.ok?r.json():null).catch(()=>null);
         if(typeof s==='number'&&s>=n){S.sent=s;save();continue}break}

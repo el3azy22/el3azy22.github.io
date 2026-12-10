@@ -374,7 +374,7 @@ async function save(){
   try{localStorage.setItem('el3azy_k5_'+RD.wk,JSON.stringify({p,cap}))}catch(e){}
   try{try{await F.sync()}catch(e){}const a=await F.tok();
     const r=await fetch(`${DB}/k5/${RD.wk}/${a.u}.json?auth=${a.t}`,{method:'PUT',body:JSON.stringify({c:fanClub(),p,cap,w:{'.sv':'timestamp'}})});
-    if(!r.ok)throw 0;MINE={k:xi.slice(),cap};toast('✅ تم الحفظ');try{window.el3stat&&el3stat('khamsa','play')}catch(e){}
+    if(!r.ok)throw 0;MINE={k:xi.slice(),cap};try{window.EL3FAN&&EL3FAN.mark&&EL3FAN.mark('k')}catch(e){};toast('✅ تم الحفظ');try{window.el3stat&&el3stat('khamsa','play')}catch(e){}
   }catch(e){toast('ما انحفظ: تأكد إن اللاعبين ما بدت مبارياتهم والإنترنت شغال')}
   upd();
 }

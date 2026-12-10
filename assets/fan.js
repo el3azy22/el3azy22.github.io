@@ -234,7 +234,7 @@ const css=`
 `;
 /* «ملف المشجع»: أول ما يفتح بطاقته يشوف نقاطه (هالأسبوع/الموسم) ومكانه في نخبة جمهور ناديه. تعديل البطاقة تحت */
 const PTN={mano:['🕵️','منو اللاعب؟'],pred:['🔮','التوقعات'],grid:['🔢','الشبكة'],k5:['🖐️','الخماسي'],tp:['🧩','التشكيلة'],bus:['🚌','الباص'],rate:['⭐','قيّم اللاعبين']};
-async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)return;try{await pzLoad()}catch(e){}
+async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)return;try{await Promise.all([pzLoad(),ringLoad()])}catch(e){}
   const nf=n=>Number(n||0).toLocaleString('en-US'),sh=bg.querySelector('.fz-sh'),ed=bg.querySelector('.fz-ed');
   const top=[sh.querySelector('.fz-tile'),sh.querySelector('h2')];top.forEach(e=>e&&(e.hidden=true));
   const toEdit=()=>{box.hidden=true;ed.hidden=false;top.forEach(e=>e&&(e.hidden=false));sh.scrollTop=0};
@@ -257,6 +257,7 @@ async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)retur
     box.innerHTML=`${pzRow()}<div class="pf-head"><div class="pf-cz">${c&&c!=='none'?crest(c,42):'<span style="font-size:28px">⚽</span>'}</div>
       <div class="pf-nm"><b>${n?esc(n):'مشجع'}</b><span>${c&&c!=='none'?'جمهور '+CL[c]:'ما يشجع نادي معيّن'}</span>${b55()}</div>
       <button class="pf-ed" type="button">✏️ تعديل</button></div>
+     ${ringH()}
      <div class="pf-seg"><button type="button" data-t="week" class="${T==='week'?'on':''}">هذا الأسبوع</button><button type="button" data-t="season" class="${T==='season'?'on':''}">الموسم</button></div>
      ${all?`<div class="pf-big"><b>${nf(sum)}</b><span>${PT(sum)} ${per}</span></div>${tiles}
        ${xi?`<div class="pf-xi${xin?' in':''}">${xi}${pg>=0?`<div class="pf-pg"><i style="width:${pg}%"></i></div>`:''}</div>`:''}
@@ -270,6 +271,7 @@ async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)retur
     const pzb=box.querySelector('.pz-row .pz-go');pzb&&(pzb.onclick=()=>{const m=pzMine();m&&pzForm(m)});
     box.querySelectorAll('.pf-seg button').forEach(b=>b.onclick=()=>{T=b.dataset.t;draw()});
     const mb=box.querySelector('.pf-more');mb&&(mb.onclick=()=>{more=!more;draw()});
+    const rgs=box.querySelector('.rg-sh');rgs&&(rgs.onclick=()=>ringShare());
     box.querySelector('.pf-ed').onclick=toEdit;box.querySelector('.pf-x2').onclick=close;box.querySelector('.pf-mk').onclick=()=>moveOut(bg);
   };
   draw();
@@ -280,7 +282,7 @@ function rkRow(el){if(!el||!crypto.subtle)return;
     el.querySelector('.rk-cp').onclick=async e=>{try{await navigator.clipboard.writeText(fmtCode(c));e.target.textContent='✓ انسخ'}catch(_){prompt('انسخ:',fmtCode(c))}};
     el.querySelector('.rk-sw').onclick=async e=>{if(!confirm('نسوي لك رمز جديد، والقديم ما يشتغل بعدها. أكيد؟'))return;e.target.textContent='...';try{paint(await swapRk())}catch(_){e.target.textContent='غيّره'}}};
   const c=PID.get('rk');if(c)return paint(c);myRk().then(paint).catch(()=>{})}
-function addCss(){if(document.getElementById('fz-css'))return;const s=document.createElement('style');s.id='fz-css';s.textContent=css;document.head.appendChild(s)}
+function addCss(){if(document.getElementById('fz-css'))return;const s=document.createElement('style');s.id='fz-css';s.textContent=css+RCSS;document.head.appendChild(s)}
 
 // «أول 55» ليلة عيد الاتحاد الـ55 (1 ديسمبر): شارة في البطاقة. الرقم من السيرفر (e55/u/<uid>)، ونسخة في التلفون
 const b55=()=>{const n=+PID.get('e55')||0;return n>0?`<br><em class="pf-55"><i>✦</i>البطاقة الذهبية · رقم ${n} من أول 55<i>✦</i></em>`:''};
@@ -489,7 +491,68 @@ function pzPaint(){document.querySelectorAll('.pz-b').forEach(e=>e.remove());con
   if(slot)slot.parentNode.insertBefore(b,slot);else if(nav)nav.after(b);else if(w)w.insertBefore(b,w.firstChild);else return;
   if(!sessionStorage.getItem('el3azy_pzs')){sessionStorage.setItem('el3azy_pzs','1');gc('prize-show')}}
 pzLoad().then(()=>{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pzPaint);else pzPaint()});
-window.EL3FAN={club,name,set,open,render,sync,tok,lock,pzForm,pzMine,pzLoad};
+
+/* ── حلقة الأسبوع (قرار إبراهيم 10 ديسمبر): شكل بس، ما تعطي نقاط ولا تغير ترتيب ──
+   14 قطعة (قطع شعار المنصة). كل تحدي تلعبه في يوم = قطعة، والتحدي الواحد مرة في اليوم، وأقصى شي قطعتين في اليوم.
+   السيرفر: fans/ring.json (_tools/fans/ring.py) · التلفون: EL3FAN.mark(رمز) تنور القطعة على طول لين يثبتها السيرفر */
+const RT=[[300,20,422,48,346,138],[422,48,412,174,346,138],[422,48,519,125,412,174],[519,125,455,235,412,174],[519,125,573,238,455,235],[573,238,468,309,455,235],[573,238,573,362,468,309],[573,362,447,381,468,309],[573,362,519,475,447,381],[519,475,398,437,447,381],[519,475,422,552,398,437],[422,552,328,466,398,437],[422,552,300,580,328,466],[300,580,254,462,328,466],[300,580,178,552,254,462],[178,552,188,426,254,462],[178,552,81,475,188,426],[81,475,145,365,188,426],[81,475,27,362,145,365],[27,362,132,291,145,365],[27,362,27,238,132,291],[27,238,153,219,132,291],[27,238,81,125,153,219],[81,125,202,163,153,219],[81,125,178,48,202,163],[178,48,272,134,202,163],[178,48,300,20,272,134],[300,20,346,138,272,134]],RC=["#D8232A","#910C15","#952C49","#5E0224","#6EC1F0","#4691BA","#FFFFFF","#CECECE","#D7A93B","#A47C05","#FFD21F","#C6A31E","#1E5FC2","#013681","#683C9F","#3F106B","#F28C1E","#B3650C","#C2571A","#853400","#1FA055","#006E35","#12A89D","#0D766E","#C4CAD0","#969BA0","#525961","#2C3138"];
+const RS=1794859200000,RDY=864e5,RPER=2,RN=14,RDN=['الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد','الإثنين'];
+const RCH={m:['🕵️','منو اللاعب؟'],e:['🧠','تحدي الخبير'],g:['🔢','شبكة الدوري'],p:['🔮','التوقعات'],t:['🧩','التشكيلة'],k:['🖐️','الخماسي'],r:['⭐','قيّم اللاعبين'],b:['🚌','الباص']};
+const rDay=t=>Math.floor(((t||Date.now())-RS)/RDY)+1,rWk=d=>Math.ceil(d/7);
+let RING=null,RINGP=null;
+function ringLoad(){return RINGP||(RINGP=fetch(ROOT+'fans/ring.json?v='+Math.floor(Date.now()/6e4)).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>(RING=j,j)))}
+function mark(c,t){const d=rDay(t),w=rWk(d);if(d<1||!RCH[c])return;let L=PID.get('ring');if(!L||L.w!==w||!Array.isArray(L.d))L={w,d:['','','','','','','']};
+  const i=(d-1)%7;if(!L.d[i].includes(c)&&L.d[i].length<RPER){L.d[i]+=c;PID.set('ring',L)}}
+function myU(){const a=PID.get('fb');return a&&a.u?a.u.slice(0,12):null}
+function myRing(){const d=rDay(),w=rWk(d),u=myU(),S=RING&&RING.w===w&&u&&RING.u&&RING.u[u]||null,L=PID.get('ring'),loc=L&&L.w===w?L.d:null;
+  const days=[0,1,2,3,4,5,6].map(i=>{let s=(S&&S[i])||'';for(const c of (loc&&loc[i])||'')if(!s.includes(c)&&s.length<RPER)s+=c;return s});
+  return {w,days,n:days.reduce((a,s)=>a+s.length,0),today:(d-1)%7}}
+const hasBadge=u=>!!(RING&&RING.prev&&(RING.prev.done||[]).includes(String(u||'').slice(0,12)));
+const RBG='conic-gradient(from -13deg,'+RC.filter((c,i)=>i%2===0).join(',')+','+RC[0]+')';
+function badge(u){return hasBadge(u)?`<i class="rg-bd" title="كمّل حلقة الأسبوع ${RING.prev.w}" aria-label="كمّل حلقة الأسبوع" style="display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-1px;margin:0 5px;background:${RBG};-webkit-mask:radial-gradient(circle,transparent 44%,#000 47%);mask:radial-gradient(circle,transparent 44%,#000 47%);flex:none"></i>`:''}
+function ringSVG(n,sz){let h='';for(let i=0;i<RN;i++)for(const j of [2*i,2*i+1]){const p=RT[j],on=i<n;
+    h+=`<path d="M${p[0]} ${p[1]}L${p[2]} ${p[3]}L${p[4]} ${p[5]}Z" fill="${on?RC[j]:'rgba(255,245,229,.05)'}" stroke="${on?'#071D2B':'rgba(215,180,101,.32)'}" stroke-width="${on?3.4:2.4}" stroke-linejoin="round"/>`}
+  return `<svg viewBox="0 0 600 600" width="${sz}" height="${sz}" aria-hidden="true">${h}</svg>`}
+function ringH(){const R=myRing(),full=R.n>=RN,left=RPER-R.days[R.today].length,miss=R.days.slice(0,R.today).some(s=>s.length<RPER),me=myU();
+  const msg=full?'🎉 كمّلت حلقتك! شارتك الذهبية تطلع جنب اسمك في الترتيب الأسبوع القادم'
+    :miss?'فاتك يوم هالأسبوع، فالحلقة ما بتكمل. حلقة جديدة تبدا الثلاثاء'
+    :left>0?`باقي لك اليوم <b>${left===2?'قطعتين':'قطعة'}</b>: العب أي ${left===2?'تحديين':'تحدي'}`:'✅ خلّصت قطعتين اليوم، ارجع باجر وكمّل';
+  const pips=R.days.map((s,i)=>`<span class="${i===R.today?'td':''}${i>R.today?' ft':''}" title="${RDN[i]}"><i class="${s.length>0?'on':''}"></i><i class="${s.length>1?'on':''}"></i><small>${'ثرخجسحن'[i]}</small></span>`).join('');
+  return `<div class="rg"><div class="rg-v">${ringSVG(R.n,104)}<div class="rg-c"><b>${R.n}</b><span>من 14</span></div></div>
+   <div class="rg-t"><b>حلقة الأسبوع ${hasBadge(me)?badge(me):''}</b><small>${msg}</small><div class="rg-d">${pips}</div>
+   <small class="rg-h">كل تحدي تلعبه قطعة، وقطعتين في اليوم</small>${full?'<button class="fz-ok rg-sh" type="button">شارك حلقتك</button>':''}</div></div>`}
+async function ringShare(){const R=myRing(),n=(name()||'').trim(),c=club(),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  try{await document.fonts.load("700 40px 'Readex Pro'")}catch(e){}
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0C2638');g.addColorStop(.55,'#071D2B');g.addColorStop(1,'#051521');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(215,180,101,.55)';x.lineWidth=3;x.beginPath();x.roundRect(28,28,W-56,H-56,40);x.stroke();
+  x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+  x.fillStyle='#D7B465';x.font="600 36px 'Readex Pro'";x.fillText('منصة العازي',W/2,110);
+  x.fillStyle='#FFF5E5';x.font="700 78px 'Readex Pro'";x.fillText('كمّلت حلقة الأسبوع',W/2,195);
+  const s=600/1.15,ox=(W-s)/2,oy=270;x.save();x.translate(ox,oy);x.scale(s/600,s/600);
+  RT.forEach((p,j)=>{x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[2],p[3]);x.lineTo(p[4],p[5]);x.closePath();x.fillStyle=RC[j];x.fill();x.strokeStyle='#071D2B';x.lineWidth=3.4;x.lineJoin='round';x.stroke()});x.restore();
+  x.fillStyle='#FFF5E5';x.font="700 120px 'Readex Pro'";x.fillText('14',W/2,oy+s/2-14);x.fillStyle='#D7B465';x.font="600 32px 'Readex Pro'";x.fillText('قطعة في 7 أيام',W/2,oy+s/2+62);
+  x.fillStyle='#FFF5E5';x.font="700 52px 'Readex Pro'";x.fillText(n||(c&&c!=='none'?'مشجع '+CL[c]:'مشجع'),W/2,880);
+  if(c&&c!=='none'){x.fillStyle='#D7B465';x.font="500 34px 'Readex Pro'";x.fillText('جمهور '+CL[c],W/2,940)}
+  const used=[...new Set(R.days.join(''))].map(k=>RCH[k]).filter(Boolean);
+  x.font="56px 'Readex Pro'";const gp=96,x0=W/2+(used.length-1)*gp/2;used.forEach((u,i)=>x.fillText(u[0],x0-i*gp,1050));
+  x.fillStyle='rgba(255,245,229,.75)';x.font="500 30px 'Readex Pro'";x.fillText('كل يوم تحديين، 7 أيام بدون ما يفوتني يوم',W/2,1140);
+  x.strokeStyle='rgba(215,180,101,.3)';x.lineWidth=2;x.beginPath();x.moveTo(90,1240);x.lineTo(W-90,1240);x.stroke();
+  x.textAlign='right';x.fillStyle='#FFF5E5';x.font="600 32px 'Readex Pro'";x.fillText('كمّل حلقتك أنت بعد',W-90,1284);
+  x.direction='ltr';x.textAlign='left';x.fillStyle='#D7B465';x.fillText('el3azy.com',90,1284);
+  const blob=await new Promise(ok=>cv.toBlob(ok,'image/png')),txt=`كمّلت حلقة الأسبوع في منصة العازي 🔘\n14 قطعة في 7 أيام، كل يوم تحديين\n\nكمّل حلقتك أنت بعد 👇\nel3azy.com\n#منصة_العازي`;
+  gc('ring-share');
+  try{const f=new File([blob],'el3azy-ring.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='el3azy-ring.png';a.click();window.open('https://x.com/intent/post?text='+encodeURIComponent(txt),'_blank')}
+const RCSS=`.rg{display:flex;gap:14px;align-items:center;margin:4px 0 14px;padding:12px;border-radius:18px;background:linear-gradient(180deg,rgba(215,180,101,.10),rgba(215,180,101,.03));border:1px solid rgba(215,180,101,.28);text-align:right}
+.rg-v{position:relative;flex:none;width:104px;height:104px}.rg-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.rg-c b{font:700 26px 'Readex Pro';color:#FFF5E5}.rg-c span{font:500 10.5px 'Readex Pro';color:#D7B465;margin-top:3px}
+.rg-t{flex:1;min-width:0}.rg-t>b{display:flex;align-items:center;font:700 15px 'Readex Pro';color:#F2DDA4}.rg-t>small{display:block;font-size:12.5px;line-height:1.6;opacity:.9;margin-top:2px}.rg-t>small b{color:#F2DDA4}
+.rg-d{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0 4px}.rg-d span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.rg-d i{display:block;width:12px;height:5px;border-radius:3px;background:rgba(255,245,229,.12)}.rg-d i.on{background:#D7B465}.rg-d .ft i{opacity:.5}
+.rg-d small{font-size:9.5px;opacity:.6;margin-top:1px}.rg-d .td small{opacity:1;color:#F2DDA4;font-weight:700}
+.rg-h{display:block;font-size:10.5px!important;opacity:.6!important}.rg-sh{margin-top:8px!important;padding:9px!important;font-size:14px!important}`;
+window.EL3FAN={club,name,set,open,render,sync,tok,lock,pzForm,pzMine,pzLoad,mark,ring:ringLoad,badge,hasBadge,myRing};
+ringLoad();
 const go=()=>{healedNote();render();sync();heal();
   const m=location.hash.match(/nql=([A-Za-z0-9-]{8,9})/);if(m){history.replaceState(null,'',location.pathname+location.search);moveIn(null,m[1])}};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
