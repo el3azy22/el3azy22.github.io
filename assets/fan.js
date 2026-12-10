@@ -1,3 +1,7 @@
+/* آيفون (تطبيق الشاشة الرئيسية): لو الكيبورد تسكر والصفحة تحركت، الصفحة تعلق ومحد يقدر يطلع لأعلاها. نرجعها بعد ما يتسكر الكيبورد */
+(()=>{const re=()=>setTimeout(()=>{try{window.scrollTo(window.scrollX,window.scrollY)}catch(e){}},120);
+  document.addEventListener('focusout',e=>{const t=e.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))re()},true);
+  const v=window.visualViewport;if(v){let h=v.height;v.addEventListener('resize',()=>{if(v.height>h+80)re();h=v.height})}})();
 /* منصة العازي · هوية المشجع (نادي + اسم اختياري) — مشتركة بين كل الصفحات
    - المحلي: el3azy_club (رمز النادي، '' = ما يشجع نادي معيّن، null = ما اختار)، el3azy_name، el3azy_fb (الحساب المجهول)
    - السيرفر: f/{uid} = {c, n} و fc/{club} = عدد مشجعي كل نادي (يقراه أي أحد) */

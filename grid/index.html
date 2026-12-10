@@ -279,14 +279,15 @@ function crowd(k){const box=$('#ins');if(!box)return;const n=sol(k),i=+k[0],j=+k
 function open(k){cur=k;const i=+k[0],j=+k[1];if(!S.t0){S.t0=now();save()}
   $('#oq').innerHTML=`${crest(G.r[i],34)}<div>اكتب ${G.c[j].q}<br>يلعب في ${CLN[G.r[i]]} هالموسم${/st:cit|^cit:/.test(G.c[j].id)?'<small class="qn">الحاصل على الجنسية الإماراتية يعتبر مواطن</small>':''}</div>`;
   $('#oi').value='';$('#os').innerHTML='';$('#ov').classList.add('on');setTimeout(()=>$('#oi').focus(),60)}
-$('#ov').onclick=e=>{if(e.target.id==='ov')$('#ov').classList.remove('on')};
+function ovOff(){const i=$('#oi');i&&i.blur();$('#ov').classList.remove('on');setTimeout(()=>scrollTo(scrollX,scrollY),120)} // تلفونات آيفون: الكيبورد لو تسكر وهو مفتوح تعلق الصفحة وما تقدر تطلع فوق
+$('#ov').onclick=e=>{if(e.target.id==='ov')ovOff()};
 $('#oi').oninput=()=>{const q=norm($('#oi').value);if(q.length<2){$('#os').innerHTML='';return}
   const U=used(),ws=q.split(' '),m=P.filter(p=>ws.every(w=>p._k.includes(w))&&!U.has(p.id)).sort((a,b)=>((' '+b._k).includes(' '+ws[0])-(' '+a._k).includes(' '+ws[0]))||((b.ap||0)-(a.ap||0))).slice(0,40);   // كل اللي يطابقون (كان 6 بس، فلاعبين حتا مثلاً ما يطلعون)
   $('#os').innerHTML=m.map(p=>`<button data-id="${p.id}"><img src="${ph(p)}" alt=""><span>${p.n}<small>${p.e||''}</small></span></button>`).join('')||'<div style="font-size:13px;opacity:.7;padding:8px">ما لقيت لاعب بهالاسم</div>';
   document.querySelectorAll('#os button').forEach(b=>b.onclick=()=>pick(b.dataset.id))};
 function toast(s,ms){const t=$('#t');t.textContent=s;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',ms||1700)}
 const ptxt=n=>n===1?'نقطة':n===2?'نقطتين':n>=3&&n<=10?n+' نقاط':n+' نقطة';
-function pick(id){const k=cur,i=+k[0],j=+k[1];$('#ov').classList.remove('on');
+function pick(id){const k=cur,i=+k[0],j=+k[1];ovOff();
   if(!(G.a[k]||[]).includes(id)&&PM[id]){const U=used(),tw=P.find(x=>x.id!==id&&x.n===PM[id].n&&!U.has(x.id)&&(G.a[k]||[]).includes(x.id));if(tw)id=tw.id}   // لاعبين بنفس الاسم: ينحسب اللي يحقق الخانة
   const p=PM[id],ok=(G.a[k]||[]).includes(id);
   if(left()<=0){ // الوقت الإضافي: محلي بس
