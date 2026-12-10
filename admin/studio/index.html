@@ -97,6 +97,16 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <div id="bP"><img class="prev" id="iP" alt=""><div class="tw" id="tP"></div>
     <div class="btns"><button class="btn" data-share="P">شارك الصورة</button><button class="btn g" data-copy="P">انسخ النص</button></div></div>
   </section>
+  <section class="card" id="cW">
+    <h2>📣 شارك في التوقعات <small>صور عامة · أي وقت</small></h2>
+    <p class="when">صور ونصوص عامة تعرف بدوري التوقعات وتوقع تشكيلة ناديك. تنفع لأي يوم، مب مربوطة بمباراة معينة.</p>
+    <h3 style="margin:4px 0 8px;color:var(--gold2,#F1DDAE);font-size:15px">🔮 دوري التوقعات</h3>
+    <div id="bW1"><img class="prev" id="iW1" alt=""><div class="tw" id="tW1"></div>
+    <div class="btns"><button class="btn" data-share="W1">شارك الصورة</button><button class="btn g" data-copy="W1">انسخ النص</button></div></div>
+    <h3 style="margin:18px 0 8px;color:var(--gold2,#F1DDAE);font-size:15px">🧩 توقع تشكيلة ناديك</h3>
+    <div id="bW2"><img class="prev" id="iW2" alt=""><div class="tw" id="tW2"></div>
+    <div class="btns"><button class="btn" data-share="W2">شارك الصورة</button><button class="btn g" data-copy="W2">انسخ النص</button></div></div>
+  </section>
   <section class="card" id="cN">
     <h2>📣 مفتوح الحين <small>توقع النتيجة · توقّع تشكيلة ناديك</small></h2>
     <p class="when">المباريات اللي توقعها انطلق وما بدت. انشرها عشان الجماهير تنتبه قبل يوم المباراة.</p>
@@ -867,6 +877,44 @@ const rI=()=>show('I',cardI,'launch','');
 const rJ=()=>show('J',cardJ,'bus','');
 const rG=()=>show('G',cardG,'grid','');
 const rM=()=>show('M',cardM,'khamsa','','ما في جولة مفتوحة الحين.');
+
+/* W: صور عامة للمشاركة (دوري التوقعات + توقع تشكيلة ناديك) — تنفع أي يوم */
+function wRows(x,W,y,list,h=96,gap=14){list.forEach(([ic,t,d],i)=>{const yy=y+i*(h+gap);rr(x,70,yy,W-140,h,24);x.fillStyle='rgba(12,38,56,.85)';x.fill();x.strokeStyle='rgba(215,180,101,.35)';x.lineWidth=2;x.stroke();
+  x.textAlign='center';x.direction='rtl';x.font=`40px ${F}`;x.fillStyle='#fff';x.fillText(ic,W-128,yy+h/2+2);
+  x.textAlign='right';x.fillStyle='#F0D99A';x.font=`700 31px ${F}`;x.fillText(t,W-180,yy+(d?h*.36:h/2));
+  if(d){x.fillStyle='rgba(255,245,229,.8)';x.font=`500 24px ${F}`;x.fillText(d,W-180,yy+h*.7)}})}
+function cardW1(){
+  const {cv,x,W}=frame('كل جولة','منصة العازي','دوري التوقعات');
+  x.textAlign='center';x.direction='rtl';x.fillStyle='#FFF5E5';x.font=`700 46px ${F}`;x.fillText('توقع نتيجة كل مباراة في دوري أدنوك',W/2,378);
+  x.fillStyle='rgba(255,245,229,.75)';x.font=`500 28px ${F}`;x.fillText('قبل صافرة البداية، واجمع النقاط لك ولجمهور ناديك',W/2,428);
+  const P=[['10','النتيجة بالضبط'],['6','الفائز والفارق'],['4','الفائز فقط']],gp=22,bw=(W-140-2*gp)/3,by=478,bh=210;
+  P.forEach(([n,t],i)=>{const bx=W-70-(i+1)*bw-i*gp;rr(x,bx,by,bw,bh,28);
+    const g=x.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,i?'rgba(215,180,101,.16)':'rgba(215,180,101,.32)');g.addColorStop(1,'rgba(12,38,56,.9)');x.fillStyle=g;x.fill();x.strokeStyle=i?'rgba(215,180,101,.45)':'#D7B465';x.lineWidth=i?2:3;x.stroke();
+    x.textAlign='center';x.fillStyle=i?'#F0D99A':'#FFE7A8';x.font=`700 92px ${F}`;x.fillText(n,bx+bw/2,by+86);
+    x.fillStyle='rgba(255,245,229,.7)';x.font=`500 22px ${F}`;x.fillText('نقاط',bx+bw/2,by+140);
+    x.fillStyle='#FFF5E5';x.font=`600 27px ${F}`;x.fillText(t,bx+bw/2,by+180)});
+  wRows(x,W,722,[['⭐','مباراة مضاعفة في كل جولة','اخترها ونقاطها تتضاعف ×2'],['🏆','نقاطك لك ولجمهور ناديك','في ترتيب الجولة والموسم ودوري الجماهير'],['🧢','كاب ROVE لبطل كل جولة','وكاب خاص لبطل الموسم'],['🔎','تابع توقعات من تعرف','ابحث بالاسم في الترتيب بعد صافرة كل مباراة']]);
+  footer(x,W,'توقع الآن','el3azy.com/predict');
+  const text=`🔮 دوري التوقعات في منصة العازي\nتوقع نتيجة كل مباراة في دوري أدنوك للمحترفين قبل صافرة البداية\n\n🎯 النتيجة بالضبط = 10 نقاط\n✅ الفائز والفارق = 6 نقاط\n☑️ الفائز فقط = 4 نقاط\n⭐ مباراة مضاعفة في كل جولة\n\n🏆 نقاطك لك ولجمهور ناديك\n🧢 كاب ROVE لبطل كل جولة\n\nتوقع الآن 👇\nel3azy.com/predict`;
+  return {cv,text};
+}
+function cardW2(){
+  const {cv,x,W}=frame('قبل كل مباراة','منصة العازي','تشكيلة ناديك');
+  x.textAlign='center';x.direction='rtl';x.fillStyle='#FFF5E5';x.font=`700 46px ${F}`;x.fillText('توقع التشكيلة الأساسية لناديك',W/2,378);
+  // ملعب وخانات 11 لاعب (4-3-3)
+  const px=150,py=420,pw=W-300,ph=430;rr(x,px,py,pw,ph,30);
+  const g=x.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'rgba(0,115,47,.30)');g.addColorStop(1,'rgba(0,70,30,.22)');x.fillStyle=g;x.fill();x.strokeStyle='rgba(215,180,101,.55)';x.lineWidth=2.5;x.stroke();
+  x.strokeStyle='rgba(255,245,229,.22)';x.lineWidth=2;x.beginPath();x.moveTo(px,py+ph/2);x.lineTo(px+pw,py+ph/2);x.stroke();
+  x.beginPath();x.arc(W/2,py+ph/2,58,0,Math.PI*2);x.stroke();x.strokeRect(W/2-120,py+ph-70,240,70);x.strokeRect(W/2-120,py,240,70);
+  const L=[[.5],[.15,.38,.62,.85],[.25,.5,.75],[.2,.5,.8]],ys=[.86,.64,.4,.15];
+  L.forEach((row,k)=>row.forEach(fx=>{const cx=px+pw*fx,cy=py+ph*ys[k];x.beginPath();x.arc(cx,cy,30,0,Math.PI*2);x.fillStyle='rgba(7,29,43,.92)';x.fill();x.strokeStyle='#D7B465';x.lineWidth=2.5;x.stroke();
+    x.fillStyle='#F0D99A';x.font=`700 30px ${F}`;x.textAlign='center';x.fillText('؟',cx,cy+2)}));
+  wRows(x,W,882,[['🧩','اختر 11 لاعبا أساسيا','قبل المباراة بساعتين'],['✅','كل لاعب أساسي صحيح = نقطة','لجمهور ناديك في دوري الجماهير'],['⚽','كل مباريات دوري أدنوك','توقع تشكيلة ناديك في كل جولة']]);
+  footer(x,W,'توقع التشكيلة الآن','el3azy.com/tashkila');
+  const text=`🧩 توقع تشكيلة ناديك في منصة العازي\nاختر التشكيلة الأساسية لناديك قبل كل مباراة في دوري أدنوك للمحترفين\n\n✅ كل لاعب أساسي صحيح = نقطة\n🏆 ونقاطك لجمهور ناديك في دوري الجماهير\n⏳ التوقع يقفل قبل المباراة بساعتين\n\nمنو يعرف ناديه أكثر؟ 👇\nel3azy.com/tashkila`;
+  return {cv,text};
+}
+const rW=async()=>{await show('W1',cardW1,'predict-general','');await show('W2',cardW2,'lineup-general','')};
 function bindBtns(){
   document.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{const o=OUT[b.dataset.share];if(!o)return;
     const file=new File([o.blob],o.name,{type:'image/png'});
@@ -902,6 +950,7 @@ async function init(){
   try{await rQ()}catch(e){$('#cQ').remove()}
   try{const ks=pzRounds();kP=ks[ks.length-1];if(kP){$('#dPw').textContent=kP==='S'?'بطل الموسم':'الجولة '+kP;await rP()}else{$('#bP').innerHTML=`<div class="empty">أول فايز يطلع ${(()=>{const t=rdEnd((PZ.cfg||{}).from||11);if(!t)return 'بعد الجولة 11';const n=new Date(t+4*3600e3);return DAYS[n.getUTCDay()]+' '+n.getUTCDate()+' '+MONS[n.getUTCMonth()]+' '+hm(t)+' بالليل'})()}.</div>`;$('#cP .step').style.display='none'}
     document.querySelectorAll('#cP [data-d]').forEach(b=>b.onclick=()=>{const ks=pzRounds(),i=ks.indexOf(kP)+(+b.dataset.d);if(i>=0&&i<ks.length){kP=ks[i];$('#dPw').textContent=kP==='S'?'بطل الموسم':'الجولة '+kP;rP()}})}catch(e){$('#cP').remove()}
+  try{await rW()}catch(e){$('#cW').remove()}
   await rN();
   await rF();
   LE=await crowdList();await rE();
