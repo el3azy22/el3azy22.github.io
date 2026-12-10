@@ -742,13 +742,9 @@ async function buildCard(){
   g=x.createRadialGradient(W*.1,H+60,0,W*.1,H+60,700);g.addColorStop(0,'rgba(20,56,79,.9)');g.addColorStop(1,'rgba(20,56,79,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle='rgba(215,180,101,.55)';x.lineWidth=3;rr(x,28,28,W-56,H-56,40);x.stroke();
   // header: logo + titles
-  if(logo)x.drawImage(logo,W-80-190,64,190,190);
-  x.textAlign='right';x.fillStyle='#D7B465';x.font=`600 36px ${F}`;x.fillText('تحدي العازي اليومي',W-80-190-30,108);
-  x.fillStyle='#FFF5E5';x.font=`700 92px ${F}`;x.fillText('منو اللاعب؟',W-80-190-30,178);
-  const tag=`تحدي ${AR(DAY)}  ·  ${MODEN[mode]}`;
-  x.font=`600 32px ${F}`;const tw=x.measureText(tag).width+44;
-  x.fillStyle='rgba(215,180,101,.14)';rr(x,W-80-190-30-tw,238,tw,54,27);x.fill();x.strokeStyle='rgba(215,180,101,.6)';x.lineWidth=2;x.stroke();
-  x.fillStyle='#D7B465';x.fillText(tag,W-80-190-30-22,266);
+  // الرأس: الشعار الكامل + العنوان + الشارة (assets/card.js، نفس كل صور المنصة)
+  if(window.EL3CARD){await EL3CARD.ready();EL3CARD.head(x,W,{title:'منو اللاعب؟',tag:`تحدي ${AR(DAY)}  ·  ${MODEN[mode]}`})}
+  x.direction='rtl';x.textBaseline='middle';
   // headline
   const n=S.guesses.length;
   x.textAlign='center';x.fillStyle=S.win?'#F0D99A':'#FFF5E5';x.font=`700 70px ${F}`;
@@ -799,14 +795,12 @@ async function buildCard(){
   {const L=[];if(S.win&&st.streak>1)L.push(`سلسلة الفوز: ${AR(st.streak)} أيام 🔥`);const cl=crowdLine();if(cl)L.push(cl);
    if(L.length){x.fillStyle='#D7B465';x.font=`600 ${L.length>1?28:32}px ${F}`;x.fillText(L.join('   ·   '),W/2,1068)}}
   // crests: 14 clubs, balanced
-  const cy0=1130,rowGap=86,cols=7,cellW=(W-180)/cols,base=58;
+  const cy0=1114,rowGap=84,cols=7,cellW=(W-180)/cols,base=58;
   CLUBS_ORDER.forEach((c,i)=>{const im=cr[i];if(!im)return;const f=CREST[c]||[1,1];const w=base*f[0],h=base*f[1];
     const col=i%cols,row=i/cols|0;const cx=W-90-cellW/2-col*cellW,cy=cy0+row*rowGap;
     x.globalAlpha=.9;x.drawImage(im,cx-w/2,cy-h/2,w,h);x.globalAlpha=1});
   // footer
-  x.strokeStyle='rgba(215,180,101,.3)';x.lineWidth=2;x.beginPath();x.moveTo(90,1262);x.lineTo(W-90,1262);x.stroke();
-  x.fillStyle='#FFF5E5';x.font=`600 30px ${F}`;x.textAlign='right';x.fillText('تقدر تعرفه أسرع؟',W-90,1296);
-  x.direction='ltr';x.textAlign='left';x.fillStyle='#D7B465';x.font=`600 30px ${F}`;x.fillText(SITE.replace('https://','').replace(/\/$/,''),90,1296);
+  if(window.EL3CARD)EL3CARD.foot(x,W,1280,'تقدر تعرفه أسرع؟',SITE.replace('https://','').replace(/\/$/,''));
   return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(),'image/png'));
 }
 async function shareImage(){
@@ -859,6 +853,7 @@ function confetti(){
 }
 })();
 </script>
+<script src="../assets/card.js"></script>
 <script src="../assets/fan.js"></script>
 <script data-goatcounter="https://el3azy22.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

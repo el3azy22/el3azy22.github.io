@@ -462,11 +462,10 @@ async function buildCard(){
   g=x.createRadialGradient(W*.85,-40,0,W*.85,-40,700);g.addColorStop(0,'rgba(215,180,101,.30)');g.addColorStop(1,'rgba(215,180,101,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle='rgba(215,180,101,.55)';x.lineWidth=3;rr(x,28,28,W-56,H-56,40);x.stroke();
   // header
-  if(logo)x.drawImage(logo,W-70-150,58,150,150);
-  x.textAlign='right';x.fillStyle='#D7B465';x.font=`600 30px ${F}`;x.fillText('دوري أدنوك للمحترفين · الجولة '+m.wk,W-70-150-26,100);
-  x.fillStyle='#FFF5E5';x.font=`700 78px ${F}`;x.fillText(C.mine?'تقييمي':'تقييم الجماهير',W-70-150-26,168);
+  if(window.EL3CARD){await EL3CARD.ready();EL3CARD.head(x,W,{title:C.mine?'تقييمي':'تقييم الجماهير',tag:'دوري أدنوك للمحترفين · الجولة '+m.wk})}   // الشعار الكامل (assets/card.js)
+  x.direction='rtl';x.textBaseline='middle';
   // match strip
-  const sy=262;x.fillStyle='rgba(7,29,43,.75)';rr(x,70,sy,W-140,130,30);x.fill();x.strokeStyle='rgba(255,245,229,.08)';x.lineWidth=2;x.stroke();
+  const sy=306;x.fillStyle='rgba(7,29,43,.75)';rr(x,70,sy,W-140,130,30);x.fill();x.strokeStyle='rgba(255,245,229,.08)';x.lineWidth=2;x.stroke();
   const cs=(im,c,cx)=>{if(!im)return;const f=CREST[c]||[1,1],b=76;x.drawImage(im,cx-b*f[0]/2,sy+65-b*f[1]/2,b*f[0],b*f[1])};
   cs(ch,m.h.c,W-140);cs(ca,m.a.c,140);
   x.font=`700 38px ${F}`;x.fillStyle='#FFF5E5';x.textAlign='right';x.fillText(fit(x,m.h.name,250),W-200,sy+65);
@@ -475,10 +474,10 @@ async function buildCard(){
   // label
   const stp=C.mine&&RES.mine.st?findP(RES.mine.st):null;
   x.textAlign='right';x.font=`600 32px ${F}`;x.fillStyle='#D7B465';
-  x.fillText(fit(x,(C.mine?'تقييمي للاعبي ':'لاعبي ')+t.name,stp?W/2-100:W-160),W-80,450);
-  if(stp){x.textAlign='left';x.fillStyle='#F0D99A';x.fillText(fit(x,'⭐ نجم المباراة: '+stp.n,W/2-100),80,450)}
+  x.fillText(fit(x,(C.mine?'تقييمي للاعبي ':'لاعبي ')+t.name,stp?W/2-100:W-160),W-80,478);
+  if(stp){x.textAlign='left';x.fillStyle='#F0D99A';x.fillText(fit(x,'⭐ نجم المباراة: '+stp.n,W/2-100),80,478)}
   // grid 2 cols × 8
-  const rows=C.rows,n=rows.length,per=Math.ceil(n/2)||1,cw=(W-160-24)/2,rh=Math.min(100,(1180-490)/per),y0=490+((1180-490)-per*rh)/2;
+  const rows=C.rows,n=rows.length,per=Math.ceil(n/2)||1,cw=(W-160-24)/2,rh=Math.min(96,(1215-512)/per),y0=512+((1215-512)-per*rh)/2;
   rows.forEach((r,i)=>{
     const c=i<per?0:1,j=c?i-per:i,X=W-80-cw-c*(cw+24),Y=y0+j*rh,h=rh-12;
     x.fillStyle='rgba(20,56,79,.55)';rr(x,X,Y,cw,h,h/2);x.fill();
@@ -496,9 +495,7 @@ async function buildCard(){
     x.fillText(fit(x,r.p.n+(r.p.p==='C'?' (المدرب)':''),cw-2*R-bw-46),cx-R-14,cy+1);
   });
   // footer
-  x.strokeStyle='rgba(215,180,101,.3)';x.lineWidth=2;x.beginPath();x.moveTo(90,1222);x.lineTo(W-90,1222);x.stroke();
-  x.textAlign='right';x.fillStyle='#FFF5E5';x.font=`600 30px ${F}`;x.fillText(C.mine?'قيّم أنت بعد 👈':`${nf(RES.rn)} من الجماهير قيّموا`,W-90,1268);
-  x.direction='ltr';x.textAlign='left';x.fillStyle='#D7B465';x.fillText(SITE.replace('https://','').replace(/\/$/,''),90,1268);
+  if(window.EL3CARD)EL3CARD.foot(x,W,1272,C.mine?'قيّم أنت بعد':`${nf(RES.rn)} من الجماهير قيّموا`,SITE.replace('https://','').replace(/\/$/,''));
   return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(),'image/png'));
 }
 function shareText(){
@@ -526,6 +523,7 @@ $('#howGo').onclick=()=>{$('#howto').hidden=true;store.set('seenHow',true)};
 document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m){m.hidden=true;if(m.id==='howto')store.set('seenHow',true)}});
 })();
 </script>
+<script src="../assets/card.js"></script>
 <script src="../assets/fan.js"></script>
 <script data-goatcounter="https://el3azy22.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>

@@ -179,6 +179,7 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <div id="bD"><div class="empty">أول صورة تطلع الثلاثاء 24 نوفمبر، بعد ما يخلص الأسبوع الأول.</div></div>
   </section>
 </div>
+<script src="/assets/card.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
@@ -222,22 +223,16 @@ function frame(tag,kick='تحدي العازي اليومي',title='منو ال�
   g=x.createRadialGradient(W*.85,-40,0,W*.85,-40,720);g.addColorStop(0,'rgba(215,180,101,.30)');g.addColorStop(1,'rgba(215,180,101,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(W*.1,H+60,0,W*.1,H+60,700);g.addColorStop(0,'rgba(20,56,79,.9)');g.addColorStop(1,'rgba(20,56,79,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle='rgba(215,180,101,.55)';x.lineWidth=3;rr(x,28,28,W-56,H-56,40);x.stroke();
-  // header
-  if(LOGO)x.drawImage(LOGO,W-80-170,62,170,170);
-  const R=W-80-170-28;x.textAlign='right';
-  x.fillStyle='#D7B465';x.font=`600 34px ${F}`;x.fillText(kick,R,100);
-  x.fillStyle='#FFF5E5';x.font=`700 86px ${F}`;x.fillText(title,R,168);
-  x.font=`600 30px ${F}`;const tw=x.measureText(tag).width+44;
-  x.fillStyle='rgba(215,180,101,.14)';rr(x,R-tw,232,tw,52,26);x.fill();x.strokeStyle='rgba(215,180,101,.6)';x.lineWidth=2;x.stroke();
-  x.fillStyle='#D7B465';x.fillText(tag,R-22,259);
+  // الرأس (قرار إبراهيم 11 ديسمبر): الشعار الكامل فوق، والعنوان والشارة في الوسط (assets/card.js). «منصة العازي» ما تتكرر لأنها في الشعار
+  const kk=String(kick||'').replace(/^منصة العازي ×\s*/,'').replace(/^(منصة العازي|تحدي العازي اليومي)$/,'');
+  if(window.EL3CARD)EL3CARD.head(x,W,{title,tag:[kk,tag].filter(Boolean).join('  ·  ')});
+  x.direction='rtl';x.textBaseline='middle';
   // sadu
   if(SADUI){x.globalAlpha=.7;for(let i=0;i<24;i++)x.drawImage(SADUI,W/2-180+i*15,306,15,12);x.globalAlpha=1}
   return {cv,x,W,H};
 }
-function footer(x,W,cta,url='el3azy.com/mano'){
-  x.strokeStyle='rgba(215,180,101,.3)';x.lineWidth=2;x.beginPath();x.moveTo(90,1240);x.lineTo(W-90,1240);x.stroke();
-  x.fillStyle='#FFF5E5';x.font=`600 32px ${F}`;x.textAlign='right';x.direction='rtl';x.fillText(cta,W-90,1284);
-  x.direction='ltr';x.textAlign='left';x.fillStyle='#D7B465';x.font=`600 32px ${F}`;x.fillText(url,90,1284);x.direction='rtl';
+function footer(x,W,cta,url='el3azy.com/mano'){   // زر واحد: الدعوة ← رابط الصفحة (assets/card.js)
+  if(window.EL3CARD)EL3CARD.foot(x,W,1278,cta,url);x.direction='rtl';
 }
 const blobOf=cv=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(),'image/png'));
 
@@ -924,6 +919,7 @@ function bindBtns(){
     try{await navigator.clipboard.writeText(o.text);toast('✓ انسخ النص')}catch(e){const t=document.createElement('textarea');t.value=o.text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('✓ انسخ النص')}});
 }
 async function init(){
+  try{window.EL3CARD&&await EL3CARD.ready()}catch(e){}
   D=await fetch(A+'data.json?v='+Date.now().toString().slice(0,-5)).then(r=>r.json());
   BY={};D.players.forEach(p=>BY[p.id]=p);
   TODAY=dubaiIdx()+1;

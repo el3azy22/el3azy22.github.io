@@ -559,9 +559,12 @@ async function drawCard(o={}){
    let gg=x.createLinearGradient(0,FY,0,H);gg.addColorStop(0,'#071D2B');gg.addColorStop(1,'#0C2638');x.fillStyle=gg;x.fillRect(0,FY,W,H-FY);
    gg=x.createLinearGradient(60,0,W-60,0);gg.addColorStop(0,'rgba(215,180,101,0)');gg.addColorStop(.5,'#D7B465');gg.addColorStop(1,'rgba(215,180,101,0)');
    x.strokeStyle=gg;x.lineWidth=2;x.beginPath();x.moveTo(60,FY);x.lineTo(W-60,FY);x.stroke();
-   const cy=FY+52;x.textBaseline='middle';x.direction='ltr';x.textAlign='center';x.fillStyle='rgba(215,180,101,.8)';x.font='500 30px Readex';const U=o.url||'el3azy.com/tashkila';x.fillText(U,W/2,cy);
-   const dw=x.measureText(U).width/2+34;
-   if(sadu){x.globalAlpha=.35;for(let i=0;i<7;i++){x.drawImage(sadu,W/2+dw+i*15,cy-6,15,12);x.drawImage(sadu,W/2-dw-15-i*15,cy-6,15,12)}x.globalAlpha=1}
+   // الشعار الكامل يمين ورابط الصفحة يسار (قرار إبراهيم 11 ديسمبر، assets/card.js)
+   const cy=FY+52,U=o.url||'el3azy.com/tashkila',LG=window.EL3CARD&&await EL3CARD.ready();
+   if(LG){const lw=230,lh=lw*LG.height/LG.width;x.drawImage(LG,W-62-lw,cy-lh/2,lw,lh)}
+   x.textBaseline='middle';x.direction='ltr';x.font='700 30px Readex';const uw=x.measureText(U).width+60;
+   rr(x,62,cy-29,uw,58,29);x.fillStyle='rgba(215,180,101,.12)';x.fill();x.strokeStyle='rgba(215,180,101,.6)';x.lineWidth=2;x.stroke();
+   x.textAlign='left';x.fillStyle='#F2DDA4';x.fillText(U,92,cy+2);
    // إطار ذهبي
    x.strokeStyle='rgba(215,180,101,.55)';x.lineWidth=3;rr(x,14,14,W-28,H-28,34);x.stroke();}
   x.textBaseline='alphabetic';x.globalAlpha=1;
@@ -619,6 +622,7 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 /* تحميل القوائم من squads.json */
 fetch('squads.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{NATL=d.national||null;CLUBS=d.clubs||[];buildClubs()}).catch(()=>toast('ما قدرنا نحمل القوائم، حدّث الصفحة'));
 </script>
+<script src="../assets/card.js"></script>
 <script src="../assets/fan.js"></script>
 
 <!-- «توقّع تشكيلة ناديك» (قرار إبراهيم 18 نوفمبر): وضع ثاني في نفس الصفحة. يطلع بعد الإطلاق (tashkila/config.json start) أو بـ ?tpqa للتجربة -->

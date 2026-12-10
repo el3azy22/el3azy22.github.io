@@ -526,9 +526,10 @@ async function ringShare(){const R=myRing(),n=(name()||'').trim(),c=club(),W=108
   let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0C2638');g.addColorStop(.55,'#071D2B');g.addColorStop(1,'#051521');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.strokeStyle='rgba(215,180,101,.55)';x.lineWidth=3;x.beginPath();x.roundRect(28,28,W-56,H-56,40);x.stroke();
   x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
-  x.fillStyle='#D7B465';x.font="600 36px 'Readex Pro'";x.fillText('منصة العازي',W/2,110);
-  x.fillStyle='#FFF5E5';x.font="700 78px 'Readex Pro'";x.fillText('كمّلت حلقة الأسبوع',W/2,195);
-  const s=600/1.15,ox=(W-s)/2,oy=270;x.save();x.translate(ox,oy);x.scale(s/600,s/600);
+  if(!window.EL3CARD)await new Promise(ok=>{const sc=document.createElement('script');sc.src='/assets/card.js';sc.onload=sc.onerror=ok;document.head.append(sc)});
+  if(window.EL3CARD){await EL3CARD.ready();EL3CARD.head(x,W,{title:'كمّلت حلقة الأسبوع',ts:70})}   // الشعار الكامل (assets/card.js)
+  x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+  const s=600/1.15,ox=(W-s)/2,oy=290;x.save();x.translate(ox,oy);x.scale(s/600,s/600);
   RT.forEach((p,j)=>{x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[2],p[3]);x.lineTo(p[4],p[5]);x.closePath();x.fillStyle=RC[j];x.fill();x.strokeStyle='#071D2B';x.lineWidth=3.4;x.lineJoin='round';x.stroke()});x.restore();
   x.fillStyle='#FFF5E5';x.font="700 120px 'Readex Pro'";x.fillText('14',W/2,oy+s/2-14);x.fillStyle='#D7B465';x.font="600 32px 'Readex Pro'";x.fillText('قطعة في 7 أيام',W/2,oy+s/2+62);
   x.fillStyle='#FFF5E5';x.font="700 52px 'Readex Pro'";x.fillText(n||(c&&c!=='none'?'مشجع '+CL[c]:'مشجع'),W/2,880);
@@ -536,9 +537,7 @@ async function ringShare(){const R=myRing(),n=(name()||'').trim(),c=club(),W=108
   const used=[...new Set(R.days.join(''))].map(k=>RCH[k]).filter(Boolean);
   x.font="56px 'Readex Pro'";const gp=96,x0=W/2+(used.length-1)*gp/2;used.forEach((u,i)=>x.fillText(u[0],x0-i*gp,1050));
   x.fillStyle='rgba(255,245,229,.75)';x.font="500 30px 'Readex Pro'";x.fillText('كل يوم تحديين، 7 أيام بدون ما يفوتني يوم',W/2,1140);
-  x.strokeStyle='rgba(215,180,101,.3)';x.lineWidth=2;x.beginPath();x.moveTo(90,1240);x.lineTo(W-90,1240);x.stroke();
-  x.textAlign='right';x.fillStyle='#FFF5E5';x.font="600 32px 'Readex Pro'";x.fillText('كمّل حلقتك أنت بعد',W-90,1284);
-  x.direction='ltr';x.textAlign='left';x.fillStyle='#D7B465';x.fillText('el3azy.com',90,1284);
+  if(window.EL3CARD)EL3CARD.foot(x,W,1272,'كمّل حلقتك أنت بعد','el3azy.com');
   const blob=await new Promise(ok=>cv.toBlob(ok,'image/png')),txt=`كمّلت حلقة الأسبوع في منصة العازي 🔘\n14 قطعة في 7 أيام، كل يوم تحديين\n\nكمّل حلقتك أنت بعد 👇\nel3azy.com\n#منصة_العازي`;
   gc('ring-share');
   try{const f=new File([blob],'el3azy-ring.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}

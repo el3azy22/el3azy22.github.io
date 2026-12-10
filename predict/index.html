@@ -504,13 +504,12 @@ async function resultCard(r){
   const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#143552');bg.addColorStop(1,'#071D2B');x.fillStyle=bg;x.fillRect(0,0,W,H);
   const rr=(X,Y,w,h,R)=>{x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+w,Y,X+w,Y+h,R);x.arcTo(X+w,Y+h,X,Y+h,R);x.arcTo(X,Y+h,X,Y,R);x.arcTo(X,Y,X+w,Y,R);x.closePath()};
   x.strokeStyle='rgba(215,180,101,.55)';x.lineWidth=3;rr(30,30,W-60,H-60,40);x.stroke();
-  const logo=await ldImg('../mano/assets/logo.png');if(logo)x.drawImage(logo,W-200,70,120,120*logo.height/logo.width);
-  x.direction='rtl';x.textAlign='right';x.fillStyle=G;x.font=`600 34px ${F}`;x.fillText('دوري التوقعات · '+rlabel(r),W-230,108);
-  x.fillStyle=IV;x.font=`700 76px ${F}`;x.fillText('نتيجتي في الجولة',W-230,195);
+  if(window.EL3CARD){await EL3CARD.ready();EL3CARD.head(x,W,{title:'نتيجتي في الجولة',tag:'دوري التوقعات · '+rlabel(r)})}   // الشعار الكامل (assets/card.js)
+  x.direction='rtl';
   let tot=0,ok=0;const rows=ms.map(m=>{const p=MY[m.id],b=points(p.h,p.a,m.sh,m.sa),pt=b*(p.x?2:1);tot+=pt;if(b)ok++;return{m,p,b,pt}});
-  x.textAlign='center';x.fillStyle=G2;x.font=`700 64px ${F}`;x.direction='ltr';x.fillText(String(tot),W/2,300);x.direction='rtl';
-  x.fillStyle='rgba(255,245,229,.7)';x.font=`500 30px ${F}`;x.fillText(`نقطة · توقعت ${ok} من ${ms.length} صح`,W/2,345);
-  const top=390,bot=1200,gap=14,rh=Math.min(150,(bot-top-(rows.length-1)*gap)/rows.length);let y=top+((bot-top)-(rows.length*rh+(rows.length-1)*gap))/2;
+  x.textAlign='center';x.fillStyle=G2;x.font=`700 64px ${F}`;x.direction='ltr';x.fillText(String(tot),W/2,360);x.direction='rtl';
+  x.fillStyle='rgba(255,245,229,.7)';x.font=`500 30px ${F}`;x.fillText(`نقطة · توقعت ${ok} من ${ms.length} صح`,W/2,402);
+  const top=440,bot=1215,gap=14,rh=Math.min(150,(bot-top-(rows.length-1)*gap)/rows.length);let y=top+((bot-top)-(rows.length*rh+(rows.length-1)*gap))/2;
   const cr={};await Promise.all([...new Set(rows.flatMap(o=>[o.m.h,o.m.a]))].map(async c=>{cr[c]=await ldImg(A+c+'.png')}));
   const col={10:['rgba(215,180,101,.9)','#0B2232',G],6:['rgba(46,158,102,.35)','#9ff0c4','rgba(46,158,102,.7)'],4:['rgba(155,196,106,.22)','#cfe9a8','rgba(155,196,106,.55)'],0:['rgba(255,245,229,.06)','rgba(255,245,229,.55)','rgba(255,245,229,.15)']};
   rows.forEach(o=>{const {m,p,b,pt}=o,c=col[b]||col[0];
@@ -526,9 +525,7 @@ async function resultCard(r){
     rr(px,py,pw,ph,25);x.fillStyle=c[0];x.fill();
     x.textAlign='center';x.fillStyle=c[1];x.font=`700 30px ${F}`;x.direction='ltr';x.fillText(`+${pt}${p.x&&b?' ×2':''}`,px+pw/2,py+36);x.direction='rtl';
     y+=rh+gap});
-  x.strokeStyle='rgba(215,180,101,.3)';x.beginPath();x.moveTo(120,1225);x.lineTo(W-120,1225);x.stroke();
-  x.textAlign='right';x.fillStyle=IV;x.font=`600 30px ${F}`;x.fillText('خلنا نشوف توقعاتك',W-120,1280);
-  x.textAlign='left';x.fillStyle=G;x.direction='ltr';x.fillText('el3azy.com/predict',120,1280);
+  if(window.EL3CARD)EL3CARD.foot(x,W,1272,'خلنا نشوف توقعاتك','el3azy.com/predict');
   const text=`نتيجتي في ${rlabel(r)} · دوري التوقعات 🔮\n${tot} نقطة، توقعت ${ok} من ${ms.length} صح\n\n${rows.map(o=>`${o.b?'✅':'❌'} ${CL[o.m.h]} ${SC(o.m.sh,o.m.sa)} ${CL[o.m.a]} (توقعي ${SC(o.p.h,o.p.a)}${o.p.x?' ⭐':''}) · ${o.pt?PTS(o.pt):"بدون نقاط"}`).join('\n')}\n\nخلنا نشوف توقعاتك 👇`;
   return {cv,text};
 }
@@ -675,6 +672,7 @@ if(!PID.get('pred_how'))$('#howto').hidden=false;
 gc('predict-open');
 })();
 </script>
+<script src="../assets/card.js"></script>
 <script src="../assets/fan.js"></script>
 <script data-goatcounter="https://el3azy22.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
