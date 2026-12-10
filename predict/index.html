@@ -181,6 +181,7 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 .ptc{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:3px 12px 3px 10px;font-size:12px;font-weight:600;background:rgba(255,245,229,.06);border:1px solid rgba(255,245,229,.12);color:rgba(255,245,229,.6);white-space:nowrap}
 .ptc b{font-size:14px;font-weight:700}
 .lb .r[data-u]{cursor:pointer}
+.lbq{margin:0 0 10px}.lbq input{width:100%;height:46px;border-radius:14px;border:1px solid rgba(215,180,101,.35);background:rgba(255,245,229,.05);color:var(--ivory);font:500 16px Readex,system-ui;padding:0 14px;outline:none;-webkit-appearance:none;appearance:none}.lbq input:focus{border-color:var(--gold)}.lbq input::placeholder{color:rgba(255,245,229,.5)}
 .pkbg{position:fixed;inset:0;background:rgba(3,12,20,.72);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .pksh{width:100%;max-width:520px;max-height:82vh;overflow:auto;background:#0E2A3E;border:1px solid rgba(215,180,101,.4);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
 .pk-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}.pk-h>div{flex:1}.pk-h b{display:block;font-size:16px;color:var(--gold2)}.pk-h small{font-size:12px;opacity:.7}
@@ -572,10 +573,12 @@ function pzDet(){const e=document.getElementById('pzDet');if(e)e.hidden=!PZON()}
 /* ── الترتيب ── */
 const myU=()=>{const a=PID.get(FBK);return a?a.u.slice(0,12):null};
 const PTS=n=>n===1?'نقطة':n===2?'نقطتين':(n>=3&&n<=10?n+' نقاط':nf(n)+' نقطة');
+const nrm=t=>String(t||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
 const nmOf=(n,c)=>n?esc(n):CL[c]?'مشجع '+CL[c]:'مشجع';   // بدون اسم ولا نادي = «مشجع» (مثل دوري الجماهير)
-function lbRows(rows,unit,wk){
+function lbRows(rows,unit,wk,only){
   const me=myU(),i=rows.findIndex(r=>r[0]===me),N=20;
   const row=(r,k)=>`<div class="r ${r[0]===me?'you':''}" ${unit==='rd'?`data-u="${r[0]}" role="button" tabindex="0"`:''}><i>${['🥇','🥈','🥉'][k]||k+1}</i><span>${crest(r[2],24)||'<span style="opacity:.55;font-size:17px">⚽</span>'}</span><span class="nm">${nmOf(r[1],r[2])}${unit==='rd'?pzBadge(r[0],wk):''}${r[0]===me?'<small class="me">أنت</small>':''}</span><b>${r[3]}</b></div>`;
+  if(only)return only.slice(0,30).map(k=>row(rows[k],k)).join('')+(only.length>30?`<div class="gap">و${nf(only.length-30)} غيرهم، اكتب الاسم كامل</div>`:'');
   let h=rows.slice(0,N).map(row).join('');
   if(i>=N)h+=`<div class="gap">⋯</div>`+row(rows[i],i);
   return h;
@@ -591,7 +594,7 @@ function renderLb(){
     if(i>=0&&window.EL3FAN){const fc=EL3FAN.club(),fn=(EL3FAN.name()||'').trim();
       if(fc===null)h+=`<div class="nudge"><span>🔥 أنت في المركز <b>${i+1}</b>، بس نقاطك ما تنحسب لأي جمهور.<br>اختار ناديك عشان توقعاتك القادمة تنفعه.</span><button id="nudgeB">اختار ناديك</button></div>`;
       else if(!fn)h+=`<div class="nudge"><span>✍️ في الترتيب تطلع «${fc&&CL[fc]?'مشجع '+CL[fc]:'مشجع'}».<br>اكتب اسمك عشان يطلع.</span><button id="nudgeB">اكتب اسمك</button></div>`;}
-    h+=pzLine(r)+`<div class="h3">🏆 ترتيب ${r?rlabel(r):''}</div><div class="note" style="margin:-4px 0 8px;font-size:12px">اضغط أي اسم وشوف توقعاته في المباريات اللي بدت</div><div class="lb">${lbRows(rows,'rd',CUR)}</div>`;
+    h+=pzLine(r)+`<div class="h3">🏆 ترتيب ${r?rlabel(r):''}</div><div class="note" style="margin:-4px 0 8px;font-size:12px">اضغط أي اسم وشوف توقعاته في المباريات اللي بدت</div><div class="lbq"><input id="lbq" type="text" placeholder="🔎 ابحث عن مشجع بالاسم" autocomplete="off" enterkeyhint="search"></div><div class="lb" id="lbR">${lbRows(rows,'rd',CUR)}</div>`;
     if(i>=0)h+=`<button class="btn ghost" id="shareR">𝕏 شارك ترتيبك</button>`;
   }
   const S=(TB&&TB.season)||[],done=TB?Object.values(TB.rounds||{}).filter(x=>x.some(y=>y[3]>0)).length:0;
@@ -599,7 +602,14 @@ function renderLb(){
   if(TB&&TB.updated){const m=TB.updated.match(/(\d+):(\d+)$/);if(m){const H=+m[1];h+=`<div class="note" style="font-size:11.5px">يتحدث خلال دقايق من نهاية كل مباراة · آخر تحديث ${(H%12)||12}:${m[2]} ${H<12?'ص':'م'}</div>`}}
   $('#app').innerHTML=h;
   $('#nudgeB')&&($('#nudgeB').onclick=()=>{gc('predict-nudge');EL3FAN.open()});
-  document.querySelectorAll('.lb .r[data-u]').forEach(el=>el.onclick=()=>{const R=rows.find(x=>x[0]===el.dataset.u);if(R&&r)showPicks(r,R,rows.indexOf(R))});
+  const bindR=()=>document.querySelectorAll('.lb .r[data-u]').forEach(el=>el.onclick=()=>{const R=rows.find(x=>x[0]===el.dataset.u);if(R&&r)showPicks(r,R,rows.indexOf(R))});bindR();
+  // البحث بالاسم في ترتيب الجولة (كل المشاركين، مب بس أول 20). اللي بدون اسم ما يطلع في البحث
+  const q=$('#lbq');if(q){let sent=0;q.oninput=()=>{const v=nrm(q.value);const box=$('#lbR');
+    if(v.length<2){box.innerHTML=lbRows(rows,'rd',CUR);bindR();return}
+    if(!sent){sent=1;gc('predict-search')}
+    const only=rows.map((R,k)=>[R,k]).filter(([R])=>R[1]&&nrm(R[1]).includes(v)).map(([,k])=>k);
+    box.innerHTML=only.length?lbRows(rows,'rd',CUR,only):`<div class="empty" style="padding:16px 12px;font-size:13px">ما في مشجع بهالاسم في ترتيب ${r?rlabel(r):'الجولة'}<br><span style="opacity:.7;font-size:12px">اللي ما كتب اسمه في بطاقة المشجع ما يطلع</span></div>`;bindR()};
+    q.onkeydown=e=>{if(e.key==='Enter')q.blur()}}
   $('#shareR')&&($('#shareR').onclick=()=>{const R=rows[i];const t=`ترتيبي في دوري التوقعات · ${rlabel(r)}: المركز ${i+1} من ${nf(rows.length)} 🔮\n${R[3]} نقطة${R[2]!=='none'?' لجمهور '+CL[R[2]]:''}\n\nتوقع أنت ونافسني 👇`;gc('share-predict-rank');window.open('https://x.com/intent/post?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(SITE)+'&hashtags='+encodeURIComponent('منصة_العازي'),'_blank')});
 }
 /* الأندية: من «دوري الجماهير» (لوحة التوقعات) عشان يكون في المنصة ترتيب واحد بنفس القوانين:
