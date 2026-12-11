@@ -237,7 +237,7 @@ function draw(){
       else h+=`<div class="cell ${L<=0&&!extra?'lost':''}" id="x${k}" data-k="${k}"><div class="e"><b>+</b><span>${(n=>n===2?'إجابتين':n>=3&&n<=10?n+' إجابات':n+' إجابة')((G.a[k]||[]).length)}</span></div></div>`})});
   $('#g').innerHTML=h;
   document.querySelectorAll('.cell[data-k]').forEach(e=>e.onclick=()=>{if(L>0||extra)open(e.dataset.k)});
-  document.querySelectorAll('.cell[data-v]').forEach(e=>e.onclick=()=>crowd(e.dataset.v));
+  document.querySelectorAll('.cell[data-v]').forEach(e=>e.onclick=()=>{if(!TMOV)crowd(e.dataset.v)});   // السحب فوق خانة ما يحسب ضغطة
   const pend=S.att.length-S.sent;$('#pend').hidden=!pend;$('#pend').textContent=pend?'⏳ آخر محاولة ما وصلت السيرفر. تأكد من الإنترنت، وبتنرسل بروحها.':'';
   {const rn=$('#rn'),any=Object.keys(cells()).length>0&&!isOver();rn.hidden=!any;if(any)rn.innerHTML='<b>✓</b> النسبة تطلع بعد 30 حل للخانة<br><b>⭐ نادر</b> (أقل من <bdi dir="ltr">10%</bdi>) = نقطتين<br>النسب والنادر تتثبت الليلة 12، ونقاطك تتحدث معها'}
   meLine();
@@ -268,13 +268,15 @@ function endCard(){const C=cells(),n=Object.keys(C).length,mis=S.att.filter(x=>!
 function manoLink(){try{const g=k=>{try{return JSON.parse(localStorage.getItem('el3azy_mano_g_'+DNUM+'_'+k))||{}}catch(e){return{}}};
   const e=g('easy').done,p=g('pro').done;if(e&&p)return '';
   return `<a class="xtb ml" href="../mano/" onclick="try{goatcounter.count({path:'grid-mano-nudge',title:'grid-mano-nudge',event:true})}catch(e){}">${e?'🧠 العب تحدي الخبير':'🕵️ العب «منو اللاعب؟»'}<small>${e?'لاعب سري ثاني، ونقاطه تنضاف لك ولناديك':'لاعب اليوم وتحدي الخبير، ونقاطهم لك ولناديك'}</small></a>`}catch(e){return ''}}
+/* آيفون: سحب الصفحة لفوق وهو بادي من خانة محلولة كان ينحسب ضغطة، فتنزل الصفحة لصندوق «الأكثر اختياراً» وما يقدر يوصل لزر الرئيسية */
+let TMOV=false,TY=0;addEventListener('touchstart',e=>{TMOV=false;TY=e.touches[0].clientY},{passive:true});addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-TY)>8)TMOV=true},{passive:true});
 function crowd(k){const box=$('#ins');if(!box)return;const n=sol(k),i=+k[0],j=+k[1];
   const L=Object.entries(GC[k]||{}).filter(([p])=>(G.a[k]||[]).includes(p)).sort((a,b)=>b[1]-a[1]);
   const head=`<h3>🔎 «${CLN[G.r[i]]} × ${lb(G.c[j].l)}»</h3>`;
   if(n<THR){box.innerHTML=head+`<div style="font-size:12.5px;opacity:.8">حلها ${n} مشجع لين الحين. الاختيارات تطلع بعد ${THR}.</div>`;return}
   const row=([p,c])=>`<div class="r"><img src="${ph(PM[p])}" alt="">${(PM[p]||{}).n||p}<em>${Math.round(100*c/n)}%</em></div>`;
   box.innerHTML=head+`<div style="font-size:12px;opacity:.7">الأكثر اختياراً</div>${L.slice(0,3).map(row).join('')}`+(L.length>3?`<div style="font-size:12px;opacity:.7;margin-top:6px">الأندر</div>${L.slice(-2).reverse().map(row).join('')}`:'');
-  box.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  if(box.getBoundingClientRect().top>innerHeight-90)box.scrollIntoView({behavior:'smooth',block:'nearest'})}   // ننزل بس لو الصندوق مب ظاهر، عشان الصفحة ما ترجع تنزل كل ما يطلع المشجع فوق
 // ── البحث والاختيار ──
 function open(k){cur=k;const i=+k[0],j=+k[1];if(!S.t0){S.t0=now();save()}
   $('#oq').innerHTML=`${crest(G.r[i],34)}<div>اكتب ${G.c[j].q}<br>يلعب في ${CLN[G.r[i]]} هالموسم${/st:cit|^cit:/.test(G.c[j].id)?'<small class="qn">الحاصل على الجنسية الإماراتية يعتبر مواطن</small>':''}</div>`;
