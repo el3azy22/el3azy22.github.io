@@ -187,6 +187,7 @@
  "_mano": {
   "_note": "قرارات إبراهيم فوق «مركز المسيرة» (_tools/sync/career_pos.json). القاعدة من 26 نوفمبر 2026: مركز اللاعب = أكثر مركز لعب فيه في مسيرته؛ هالقائمة للاستثناءات اللي يقررها إبراهيم بالاسم بس",
   "ahmed-barman-ali-barman-alhamoudi": "MD",
+  "anass-taouil": "MD",
   "jobson-souza-santos": "MD",
   "lourency-do-nascimento-rodrigues": "FW",
   "axell-amaral-gama": "GK",
@@ -248,6 +249,7 @@
  },
  "_mano2": {
   "_": "المركز الثاني بقرار إبراهيم (4 ديسمبر)",
+  "anass-taouil": "DF",
   "khalil-ibrahim-ali-abdulla-al-hammadi": "MD",
   "hamdan-humaid-hasan-ahmed": "MD",
   "jonatas-da-anunciacao-santos": "MD",
