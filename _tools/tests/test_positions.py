@@ -280,6 +280,28 @@ check('فحص المصدرين: البدلاء بالاسم', _m['on'] == ['anas
 check('فحص المصدرين: اللي طلع بتبديل = بدأ', _m['off'] == ['dominique-celidor-simon', 'known-one', 'known-two'], _m)
 check('فحص المصدرين: المسجّل بالاسم والعكسي بروحه', (_m['g'], _m['og']) == (['dominique-celidor-simon'], ['known-one']), _m)
 _FX = json.load(open(f'{SY}/stat_fix.json', encoding='utf8'))
+# مباراة ما انقرت: ما نحكم على أحد، بس العكسي والتصحيح الثابت ينطبقون (المراجعة الليلية 12 ديسمبر: 10 لاعبين طلعت أهدافهم غلط)
+import tempfile as _tf
+_tmp = _tf.mkdtemp(); os.makedirs(f'{_tmp}/mano'); os.makedirs(f'{_tmp}/sync')
+json.dump({'players': [{'id': 'og1', 'n': 'x', 'c': 'a', 'ap': 3, 'gl': 2}, {'id': 'fx1', 'n': 'y', 'c': 'a', 'ap': 5, 'gl': 2},
+                       {'id': 'ok1', 'n': 'z', 'c': 'a', 'ap': 9, 'gl': 1}], 'pool': ['og1', 'fx1']}, open(f'{_tmp}/mano/data.json', 'w'))
+json.dump({'problems': []}, open(f'{_tmp}/sync/report.json', 'w'))
+json.dump({'m1': [['a', 'og1'], ['a', 'fx1']], 'm2': [['a', 'fx1']]}, open(f'{_tmp}/sync/league_lineups_2026-2027.json', 'w'))
+json.dump({'m1': {'v': 4, 'on': [], 'off': [], 'g': ['fx1', 'fx1', 'fx1'], 'og': ['og1', 'og1']}}, open(f'{_tmp}/sync/match_apps.json', 'w'))
+_sv = (_DC.R, _DC.SYNC, _DC.CACHE, _DC.FIX, _DC.read_match)
+_DC.R, _DC.SYNC, _DC.CACHE, _DC.FIX = _tmp, f'{_tmp}/sync', f'{_tmp}/sync/match_apps.json', {'fx1': {'gl': '', 'ap': ''}}
+_DC.read_match = lambda *a: None
+try:
+    import contextlib as _cl, io as _io
+    with _cl.redirect_stdout(_io.StringIO()):
+        _DC.main()
+finally:
+    _DC.R, _DC.SYNC, _DC.CACHE, _DC.FIX, _DC.read_match = _sv
+_md = {p['id']: p for p in json.load(open(f'{_tmp}/mano/data.json'))['players']}
+_rp = json.load(open(f'{_tmp}/sync/report.json'))
+check('فحص المصدرين ومباراة ما انقرت: العكسي ينقص من الأهداف', (_md['og1']['gl'], _md['og1'].get('ogx')) == (0, 2), _md['og1'])
+check('فحص المصدرين ومباراة ما انقرت: التصحيح الثابت ينطبق (الأكثر)', (_md['fx1']['gl'], _md['fx1']['ap']) == (3, 5), _md['fx1'])
+check('فحص المصدرين ومباراة ما انقرت: الباقين ما يتغيرون ولا القائمة', _md['ok1']['gl'] == 1 and json.load(open(f'{_tmp}/mano/data.json'))['pool'] == ['og1', 'fx1'] and _rp['check']['read'] == 1, _rp)
 check('تصحيح الأرقام الثابت للاعبين عندنا بس (ap أو gl)', all(k in _ids and set(v) <= {'ap', 'gl'} for k, v in _FX.items() if k != '_'), _FX)
 
 # مراجعة 8 ديسمبر: بيانات كل لاعب كاملة، وشروط الشبكة تطابق النص المكتوب للمشجع

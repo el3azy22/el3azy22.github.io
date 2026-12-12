@@ -237,7 +237,9 @@ async def main():
             await pg.close()
 
             # «قبل الفتح» يتختبر بس لو النادي ما عنده مباراة ثانية قريبة من هالوقت (البطاقة تعرض المباراة الحالية/الأخيرة ساعتها)
-            near = [m for m in PD['matches'] if CLUB in (m['h'], m['a']) and m['id'] != M['id'] and abs(m['t'] - ((OPEN.get(str(M['wk'])) or M['t'] - 5 * 864e5) - 3600e3)) < 12 * 3600e3]
+            # ونتيجة المباراة الماضية تظل يومين في البطاقة (PREV في الصفحة) لين ينطلق توقع القادمة
+            sn = (OPEN.get(str(M['wk'])) or M['t'] - 5 * 864e5) - 3600e3
+            near = [m for m in PD['matches'] if CLUB in (m['h'], m['a']) and m['id'] != M['id'] and (abs(m['t'] - sn) < 12 * 3600e3 or 0 <= sn - m['t'] < 2 * 864e5)]
             if OPEN.get(str(M['wk'])) and not near:
                 pg, _ = await run(b, 'soon', w, False)
                 chk('ينطلق' in await pg.text_content('.tp-card'), 'حالة قبل الفتح')

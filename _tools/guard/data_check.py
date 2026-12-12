@@ -95,9 +95,17 @@ def main():
     diff_ap, diff_gl = [], []
     for p in md['players']:
         p['apm'], p['glm'] = apps.get(p['id'], 0), goals.get(p['id'], 0)
-        if missing:
-            continue                      # مباراة ما انقرت: ما نحكم على أحد هالمرة
         fx = FIX.get(p['id']) or {}
+        if missing:
+            # مباراة ما انقرت: ما نحكم على أحد ولا نلمس القائمة، بس التصحيحات المعروفة تنطبق
+            # (المزامنة ترجّع الأهداف لرقم الصفحة، فلو ما نقصنا العكسي هني يطلع للجمهور غلط — المراجعة الليلية 12 ديسمبر)
+            raw = (p.get('gl') or 0) + (p.pop('ogx', 0) or 0)
+            if 'ap' in fx:
+                p['ap'] = max(p.get('ap') or 0, p['apm'])
+            p['gl'] = max(raw, p['glm']) if 'gl' in fx else max(0, raw - ogs.get(p['id'], 0))
+            if raw - p['gl']:
+                p['ogx'] = raw - p['gl']
+            continue
         if 'ap' in fx:                    # صفحته غلط وصفحات المباريات وFotMob متفقين (stat_fix.json)
             p['ap'] = p['apm']
         if (p.get('ap') or 0) != p['apm']:
