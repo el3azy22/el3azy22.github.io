@@ -165,8 +165,9 @@ const css=`
 .fz-chip small{color:#FFF5E5;opacity:.6;font-weight:400;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .fz-top{display:flex;justify-content:flex-end;padding:2px 0 4px}
 .fz-card{margin-top:22px;cursor:pointer}
-.fz-bg{position:fixed;inset:0;z-index:9998;background:rgba(3,14,22,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px}
-.fz-sh{background:linear-gradient(165deg,#14384F,#071D2B);border:1px solid rgba(215,180,101,.4);border-radius:24px;padding:22px 18px 16px;max-width:390px;width:100%;max-height:90vh;overflow-y:auto;color:#FFF5E5;font-family:'Readex Pro',system-ui,sans-serif;text-align:center;animation:fzpop .3s}
+.fz-bg{position:fixed;inset:0;z-index:9998;background:rgba(3,14,22,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.fz-x{position:sticky;top:-10px;float:left;margin:-12px -6px 0 0;z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid rgba(215,180,101,.45);background:rgba(7,29,43,.9);color:#F2DDA4;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.fz-sh{background:linear-gradient(165deg,#14384F,#071D2B);border:1px solid rgba(215,180,101,.4);border-radius:24px;padding:22px 18px 16px;max-width:390px;width:100%;max-height:90vh;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;position:relative;color:#FFF5E5;font-family:'Readex Pro',system-ui,sans-serif;text-align:center;animation:fzpop .3s}
 @keyframes fzpop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
 .fz-tile{width:58px;height:58px;margin:0 auto 6px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(215,180,101,.22),rgba(215,180,101,.05));border:1px solid rgba(215,180,101,.55)}
 .fz-tile svg{width:32px;height:32px}
@@ -298,7 +299,7 @@ function open(){
     :L.left?`تقدر تغير ناديك مرة وحدة في الموسم`
     :`عندك 24 ساعة تعدل، وبعدها تغيير واحد في الموسم`;
   const bg=document.createElement('div');bg.className='fz-bg';
-  bg.innerHTML=`<div class="fz-sh" role="dialog" aria-modal="true">
+  bg.innerHTML=`<div class="fz-sh" role="dialog" aria-modal="true">${edit?'<button class="fz-x" type="button" aria-label="إغلاق">✕</button>':''}
     <div class="fz-tile"><svg viewBox="2.6 2.6 26.8 26.8" fill="none" stroke="#D7B465" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.6q5.3-1.9 10.5 0t10.5 0v4.6q-5.3 1.9-10.5 0t-10.5 0z" fill="rgba(215,180,101,.25)"/><path d="M10.8 4.7v4.5M16 5.6v4.6M21.2 6.6v4.5" stroke-width="1.3"/><path d="M5.5 6.6H3.4M5.5 9.2H3.4M26.5 6.6h2.1M26.5 9.2h2.1" stroke-width="1.2"/><circle cx="16" cy="16.3" r="2.7"/><path d="M11.6 21.2 7.6 10.6M20.4 21.2l4-10.6"/><path d="M10.6 28v-3.2a5.4 5.4 0 0 1 10.8 0V28"/></svg></div>
     <h2>${edit?'بطاقة المشجع':'تشجع أي نادي أنت؟'}</h2>
     ${edit?'<div class="pf" id="pf"><div class="pf-em">لحظة...</div></div>':''}<div class="fz-ed"${edit?' hidden':''}>
@@ -316,7 +317,7 @@ function open(){
   bg.querySelectorAll('.fz-grid button').forEach(b=>b.onclick=()=>{if(b.disabled)return;pick=b.dataset.c;bg.querySelectorAll('.fz-grid button').forEach(x=>x.classList.toggle('on',x===b));upd();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}});
   const close=()=>bg.remove();
   bg.onclick=e=>{if(e.target===bg)close()};
-  bg.querySelector('.fz-close').onclick=close;
+  bg.querySelector('.fz-close').onclick=close;const fx=bg.querySelector('.fz-x');fx&&(fx.onclick=close);
   bg.querySelector('.fz-none').onclick=()=>{set('',bg.querySelector('.fz-name').value);close()};
   ok.onclick=()=>{if(!pick)return;set(pick,bg.querySelector('.fz-name').value);close()};
   const mk=bg.querySelector('.fz-mk');if(mk)mk.onclick=()=>moveOut(bg);
