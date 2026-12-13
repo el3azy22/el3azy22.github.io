@@ -40,6 +40,8 @@ header .sub{line-height:1.5;font-size:12px;color:var(--gold);font-weight:600}
 .icon{width:40px;height:40px;border-radius:12px;border:1px solid rgba(215,180,101,.45);background:rgba(215,180,101,.06);color:var(--gold);font-size:18px;font-weight:700;display:grid;place-items:center}
 .crests14{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 12px;opacity:.85}
 .card{background:linear-gradient(165deg,var(--navy2),rgba(7,29,43,.9));border:1px solid rgba(255,245,229,.08);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.pn{display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.5;border-radius:12px;padding:8px 12px;margin:0 0 12px;background:rgba(215,180,101,.07);border:1px solid rgba(215,180,101,.22);color:var(--ivory)}
+.pn b{color:var(--gold)}.pn.ok{background:rgba(95,196,142,.1);border-color:rgba(95,196,142,.35)}.pn.ok b{color:#5FC48E}.pn.off{opacity:.8;background:rgba(255,245,229,.04);border-color:rgba(255,245,229,.08)}
 .lbl{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--gold);font-weight:600;margin-bottom:8px}
 .lbl:after,.day:after,.coachh:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(215,180,101,.45))}
 .day{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--gold);margin:18px 2px 10px}
@@ -310,6 +312,7 @@ function rateView(){
   draft=store.get('draft_'+k,{r:{},st:''});
   $('#app').innerHTML=header(m)+`
     <div class="seg" id="sideSeg">${['h','a'].map(s=>`<button data-s="${s}" class="${s===side?'on':''}">${crest(m[s].c,22)} ${esc(m[s].name)} <em id="cnt_${s}"></em></button>`).join('')}</div>
+    <div class="pn" id="ptsNote"></div>
     <div id="plist"></div>
     <div class="bar"><div class="info" id="barInfo"></div><button class="btn sm" id="submit">اعتمد ✅</button></div>`;
   $('#back').onclick=()=>go();
@@ -349,7 +352,20 @@ function updBar(){
   const n=Object.keys(draft.r).length,stp=draft.st&&findP(draft.st);
   $('#barInfo').innerHTML=`قيّمت <b>${n}</b> ${n===1?'لاعب':'لاعبين'}<br>${stp?`⭐ نجم المباراة: <b>${esc(stp.n)}</b>`:'⭐ اختار نجم المباراة'}`;
   $('#submit').disabled=n<MINSUB;
+  ptsNote(n);
 }
+// سطر النقاط (طلب إبراهيم 13 ديسمبر): هل المباراة تعطي نقاط، وكم باقي لين 11 (نفس شرط collect_rate: 11 من الفريقين، مباراة ناديه)
+function ptsNote(n){
+  const e=$('#ptsNote');if(!e)return;
+  let fc='';try{fc=(window.EL3FAN&&EL3FAN.club())||''}catch(_){}
+  const mine=fc&&(fc===M.h.c||fc===M.a.c);
+  e.className='pn'+(mine&&n>=11?' ok':mine?'':' off');
+  e.innerHTML=!fc?'<span>🏆</span><span>النقاط لمباريات ناديك بس · <b>اختار ناديك</b></span>'
+    :!mine?'<span>ℹ️</span><span>النقاط لمباريات ناديك بس · تقييمك يدخل المعدل</span>'
+    :n>=11?'<span>✓</span><span><b>وصلت 11</b> · اعتمد وتنحسب نقطتين لناديك</span>'
+    :`<span>🏆</span><span>نقطتين لناديك لو قيّمت 11 لاعب · <b>قيّمت ${n} من 11</b></span>`;
+}
+addEventListener('load',()=>{if($('#ptsNote')&&M&&draft)updBar()});
 function askSubmit(){
   const n=Object.keys(draft.r).length;
   if(n<MINSUB){toast(`قيّم ${MINSUB} لاعبين على الأقل`);return}
