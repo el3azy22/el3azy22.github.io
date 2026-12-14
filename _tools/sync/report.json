@@ -166,11 +166,9 @@
  "check": {
   "matches": 71,
   "read": 71,
-  "diff_apps": 1,
+  "diff_apps": 0,
   "diff_goals": 0,
   "pool_removed": 0,
-  "diffs": [
-   "مباريات: شيكنا دومبيا (sharjah) صفحته 9 · المباريات 10"
-  ]
+  "diffs": []
  }
 }
