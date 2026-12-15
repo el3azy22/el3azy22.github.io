@@ -5,3 +5,6 @@ Team Bus — realistic assets / مصادر الشكل الواقعي
 - Date palm: "Date Palm" (Sketchfab 11acf710e6c149daa8d6fb8cdc5d087f), CC BY 4.0, via Objaverse.
 - Cars: "Nissan Patrol Nismo" (80162fe6fadd4650a2a6c38fca3662a0), "BMW M3 Sedan 2013" (3be9ac82a47e4639b7d0698e1697feb9), "Lowpoly Generic SUV" (edc994ad28ed438cb365c0e0389ac177), "Toyota Pickup truck" (cad83751a295463bbb8b823c11a181ea) — Sketchfab, CC BY 4.0, via Objaverse. Repainted and rendered in Blender.
 - Building facades (night windows): ambientCG Facade002/007/008/012/013/015/017, CC0. Buildings, towers and street lights modelled in Blender.
+
+Procedural Blender models made for منصة العازي (no third-party assets): Dubai Frame, Sheikh Zayed Grand Mosque, Aldar HQ, Emirates Towers, Capital Gate, Deira Clock Tower, Al Noor Mosque, fort, tanker, box truck, taxi roof sign.
+Club bus liveries: rendered on the coach model above with original decals.
