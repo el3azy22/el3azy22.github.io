@@ -1,0 +1,211 @@
+{
+ "_": "ملاعب دوري أدنوك. ll = الإحداثيات (OpenStreetMap)، null = الخريطة بالاسم. en = اسم الملعب في جدول الرابطة.",
+ "st": {
+  "hazza": {
+   "ar": "استاد هزاع بن زايد",
+   "en": "Hazza bin Zayed Stadium",
+   "city": "العين",
+   "ll": [
+    24.2449894,
+    55.717019
+   ],
+   "home": [
+    "ain"
+   ],
+   "alias": [
+    "Hazza Bin Zayed Stadium"
+   ],
+   "img": "st/hazza.webp"
+  },
+  "alnahyan": {
+   "ar": "استاد آل نهيان",
+   "en": "Al Nahyan Stadium",
+   "city": "أبوظبي",
+   "ll": [
+    24.4693268,
+    54.3761638
+   ],
+   "home": [
+    "wahda"
+   ],
+   "alias": [
+    "Al Nahyan Stadium"
+   ],
+   "img": "st/alnahyan.webp"
+  },
+  "mbz": {
+   "ar": "استاد محمد بن زايد",
+   "en": "Mohammed bin Zayed Stadium",
+   "city": "أبوظبي",
+   "ll": [
+    24.4528402,
+    54.3919247
+   ],
+   "home": [
+    "jazira"
+   ],
+   "alias": [
+    "Mohammad bin Zayed Stadium",
+    "Mohammed bin Zayed Stadium"
+   ],
+   "img": "st/mbz.webp"
+  },
+  "baniyas": {
+   "ar": "استاد بني ياس",
+   "en": "Bani Yas Stadium",
+   "city": "أبوظبي",
+   "ll": [
+    24.3498708,
+    54.6856564
+   ],
+   "home": [
+    "baniyas"
+   ],
+   "alias": [
+    "Bani Yas Stadium",
+    "Baniyas Stadium"
+   ],
+   "img": "st/baniyas.webp"
+  },
+  "hbz": {
+   "ar": "استاد حمدان بن زايد",
+   "en": "Hamdan bin Zayed Stadium",
+   "city": "مدينة زايد",
+   "ll": [
+    23.6667791,
+    53.6965749
+   ],
+   "home": [
+    "dhafra"
+   ],
+   "alias": [
+    "Hamdan Bin Zayed Stadium"
+   ],
+   "img": "st/hbz.webp"
+  },
+  "maktoum": {
+   "ar": "استاد آل مكتوم",
+   "en": "Al Maktoum Stadium",
+   "city": "دبي",
+   "ll": [
+    25.2398092,
+    55.3128148
+   ],
+   "home": [
+    "nasr",
+    "united"
+   ],
+   "alias": [
+    "Al Maktoum Stadium"
+   ],
+   "img": "st/maktoum.webp"
+  },
+  "zabeel": {
+   "ar": "استاد زعبيل",
+   "en": "Zabeel Stadium",
+   "city": "دبي",
+   "ll": null,
+   "home": [
+    "wasl"
+   ],
+   "alias": [
+    "Zabeel Stadium"
+   ],
+   "img": "st/zabeel.webp"
+  },
+  "rashid": {
+   "ar": "استاد راشد",
+   "en": "Rashid Stadium",
+   "city": "دبي",
+   "ll": [
+    25.2796747,
+    55.3599552
+   ],
+   "home": [
+    "shababahli"
+   ],
+   "alias": [
+    "Rashid Stadium"
+   ],
+   "img": "st/rashid.webp"
+  },
+  "hbr": {
+   "ar": "استاد حمدان بن راشد آل مكتوم",
+   "en": "Hamdan bin Rashid Al Maktoum Stadium",
+   "city": "حتا",
+   "ll": [
+    24.8045602,
+    56.1125372
+   ],
+   "home": [
+    "hatta"
+   ],
+   "alias": [
+    "Hamdan Bin Rashid Al Maktoum Stadium",
+    "Hamdan bin Rashid Stadium"
+   ],
+   "img": "st/hbr.webp"
+  },
+  "sharjah": {
+   "ar": "استاد الشارقة",
+   "en": "Sharjah Stadium",
+   "city": "الشارقة",
+   "ll": [
+    25.3332662,
+    55.4193945
+   ],
+   "home": [
+    "sharjah"
+   ],
+   "alias": [
+    "Sharjah Stadium"
+   ],
+   "img": "st/sharjah.webp"
+  },
+  "kalba": {
+   "ar": "استاد كلباء",
+   "en": "Kalba Stadium",
+   "city": "كلباء",
+   "ll": [
+    25.0600852,
+    56.3468014
+   ],
+   "home": [
+    "kalba"
+   ],
+   "alias": [
+    "Kalba Stadium"
+   ],
+   "img": "st/kalba.webp"
+  },
+  "saqr": {
+   "ar": "استاد صقر بن محمد القاسمي",
+   "en": "Saqr bin Mohammad Al Qassimi Stadium",
+   "city": "خورفكان",
+   "ll": [
+    25.3698714,
+    56.3450626
+   ],
+   "home": [
+    "khorfakkan"
+   ],
+   "alias": [
+    "Saqr bin Mohammad Al Qassimi Stadium"
+   ],
+   "img": "st/saqr.webp"
+  },
+  "rbs": {
+   "ar": "استاد راشد بن سعيد",
+   "en": "Rashid bin Saeed Stadium",
+   "city": "عجمان",
+   "ll": null,
+   "home": [
+    "ajman"
+   ],
+   "alias": [
+    "Rashid bin Saeed Stadium"
+   ],
+   "img": "st/rbs.webp"
+  }
+ }
+}
