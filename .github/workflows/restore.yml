@@ -1,0 +1,20 @@
+# رمز استرجاع جديد لبطاقة مشجع ضاعت (_tools/guard/restore.py). الرمز ما يطلع في السجل: يطلع في لوحة الإحصائيات بس.
+name: restore
+on:
+  workflow_dispatch:
+    inputs:
+      prefix: {description: 'أول 12 حرف من البطاقة', required: true}
+      name: {description: 'اسم البطاقة', required: true}
+      club: {description: 'النادي', required: true}
+permissions: {contents: read}
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q google-auth requests rsa cryptography
+      - env: {FIREBASE_SA: '${{ secrets.FIREBASE_SA }}', PREFIX: '${{ inputs.prefix }}', NAME: '${{ inputs.name }}', CLUB: '${{ inputs.club }}'}
+        run: python3 _tools/guard/restore.py
