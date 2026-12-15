@@ -406,11 +406,30 @@ def prize_tests():
     check('مشجع يستبعد غيره ← يرفض', put('x9', 'prize/dq/11/w1', True), 401)
 
 
+def go_tests():
+    print('\n— يوم المباراة · أنا رايح الملعب —')
+    reset()
+    b = lambda u, m, c: {f'mdv/{m}/{u}': {'c': c, 't': TS}, f'mdc/{m}/{c}': inc()}
+    check('تأكيد حضور صحيح', patch('g1', b('g1', '84562', 'ain')), 200)
+    check('العداد صار 1', get('mdc/84562/ain', 'g2').json(), 1)
+    check('نفس المشجع مرة ثانية مرفوض', patch('g1', b('g1', '84562', 'ain')), 401)
+    check('مشجع ثاني من نفس الجمهور', patch('g2', b('g2', '84562', 'ain')), 200)
+    check('العداد صار 2', get('mdc/84562/ain', 'g3').json(), 2)
+    check('بدون زيادة العداد مرفوض', patch('g3', {'mdv/84562/g3': {'c': 'ain', 't': TS}}), 401)
+    check('زيادة عداد نادي ثاني مرفوض', patch('g3', {'mdv/84562/g3': {'c': 'ain', 't': TS}, 'mdc/84562/sharjah': inc()}), 401)
+    check('زيادة +2 مرفوض', patch('g3', {'mdv/84562/g3': {'c': 'ain', 't': TS}, 'mdc/84562/ain': inc(2)}), 401)
+    check('نادي غلط مرفوض', patch('g4', b('g4', '84562', 'xx')), 401)
+    check('عداد بدون تأكيد مرفوض', patch('g4', {'mdc/84562/ain': inc()}), 401)
+    check('يكتب باسم غيره مرفوض', patch('g4', {'mdv/84562/g9': {'c': 'ain', 't': TS}, 'mdc/84562/ain': inc()}), 401)
+    check('يقرا تأكيده', get('mdv/84562/g1', 'g1').status_code, 200)
+    check('ما يقرا تأكيد غيره', get('mdv/84562/g1', 'g2').status_code, 401)
+
+
 if __name__ == '__main__':
     try:
         requests.get(f'{B}/.json?ns={NS}', timeout=3)
     except Exception:
         sys.exit('المحاكي مب شغال على ' + B)
-    mano_tests(); predict_tests(); rate_tests(); fan_tests(); grid_tests(); tp_tests(); k5_tests(); launch_tests(); x_tests(); rk_tests(); r_tests(); prize_tests()
+    mano_tests(); predict_tests(); rate_tests(); fan_tests(); grid_tests(); tp_tests(); k5_tests(); launch_tests(); x_tests(); rk_tests(); r_tests(); prize_tests(); go_tests()
     print(f'\nالنتيجة: {ok} نجح · {fail} فشل')
     sys.exit(1 if fail else 0)

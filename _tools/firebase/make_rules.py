@@ -449,4 +449,21 @@ rules["rules"]["prize"]={
  "dq":{".read":PADM,"$r":{"$u":{".write":PADM,".validate":"newData.val() == true"}}},
 }
 
+# ── «يوم المباراة» · أنا رايح الملعب (15 ديسمبر) — خدمة بدون نقاط ──
+# mdv/$m/$u = {c: نادي المشجع, t: وقت السيرفر}  مرة وحدة لكل مشجع لكل مباراة (مقفول، صاحبه بس يقراه)
+# mdc/$m/$c = عدد اللي أكدوا حضورهم من جمهور النادي (مقروء للكل) — يزيد +1 مع mdv بنفس الطلب
+GV=lambda after:f"{after}.child('mdv').child($m).child(auth.uid)"
+gfresh=lambda after:f"auth != null && !root.child('mdv').child($m).child(auth.uid).exists() && {GV(after)}.exists()"
+rules["rules"].update({
+ "mdv":{"$m":{"$u":{
+   ".read":"auth != null && auth.uid == $u",
+   ".write":"auth != null && auth.uid == $u && !data.exists()",
+   ".validate":f"$m.matches(/^[0-9]{{3,8}}$/) && newData.hasChildren(['c','t']) && newData.parent().parent().parent().child('mdc').child($m).child(newData.child('c').val()).val() == (root.child('mdc').child($m).child(newData.child('c').val()).exists() ? root.child('mdc').child($m).child(newData.child('c').val()).val() : 0) + 1",
+   "c":{".validate":f"newData.isString() && newData.val().matches(/^({CL})$/)"},
+   "t":{".validate":"newData.val() == now"},
+   "$o":{".validate":False}}}},
+ "mdc":{".read":True,"$m":{"$c":{".write":gfresh("newData.parent().parent().parent()"),
+   ".validate":f"newData.isNumber() && {inc} && $c.matches(/^({CL})$/) && "+GV("newData.parent().parent().parent()")+".child('c').val() == $c"}}},
+})
+
 json.dump(rules,open('rules.json','w'),ensure_ascii=False,separators=(',',':'))
