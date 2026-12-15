@@ -425,11 +425,21 @@ def go_tests():
     check('ما يقرا تأكيد غيره', get('mdv/84562/g1', 'g2').status_code, 401)
 
 
+def rkq_tests():
+    print('\n— رموز الاسترجاع الجاهزة (rkq) —')
+    reset({'adm': {'ibr1': True}, 'rkq': {'abcdefghijkl': {'k': 'ABCD2345', 'n': 'x', 'c': 'wasl', 't': 1}}})
+    check('مشجع ما يقرا الرموز', get('rkq', 'z1').status_code, 401)
+    check('إبراهيم يقرا الرموز', get('rkq', 'ibr1').status_code, 200)
+    check('مشجع ما يمسح', requests.delete(url('rkq/abcdefghijkl', 'z1')).status_code, 401)
+    check('إبراهيم ما يكتب رمز', put('ibr1', 'rkq/zzzzzzzzzzzz', {'k': 'X'}), 401)
+    check('إبراهيم يمسح بعد التسليم', requests.delete(url('rkq/abcdefghijkl', 'ibr1')).status_code, 200)
+
+
 if __name__ == '__main__':
     try:
         requests.get(f'{B}/.json?ns={NS}', timeout=3)
     except Exception:
         sys.exit('المحاكي مب شغال على ' + B)
-    mano_tests(); predict_tests(); rate_tests(); fan_tests(); grid_tests(); tp_tests(); k5_tests(); launch_tests(); x_tests(); rk_tests(); r_tests(); prize_tests(); go_tests()
+    mano_tests(); predict_tests(); rate_tests(); fan_tests(); grid_tests(); tp_tests(); k5_tests(); launch_tests(); x_tests(); rk_tests(); r_tests(); prize_tests(); go_tests(); rkq_tests()
     print(f'\nالنتيجة: {ok} نجح · {fail} فشل')
     sys.exit(1 if fail else 0)

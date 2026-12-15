@@ -466,4 +466,8 @@ rules["rules"].update({
    ".validate":f"newData.isNumber() && {inc} && $c.matches(/^({CL})$/) && "+GV("newData.parent().parent().parent()")+".child('c').val() == $c"}}},
 })
 
+# ── رموز استرجاع يسويها السيرفر لمشجع ضاعت بطاقته (_tools/guard/restore.py، 15 ديسمبر) ──
+# rkq/<أول 12 حرف من البطاقة> = {k: الرمز، n: الاسم، c: النادي، t}  يقراها إبراهيم بس من لوحة الإحصائيات، ويمسحها بعد ما يسلّم الرمز
+rules["rules"]["rkq"]={".read":PADM,"$k":{".write":f"{PADM} && !newData.exists()"}}
+
 json.dump(rules,open('rules.json','w'),ensure_ascii=False,separators=(',',':'))
