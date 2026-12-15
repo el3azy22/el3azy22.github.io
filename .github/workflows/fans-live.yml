@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: fans-live
   cancel-in-progress: false
@@ -53,3 +54,14 @@ jobs:
             [ $(( now + 15*60 )) -ge "$deadline" ] && break
             sleep 900
           done
+      # سلسلة: GitHub ما يشغّل الجداول بانتظام (أحياناً مرة باليوم)، فكل تشغيل يشغّل اللي بعده بنفسه
+      # 11:00–22:00 UTC = rate-data، وغيره = fans-live. الجداول فوق تظل احتياط لو انقطعت السلسلة (إصلاح 16 ديسمبر)
+      - name: next
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          h=$(date -u +%-H)
+          if [ "$h" -ge 11 ] && [ "$h" -lt 22 ]; then wf=rate.yml; else wf=fans-live.yml; fi
+          gh workflow run "$wf" --ref main && echo "التالي: $wf" || echo "::warning::ما قدرنا نشغّل $wf"
