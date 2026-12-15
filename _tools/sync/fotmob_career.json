@@ -495,7 +495,7 @@
 "fm": "1614804",
 "main": "MD",
 "n": {
-"MD": 19
+"MD": 18
 }
 },
 "antonio-fialho-de-carvalho-neto": {
@@ -596,6 +596,13 @@
 "fm": "1830400",
 "main": null,
 "n": {}
+},
+"baidy-kane-diakite": {
+"fm": "2459058",
+"main": "MD",
+"n": {
+"MD": 6
+}
 },
 "bandar-mohamed-mohamed-saeed-alahbabi": {
 "fm": "252167",
@@ -750,7 +757,7 @@
 "fm": "581132",
 "main": "FW",
 "n": {
-"FW": 16
+"FW": 15
 }
 },
 "christian-benteke-liolo": {
@@ -893,7 +900,7 @@
 "fm": "903133",
 "main": "GK",
 "n": {
-"GK": 41
+"GK": 40
 }
 },
 "ezeckiel-noumonvi": {
@@ -1229,6 +1236,13 @@
 "main": "DF",
 "n": {
 "DF": 6
+}
+},
+"inayatullah-noor-nawaz": {
+"fm": "2506453",
+"main": "GK",
+"n": {
+"GK": 3
 }
 },
 "ismail-moumene": {
@@ -1958,7 +1972,7 @@
 "main": "FW",
 "n": {
 "FW": 26,
-"MD": 10
+"MD": 9
 }
 },
 "mersad-fariborz-seifi": {
@@ -2110,6 +2124,11 @@
 "n": {
 "MD": 2
 }
+},
+"moosa-abdulla-moosa-ali-al-balooshi": {
+"fm": "2442794",
+"main": null,
+"n": {}
 },
 "mouhamed-bobo-ba": {
 "fm": "1830492",
