@@ -1,5 +1,5 @@
 {
- "_": "ملاعب دوري أدنوك. ll = الإحداثيات (OpenStreetMap)، null = الخريطة بالاسم. en = اسم الملعب في جدول الرابطة.",
+ "_": "ملاعب دوري أدنوك. q = اسم الملعب في خرايط قوقل (يفتح صفحة الملعب بصوره). ll = الإحداثيات (OpenStreetMap). en = اسم الملعب في جدول الرابطة.",
  "st": {
   "hazza": {
    "ar": "استاد هزاع بن زايد",
@@ -15,7 +15,8 @@
    "alias": [
     "Hazza Bin Zayed Stadium"
    ],
-   "img": "st/hazza.webp"
+   "img": "st/hazza.webp",
+   "q": "Hazza bin Zayed Stadium Al Ain"
   },
   "alnahyan": {
    "ar": "استاد آل نهيان",
@@ -31,7 +32,8 @@
    "alias": [
     "Al Nahyan Stadium"
    ],
-   "img": "st/alnahyan.webp"
+   "img": "st/alnahyan.webp",
+   "q": "Al Nahyan Stadium Abu Dhabi"
   },
   "mbz": {
    "ar": "استاد محمد بن زايد",
@@ -48,7 +50,8 @@
     "Mohammad bin Zayed Stadium",
     "Mohammed bin Zayed Stadium"
    ],
-   "img": "st/mbz.webp"
+   "img": "st/mbz.webp",
+   "q": "Mohammed bin Zayed Stadium Abu Dhabi"
   },
   "baniyas": {
    "ar": "استاد بني ياس",
@@ -65,7 +68,8 @@
     "Bani Yas Stadium",
     "Baniyas Stadium"
    ],
-   "img": "st/baniyas.webp"
+   "img": "st/baniyas.webp",
+   "q": "Bani Yas Stadium Abu Dhabi"
   },
   "hbz": {
    "ar": "استاد حمدان بن زايد",
@@ -81,7 +85,8 @@
    "alias": [
     "Hamdan Bin Zayed Stadium"
    ],
-   "img": "st/hbz.webp"
+   "img": "st/hbz.webp",
+   "q": "Hamdan Bin Zayed Stadium Madinat Zayed"
   },
   "maktoum": {
    "ar": "استاد آل مكتوم",
@@ -98,7 +103,8 @@
    "alias": [
     "Al Maktoum Stadium"
    ],
-   "img": "st/maktoum.webp"
+   "img": "st/maktoum.webp",
+   "q": "Al Maktoum Stadium Dubai"
   },
   "zabeel": {
    "ar": "استاد زعبيل",
@@ -111,7 +117,8 @@
    "alias": [
     "Zabeel Stadium"
    ],
-   "img": "st/zabeel.webp"
+   "img": "st/zabeel.webp",
+   "q": "Zabeel Stadium Dubai"
   },
   "rashid": {
    "ar": "استاد راشد",
@@ -127,7 +134,8 @@
    "alias": [
     "Rashid Stadium"
    ],
-   "img": "st/rashid.webp"
+   "img": "st/rashid.webp",
+   "q": "Rashid Stadium Dubai"
   },
   "hbr": {
    "ar": "استاد حمدان بن راشد آل مكتوم",
@@ -144,7 +152,8 @@
     "Hamdan Bin Rashid Al Maktoum Stadium",
     "Hamdan bin Rashid Stadium"
    ],
-   "img": "st/hbr.webp"
+   "img": "st/hbr.webp",
+   "q": "Hamdan Bin Rashid Al Maktoum Stadium Hatta"
   },
   "sharjah": {
    "ar": "استاد الشارقة",
@@ -160,7 +169,8 @@
    "alias": [
     "Sharjah Stadium"
    ],
-   "img": "st/sharjah.webp"
+   "img": "st/sharjah.webp",
+   "q": "Sharjah Football Stadium"
   },
   "kalba": {
    "ar": "استاد كلباء",
@@ -176,7 +186,8 @@
    "alias": [
     "Kalba Stadium"
    ],
-   "img": "st/kalba.webp"
+   "img": "st/kalba.webp",
+   "q": "Kalba Stadium"
   },
   "saqr": {
    "ar": "استاد صقر بن محمد القاسمي",
@@ -192,7 +203,8 @@
    "alias": [
     "Saqr bin Mohammad Al Qassimi Stadium"
    ],
-   "img": "st/saqr.webp"
+   "img": "st/saqr.webp",
+   "q": "Saqr bin Mohammad Al Qassimi Stadium Khorfakkan"
   },
   "rbs": {
    "ar": "استاد راشد بن سعيد",
@@ -205,7 +217,8 @@
    "alias": [
     "Rashid bin Saeed Stadium"
    ],
-   "img": "st/rbs.webp"
+   "img": "st/rbs.webp",
+   "q": "Rashid bin Saeed Stadium Ajman"
   }
  }
 }

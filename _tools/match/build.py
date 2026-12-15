@@ -34,15 +34,43 @@ def league_venues():
         elif hc and ac: print('venues: ملعب مب معروف', mk.group(1).strip())
     print('venues: من الرابطة', len(out)); return out
 
+PL = {'al-ain': 'ain', 'al-dhafra': 'dhafra', 'al-jazira': 'jazira', 'al-nasr': 'nasr', 'al-wahda': 'wahda', 'al-wasl': 'wasl', 'ajman': 'ajman',
+      'bani-yas': 'baniyas', 'hatta': 'hatta', 'kalba': 'kalba', 'khorfakkan': 'khorfakkan', 'shabab-alahli': 'shababahli', 'sharjah': 'sharjah', 'united': 'united'}
+PLST = {'nahyan': 'alnahyan', 'hatta': 'hbr'}
+TF = P('_tools', 'match', 'tickets.json')
+TK = json.load(open(TF)) if os.path.exists(TF) else {}
+
+def platinum():
+    """تذاكر كل مباراة + ملعبها من موقع تذاكر الرابطة الرسمي في Platinumlist (يقرا جدول الرابطة نفسه).
+    يرجع {(مستضيف، ضيف): (رابط التذكرة أو ''، الملعب)}"""
+    try:
+        import requests
+        j = json.load(open(os.environ['PL_JSON'])) if os.environ.get('PL_JSON') else requests.get('https://uaeproleague.platinumlist.net/api/fixtures', timeout=25, headers={'User-Agent': 'Mozilla/5.0'}).json()
+    except Exception as e:
+        print('tickets: ما قدرنا نقرا Platinumlist', e); return {}
+    out = {}
+    for f in j.get('fixtures', []):
+        if f.get('comp') != 'adnoc': continue
+        h, a = PL.get(f.get('home')), PL.get(f.get('away'))
+        st = PLST.get(f.get('st'), f.get('st'))
+        if h and a: out[(h, a)] = ((f.get('url') or '').split('/ticket-office')[0], st if st in ST else None)
+    print('tickets: من Platinumlist', len(out), '· بتذاكر', sum(1 for v in out.values() if v[0])); return out
+
 def main():
     d = json.load(open(P('predict', 'data.json')))
     now = int(time.time() * 1000)
     lv = league_venues()
     ms = sorted(d['matches'], key=lambda m: m['t'])
+    pl = platinum()
     for m in ms:
         if (m['h'], m['a']) in lv: VEN[m['id']] = lv[(m['h'], m['a'])]
+        k = (m['h'], m['a'])
+        if k in pl:
+            if pl[k][1]: VEN[m['id']] = pl[k][1]
+            if pl[k][0].startswith('https://') and 'platinumlist.net/event-tickets/' in pl[k][0]: TK[m['id']] = pl[k][0]
     json.dump(VEN, open(VF, 'w'), ensure_ascii=False, indent=0)
-    rec = lambda m: {'id': m['id'], 'wk': m['wk'], 't': m['t'], 'h': m['h'], 'a': m['a'], 'st': VEN.get(m['id'], HOME.get(m['h']))}
+    json.dump(TK, open(TF, 'w'), ensure_ascii=False, indent=0)
+    rec = lambda m: {'id': m['id'], 'wk': m['wk'], 't': m['t'], 'h': m['h'], 'a': m['a'], 'st': VEN.get(m['id'], HOME.get(m['h'])), **({'tk': TK[m['id']]} if m['id'] in TK else {})}
     day0 = (now + 4 * 3600e3) // 86400000 * 86400000 - 4 * 3600e3      # بداية اليوم بتوقيت الإمارات
     up = [m for m in ms if m['t'] >= day0 and m.get('st') not in (8, 9)]   # مباريات اليوم وبعده
     if not up: print('ما في مباريات قادمة'); return
@@ -53,8 +81,7 @@ def main():
     for m in up:
         for c in (m['h'], m['a']):
             if len(nxt.setdefault(c, [])) < 6: nxt[c].append(rec(m))
-    json.dump({'updated': time.strftime('%Y-%m-%d %H:%M'), 'wk': wk, 'matches': cur, 'next': nxt,
-               'tickets': 'https://dubai.platinumlist.net/uae-pro-league'}, open(P('match', 'data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump({'updated': time.strftime('%Y-%m-%d %H:%M'), 'wk': wk, 'matches': cur, 'next': nxt}, open(P('match', 'data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     # تقويم كل نادي (اشتراك يتحدث بروحه)
     os.makedirs(P('match', 'cal'), exist_ok=True)
     f = lambda t: datetime.datetime.fromtimestamp(t / 1000, datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -66,7 +93,7 @@ def main():
             s = ST[VEN.get(m['id'], HOME[m['h']])]
             ev += ['BEGIN:VEVENT', f"UID:{m['id']}@el3azy.com", f'DTSTAMP:{stamp}', f"DTSTART:{f(m['t'])}", f"DTEND:{f(m['t'] + 2 * 3600000)}",
                    f"SUMMARY:{CL[m['h']]} × {CL[m['a']]} · دوري أدنوك", f"LOCATION:{s['ar']}، {s['city']}",
-                   'DESCRIPTION:توقع نتيجة المباراة قبل الصافرة: https://el3azy.com/predict/\\nتفاصيل المباراة: https://el3azy.com/match/',
+                   'DESCRIPTION:' + (f"التذاكر: {TK[m['id']]}\\n" if m['id'] in TK else '') + 'توقع نتيجة المباراة قبل الصافرة: https://el3azy.com/predict/\\nتفاصيل المباراة: https://el3azy.com/match/',
                    'URL:https://el3azy.com/match/', 'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:المباراة بعد ساعتين', 'END:VALARM', 'END:VEVENT']
         cal = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//el3azy//match//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
                f'X-WR-CALNAME:مباريات {CL[c]} · منصة العازي', 'X-WR-TIMEZONE:Asia/Dubai', 'REFRESH-INTERVAL;VALUE=DURATION:PT6H', 'X-PUBLISHED-TTL:PT6H'] + ev + ['END:VCALENDAR']
