@@ -677,9 +677,27 @@ function drawNitro(g,w,h){glow(g,50,72,62,'rgba(255,80,60,.45)');fr(g,34,8,32,18
 /* ===== الخلفيات ===== */
 let skyC,farC,nearC,palmSil,stadiumBg;
 /* «الشكل الواقعي»: صور مأخوذة من مجسمات ثلاثية الأبعاد حقيقية (Blender) وسما مصورة (Poly Haven). المصادر في real/credits.txt */
-const REAL3D={bus:['al_wasl'],lm:{burj:'real/burj.webp'},sky:'real/sky_dusk.webp'},RI={};
-function loadReal(){const job=[['sky',REAL3D.sky],...Object.entries(REAL3D.lm)];let n=0;
-  for(const [k,u] of job)loadImg(u).then(im=>{if(im){RI[k]=im;n++;if(cvs.width)buildBg();}});}
+const REAL3D={bus:['al_wasl'],lm:{burj:'real/burj.webp'},sky:'real/sky_dusk.webp',
+  spr:{palm0:'real/palm_0.webp',palm1:'real/palm_1.webp',palm2:'real/palm_2.webp',palm3:'real/palm_3.webp',bld0:'real/bld_0.webp',bld1:'real/bld_1.webp',bld2:'real/bld_2.webp',bld3:'real/bld_3.webp',lamp:'real/lamp.webp',
+    car_patrol:'real/car_patrol.webp',car_lc:'real/car_suv_w.webp',car_range:'real/car_bmw_k.webp',car_jetour:'real/car_bmw_s.webp',car_vtc:'real/car_pickup.webp',tw0:'real/tw_0.webp',tw1:'real/tw_1.webp',tw2:'real/tw_2.webp',tw4:'real/tw_4.webp',tw5:'real/tw_5.webp',tw6:'real/tw_6.webp',tw7:'real/tw_7.webp',tw8:'real/tw_8.webp',tw9:'real/tw_9.webp'}},RI={};
+function loadReal(){const job=[['sky',REAL3D.sky],...Object.entries(REAL3D.lm)];
+  for(const [k,u] of job)loadImg(u).then(im=>{if(im){RI[k]=im;if(cvs.width)buildBg();}});
+  const sp=Object.entries(REAL3D.spr);Promise.all(sp.map(([k,u])=>loadImg(u).then(im=>{if(im)RI[k]=im;}))).then(()=>{if(S.palms)applyReal();if(cvs.width)buildBg();});}
+// نسخة باهتة شوي (ضباب المسافة) من صورة، تنحفظ
+const HZC=new Map();function haze(im,col,a){const k=im.src+col+a;if(HZC.has(k))return HZC.get(k);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,c.width,c.height);c.lw=c.width;c.lh=c.height;HZC.set(k,c);return c;}
+// نعيد رسم السبرايت في نفس اللوحة (المسار محفوظ فيه مراجعها)، وبدقة أعلى
+function repaint(c,fn,sc=2){c.width=Math.ceil(c.lw*sc);c.height=Math.ceil(c.lh*sc);const g=c.getContext('2d');g.setTransform(sc,0,0,sc,0,0);g.clearRect(0,0,c.lw,c.lh);fn(g,c.lw,c.lh);}
+function fitImg(g,im,w,h,ax=.5,shadow=0){const k=Math.min(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k,x=(w-iw)*ax;
+  if(shadow){const cx=x+iw/2,cy=h-1;g.save();g.translate(cx,cy);g.scale(1,.18);const sg=g.createRadialGradient(0,0,1,0,0,iw*.55);sg.addColorStop(0,'rgba(0,0,0,'+shadow+')');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(-iw,-iw,iw*2,iw*2);g.restore();}
+  g.drawImage(im,x,h-ih,iw,ih);}
+function applyReal(){
+  if(RI.palm0&&S.palms)S.palms.forEach((c,i)=>{const im=RI['palm'+i];if(im)repaint(c,(g,w,h)=>fitImg(g,im,w,h,.5,.35));});
+  if(RI.bld0&&S.bld)S.bld.forEach((c,i)=>{const im=RI['bld'+i];if(im)repaint(c,(g,w,h)=>fitImg(g,im,w,h,.5,.4));});
+  if(RI.lamp)for(const [k,fl,fg] of[['lampL',0,0],['lampR',1,0],['lampFL',0,1],['lampFR',1,1]])if(S[k])repaint(S[k],(g,w,h)=>drawLampReal(g,w,h,fl,fg));
+  if(S.cars)for(const c of S.cars){const im=RI['car_'+c.type];if(im)repaint(c.img,(g,w,h)=>fitImg(g,im,w,h,.5,.45),1.6);}}
+function drawLampReal(g,w,h,flip,flag){g.save();if(flip){g.translate(w,0);g.scale(-1,1);}
+  const im=RI.lamp,k=h/im.naturalHeight,iw=im.naturalWidth*k;glow(g,18+iw*.86,h*.05,44,'rgba(255,226,150,.75)');g.drawImage(im,18,0,iw,h);g.restore();
+  if(flag){g.save();const fx=flip?w-32-58:32;g.fillStyle='#9aa0a8';g.fillRect(flip?w-34:28,96,3,4);uaeFlag(g,fx,100,58,36,true);g.restore();}}
 function drawImgLm(g,im,x,base,ht){const w=ht*im.naturalWidth/im.naturalHeight;glow(g,x,base-ht*.45,ht*.5,'rgba(150,170,255,.12)');g.drawImage(im,x-w/2,base-ht,w,ht);}
 function buildBg(){
   const R=rng(11);
@@ -693,7 +711,7 @@ function buildBg(){
     const mx=w*.72,my=h*.3,mr=Math.min(w,H)*.06;glow(g,mx,my,mr*4.5,'rgba(255,240,210,.35)');g.fillStyle='#fff6dc';g.beginPath();g.arc(mx,my,mr,0,Math.PI*2);g.fill();
     g.fillStyle='rgba(220,205,170,.35)';g.beginPath();g.arc(mx-mr*.3,my-mr*.2,mr*.18,0,Math.PI*2);g.fill();g.beginPath();g.arc(mx+mr*.25,my+mr*.3,mr*.12,0,Math.PI*2);g.fill();},DPR);
   const FW=Math.ceil(W*3.2),h=HZ+2;
-  palmSil=mk(220,380,(g,w,h)=>drawPalm(g,w,h,5,'#11181d'));
+  palmSil=RI.palm0?haze(RI.palm0,'#141226',.6):mk(220,380,(g,w,h)=>drawPalm(g,w,h,5,'#11181d'));
   farC=mk(FW,h,farArt,DPR);
   const NW=Math.ceil(W*2.6);
   nearC=mk(NW,h,nearArt,DPR);
@@ -704,7 +722,12 @@ function buildBg(){
 function ridgePts(R,w,h,base,amp,step,rough){const p=[];let y=base;for(let x=0;x<=w+step;x+=step){y+= (R()-.5)*amp*rough;y=clamp(y,base-amp,base+amp*.3);p.push([x,y]);}return p;}
 function fillPts(g,p,h,col){g.fillStyle=col;g.beginPath();g.moveTo(0,h);for(const q of p)g.lineTo(q[0],q[1]);g.lineTo(p[p.length-1][0],h);g.closePath();g.fill();}
 function winLights(g,R,x,y,w,h,dens,c){for(let wy=y+4;wy<y+h-3;wy+=6)for(let wx=x+3;wx<x+w-3;wx+=5)if(R()<dens){g.fillStyle=c||(R()<.8?'rgba(255,205,120,.85)':'rgba(190,220,255,.8)');g.fillRect(wx,wy,2,2.6);}}
-function skyline(g,R,w,h,hmin,hmax,gaps,cols){let x=0;while(x<w){const bw=W*(.018+R()*.04),bh=H*(hmin+R()*(hmax-hmin));if(gaps.some(a=>x+bw>a[0]&&x<a[1])){x+=bw*.6;continue;}
+function skyline(g,R,w,h,hmin,hmax,gaps,cols){let x=0;
+  if(RI.tw0){const T=[0,1,2,3,4,5,6,7,8,9].map(i=>RI['tw'+i]).filter(Boolean);
+    while(x<w){const im=T[Math.floor(R()*T.length)],bh=H*(hmin+R()*(hmax-hmin))*1.15,bw=bh*im.naturalWidth/im.naturalHeight;if(gaps.some(a=>x+bw>a[0]&&x<a[1])){x+=bw*.6;continue;}
+      const hz=haze(im,'#2a2a50',.22+R()*.18);g.drawImage(hz,x,h-bh,bw,bh);x+=bw*(.55+R()*.35);}
+    return;}
+  while(x<w){const bw=W*(.018+R()*.04),bh=H*(hmin+R()*(hmax-hmin));if(gaps.some(a=>x+bw>a[0]&&x<a[1])){x+=bw*.6;continue;}
   g.fillStyle=cols[Math.floor(R()*cols.length)];g.fillRect(x,h-bh,bw,bh);if(R()<.25){g.beginPath();g.moveTo(x,h-bh);g.lineTo(x+bw/2,h-bh-H*.012);g.lineTo(x+bw,h-bh);g.fill();}
   winLights(g,R,x,h-bh,bw,bh,.35);if(R()<.2)glow(g,x+bw/2,h-bh-2,4,'rgba(255,60,60,.9)');x+=bw+W*R()*.006;}}
 function water(g,R,w,h,top){const wg=g.createLinearGradient(0,top,0,h);wg.addColorStop(0,'#24325a');wg.addColorStop(1,'#141c36');g.fillStyle=wg;g.fillRect(0,top,w,h-top);
@@ -860,6 +883,9 @@ function nearArt(g,w,h){const T=TH,Rn=rng(21+hashStr(STAGE)%50),fortX=w*.12,nr=T
     for(let i=0;i<Math.floor(w/40);i++){const px=Rn()*w,ph=H*(.03+Rn()*.03);g.drawImage(palmSil,px-ph*.29,h-ph+2,ph*220/380,ph);}}
   else if(nr==='dunes'){for(let i=0;i<w/W*5;i++){const dx=Rn()*w,dw=W*(.15+Rn()*.2),dh=H*(.012+Rn()*.02);g.fillStyle='#3a2a2c';g.beginPath();g.moveTo(dx,h);g.quadraticCurveTo(dx+dw*.45,h-dh*2,dx+dw,h);g.fill();}
     for(let i=0;i<Math.floor(w/30);i++){const px=Rn()*w,ph=H*(.035+Rn()*.045);g.drawImage(palmSil,px-ph*.29,h-ph+2,ph*220/380,ph);}}
+  else if(RI.bld0&&nr!=='fort'){let x=0;const low=nr==='low';const B=[0,1,2,3].map(i=>RI['bld'+i]);
+    while(x<w){const im=B[Math.floor(Rn()*4)],bh=H*(low?.022+Rn()*.02:.03+Rn()*.04),bw=bh*im.naturalWidth/im.naturalHeight;g.drawImage(haze(im,'#1c1c38',.32),x,h-bh,bw,bh);x+=bw*(.8+Rn()*.5);}
+    for(let i=0;i<Math.floor(w/70);i++){const px=Rn()*w,ph=H*(.03+Rn()*.03);g.drawImage(palmSil,px-ph*.29,h-ph+2,ph*palmSil.width/palmSil.height,ph);}}
   else{let x=0;const low=nr==='low';
     while(x<w){const bw=W*(.035+Rn()*.06),bh=H*(low?.01+Rn()*.02:.014+Rn()*.04),near=nr==='fort'&&Math.abs(x-fortX)<W*.12,hh=near?bh*.5:bh;
       g.fillStyle=['#1d2238','#22263d','#1a1f33','#262a40'][Math.floor(Rn()*4)];g.fillRect(x,h-hh,bw,hh);winLights(g,Rn,x,h-hh,bw,hh,.4);
@@ -935,7 +961,7 @@ function buildSprites(){
   S.dune=mk(700,220,drawDune);S.rock=[1,2,3].map(i=>mk(360,200,(g,w,h)=>drawRock(g,w,h,i)));S.star=mk(120,120,drawBall);S.nitro=mk(100,140,drawNitro);
   S.cars=[];const Rc=rng(5);
   for(const k of CAR_MIX){const m=CARS[k];const col=m.cols[Math.floor(Rc()*m.cols.length)];S.cars.push({type:k,img:mk(m.w,m.h,(g)=>m.draw(g,col),1.5),ww:m.ww});}
-  buildBus();
+  buildBus();if(RI.palm0)applyReal();
 }
 function drawStation(g,w,h,i,withPlayer,wave){
   // مظلة باص إماراتية: سقف، زجاج، مقعد، ولوحة باسم اللاعب
