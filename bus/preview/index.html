@@ -195,6 +195,31 @@ body.mir .speed{left:auto;right:calc(var(--sr) + 10px);flex-direction:row-revers
 .fan .dot{width:46px;height:46px;border-radius:50%;flex:none;border:3px solid rgba(255,255,255,.8)}
 .fan b{font-size:20px;color:var(--gold);display:block}
 .fan small{font-size:12px;color:#bdb193;line-height:1.5}
+
+/* ===== واجهة السباق المتطورة (زجاج داكن، أيقونات مرسومة، إضاءة على الضغط) ===== */
+.hud .box,.hud .pausebtn{background:linear-gradient(180deg,rgba(24,38,58,.80),rgba(6,14,24,.90));border:1px solid rgba(215,180,101,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -8px 16px rgba(0,0,0,.25),0 8px 20px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hud .box small{display:flex;align-items:center;justify-content:center;gap:4px;letter-spacing:.2px}
+.hud .box small svg{width:12px;height:12px;flex:none}
+.hud .box b{text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.hud .box b.gold{background:linear-gradient(180deg,#fff1c4,#e0b55a 70%,#b8862c);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.hud .pausebtn span{gap:6px}.hud .pausebtn span i{width:6px;height:19px;border-radius:3px;background:linear-gradient(180deg,#fff7e2,#e9c97a);box-shadow:0 0 8px rgba(233,201,122,.45)}
+.hud .stage .bar{box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.hud .ctl{background:radial-gradient(circle at 50% 35%,rgba(52,64,82,.92),rgba(12,18,27,.94) 68%);border:1.5px solid rgba(215,180,101,.65);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -10px 18px rgba(0,0,0,.45),0 10px 22px rgba(0,0,0,.45),0 0 0 5px rgba(215,180,101,.08);transition:transform .07s,box-shadow .12s,background .12s}
+.hud .ctl.down{transform:scale(.93);background:radial-gradient(circle at 50% 40%,rgba(233,201,122,.55),rgba(60,45,18,.9) 70%);box-shadow:inset 0 2px 10px rgba(0,0,0,.45),0 0 24px rgba(233,201,122,.55),0 0 0 5px rgba(233,201,122,.22)}
+.hud #bL svg,.hud #bR svg{width:44px;height:44px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.hud #bBrake{display:flex;flex-direction:column;gap:2px;font-size:12px;letter-spacing:.3px;color:#f3e6c8}
+.hud #bBrake svg{width:44px;height:44px}
+.hud #bBrake.down{background:radial-gradient(circle at 50% 40%,rgba(255,80,70,.6),rgba(70,12,12,.92) 70%);box-shadow:inset 0 2px 10px rgba(0,0,0,.45),0 0 26px rgba(255,70,60,.6),0 0 0 5px rgba(255,70,60,.2)}
+.hud #bNitro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:11px;color:#bfe6ff;background:radial-gradient(circle at 50% 35%,rgba(30,58,90,.95),rgba(6,14,26,.95) 70%);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 10px 22px rgba(0,0,0,.45)}
+.hud #bNitro .ic{width:26px;height:26px;position:relative;filter:drop-shadow(0 0 6px rgba(90,190,255,.8))}
+.hud #bNitro .lbl{display:block;position:relative;margin:0;font-size:11px;color:#bfe6ff;font-weight:600;align-self:center;text-align:center;width:auto}.hud #bNitro .ic{align-self:center}.hud #bNitro .lbl:after{display:none}
+.hud #bNitro.off{color:#6f7a86}.hud #bNitro.off .ic{filter:grayscale(1) opacity(.5)}.hud #bNitro.off .lbl{color:#6f7a86}
+.hud #bNitro.active{box-shadow:0 0 0 4px rgba(90,190,255,.25),0 0 30px rgba(80,170,255,.9)}
+.hud .speed .sv{position:relative}
+.hud .speed .sv b{background:linear-gradient(180deg,#ffffff,#d7e3f2);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))}
+.hud .speed .sv b.over{background:linear-gradient(180deg,#ffd0c9,#ff5a4f);-webkit-background-clip:text;background-clip:text}
+.hud .speed .arc{position:absolute;left:50%;top:-14px;width:96px;height:56px;transform:translateX(-50%);pointer-events:none;overflow:visible}
+.hud .limit{background:radial-gradient(circle,#fff 58%,#f2f2f2);border:5px solid #d0121b;box-shadow:0 0 0 2px #fff,0 4px 10px rgba(0,0,0,.5);font-weight:800}
 </style>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/icon/favicon-64.png?v=3">
@@ -207,16 +232,16 @@ body.mir .speed{left:auto;right:calc(var(--sr) + 10px);flex-direction:row-revers
 
 <div class="hud" id="hud">
   <div class="topbar">
-    <div class="box timer" id="timerBox"><small>الساعة</small><b id="tTime">7:45</b><small class="k" id="tKick">الصافرة 8:00</small></div>
+    <div class="box timer" id="timerBox"><small><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#e9c97a" stroke-width="2"/><path d="M12 6.5V12l3.5 2" stroke="#e9c97a" stroke-width="2" stroke-linecap="round" fill="none"/></svg>الساعة</small><b id="tTime">7:45</b><small class="k" id="tKick">الصافرة 8:00</small></div>
     <div class="stage"><div class="nm" id="hudNm">العين ← هزاع بن زايد</div><div class="bar"><i id="prog"></i></div><div class="sq" id="sq"><i>الحارس</i><i>المدافع</i><i>المهاجم</i></div></div>
-    <div class="box"><small>الكور</small><b class="gold" id="tStars">0</b></div>
+    <div class="box"><small><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f6ecd2"/><path d="M12 7.2l3.6 2.6-1.4 4.2H9.8L8.4 9.8z" fill="#1a1a1a"/><path d="M12 2v5.2M8.4 9.8L3 8.5M15.6 9.8L21 8.5M9.8 14l-3 4.6M14.2 14l3 4.6" stroke="#1a1a1a" stroke-width="1.3"/></svg>الكور</small><b class="gold" id="tStars">0</b></div>
     <div class="pausebtn" id="bPause" aria-label="إيقاف مؤقت"><span><i></i><i></i></span></div>
   </div>
-  <div class="ctl" id="bBrake">فرامل</div>
-  <div class="ctl" id="bNitro"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="41" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/><circle id="nRing" cx="46" cy="46" r="41" fill="none" stroke="#e8413a" stroke-width="7" stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="0"/></svg><span class="lbl">نيترو</span></div>
-  <div class="ctl" id="bL"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M30 6 L8 20 L30 34 Z" fill="#f3e6c8"/></svg></div>
-  <div class="ctl" id="bR"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M10 6 L32 20 L10 34 Z" fill="#f3e6c8"/></svg></div>
-  <div class="speed"><div class="limit" id="tLimit">120</div><div class="sv"><b id="tSpeed">0</b><small>كم/س</small></div></div>
+  <div class="ctl" id="bBrake"><svg viewBox="0 0 40 40"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf3dc"/><stop offset="1" stop-color="#c99a4c"/></linearGradient></defs><path d="M10 7h20l4 24H6z" fill="url(#pg)" stroke="#5a4423" stroke-width="1"/><path d="M10.5 12h19M10 16.5h20.5M9.3 21h21.4M8.6 25.5h22.8" stroke="#5a4423" stroke-width="2.2" stroke-linecap="round" opacity=".75"/></svg><span>فرامل</span></div>
+  <div class="ctl" id="bNitro"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="41" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="7"/><defs><linearGradient id="ng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe3ff"/><stop offset="1" stop-color="#2f6bff"/></linearGradient></defs><circle id="nRing" cx="46" cy="46" r="41" fill="none" stroke="url(#ng)" stroke-width="7" stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="0"/></svg><svg class="ic" viewBox="0 0 24 24"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2f6bff"/><stop offset=".6" stop-color="#7fe3ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs><path d="M13.5 1.5L5 13.5h5.5L9.5 22.5 19 9.5h-5.8z" fill="url(#fl)"/></svg><span class="lbl">نيترو</span></div>
+  <div class="ctl" id="bL"><svg viewBox="0 0 44 44"><defs><linearGradient id="cgL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#e2b95e"/></linearGradient></defs><path d="M27 9 L13 22 L27 35" fill="none" stroke="url(#cgL)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="ctl" id="bR"><svg viewBox="0 0 44 44"><defs><linearGradient id="cgR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#e2b95e"/></linearGradient></defs><path d="M17 9 L31 22 L17 35" fill="none" stroke="url(#cgR)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="speed"><div class="limit" id="tLimit">120</div><div class="sv"><svg class="arc" viewBox="0 0 96 56"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7fe3ff"/><stop offset=".7" stop-color="#e9c97a"/><stop offset="1" stop-color="#ff5a4f"/></linearGradient></defs><path d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="5" stroke-linecap="round"/><path id="spArc" d="M8 50 A40 40 0 0 1 88 50" fill="none" stroke="url(#sg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="125.7"/></svg><b id="tSpeed">0</b><small>كم/س</small></div></div>
 </div>
 <div id="count"></div>
 <div id="toast"></div>
@@ -884,7 +909,9 @@ const S={};let busImg,busBrakeImg,busReal=null;const IMG={};
 function loadImg(path){if(IMG[path])return IMG[path];IMG[path]=(async()=>{let url=path;try{const r=await fetch(path);if(r.ok)url=URL.createObjectURL(await r.blob());}catch(e){}const im=new Image();im.decoding='async';await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url;});im.lw=472;im.lh=509;return im;})().catch(()=>null);return IMG[path];}
 // الإطار الموحد للصور: الفوانيس على x 6%–11% و 89%–93%، y 47%–82%
 function drawRealBus(ctx2,im,x,y,w,brake,fit){
-  if(im.r3){let h=w*im.lh/im.lw,ww=w;if(fit){const fh=w*509/472;if(h>fh){ww=w*fh/h;x+=(w-ww)/2;h=fh;}}ctx2.drawImage(brake&&im.brk?im.brk:im,x,y,ww,h);
+  if(im.r3){let h=w*im.lh/im.lw,ww=w;if(fit){const fh=w*509/472;if(h>fh){ww=w*fh/h;x+=(w-ww)/2;h=fh;}}
+    {const sg=ctx2.createRadialGradient(x+ww/2,y+h,1,x+ww/2,y+h,ww*.62);sg.addColorStop(0,'rgba(0,0,0,.55)');sg.addColorStop(1,'rgba(0,0,0,0)');ctx2.save();ctx2.translate(x+ww/2,y+h);ctx2.scale(1,.16);ctx2.translate(-(x+ww/2),-(y+h));ctx2.fillStyle=sg;ctx2.fillRect(x-ww*.2,y+h-ww*.7,ww*1.4,ww*1.4);ctx2.restore();}
+    ctx2.drawImage(brake&&im.brk?im.brk:im,x,y,ww,h);
     if(brake){ctx2.save();ctx2.globalCompositeOperation='lighter';for(const fx of[.1,.9]){const cx=x+ww*fx,cy=y+h*.63;const gl=ctx2.createRadialGradient(cx,cy,1,cx,cy,ww*.18);gl.addColorStop(0,'rgba(255,50,40,.85)');gl.addColorStop(.4,'rgba(255,25,15,.4)');gl.addColorStop(1,'rgba(255,0,0,0)');ctx2.fillStyle=gl;ctx2.fillRect(cx-ww*.18,cy-h*.22,ww*.36,h*.44);}ctx2.restore();}
     return;}
   const h=w*509/472;ctx2.drawImage(im,x,y,w,h);if(brake){ctx2.save();ctx2.globalCompositeOperation='lighter';for(const fx of[.084,.912]){const cx=x+w*fx,cy=y+h*.645;const gl=ctx2.createRadialGradient(cx,cy,1,cx,cy,w*.16);gl.addColorStop(0,'rgba(255,60,50,.9)');gl.addColorStop(.35,'rgba(255,30,20,.45)');gl.addColorStop(1,'rgba(255,0,0,0)');ctx2.fillStyle=gl;ctx2.fillRect(cx-w*.16,cy-h*.25,w*.32,h*.5);}ctx2.restore();}}
@@ -1458,7 +1485,7 @@ let hudT=0;
 function updateHud(dt){hudT-=dt;if(hudT>0)return;hudT=.08;
   const lim=ramp?80:findSeg(position+PLAYERZ).limit,k=toKmh(speed);
   tTime.textContent=clockStr(timeLeft);timerBox.classList.toggle('warn',timeLeft<=10&&state==='play');
-  tStars.textContent=stars;tSpeed.textContent=k;tSpeed.classList.toggle('over',k>lim);tLimit.textContent=lim;
+  tStars.textContent=stars;tSpeed.textContent=k;{const a=document.getElementById('spArc');if(a)a.style.strokeDashoffset=125.7*(1-Math.min(1,k/140));}tSpeed.classList.toggle('over',k>lim);tLimit.textContent=lim;
   prog.style.width=clamp((position+PLAYERZ)/finishZ*100,0,100)+'%';nRing.style.strokeDashoffset=257.6*(1-charges/3);
   bNitro.classList.toggle('off',charges===0&&boost<=0);bNitro.classList.toggle('active',boost>0);}
 function paintSquad(){const e=$('sq');if(!e)return;[...e.children].forEach((x,i)=>{x.className=picked[i]===1?'on':picked[i]===2?'miss':'';});}
