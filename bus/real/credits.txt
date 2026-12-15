@@ -1,0 +1,4 @@
+Team Bus — realistic assets / مصادر الشكل الواقعي
+- Coach bus base mesh: "indonesian bus Ecoline" (Sketchfab fda12812ab1147b79c1a6c7aa3adc5f8), CC BY 4.0, via Objaverse. Repainted with club liveries, rendered in Blender (Cycles).
+- Burj Khalifa: "( FREE ) Burj Khalifa Dubai" by Lambo_SC04 (Sketchfab c1d6f5884c9c4a56b8d8f9c5555f1902), CC BY 4.0, via Objaverse. Rendered in Blender (Cycles).
+- Sky and lighting: "Qwantani Dusk 2 Pure Sky" and "Rooftop Night" HDRIs, Poly Haven, CC0.
