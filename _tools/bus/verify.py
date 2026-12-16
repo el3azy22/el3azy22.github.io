@@ -8,6 +8,7 @@
 
   b/<يوم>/<uid> = {m, s, r, k, c, d, t}   (يكتبها التلفون، القواعد في make_rules.py)
   bv/<يوم>/<uid> = {ok, w, rt, np, st, cr, fn, tl, sc, sec, c, t}   (يكتبها هالملف بحساب الخدمة)
+  bv/g/<يوم>/<مباراة>/<نادي> = {p, r, rt, tl}   أفضل سباق صالح لجمهور كل نادي في المباراة: p = مسار الباص (موقع ومكان كل 6 خطوات) لـ«شبح الخصم» في الصفحة
 
   python3 _tools/bus/verify.py            # اليوم وأمس
   FBDB=http://127.0.0.1:9000 FBNS=demo-el3 TOKEN=owner python3 _tools/bus/verify.py   # المحاكي
@@ -89,7 +90,7 @@ REPLAY = """([day, stage, r, steps]) => {
   const tl = Math.max(0, s.timeLeft);
   const rt = w ? (tl >= B.STAR3 && s.fines === 0 && nP === 3 ? 3 : nP >= 2 ? 2 : 1) : 0;
   const sc = w ? Math.max(0, Math.round(tl * 10) * 10 + s.stars * 50 + nP * 300 - s.crashes * 30) : 0;
-  return {ok: 1, w, rt, np: nP, st: s.stars, cr: s.crashes, fn: s.fines, tl: Math.round(tl * 100) / 100, sc, sec: Math.round(s.steps / 60)};
+  return {ok: 1, w, rt, np: nP, st: s.stars, cr: s.crashes, fn: s.fines, tl: Math.round(tl * 100) / 100, sc, sec: Math.round(s.steps / 60), gp: (B.path || []).slice(0, 8000)};
 }"""
 BUS_ID = {'shababahli': 'shabab'}   # رموز الأندية في اللعبة
 
@@ -100,6 +101,37 @@ def match_stage(fix, d, c, mid):
         if str(m.get('id')) == str(mid) and (m.get('t', 0) - START) // DAYMS + 1 == d and c in (m.get('h'), m.get('a')):
             return BUS_ID.get(m['h'], m['h'])
     return None
+
+
+def better(a, b):
+    """هل السباق a أحسن من b؟ النجوم أول، وبعدها الوقت المتبقي."""
+    return b is None or (a.get('rt', 0), a.get('tl', 0)) > (b.get('rt', 0), b.get('tl', 0))
+
+
+def ghosts(h, todo, out, paths):
+    """«شبح الخصم»: أفضل سباق صالح لجمهور كل نادي في كل مباراة، مع حركاته، في bv/g (مقروء للكل)."""
+    best = {}
+    for d, u, x in todo:
+        v = out.get(f'{d}/{u}') or {}
+        if not (v.get('ok') and v.get('w')):
+            continue
+        key = (d, str(x.get('m', '')), x.get('c', ''))
+        p = paths.get(f'{d}/{u}')
+        if not p:
+            continue
+        cand = {'p': p, 'r': x.get('r', ''), 'rt': v.get('rt', 0), 'tl': v.get('tl', 0)}
+        if better(cand, best.get(key)):
+            best[key] = cand
+    patch = {}
+    for (d, m, c), cand in best.items():
+        if not (m and c):
+            continue
+        cur = req('GET', f'bv/g/{d}/{m}/{c}', h)  # يرجّع المسار كامل، بس مرة وحدة لكل نادي في الدورة
+        if better(cand, cur):
+            patch[f'{d}/{m}/{c}'] = cand
+    if patch:
+        req('PATCH', 'bv/g', h, patch)
+        print(f'bus verify: {len(patch)} شبح جديد')
 
 
 def main():
@@ -130,7 +162,7 @@ def main():
             pg.route('**/*.mp3', lambda r: r.abort())
             pg.goto(f'http://127.0.0.1:{PORT}/bus/#qa')
             pg.wait_for_function('window.__bus && window.__bus.routes().length > 0', timeout=60000)
-            out = {}
+            out, paths = {}, {}
             for d, u, x in todo:
                 stage = match_stage(fix, d, x.get('c', ''), x.get('m', ''))
                 if not stage:
@@ -140,10 +172,14 @@ def main():
                         res = pg.evaluate(REPLAY, [ymd(d), stage, x.get('r', ''), decode(x.get('k', ''))])
                     except Exception as e:
                         res = {'ok': 0, 'why': 'خطأ في الإعادة: ' + str(e)[:80]}
+                gp = res.pop('gp', None)
+                if gp:
+                    paths[f'{d}/{u}'] = gp
                 res.update({'c': x.get('c', ''), 't': x.get('t', 0), 'm': x.get('m', '')})
                 out[f'{d}/{u}'] = res
             b.close()
         req('PATCH', 'bv', h, out)
+        ghosts(h, todo, out, paths)
         good = sum(1 for v in out.values() if v.get('ok'))
         print(f'bus verify: {len(out)} سباق انعاد ({good} صالح)')
     finally:
