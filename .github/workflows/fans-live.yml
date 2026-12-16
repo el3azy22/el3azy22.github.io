@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 190
+    timeout-minutes: 220
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,6 +62,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          # لو باقي أقل من 25 دقيقة على التسليم (11:00 أو 22:00 UTC) ننتظر لين يجي، بدل ما نشغّل نفسنا تشغيلات قصيرة ورا بعض (إصلاح 16 ديسمبر)
+          now=$(date -u +%s)
+          for b in $(date -u -d "today 11:00" +%s) $(date -u -d "today 22:00" +%s); do
+            if [ "$b" -gt "$now" ] && [ $(( b - now )) -le 1500 ]; then echo "ننتظر التسليم $(( (b - now) / 60 )) دقيقة"; sleep $(( b - now + 20 )); fi
+          done
           h=$(date -u +%-H)
           if [ "$h" -ge 11 ] && [ "$h" -lt 22 ]; then wf=rate.yml; else wf=fans-live.yml; fi
           gh workflow run "$wf" --ref main && echo "التالي: $wf" || echo "::warning::ما قدرنا نشغّل $wf"
