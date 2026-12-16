@@ -1,22 +1,13 @@
 {
- "date": "2026-12-16 00:32",
- "changes": [
-  "لاعب يديد: أحمد اكرامي (jazira #42)"
- ],
- "problems": [
-  "صورة ناقصة: أحمد اكرامي (jazira #42) — الرابطة ما عندها، تنجاب من الاتحاد"
- ],
+ "date": "2026-12-16 16:39",
+ "changes": [],
+ "problems": [],
  "stats": {
   "page": 573,
   "list": 21
  },
  "applied": true,
  "history": [
-  {
-   "date": "2026-11-28 06:27",
-   "changes": 0,
-   "problems": 0
-  },
   {
    "date": "2026-11-29 06:25",
    "changes": 0,
@@ -161,6 +152,11 @@
    "date": "2026-12-16 00:32",
    "changes": 1,
    "problems": 1
+  },
+  {
+   "date": "2026-12-16 16:39",
+   "changes": 0,
+   "problems": 0
   }
  ],
  "check": {
