@@ -12,3 +12,4 @@ Club bus liveries: rendered on the coach model above with original decals.
 Sound effects (bus/sfx): SFXMint (flreey/sfxmint-cc0-sound-effects on Hugging Face), CC0 1.0 — trimmed, looped and loudness-matched for the game.
 
 صوت المطر: SFXMint «Lightly Drizzling Rain 03» (ambience-rain-03)، CC0، معدّل كلوب.
+Lexus LX600 (2022 Lexus LX600, Sketchfab e437fb7a54834451b9de0ab5ce89e43a)، CC BY 4.0 — مبسط للويب.

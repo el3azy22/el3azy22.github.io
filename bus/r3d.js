@@ -8,7 +8,7 @@ import {mergeGeometries} from './lib/utils/BufferGeometryUtils.js';
 
 const M = 1/250;               // وحدة اللعبة ← متر (حارة 933 وحدة ≈ 3.7 م)
 const KC = 0.0011;
-const MZ = M * 1.8;            // طول الطريق في الثلاثي الأبعاد: كل شريحة أطول، فالسرعة تبين حقيقية (نفس الوقت ونفس الفيزياء)
+const MZ = M * 2.4;            // طول الطريق في الثلاثي الأبعاد: كل شريحة أطول، فالسرعة تبين حقيقية (نفس الوقت ونفس الفيزياء)
 const VY = 0.2;               // ارتفاعات التلال في اللعبة مبالغ فيها (ميلان لين 50%)، فنصغرها لميلان شوارع حقيقي             // انحناء اللعبة ← زاوية حقيقية لكل شريحة
 const VIEW = 300;              // كم شريحة قدّام ننشط فيها الأشياء
 const R3D = window.R3D = {on: false, ready: false, failed: false};
@@ -59,8 +59,10 @@ function resize3() {
 const loader = new GLTFLoader();
 function load(name) { return new Promise(ok => loader.load('m3d/' + name + '.glb', g => ok(g.scene), undefined, () => ok(null))); }
 async function loadModels() {
-  const [coach, palm, lamp, patrol, suv, pickup] = await Promise.all(['coach', 'palm', 'lamp', 'patrol', 'suv', 'pickup'].map(load));
-  Object.assign(models, {coach, palm, lamp: modernLamp(), patrol, suv, pickup});
+  const [coach, palm, patrol, suv, lx] = await Promise.all(['coach', 'palm', 'patrol', 'suv', 'lx600'].map(load));
+  // نيسان باترول ولكزس LX: أشهر سيارات شوارع الإمارات، الواجهة لقدّام مثل باقي النماذج
+  const turn = (m, a) => { if (!m) return null; const g = new THREE.Group(); m.rotation.y = a; g.add(m); return g; };
+  Object.assign(models, {coach, palm, lamp: modernLamp(), patrol, suv, lx: turn(lx, Math.PI)});
   if (coach) setupBus(coach);
 }
 const liveryTex = {};
@@ -185,6 +187,7 @@ function bill(img, x, y, z, w, ox, yaw, lift) {
   let m = pool[poolN];
   if (!m) { m = new THREE.Mesh(planeGeo, null); m.matrixAutoUpdate = true; pool.push(m); scene.add(m); }
   poolN++;
+  { const dx = x - camPos.x, dz = z - camPos.z; if (dx * dx + dz * dz < 64) { poolN--; return; } }
   const e = texOf(img); m.material = e.mat; m.visible = true;
   const lw = img.lw || img.width, lh = img.lh || img.height, h = w * lh / lw;
   m.scale.set(w, h, 1); m.rotation.set(0, yaw, 0);
@@ -211,7 +214,9 @@ function groundTex() {
   for (let i = 0; i < 6000; i++) { g.fillStyle = Math.random() < .5 ? `rgba(0,0,0,${.06 + Math.random() * .1})` : `rgba(255,255,255,${.05 + Math.random() * .1})`; g.fillRect(Math.random() * 256, Math.random() * 256, 1, 1.6); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-function zoneCol(s) { const z = (G.ZC[s.zone]) || null; return new THREE.Color(z ? z.l.grass : '#3b4a2a'); }
+// لون الأرض حسب المنطقة مثل الإمارات: رصيف وانترلوك في المدن، رمل في الصحرا، صخر في الجبال (بدون عشب أخضر على الشارع)
+const GROUND = {city: '#8f8576', oasis: '#a08a62', desert: '#c39a62', dunes: '#c9a066', mountain: '#7d6a58', coast: '#b9a27c', sea: '#b9a27c', gulf: '#b9a27c'};
+function zoneCol(s) { return new THREE.Color(GROUND[s.zone] || '#a89270'); }
 function build() {
   const N = G.segments.length; if (!N) return;
   P = new Float32Array((N + 1) * 3); TH = new Float32Array(N + 1);
@@ -326,7 +331,7 @@ function drawBg(hz, yaw) {
   lay(G.farC, 1); lay(G.nearC, 1.6);
 }
 
-const CARMAP = {patrol: 'patrol', lc: 'suv', range: 'suv', jetour: 'suv', vtc: 'pickup'};
+const CARMAP = {patrol: 'patrol', lc: 'lx', range: 'suv', jetour: 'patrol', vtc: 'lx'};
 // ===== المطر ثلاثي الأبعاد: قطرات حول الكاميرا، شارع مبلول، رشاش ورا الباص، برق بعيد، ومساحات في الكابينة =====
 let rainObj = null, spray = [], sprayTex = null, flash = 0, nextBolt = 0, bolt = null, lastBz = 0, drops = [], wipeA = 0;
 const rainU = {uT: {value: 0}, uCam: {value: new THREE.Vector3()}, uA: {value: 0}};
@@ -408,8 +413,8 @@ function frame3() {
     // اتجاه الباص من حركته الحقيقية: لما يغيّر المسار يلف بزاوية واقعية، ويميل شوي
     { const lat = G.playerX * G.ROADW * M, dt3 = Math.max(1 / 120, Math.min(.1, (performance.now() - (frame3.bt || performance.now())) / 1000 || 1 / 60)); frame3.bt = performance.now();
       const latV = G.state === 'play' ? (lat - (frame3.lat ?? lat)) / dt3 : 0; frame3.lat = lat; const fwd = Math.max(5, frame3.v || 0);
-      const tgt = -Math.atan2(latV, fwd) * .85, k = Math.min(1, dt3 * 9); frame3.yaw = (frame3.yaw || 0) + (tgt - (frame3.yaw || 0)) * k;
-      frame3.roll = (frame3.roll || 0) + (Math.max(-.05, Math.min(.05, latV * .012)) - (frame3.roll || 0)) * k;
+      const tgt = Math.max(-.07, Math.min(.07, -Math.atan2(latV, fwd) * .35)), k = Math.min(1, dt3 * 9); frame3.yaw = (frame3.yaw || 0) + (tgt - (frame3.yaw || 0)) * k;
+      frame3.roll = (frame3.roll || 0) + (Math.max(-.02, Math.min(.02, latV * .004)) - (frame3.roll || 0)) * k;
       // تعليق الباص: يغطس قدّام مع الفرامل ويرتفع مع التسارع، واهتزاز خفيف من الشارع حسب السرعة
       const vv = frame3.v || 0, acc = (vv - (frame3.vp ?? vv)) / dt3; frame3.vp = vv;
       frame3.pitch = (frame3.pitch || 0) + (Math.max(-.035, Math.min(.03, acc * .004)) - (frame3.pitch || 0)) * Math.min(1, dt3 * 5);
@@ -433,7 +438,7 @@ function frame3() {
   } else if (cam === 'drone') {
     const b = at(bz - 34 / MZ, lx * .6), a2 = at(bz + 30 / MZ, lx * .3); tgtPos = new THREE.Vector3(b.x, b.y + 24, b.z); tgtLook = new THREE.Vector3(a2.x, a2.y, a2.z);
   } else {
-    const back = at(bz - 15.5 / MZ, lx * .95), ahead = at(bz + 38 / MZ, lx * .4); tgtPos = new THREE.Vector3(back.x, back.y + 5.5, back.z); tgtLook = new THREE.Vector3(ahead.x, ahead.y + 1.4, ahead.z);
+    const cl = Math.max(-G.ROADW * 1.05, Math.min(G.ROADW * 1.05, lx * .95)), back = at(bz - 15.5 / MZ, cl), ahead = at(bz + 38 / MZ, lx * .4); tgtPos = new THREE.Vector3(back.x, back.y + 5.5, back.z); tgtLook = new THREE.Vector3(ahead.x, ahead.y + 1.4, ahead.z);
   }
   if (G.state !== 'finish') frame3.fin = 0;
   if (busObj) busObj.visible = !(cam === 'cab' && G.state !== 'finish');
@@ -614,9 +619,9 @@ function buildDay() {
   for (let i = 70; i < Math.min(N, fz - 10); i += 110) { const side = (i / 110 | 0) % 2 ? 1 : -1, o = posterModel(ptex), p = at(i * G.SEG, side * (G.ROADW + 3600));
     o.position.set(p.x, p.y, p.z); o.rotation.y = -p.th + (side > 0 ? -.35 : .35); scene.add(o); objs.push(o); }
   // سيارات المشجعين واقفة على الجنب قبل الملعب، وفوقها أعلام صغيرة
-  const cars = ['patrol', 'suv', 'pickup'].map(n => models[n]).filter(Boolean);
+  const cars = ['patrol', 'lx', 'suv'].map(n => models[n]).filter(Boolean);
   const CL = cars.map(() => []), FH = [], FA = [], off = new THREE.Matrix4().compose(new THREE.Vector3(0, 1.7, 1.2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0)), new THREE.Vector3(1, 1, 1));
-  if (cars.length) for (let i = Math.max(5, Math.floor(fz - 70)); i < Math.min(N, fz - 4); i += 4) {
+  if (cars.length) for (let i = Math.max(5, Math.floor(fz - 70)); i < Math.min(N, fz - 4); i += 6) {
     for (const side of [-1, 1]) { if ((i * 7 + side * 3) % 5 === 0) continue; const ci = (i + (side > 0 ? 1 : 0)) % cars.length, p = at(i * G.SEG + (side > 0 ? 90 : 0), side * (G.ROADW + 1900));
       const m = mat4(p.x, p.y, p.z, -p.th + Math.PI + side * .5); CL[ci].push(m); ((i + side) % 2 ? FH : FA).push(m.clone().multiply(off)); }
   }
@@ -642,12 +647,34 @@ function dayFrame(t) {
   const FM = fanMesh; if (FM) { for (let k = 0; k < day.fanPos.length; k++) { const f = day.fanPos[k], j = Math.max(0, Math.sin(t * 7 + f[4] * 40)) * .22; _e.set(0, f[3], 0); _q.setFromEuler(_e); _s.set(1, 1, 1); _p.set(f[0], f[1] + j, f[2]); _m.compose(_p, _q, _s); FM.setMatrixAt(k, _m); } FM.instanceMatrix.needsUpdate = true; }
 }
 // المرافقة: دراجتين شرطة على جنبي الباص في آخر الطريق
+// شرطة الإمارة اللي فيها الملعب: أبوظبي أبيض وأزرق، دبي أبيض وأخضر، الشارقة أبيض وأزرق
+function policeColor() { const c = (G.TH && G.TH.city) || ''; return /دبي|حتا/.test(c) ? '#0a6b3a' : /الشارقة|خورفكان|كلباء/.test(c) ? '#123a7a' : /عجمان/.test(c) ? '#1d3f8f' : '#1f5fb4'; }
+function policeCar(col) {
+  const base = models.patrol; if (!base) return policeBike();
+  const g = base.clone(true), stripe = new THREE.Color(col);
+  g.traverse(o => { if (!o.isMesh) return; const m = (Array.isArray(o.material) ? o.material[0] : o.material).clone();
+    // خط لون الشرطة على جنب السيارة، بس على الصبغ الأبيض (الزجاج والتواير والأنوار على حالها)
+    m.onBeforeCompile = sh => { sh.uniforms.uS = {value: stripe}; sh.uniforms.uY = {value: 0}; m.userData.sh = sh;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform vec3 uS;uniform float uY;').replace('#include <map_fragment>', '#include <map_fragment>\nfloat hy=vW.y-uY;float pw=step(0.62,dot(diffuseColor.rgb,vec3(.333)));float b=step(0.55,hy)*step(hy,0.85)*pw;diffuseColor.rgb=mix(diffuseColor.rgb,uS,b);'); };
+    m.customProgramCacheKey = () => 'police'; o.material = m; g.userData.mats = (g.userData.mats || []).concat(m); });
+  // حاجز الأنوار فوق السقف
+  const bar = new THREE.Group(), bl = new THREE.MeshBasicMaterial({color: 0x2f6bff}), rd = new THREE.MeshBasicMaterial({color: 0xff2a2a});
+  bar.add(new THREE.Mesh(new THREE.BoxGeometry(1.3, .12, .3), new THREE.MeshStandardMaterial({color: 0x222222})));
+  const L1 = new THREE.Mesh(new THREE.BoxGeometry(.6, .1, .26).translate(-.33, .08, 0), bl), L2 = new THREE.Mesh(new THREE.BoxGeometry(.6, .1, .26).translate(.33, .08, 0), rd); bar.add(L1, L2);
+  const s1 = new THREE.Sprite(new THREE.SpriteMaterial({map: glowSpr.map, color: 0x3d7bff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})), s2 = new THREE.Sprite(new THREE.SpriteMaterial({map: glowSpr.map, color: 0xff3030, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false}));
+  s1.position.set(-.35, .1, 0); s2.position.set(.35, .1, 0); s1.scale.set(3.2, 3.2, 1); s2.scale.set(3.2, 3.2, 1); bar.add(s1, s2); bar.position.set(0, 1.9, .3); g.add(bar);
+  g.userData.fl = [L1, L2, s1, s2]; return g;
+}
+let escortCol = '';
 function escort(bz, t) {
-  if (!bikes.length) { for (let i = 0; i < 2; i++) { const b = policeBike(); b.visible = false; scene.add(b); bikes.push(b); } }
+  const col = policeColor();
+  if (escortCol !== col) { for (const b of bikes) scene.remove(b); bikes = []; escortCol = col; }
+  if (!bikes.length) { for (let i = 0; i < 2; i++) { const b = policeCar(col); b.visible = false; scene.add(b); bikes.push(b); } }
   const on = G.state !== 'menu' && bz > G.finishZ * .62;
   bikes.forEach((b, i) => {
-    b.visible = on; if (!on) return; const side = i ? 1 : -1, p = at(bz + 9 / MZ + i * 3 / MZ, side * (G.ROADW + 300));
-    b.position.set(p.x, p.y, p.z); b.rotation.set(0, -p.th, side * .04);
+    b.visible = on; if (!on) return; const side = i ? 1 : -1, p = at(bz + (i ? 7 : 16) / MZ, side * (G.ROADW + 520));
+    b.position.set(p.x, p.y, p.z); b.rotation.set(0, -p.th + Math.PI, 0); for (const m of b.userData.mats || []) if (m.userData.sh) m.userData.sh.uniforms.uY.value = p.y;
     const ph = Math.floor(t * 6 + i) % 2; b.userData.fl[0].visible = b.userData.fl[2].visible = !!ph; b.userData.fl[1].visible = b.userData.fl[3].visible = !ph;
   });
 }
@@ -691,6 +718,7 @@ const CAMS = ['chase', 'cab', 'drone'], CAMN = {chase: 'خلف الباص', cab:
 try { R3D.cam = localStorage.getItem('bus_cam') || 'chase'; } catch (e) { R3D.cam = 'chase'; } if (!CAMS.includes(R3D.cam)) R3D.cam = 'chase';
 R3D.setCam = c => { R3D.cam = c; try { localStorage.setItem('bus_cam', c); } catch (e) {} const n = document.getElementById('camNm'); if (n) n.textContent = CAMN[c]; };
 function camBtn() { const b = document.getElementById('bCam'); if (!b) return; b.hidden = false; R3D.setCam(R3D.cam); b.addEventListener('click', e => { e.stopPropagation(); R3D.setCam(CAMS[(CAMS.indexOf(R3D.cam) + 1) % 3]); }); }
+R3D._m = models; R3D._T = THREE;
 R3D.info = () => ({v: Math.round((frame3.v || 0) * 3.6), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pool: poolN, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, day: day ? day.objs.filter(o => o.visible).length : 0});
 R3D._crew = () => [crewBody && crewBody.count, crewKey, SEATS.length];
 R3D.active = () => R3D.on && R3D.ready;
