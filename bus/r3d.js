@@ -237,7 +237,7 @@ function build() {
   for (const m of [roadMesh, groundMesh, discMesh]) if (m) { scene.remove(m); m.geometry.dispose(); }
   if (built && built.extra) built.extra.forEach(o => { scene.remove(o); o.geometry && o.geometry.dispose(); });
   const extra = [];
-  {const rt = roadTex(G.LANES); roadMesh = new THREE.Mesh(mk(-hw, hw, [0, 1], 24), new THREE.MeshStandardMaterial({map: rt, emissiveMap: rt, roughness: .82, metalness: 0, emissive: 0xffffff, emissiveIntensity: .16}));}
+  {const rt = roadTex(G.LANES); roadMesh = new THREE.Mesh(mk(-hw, hw, [0, 1], 12), new THREE.MeshStandardMaterial({map: rt, emissiveMap: rt, roughness: .82, metalness: 0, emissive: 0xffffff, emissiveIntensity: .16}));}
   scene.add(roadMesh);
   // أكتاف الطريق: أحمر وأبيض
   const ru = (a, b) => new THREE.Mesh(mk(a, b, [0, 1], 1e9, i => new THREE.Color(Math.floor(i / G.RUMBLE) % 2 ? '#c8102e' : '#ececec')), new THREE.MeshStandardMaterial({vertexColors: true, roughness: .7}));
@@ -405,10 +405,13 @@ function frame3() {
   } else if (cam === 'drone') {
     const b = at(bz - 34 / M, lx * .6), a2 = at(bz + 30 / M, lx * .3); tgtPos = new THREE.Vector3(b.x, b.y + 24, b.z); tgtLook = new THREE.Vector3(a2.x, a2.y, a2.z);
   } else {
-    const back = at(bz - 17 / M, lx * .85), ahead = at(bz + 40 / M, lx * .4); tgtPos = new THREE.Vector3(back.x, back.y + 6.4, back.z); tgtLook = new THREE.Vector3(ahead.x, ahead.y + 1.2, ahead.z);
+    const back = at(bz - 15.5 / M, lx * .85), ahead = at(bz + 38 / M, lx * .4); tgtPos = new THREE.Vector3(back.x, back.y + 5.5, back.z); tgtLook = new THREE.Vector3(ahead.x, ahead.y + 1.4, ahead.z);
   }
   if (G.state !== 'finish') frame3.fin = 0;
   if (busObj) busObj.visible = !(cam === 'cab' && G.state !== 'finish');
+  // إحساس السرعة: زاوية الكاميرا توسع شوي كل ما زادت السرعة
+  { const v = (bz - (frame3.pz ?? bz)) / Math.max(dt, 1e-3) * M; frame3.pz = bz; frame3.v = (frame3.v || 0) * .9 + (G.state === 'play' ? Math.max(0, v) : 0) * .1;
+    const base = innerWidth / innerHeight < .7 ? 66 : 55, f = base + Math.min(12, frame3.v * .3); if (Math.abs(camera.fov - f) > .05) { camera.fov = f; camera.updateProjectionMatrix(); } }
   if (snap) { camPos.copy(tgtPos); camLook.copy(tgtLook); camInit = true; }
   else { camPos.lerp(tgtPos, 1 - Math.exp(-dt * (G.state === 'finish' ? 6 : 14))); camLook.lerp(tgtLook, 1 - Math.exp(-dt * (G.state === 'finish' ? 6 : 16))); }
   const sh = (G.shake || 0) > 0 && G.state === 'play' ? shake : 0;
@@ -437,7 +440,7 @@ function frame3() {
     }
     for (const it of s.items) { if (it.taken) continue; const p = at(sz, it.offset * G.ROADW); bill(it.type === 'star' ? G.S.star : G.S.nitro, p.x, p.y, p.z, (it.type === 'star' ? 230 : 200) * M, -.5, -camYaw, (110 + Math.sin(G.clock * 4 + s.index) * 35) * M); }
     for (const c of s.cars) { const p = at(sz + c.pct * G.SEG, c.offset * G.ROADW), mn = CARMAP[c.type], I = mn && instanced('car_' + mn, models[mn], 160);
-      if (I && placeInst(I, p.x, p.y, p.z, -p.th, 1)) continue; bill(c.img, p.x, p.y, p.z, c.ww * M, -.5, -p.th); }
+      if (I && placeInst(I, p.x, p.y, p.z, -p.th + Math.PI, 1)) continue; bill(c.img, p.x, p.y, p.z, c.ww * M, -.5, -p.th); }
   }
   if (G.amb && G.amb.z > G.position + G.SEG) { const p = at(G.amb.z, G.amb.x * G.ROADW); bill(G.S.amb, p.x, p.y, p.z, 620 * M, -.5, -p.th); }
   for (let k = poolN; k < pool.length; k++) pool[k].visible = false;
@@ -570,7 +573,7 @@ function buildDay() {
   const cars = ['patrol', 'suv', 'pickup'].map(n => models[n]).filter(Boolean);
   if (cars.length) for (let i = Math.max(5, Math.floor(fz - 70)); i < Math.min(N, fz - 4); i += 4) {
     for (const side of [-1, 1]) { if ((i * 7 + side * 3) % 5 === 0) continue; const m = cars[(i + (side > 0 ? 1 : 0)) % cars.length].clone(), p = at(i * G.SEG + (side > 0 ? 90 : 0), side * (G.ROADW + 1900));
-      m.position.set(p.x, p.y, p.z); m.rotation.y = -p.th + side * .5; const fl = flagModel((i + side) % 2 ? home : away, .9, .55, 2.4); fl.position.set(.5 * side, 1.7, 1.2); fl.rotation.y = Math.PI / 2; m.add(fl); scene.add(m); objs.push(m); }
+      m.position.set(p.x, p.y, p.z); m.rotation.y = -p.th + Math.PI + side * .5; const fl = flagModel((i + side) % 2 ? home : away, .9, .55, 2.4); fl.position.set(.5 * side, 1.7, 1.2); fl.rotation.y = Math.PI / 2; m.add(fl); scene.add(m); objs.push(m); }
   }
   // الجماهير على الجنبين آخر الطريق: نص لكل نادي
   const FM = fans(1400); let n = 0; const ch = new THREE.Color(home.c1), ca = new THREE.Color(away.c1), w = new THREE.Color('#f2f2f2');
@@ -655,7 +658,7 @@ function perfCheck() {
 }
 function gcount(n) { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'bus-' + n, title: 'bus-' + n, event: true}); } catch (e) {} }
 R3D.off = () => { R3D.on = false; for (const id of ['g3d', 'g3bg', 'g3ws']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; } const b = document.getElementById('bCam'); if (b) b.hidden = true; };
-R3D.frame = () => { perfCheck(); try { frame3(); } catch (err) { console.error(err); R3D.failed = true; gcount('r3d-error'); R3D.off(); } };
+R3D.frame = () => { perfCheck(); try { frame3(); } catch (err) { console.error(err); R3D.failed = true; gcount('r3d-error-' + String(err && err.message || err).replace(/[^a-zA-Z0-9]+/g, '-').slice(0, 60)); R3D.off(); } };
 R3D.canvas = () => glc;
 R3D.layers = () => [bgc, glc, wsc, document.getElementById('game')];
 R3D.init = async () => {
