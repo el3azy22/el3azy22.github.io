@@ -1130,7 +1130,7 @@ function genRoute(id,v){
 for(const id in STADS){ROUTES[id+'_A']=genRoute(id,0);ROUTES[id+'_B']=genRoute(id,1);}
 
 // تعديل الوقت لكل طريق من اختبارات البوت (عشان كل الملاعب نفس الصعوبة)
-const TB={"ain_A":2,"ain_B":4,"ajman_A":2,"ajman_B":3,"baniyas_A":1,"baniyas_B":3,"dhafra_A":1,"dhafra_B":3,"hatta_A":4,"hatta_B":2,"jazira_A":3,"jazira_B":1,"kalba_A":4,"kalba_B":3,"khorfakkan_A":4,"khorfakkan_B":6,"nasr_A":4,"nasr_B":1,"shabab_A":4,"shabab_B":3,"sharjah_A":7,"sharjah_B":5,"united_A":3,"united_B":3,"wahda_A":6,"wahda_B":4,"wasl_A":5,"wasl_B":3};   // من 840 جولة بوت لكل ضبط
+const TB={"ain_A":5,"ain_B":9,"wahda_A":9,"wahda_B":6,"jazira_A":6,"jazira_B":5,"baniyas_A":4,"baniyas_B":5,"dhafra_A":2,"dhafra_B":6,"nasr_A":2,"nasr_B":4,"united_A":5,"united_B":7,"wasl_A":7,"wasl_B":6,"shabab_A":9,"shabab_B":9,"sharjah_A":11,"sharjah_B":7,"ajman_A":8,"ajman_B":8,"kalba_A":4,"kalba_B":10,"hatta_A":10,"hatta_B":7,"khorfakkan_A":9,"khorfakkan_B":10};   // من 840 جولة بوت لكل ضبط
 let ROUND=9,routeKey='ain_A';
 const routeFor=r=>STAGE+(r>=14?'_B':'_A');
 // نعدّل المنعطفات بهدوء قرب المحطات والتقاطعات عشان الطريق يكون مستقيم هناك
