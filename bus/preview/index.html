@@ -677,7 +677,7 @@ function drawNitro(g,w,h){glow(g,50,72,62,'rgba(255,80,60,.45)');fr(g,34,8,32,18
 /* ===== الخلفيات ===== */
 let skyC,farC,nearC,palmSil,stadiumBg;
 /* «الشكل الواقعي»: صور مأخوذة من مجسمات ثلاثية الأبعاد حقيقية (Blender) وسما مصورة (Poly Haven). المصادر في real/credits.txt */
-const REAL3D={bus:['al_ain','al_wahda','al_jazira','al_wasl','al_nasr','shabab_al_ahli','sharjah','united','ajman','baniyas','kalba','khorfakkan','al_dhafra','hatta'],lm:{burj:'real/burj.webp',frame:'real/lm_frame.webp',mosque:'real/lm_mosque.webp',aldar:'real/lm_aldar.webp',szr:'real/lm_szr.webp',cgate:'real/lm_cgate.webp',clock:'real/lm_clock.webp',noor:'real/lm_noor.webp',fort:'real/lm_fort.webp'},sky:'real/sky_dusk.webp',
+const REAL3D={bus:['al_ain','al_wahda','al_jazira','al_wasl','al_nasr','shabab_al_ahli','sharjah','united','ajman','baniyas','kalba','khorfakkan','al_dhafra','hatta'],lm:{burj:'real/burj.webp',ter_hatta:'real/ter_hatta.webp',ter_kalba:'real/ter_kalba.webp',ter_khorfakkan:'real/ter_khorfakkan.webp',ter_hafeet:'real/ter_hafeet.webp',ter_dunes:'real/ter_dunes.webp',ter_hills:'real/ter_hills.webp',frame:'real/lm_frame.webp',mosque:'real/lm_mosque.webp',aldar:'real/lm_aldar.webp',szr:'real/lm_szr.webp',cgate:'real/lm_cgate.webp',clock:'real/lm_clock.webp',noor:'real/lm_noor.webp',fort:'real/lm_fort.webp'},sky:'real/sky_dusk.webp',
   spr:{palm0:'real/palm_0.webp',palm1:'real/palm_1.webp',palm2:'real/palm_2.webp',palm3:'real/palm_3.webp',bld0:'real/bld_0.webp',bld1:'real/bld_1.webp',bld2:'real/bld_2.webp',bld3:'real/bld_3.webp',lamp:'real/lamp.webp',
     car_patrol:'real/car_patrol.webp',car_lc:'real/car_suv_w.webp',car_range:'real/car_bmw_k.webp',car_jetour:'real/car_bmw_s.webp',car_vtc:'real/car_pickup.webp',car_taxi:'real/car_taxi.webp',car_tanker:'real/car_tanker.webp',car_truck:'real/car_truck.webp',tw0:'real/tw_0.webp',tw1:'real/tw_1.webp',tw2:'real/tw_2.webp',tw4:'real/tw_4.webp',tw5:'real/tw_5.webp',tw6:'real/tw_6.webp',tw7:'real/tw_7.webp',tw8:'real/tw_8.webp',tw9:'real/tw_9.webp'}},RI={};
 function loadReal(){const job=[['sky',REAL3D.sky],...Object.entries(REAL3D.lm)];
@@ -845,14 +845,15 @@ function drawAmph(g,x,h){const s=H*.01;glow(g,x,h-s*5,s*20,'rgba(255,200,120,.25
 function drawMangrove(g,R,w,h,top){g.fillStyle='#14261f';for(let x=0;x<w;x+=3){const hh=H*(.004+R()*.008);g.fillRect(x,top-hh,3.5,hh+2);}}
 function farArt(g,w,h){const T=TH,R=rng(hashStr(STAGE)+7),Lx=w*.3;
   g.fillStyle='#3b2b52';g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=6)g.lineTo(x,h-H*(.028+.012*Math.sin(2*Math.PI*x/w*3)+.008*Math.sin(2*Math.PI*x/w*7+1)));g.lineTo(w,h);g.fill();
-  if(T.far==='hafeet'){farHafeet(g,w,h);return;}
-  if(T.far==='mountains'){const backs=[['#4a3a66',.2,.07],['#3c2f57',.14,.06],['#2e2445',.09,.05]];
-    backs.forEach(([c,b,a],k)=>{const p=ridgePts(R,w,h,h-H*b,H*a,W*.02,.9);fillPts(g,p,h,c);if(k===0)for(let i=0;i<p.length;i++)if(R()<.05)glow(g,p[i][0],p[i][1]+4,3,'rgba(255,220,160,.5)');});
+  if(T.far==='hafeet'){if(RI.ter_hafeet){const im=haze(RI.ter_hafeet,'#1e1c3a',.22),iw=w*.34/.84*1.25,ih=iw*im.height/im.width;g.drawImage(im,w*.3-iw*.43,h-ih+2,iw,ih);}else farHafeet(g,w,h);return;}
+  const terTile=(im,tw,a)=>{const t=haze(im,'#1e1c3a',a),th=tw*t.height/t.width;for(let x=-tw*.2;x<w;x+=tw)g.drawImage(t,x,h-th+2,tw,th);};
+  if(T.far==='mountains'){const backs=[['#4a3a66',.2,.07],['#3c2f57',.14,.06],['#2e2445',.09,.05]];const TR=RI['ter_'+STAGE];
+    if(TR)terTile(TR,Math.max(W*2.4,H*1.1),.25);else backs.forEach(([c,b,a],k)=>{const p=ridgePts(R,w,h,h-H*b,H*a,W*.02,.9);fillPts(g,p,h,c);if(k===0)for(let i=0;i<p.length;i++)if(R()<.05)glow(g,p[i][0],p[i][1]+4,3,'rgba(255,220,160,.5)');});
     if(T.lm.includes('sea')||T.lm.includes('mangrove')){water(g,R,w,h,h-H*.018);}
     if(T.lm.includes('mangrove'))drawMangrove(g,R,w*.6,h,h-H*.018);
     if(T.lm.includes('dam')){g.fillStyle='#2e2445';g.fillRect(Lx-W*.2,h-H*.04,W*.4,H*.04);drawDam(g,Lx,h-H*.04);}if(T.lm.includes('htower')){const hx=Lx+W*.42,hb=h-H*.035;g.fillStyle='#3c2f57';g.beginPath();g.moveTo(hx-W*.16,h);g.quadraticCurveTo(hx,hb-H*.02,hx+W*.16,h);g.fill();drawRoundTower(g,hx,hb,H*.06);drawRoundTower(g,hx+W*.08,hb+H*.012,H*.045);}if(T.lm.includes('kfort'))drawKalbaFort(g,Lx,h-H*.018,H*.075);if(T.lm.includes('amph'))drawAmph(g,Lx,h-H*.018);
     if(T.lm.includes('fort'))drawFort(g,w*.6,h-H*.018);return;}
-  if(T.far==='dunes'){[['#5c4058',.1,.04],['#6e4b55',.065,.03],['#80575a',.035,.02]].forEach(([c,b,a])=>{g.fillStyle=c;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=8)g.lineTo(x,h-H*b-H*a*Math.sin(x/w*Math.PI*(5+R()*.02)+b*30)-H*a*.4*Math.sin(x/w*Math.PI*13));g.lineTo(w,h);g.fill();});
+  if(T.far==='dunes'){if(RI.ter_dunes)terTile(RI.ter_dunes,Math.max(W*3.4,H*1.6),.28);else [['#5c4058',.1,.04],['#6e4b55',.065,.03],['#80575a',.035,.02]].forEach(([c,b,a])=>{g.fillStyle=c;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=8)g.lineTo(x,h-H*b-H*a*Math.sin(x/w*Math.PI*(5+R()*.02)+b*30)-H*a*.4*Math.sin(x/w*Math.PI*13));g.lineTo(w,h);g.fill();});
     if(T.lm.includes('fort')){if(RI.fort)drawImgLm(g,RI.fort,Lx-W*.06,h-H*.03,Math.min(H*.07,W*.12));else drawFort(g,Lx-W*.06,h-H*.03,Math.min(H*.014,W*.02));}for(let i=0;i<10;i++){const px=w*(.6+R()*.3),ph=H*.03;g.drawImage(palmSil,px,h-ph-H*.02,ph*220/380,ph);}return;}
   if(T.far==='sea'){water(g,R,w,h,h-H*.022);const top=h-H*.022;skyline(g,R,w,top,.008,.035,[[Lx-W*.2,Lx+W*.2]],['#2a2848','#262541','#2e2c4e']);
     if(T.lm.includes('noor')){if(RI.noor)drawImgLm(g,RI.noor,Lx+W*.24,top,Math.min(H*.12,W*.24));else drawNoor(g,Lx,top);}if(T.lm.includes('fort')){if(RI.fort)drawImgLm(g,RI.fort,Lx-W*.06,top,Math.min(H*.07,W*.12));else drawFort(g,Lx-W*.06,top,Math.min(H*.014,W*.02));}
@@ -879,9 +880,10 @@ function farHafeet(g,w,h){
       for(let s=0;s<st;s++){const px=interp(x,nx,s/st),py=interp(y,ny,s/st);if(py<prof(px)+2)continue;g.fillStyle='rgba(255,205,110,.95)';g.fillRect(px,py,1.6,1.6);}x=nx;y=ny;}
     g.fillStyle='#e9d8b0';g.fillRect(peakX-10,peakY-4,22,6);}
 function nearArt(g,w,h){const T=TH,Rn=rng(21+hashStr(STAGE)%50),fortX=w*.12,nr=T.near;
-  if(nr==='hills'){const p=ridgePts(Rn,w,h,h-H*.03,H*.025,W*.015,.8);fillPts(g,p,h,'#241c33');for(let i=0;i<w/60;i++){const hx=Rn()*w;g.fillStyle='#2c2a3e';g.fillRect(hx,h-H*.012,W*.02,H*.012);winLights(g,Rn,hx,h-H*.012,W*.02,H*.012,.4);}
+  const nTile=(im,tw,a)=>{const t=haze(im,'#141228',a),th=tw*t.height/t.width;for(let x=-tw*.37;x<w;x+=tw)g.drawImage(t,x,h-th+2,tw,th);};
+  if(nr==='hills'){if(RI.ter_hills)nTile(RI.ter_hills,Math.max(W*1.6,H*.8),.42);else{const p=ridgePts(Rn,w,h,h-H*.03,H*.025,W*.015,.8);fillPts(g,p,h,'#241c33');}for(let i=0;i<w/60;i++){const hx=Rn()*w;g.fillStyle='#2c2a3e';g.fillRect(hx,h-H*.012,W*.02,H*.012);winLights(g,Rn,hx,h-H*.012,W*.02,H*.012,.4);}
     for(let i=0;i<Math.floor(w/40);i++){const px=Rn()*w,ph=H*(.03+Rn()*.03);g.drawImage(palmSil,px-ph*.29,h-ph+2,ph*220/380,ph);}}
-  else if(nr==='dunes'){for(let i=0;i<w/W*5;i++){const dx=Rn()*w,dw=W*(.15+Rn()*.2),dh=H*(.012+Rn()*.02);g.fillStyle='#3a2a2c';g.beginPath();g.moveTo(dx,h);g.quadraticCurveTo(dx+dw*.45,h-dh*2,dx+dw,h);g.fill();}
+  else if(nr==='dunes'){if(RI.ter_dunes)nTile(RI.ter_dunes,Math.max(W*2.4,H*1.2),.38);else for(let i=0;i<w/W*5;i++){const dx=Rn()*w,dw=W*(.15+Rn()*.2),dh=H*(.012+Rn()*.02);g.fillStyle='#3a2a2c';g.beginPath();g.moveTo(dx,h);g.quadraticCurveTo(dx+dw*.45,h-dh*2,dx+dw,h);g.fill();}
     for(let i=0;i<Math.floor(w/30);i++){const px=Rn()*w,ph=H*(.035+Rn()*.045);g.drawImage(palmSil,px-ph*.29,h-ph+2,ph*220/380,ph);}}
   else if(RI.bld0&&nr!=='fort'){let x=0;const low=nr==='low';const B=[0,1,2,3].map(i=>RI['bld'+i]);
     while(x<w){const im=B[Math.floor(Rn()*4)],bh=H*(low?.022+Rn()*.02:.03+Rn()*.04),bw=bh*im.naturalWidth/im.naturalHeight;g.drawImage(haze(im,'#1c1c38',.32),x,h-bh,bw,bh);x+=bw*(.8+Rn()*.5);}
@@ -1335,6 +1337,14 @@ function renderTunnel(s,first){const x1=s.p1.screen.x,y1=s.p1.screen.y,w1=s.p1.s
     ctx.fillStyle=mixCol('#c9b48a',FOG,1-f);ctx.fillRect(xl1-w1*.1,t1-fh*.14,xr1-xl1+w1*.2,fh*.14);ctx.fillRect(xl1-w1*.1,t1,w1*.1,y1-t1);ctx.fillRect(xr1,t1,w1*.1,y1-t1);}
   if(first)ctx.fillStyle=cc,ctx.fillRect(0,0,W,Math.max(0,t1)+1);
   return {t:t2,x0:xl2,x1:xr2};}
+// ملمس الأرض على جنب الشارع: عشب، رمل بتموجات، حصى (حسب المنطقة)
+const GPAT=new Map();(function(){const mkP=(fn)=>{const c=document.createElement('canvas');c.width=c.height=256;fn(c.getContext('2d'),rng(5));try{return ctx.createPattern(c,'repeat');}catch(e){return null;}};
+  const grass=mkP((g,R)=>{for(let i=0;i<26;i++){g.fillStyle=`rgba(${R()<.5?'10,20,8':'90,120,60'},${.06+R()*.08})`;g.beginPath();g.ellipse(R()*256,R()*256,14+R()*40,6+R()*16,0,0,7);g.fill();}
+    for(let i=0;i<4200;i++){const v=R();g.fillStyle=v<.55?`rgba(0,0,0,${.12+R()*.14})`:`rgba(150,190,110,${.08+R()*.12})`;const x=R()*256,y=R()*256;g.fillRect(x,y,1,1.5+R()*2.5);}});
+  const sand=mkP((g,R)=>{for(let y=0;y<256;y+=5+R()*4){g.strokeStyle=`rgba(${R()<.5?'60,35,15':'255,225,180'},${.07+R()*.07})`;g.lineWidth=1.5;g.beginPath();for(let x=0;x<=256;x+=8)g.lineTo(x,y+3*Math.sin(x/40+y));g.stroke();}
+    for(let i=0;i<3000;i++){g.fillStyle=R()<.5?`rgba(0,0,0,${.08+R()*.1})`:`rgba(255,230,190,${.06+R()*.08})`;g.fillRect(R()*256,R()*256,1,1);}});
+  const gravel=mkP((g,R)=>{for(let i=0;i<900;i++){const r=1+R()*3.2;g.fillStyle=R()<.5?`rgba(0,0,0,${.14+R()*.16})`:`rgba(210,190,170,${.08+R()*.12})`;g.beginPath();g.ellipse(R()*256,R()*256,r,r*.7,R()*3,0,7);g.fill();}});
+  for(const [z,p] of [['city',grass],['oasis',grass],['desert',sand],['coast',sand],['mountain',gravel]])for(const k of ['l','d'])GPAT.set(ZC[z][k],p);})();
 // حبيبات الإسفلت (نمط يتكرر ويمشي مع الشارع)
 let ASPH=null;(function(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),R=rng(11);
   for(let i=0;i<5200;i++){const v=R();g.fillStyle=v<.5?`rgba(0,0,0,${.10+R()*.14})`:`rgba(235,235,240,${.05+R()*.09})`;const r=.6+R()*1.4;g.fillRect(R()*256,R()*256,r,r);}
@@ -1343,6 +1353,7 @@ let ASPH=null;(function(){const c=document.createElement('canvas');c.width=c.hei
 function renderSeg(s){
   const x1=s.p1.screen.x,y1=s.p1.screen.y,w1=s.p1.screen.w,x2=s.p2.screen.x,y2=s.p2.screen.y,w2=s.p2.screen.w,c=s.color;
   ctx.fillStyle=c.grass;ctx.fillRect(0,y2,W,y1-y2+1);
+  {const gp=GPAT.get(c);if(gp&&w1>W*.05&&s.tunnel===undefined){const k=w1/150;gp.setTransform(new DOMMatrix([k,0,0,k*.42,x1,y1-((s.index*71)%256)*k*.42]));ctx.fillStyle=gp;ctx.fillRect(0,y2,W,y1-y2+1);}}
   if(s.tunnel!==undefined)tunList.push(s);
   if(s.exA!==undefined){const ca=1.42+2.6*s.exA*s.exA,cb=1.42+2.6*s.exB*s.exB,hw=.36,rw=.06;
     poly(x1+(ca-hw-rw)*w1,y1,x1+(ca+hw+rw)*w1,y1,x2+(cb+hw+rw)*w2,y2,x2+(cb-hw-rw)*w2,y2,c.rumble);
