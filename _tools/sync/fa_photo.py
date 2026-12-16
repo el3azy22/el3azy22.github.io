@@ -36,9 +36,17 @@ def make(pid, slug):
             if len(xs): lo = min(lo, xs[0]); hi = max(hi, xs[-1])
             if hi > lo: al[y, lo:hi + 1] = 255
         al = cv2.GaussianBlur(al, (3, 3), 0)
-    cut = Image.fromarray(np.dstack([rgb, al]))
     rows = np.where(al.max(axis=1) > 40)[0]; Hb = rows[-1] + 1 - 2
     Z = 240 * w / 100; fy = 85.5
+    # الصورة مقصوصة عند الصدر (مثل أحمد اكرامي 16 ديسمبر): نمد القميص لتحت بتكرار آخر صف، بدل ما نكبّر الوجه
+    need = int(np.ceil(cy + (240 - fy) / 240 * Z)) + 3
+    if need > Hb:
+        ex = need - Hb
+        base = cv2.GaussianBlur(rgb[Hb - 14:Hb].mean(axis=0, keepdims=True).astype(np.float32), (0, 0), sigmaX=6)   # لون القماش بدون خطوط
+        sh = np.linspace(1, 0.82, ex, dtype=np.float32)[:, None, None]                                               # ظل خفيف لتحت
+        rgb = np.vstack([rgb[:Hb], np.clip(np.repeat(base, ex, 0) * sh, 0, 255).astype(np.uint8)])
+        al = np.vstack([al[:Hb], np.repeat(al[Hb - 1:Hb], ex, 0)]); Hb += ex
+    cut = Image.fromarray(np.dstack([rgb, al]))
     bot = lambda fy, Z: cy + (240 - fy) / 240 * Z
     if bot(fy, Z) > Hb: fy = min(95, 240 - (Hb - cy) * 240 / Z)
     if bot(fy, Z) > Hb: Z = (Hb - cy) * 240 / (240 - fy)
