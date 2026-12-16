@@ -330,4 +330,13 @@ check('صفحة الشبكة: الجنسية الثانية في الشرط', "p
 _ms = open(f'{R}/mano/index.html', encoding='utf8').read()
 check('منو اللاعب: الأصفر لجنسية السري الثانية', "a.nat2&&p.nat===a.nat2?'near'" in _ms)
 
+# مراجعة 16 ديسمبر: مركز الاتحاد بالرقم ما ياخذ لاعبة من «الفريق الأول - السيدات» بنفس الرقم (سلطان أبو دقن #4)
+_sp = _iu.spec_from_file_location('fa_pos', f'{R}/_tools/sync/fa_pos.py'); _FA = _iu.module_from_spec(_sp); _sp.loader.exec_module(_FA)
+_w = {'shortname': 'لاعبة', 'jersey_no': '4', 'team': 'الفريق الأول  - السيدات', 'position': 'دفاع'}
+_m = {'shortname': 'اسم مكتوب غير', 'jersey_no': '4', 'team': 'الفريق الأول المحترفين', 'position': 'خط وسط'}
+_t3 = {'shortname': 'ثالثة', 'jersey_no': '4', 'team': 'الفريق الأول الدرجة الثالثة', 'position': 'هجوم'}
+_q = {'n': 'لاعبنا', 'no': 4}
+check('مركز الاتحاد بالرقم: المحترفين أول، والسيدات ما تدخل', _FA.pick([_w, _t3, _m], _q) is _m and _FA.pick([_w], _q) is None and _FA.pick([_w, _t3], _q) is _t3)
+check('مركز الاتحاد: الاسم يغلب الرقم', _FA.pick([_m, {**_t3, 'shortname': 'لاعبنا', 'jersey_no': '9'}], _q)['shortname'] == 'لاعبنا')
+
 print(f'النتيجة: {ok} نجح · {bad} فشل')

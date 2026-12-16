@@ -1,5 +1,7 @@
 """مركز كل لاعب المسجل في موقع اتحاد الكرة (قرار إبراهيم 4 ديسمبر: التسجيل في الرابطة والاتحاد من مصادر المركز).
 المطابقة: نفس النادي + الاسم (بعد توحيد الإملاء)، ولو ما لقيناه: نفس رقم القميص في الفريق الأول.
+فريق السيدات ما يدخل أبداً، و«الفريق الأول المحترفين» قبل الدرجة الثانية والثالثة
+(16 ديسمبر: سلطان أبو دقن #4 في يونايتد كان ياخذ مركز لاعبة في «الفريق الأول - السيدات» بنفس الرقم).
 الناتج fa_pos.json = {معرّف لاعبنا: GK/DF/MD/FW}."""
 import json, os, re, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -20,6 +22,17 @@ def nk(x):
     return re.sub(r'\s+', '', x)
 
 
+def pick(fa, p):
+    """سجل لاعبنا p في قائمة النادي في الاتحاد، أو None."""
+    team = lambda f: f.get('team') or ''
+    same = lambda f: str(f.get('jersey_no')) == str(p.get('no'))
+    fa = sorted((f for f in fa if 'السيدات' not in team(f)), key=lambda f: 'المحترفين' not in team(f))   # المحترفين أول
+    cand = [f for f in fa if nk(fx(f.get('shortname') or '')) == nk(p['n'])]
+    if len(cand) > 1: cand = [f for f in cand if same(f)] or cand
+    if not cand: cand = [f for f in fa if 'الأول' in team(f) and same(f)]
+    return cand[0] if cand else None
+
+
 def main():
     D = json.load(open(os.path.join(R, 'mano', 'data.json'), encoding='utf8'))['players']
     cache, out = {}, {}
@@ -32,10 +45,8 @@ def main():
     for p in D:
         fa = cache.get(p['c'])
         if not fa: continue
-        cand = [f for f in fa if nk(fx(f.get('shortname') or '')) == nk(p['n'])]
-        if len(cand) > 1: cand = [f for f in cand if str(f.get('jersey_no')) == str(p.get('no'))] or cand
-        if not cand: cand = [f for f in fa if 'الأول' in (f.get('team') or '') and str(f.get('jersey_no')) == str(p.get('no'))]
-        if cand and cand[0].get('position') in PM: out[p['id']] = PM[cand[0]['position']]
+        f = pick(fa, p)
+        if f and f.get('position') in PM: out[p['id']] = PM[f['position']]
     print('fa positions', len(out))
     if len(out) >= 300:   # لو موقع الاتحاد طايح نخلي الملف القديم
         json.dump(out, open(OUT, 'w', encoding='utf8'), ensure_ascii=False, indent=0, sort_keys=True)
