@@ -7,8 +7,10 @@ import {GLTFLoader} from './lib/loaders/GLTFLoader.js';
 import {mergeGeometries} from './lib/utils/BufferGeometryUtils.js';
 
 const M = 1/250;               // وحدة اللعبة ← متر (حارة 933 وحدة ≈ 3.7 م)
-const KC = 0.0011;             // انحناء اللعبة ← زاوية حقيقية لكل شريحة
-const VIEW = 520;              // كم شريحة قدّام ننشط فيها الأشياء
+const KC = 0.0011;
+const MZ = M * 1.8;            // طول الطريق في الثلاثي الأبعاد: كل شريحة أطول، فالسرعة تبين حقيقية (نفس الوقت ونفس الفيزياء)
+const VY = 0.2;               // ارتفاعات التلال في اللعبة مبالغ فيها (ميلان لين 50%)، فنصغرها لميلان شوارع حقيقي             // انحناء اللعبة ← زاوية حقيقية لكل شريحة
+const VIEW = 300;              // كم شريحة قدّام ننشط فيها الأشياء
 const R3D = window.R3D = {on: false, ready: false, failed: false};
 const G = new Proxy({}, {get: (_, k) => window.G3 ? window.G3[k] : undefined});
 
@@ -102,6 +104,9 @@ function setupBus(root) {
   const sc = document.createElement('canvas'); sc.width = sc.height = 64; const sg = sc.getContext('2d'); const r = sg.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.6)'); r.addColorStop(1, 'rgba(0,0,0,0)'); sg.fillStyle = r; sg.fillRect(0, 0, 64, 64);
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 13.5), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false}));
   sh.rotation.x = -Math.PI / 2; sh.position.y = .03; busObj.add(sh);
+  // ضو الكشافات قدّام الباص على الشارع
+  { const hc = document.createElement('canvas'); hc.width = 64; hc.height = 128; const h = hc.getContext('2d'); const g1 = h.createRadialGradient(32, 110, 4, 32, 80, 70); g1.addColorStop(0, 'rgba(255,240,210,.55)'); g1.addColorStop(.5, 'rgba(255,236,200,.22)'); g1.addColorStop(1, 'rgba(255,236,200,0)'); h.fillStyle = g1; h.fillRect(0, 0, 64, 128);
+    const hl = new THREE.Mesh(new THREE.PlaneGeometry(7, 20).rotateX(-Math.PI / 2).translate(0, .05, -15.5), new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(hc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending})); busObj.add(hl); }
   crew();
 }
 // اللاعبين داخل الباص: الفريق قاعد على الكراسي، والثلاثة اللي في المحطات ينضمون أول ما تركّبهم، والسواق قدّام
@@ -213,9 +218,9 @@ function build() {
   let x = 0, z = 0, th = 0;
   for (let i = 0; i <= N; i++) {
     const s = G.segments[Math.min(i, N - 1)];
-    const y = (i < N ? s.p1.world.y : s.p2.world.y) * M;
+    const y = (i < N ? s.p1.world.y : s.p2.world.y) * M * VY;
     P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z; TH[i] = th;
-    if (i < N) { th += s.curve * KC; x += Math.sin(th) * G.SEG * M; z -= Math.cos(th) * G.SEG * M; }
+    if (i < N) { th += s.curve * KC; x += Math.sin(th) * G.SEG * MZ; z -= Math.cos(th) * G.SEG * MZ; }
   }
   const hw = G.ROADW * M, rw = hw * .09;
   // الطريق + الأكتاف + الأرض كشريط واحد لكل نوع
@@ -225,7 +230,7 @@ function build() {
     for (let i = 0; i <= N; i++) {
       const cx = P[i * 3], cy = P[i * 3 + 1], cz = P[i * 3 + 2], t = TH[i], rx = Math.cos(t), rz = Math.sin(t);
       pos.set([cx + rx * left, cy, cz + rz * left, cx + rx * right, cy, cz + rz * right], i * 6);
-      if (i > 0) dist += G.SEG * M;
+      if (i > 0) dist += G.SEG * MZ;
       uv.set([uvU[0], dist / perV, uvU[1], dist / perV], i * 4);
       if (col) { const c = colorFn(i); col.set([c.r, c.g, c.b, c.r, c.g, c.b], i * 6); }
       if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -266,7 +271,7 @@ function build() {
     const rt2 = roadMesh.material.map.clone(); rt2.needsUpdate = true; rt2.repeat.set(1, L / 12);
     const road = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2, L).rotateX(-Math.PI / 2), roadMesh.material.clone()); road.material.map = rt2; road.material.emissiveMap = rt2;
     const sc = document.createElement('canvas'); sc.width = 8; sc.height = 64; const sg = sc.getContext('2d'); sg.fillStyle = '#ececec'; sg.fillRect(0, 0, 8, 32); sg.fillStyle = '#c8102e'; sg.fillRect(0, 32, 8, 32);
-    const stt = new THREE.CanvasTexture(sc); stt.wrapT = THREE.RepeatWrapping; stt.colorSpace = THREE.SRGBColorSpace; stt.repeat.set(1, L / (G.RUMBLE * 2 * G.SEG * M));
+    const stt = new THREE.CanvasTexture(sc); stt.wrapT = THREE.RepeatWrapping; stt.colorSpace = THREE.SRGBColorSpace; stt.repeat.set(1, L / (G.RUMBLE * 2 * G.SEG * MZ));
     const rm = new THREE.MeshStandardMaterial({map: stt, roughness: .7});
     const r1 = new THREE.Mesh(new THREE.PlaneGeometry(rw, L).rotateX(-Math.PI / 2).translate(-hw - rw / 2, .01, 0), rm), r2 = new THREE.Mesh(new THREE.PlaneGeometry(rw, L).rotateX(-Math.PI / 2).translate(hw + rw / 2, .01, 0), rm);
     const gb = new THREE.Mesh(new THREE.PlaneGeometry(840, L).rotateX(-Math.PI / 2).translate(0, -.03, 0), new THREE.MeshStandardMaterial({color: zoneCol(G.segments[0]), map: gt, roughness: 1, emissive: 0x2a2620, emissiveIntensity: .5}));
@@ -339,9 +344,9 @@ function rain3(t, amt) {
 }
 function spray3(bz, amt, dt) {
   if (!sprayTex) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, 'rgba(220,226,235,.55)'); r.addColorStop(1, 'rgba(220,226,235,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); sprayTex = new THREE.SpriteMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: true}); }
-  const v = (bz - lastBz) / Math.max(dt, 1e-3) * M; lastBz = bz;
+  const v = (bz - lastBz) / Math.max(dt, 1e-3) * MZ; lastBz = bz;
   if (amt > 0 && v > 4 && G.state === 'play') for (const sx of [-1, 1]) { let p = spray.find(o => o.userData.life <= 0); if (!p) { if (spray.length > 60) continue; p = new THREE.Sprite(sprayTex.clone()); scene.add(p); spray.push(p); }
-    const w = at(bz - 5.6 / M, G.playerX * G.ROADW + sx * 1.05 / M); p.position.set(w.x, w.y + .35, w.z); p.userData.life = .5; p.userData.v = Math.min(1, v / 30); p.visible = true; }
+    const w = at(bz - 5.6 / MZ, G.playerX * G.ROADW + sx * 1.05 / M); p.position.set(w.x, w.y + .35, w.z); p.userData.life = .5; p.userData.v = Math.min(1, v / 30); p.visible = true; }
   for (const p of spray) { if (p.userData.life <= 0) { p.visible = false; continue; } p.userData.life -= dt; const k = 1 - p.userData.life / .5; p.scale.setScalar((1 + k * 3) * p.userData.v * 1.6); p.position.y += dt * 1.2; p.material.opacity = (1 - k) * .8; }
 }
 function lightning(t, dt, amt) {
@@ -400,7 +405,17 @@ function frame3() {
   const bz = G.position + G.PLAYERZ, B = at(bz, G.playerX * G.ROADW);
   if (busObj) {
     busObj.position.set(B.x, B.y, B.z);
-    busObj.rotation.set(0, -B.th - (G.tilt || 0) * 2.2, (G.tilt || 0) * .8);
+    // اتجاه الباص من حركته الحقيقية: لما يغيّر المسار يلف بزاوية واقعية، ويميل شوي
+    { const lat = G.playerX * G.ROADW * M, dt3 = Math.max(1 / 120, Math.min(.1, (performance.now() - (frame3.bt || performance.now())) / 1000 || 1 / 60)); frame3.bt = performance.now();
+      const latV = G.state === 'play' ? (lat - (frame3.lat ?? lat)) / dt3 : 0; frame3.lat = lat; const fwd = Math.max(5, frame3.v || 0);
+      const tgt = -Math.atan2(latV, fwd) * .85, k = Math.min(1, dt3 * 9); frame3.yaw = (frame3.yaw || 0) + (tgt - (frame3.yaw || 0)) * k;
+      frame3.roll = (frame3.roll || 0) + (Math.max(-.05, Math.min(.05, latV * .012)) - (frame3.roll || 0)) * k;
+      // تعليق الباص: يغطس قدّام مع الفرامل ويرتفع مع التسارع، واهتزاز خفيف من الشارع حسب السرعة
+      const vv = frame3.v || 0, acc = (vv - (frame3.vp ?? vv)) / dt3; frame3.vp = vv;
+      frame3.pitch = (frame3.pitch || 0) + (Math.max(-.035, Math.min(.03, acc * .004)) - (frame3.pitch || 0)) * Math.min(1, dt3 * 5);
+      const tt = performance.now() / 1000, sv = Math.min(1, vv / 40), bob = G.state === 'play' ? (Math.sin(tt * 17) * .012 + Math.sin(tt * 29.3) * .007) * sv : 0;
+      busObj.position.y += bob; busObj.rotation.order = 'YXZ';
+      busObj.rotation.set(frame3.pitch + bob * .4, -B.th + frame3.yaw, frame3.roll); }
     if (brakeMat) brakeMat.emissiveIntensity = G.keys.brake && G.state === 'play' ? 5 : 1.2;
   }
   // الكاميرا: ورا الباص وفوقه، وتلحقه بنعومة
@@ -408,23 +423,23 @@ function frame3() {
   let tgtPos, tgtLook, snap = !camInit || G.state === 'menu' || G.state === 'count';
   if (G.state === 'finish' && G.won) {
     // لقطة الوصول: الكاميرا تلف من ورا الباص لقدّامه والملعب ورا
-    const k = Math.min(1, Math.max(0, 1 - (G.finishT || 0) / 1.8)), a = k * k * (3 - 2 * k), ang = Math.PI * (.08 + .8 * a), sd = lx > 0 ? -1 : 1, lat = Math.max(-G.ROADW * .92, Math.min(G.ROADW * .92, lx + sd * Math.sin(ang) * 6.5 / M)), side = at(bz - Math.cos(ang) * 17 / M, lat);
-    tgtPos = new THREE.Vector3(side.x, side.y + 5 - 2.6 * a, side.z); const lk = at(bz + 14 / M * a, lx); tgtLook = new THREE.Vector3(lk.x, lk.y + 1.8 + 3.5 * a, lk.z);
+    const k = Math.min(1, Math.max(0, 1 - (G.finishT || 0) / 1.8)), a = k * k * (3 - 2 * k), ang = Math.PI * (.08 + .8 * a), sd = lx > 0 ? -1 : 1, lat = Math.max(-G.ROADW * .92, Math.min(G.ROADW * .92, lx + sd * Math.sin(ang) * 6.5 / M)), side = at(bz - Math.cos(ang) * 17 / MZ, lat);
+    tgtPos = new THREE.Vector3(side.x, side.y + 5 - 2.6 * a, side.z); const lk = at(bz + 14 / MZ * a, lx); tgtLook = new THREE.Vector3(lk.x, lk.y + 1.8 + 3.5 * a, lk.z);
     if (!frame3.fin) { frame3.fin = 1; } busObj && (busObj.visible = true);
   } else if (cam === 'inspect') {
-    const sd = at(bz - 4 / M, lx + 11 / M), lk = at(bz, lx); tgtPos = new THREE.Vector3(sd.x, sd.y + 3.2, sd.z); tgtLook = new THREE.Vector3(lk.x, lk.y + 1.8, lk.z); snap = true;
+    const sd = at(bz - 4 / MZ, lx + 11 / M), lk = at(bz, lx); tgtPos = new THREE.Vector3(sd.x, sd.y + 3.2, sd.z); tgtLook = new THREE.Vector3(lk.x, lk.y + 1.8, lk.z); snap = true;
   } else if (cam === 'cab') {
-    const f = at(bz + 5.4 / M, lx), a2 = at(bz + 60 / M, lx * .7); tgtPos = new THREE.Vector3(f.x, f.y + 2.75, f.z); tgtLook = new THREE.Vector3(a2.x, a2.y + 2.2, a2.z); snap = true;
+    const f = at(bz + 5.4 / MZ, lx), a2 = at(bz + 60 / MZ, lx * .7); tgtPos = new THREE.Vector3(f.x, f.y + 2.75, f.z); tgtLook = new THREE.Vector3(a2.x, a2.y + 2.2, a2.z); snap = true;
   } else if (cam === 'drone') {
-    const b = at(bz - 34 / M, lx * .6), a2 = at(bz + 30 / M, lx * .3); tgtPos = new THREE.Vector3(b.x, b.y + 24, b.z); tgtLook = new THREE.Vector3(a2.x, a2.y, a2.z);
+    const b = at(bz - 34 / MZ, lx * .6), a2 = at(bz + 30 / MZ, lx * .3); tgtPos = new THREE.Vector3(b.x, b.y + 24, b.z); tgtLook = new THREE.Vector3(a2.x, a2.y, a2.z);
   } else {
-    const back = at(bz - 15.5 / M, lx * .85), ahead = at(bz + 38 / M, lx * .4); tgtPos = new THREE.Vector3(back.x, back.y + 5.5, back.z); tgtLook = new THREE.Vector3(ahead.x, ahead.y + 1.4, ahead.z);
+    const back = at(bz - 15.5 / MZ, lx * .95), ahead = at(bz + 38 / MZ, lx * .4); tgtPos = new THREE.Vector3(back.x, back.y + 5.5, back.z); tgtLook = new THREE.Vector3(ahead.x, ahead.y + 1.4, ahead.z);
   }
   if (G.state !== 'finish') frame3.fin = 0;
   if (busObj) busObj.visible = !(cam === 'cab' && G.state !== 'finish');
   // إحساس السرعة: زاوية الكاميرا توسع شوي كل ما زادت السرعة
-  { const v = (bz - (frame3.pz ?? bz)) / Math.max(dt, 1e-3) * M; frame3.pz = bz; frame3.v = (frame3.v || 0) * .9 + (G.state === 'play' ? Math.max(0, v) : 0) * .1;
-    const base = innerWidth / innerHeight < .7 ? 66 : 55, f = base + Math.min(12, frame3.v * .3); if (Math.abs(camera.fov - f) > .05) { camera.fov = f; camera.updateProjectionMatrix(); } }
+  { const v = (bz - (frame3.pz ?? bz)) / Math.max(dt, 1e-3) * MZ; frame3.pz = bz; frame3.v = (frame3.v || 0) * .9 + (G.state === 'play' ? Math.max(0, v) : 0) * .1;
+    const base = innerWidth / innerHeight < .7 ? 66 : 55, f = base + Math.min(8, frame3.v * .15); if (Math.abs(camera.fov - f) > .05) { camera.fov = f; camera.updateProjectionMatrix(); } }
   if (snap) { camPos.copy(tgtPos); camLook.copy(tgtLook); camInit = true; }
   else { camPos.lerp(tgtPos, 1 - Math.exp(-dt * (G.state === 'finish' ? 6 : 14))); camLook.lerp(tgtLook, 1 - Math.exp(-dt * (G.state === 'finish' ? 6 : 16))); }
   const sh = (G.shake || 0) > 0 && G.state === 'play' ? G.shake : 0;
@@ -446,14 +461,18 @@ function frame3() {
       if (sp.light !== undefined) { bill(G.S.lightPole, p.x, p.y, p.z, sp.ww * M, -.5, yaw); continue; }
       if (sp.camel !== undefined) { const m = G.MECH[sp.camel]; if (m.done) continue; const q = at(sz, (m.x ?? -1.75) * G.ROADW); bill(G.S.camelSide, q.x, q.y, q.z, sp.ww * M, -.5, yaw); continue; }
       const img = sp.bb ? G.S[sp.bb] : sp.stT !== undefined ? (G.picked[sp.stT] === 1 ? G.S.stTE : G.S.stT[sp.stT]) : sp.stn !== undefined ? (G.picked[sp.stn] === 1 ? G.S.stE[sp.stn] : (Math.floor(G.playT * 2.4) % 2 ? G.S.stW : G.S.st)[sp.stn]) : sp.img;
-      if (palmSet.has(img) && n > 330) continue;   // النخل البعيد يختفي في الضباب، فما نرسمه
+      if (palmSet.has(img) && n > 170) continue;   // النخل البعيد يختفي في الضباب، فما نرسمه
       if (palmSet.has(img) && PL) { const sc = sp.ww * M / 5.2; if (placeInst(PL, p.x, p.y, p.z, (i * 2.3) % 6.28, sc)) continue; }
       if (lampSet.has(img) && LP) { const flip = sp.offset > 0 ? Math.PI : 0; if (placeInst(LP, p.x, p.y, p.z, -p.th + flip, 1)) continue; }
       const gantry = img === G.S.gantry || img === G.S.bridge || img === G.S.arch;
       bill(img, p.x, p.y, p.z, sp.ww * M, sp.ox ?? -.5, gantry ? -p.th : yaw);
     }
     for (const it of s.items) { if (it.taken) continue; const p = at(sz, it.offset * G.ROADW); bill(it.type === 'star' ? G.S.star : G.S.nitro, p.x, p.y, p.z, (it.type === 'star' ? 230 : 200) * M, -.5, -camYaw, (110 + Math.sin(G.clock * 4 + s.index) * 35) * M); }
-    for (const c of s.cars) { const p = at(sz + c.pct * G.SEG, c.offset * G.ROADW), mn = CARMAP[c.type], I = mn && instanced('car_' + mn, models[mn], 160);
+    for (const c of s.cars) { let cz = sz + c.pct * G.SEG, cl = c.offset * G.ROADW;
+      // الصدمة تبين واقعية: السيارة ما تدخل في الباص، تندف لقدّام أو على الجنب
+      { const dz = (cz - bz) * MZ, dx = (cl - G.playerX * G.ROADW) * M, HW = 2.6, HL = (dz >= 0 ? 8.8 : 8.4);
+        if (Math.abs(dx) < HW && Math.abs(dz) < HL) { if (Math.abs(dx) < 1.5) cz = dz < -5 ? bz - HL / MZ : bz + HL / MZ; else cl = G.playerX * G.ROADW + Math.sign(dx || 1) * HW / M; } }
+      const p = at(cz, cl), mn = CARMAP[c.type], I = mn && instanced('car_' + mn, models[mn], 160);
       if (I && placeInst(I, p.x, p.y, p.z, -p.th + Math.PI, 1)) continue; bill(c.img, p.x, p.y, p.z, c.ww * M, -.5, -p.th); }
   }
   if (G.amb && G.amb.z > G.position + G.SEG) { const p = at(G.amb.z, G.amb.x * G.ROADW); bill(G.S.amb, p.x, p.y, p.z, 620 * M, -.5, -p.th); }
@@ -627,7 +646,7 @@ function escort(bz, t) {
   if (!bikes.length) { for (let i = 0; i < 2; i++) { const b = policeBike(); b.visible = false; scene.add(b); bikes.push(b); } }
   const on = G.state !== 'menu' && bz > G.finishZ * .62;
   bikes.forEach((b, i) => {
-    b.visible = on; if (!on) return; const side = i ? 1 : -1, p = at(bz + 9 / M + i * 3 / M, side * (G.ROADW + 300));
+    b.visible = on; if (!on) return; const side = i ? 1 : -1, p = at(bz + 9 / MZ + i * 3 / MZ, side * (G.ROADW + 300));
     b.position.set(p.x, p.y, p.z); b.rotation.set(0, -p.th, side * .04);
     const ph = Math.floor(t * 6 + i) % 2; b.userData.fl[0].visible = b.userData.fl[2].visible = !!ph; b.userData.fl[1].visible = b.userData.fl[3].visible = !ph;
   });
@@ -672,7 +691,7 @@ const CAMS = ['chase', 'cab', 'drone'], CAMN = {chase: 'خلف الباص', cab:
 try { R3D.cam = localStorage.getItem('bus_cam') || 'chase'; } catch (e) { R3D.cam = 'chase'; } if (!CAMS.includes(R3D.cam)) R3D.cam = 'chase';
 R3D.setCam = c => { R3D.cam = c; try { localStorage.setItem('bus_cam', c); } catch (e) {} const n = document.getElementById('camNm'); if (n) n.textContent = CAMN[c]; };
 function camBtn() { const b = document.getElementById('bCam'); if (!b) return; b.hidden = false; R3D.setCam(R3D.cam); b.addEventListener('click', e => { e.stopPropagation(); R3D.setCam(CAMS[(CAMS.indexOf(R3D.cam) + 1) % 3]); }); }
-R3D.info = () => ({calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pool: poolN, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, day: day ? day.objs.filter(o => o.visible).length : 0});
+R3D.info = () => ({v: Math.round((frame3.v || 0) * 3.6), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pool: poolN, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, day: day ? day.objs.filter(o => o.visible).length : 0});
 R3D._crew = () => [crewBody && crewBody.count, crewKey, SEATS.length];
 R3D.active = () => R3D.on && R3D.ready;
 // لو التلفون ثقيل: ننزّل دقة الرسم خطوة خطوة (من غير ما يتغير شكل اللعبة)، ولو بعد أقل دقة بقى بطيء،
