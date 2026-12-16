@@ -403,13 +403,13 @@ function clubsH(V,W){const rows=(V[B].clubs||[]).filter(r=>r[2]>0),zero=(V[B].cl
   const list=pod?rest:rows;
   return pod+`<div class="tbl v2">${list.map(r=>`<div class="tr ${r[0]===my?'mine':''} ${!pod&&r[1]<=3?'p'+r[1]:''} ${OPEN===r[0]?'open':''}" data-c="${r[0]}"><i>${r[1]}</i><span class="cw">${crest(r[0],26)}</span><span class="nm">${CL[r[0]]}${inc(r)}</span><span class="tot">${nf(r[2])}</span></div>${OPEN===r[0]?xiH(V,r):''}`).join('')}
    ${zero.length?`<div class="sep">ما عندهم نقاط لين الحين: ${zero.map(r=>CL[r[0]]).join('، ')}</div>`:''}</div>`}
-/* المشجعين: أول 10 مراكز بالترتيب. اللي ما كتب اسمه يطلع «مشجع» */
+/* المشجعين: أول 11 مركز بالترتيب. اللي ما كتب اسمه يطلع «مشجع» */
 function fansH(V){const st=V[B].fans||[],more=V[B].more||0,u=MYU(),nm=window.EL3FAN?EL3FAN.name():'';
   if(!D.names&&!st.length)return '';
   const R=st.map(x=>x[3]),cnt=r=>R.filter(v=>v===r).length+(r===R[R.length-1]?more:0);
   const ALL=FMORE;return `<div class="lbl">⭐ أعلى المشجعين · ${BN()[B]}</div>${st.length?`<div class="card fl">${st.filter((x,k)=>ALL||k<5).map((x,k)=>{const n=cnt(x[3]),tie=n===2,mine=u&&x[4]===u,hd=n>=3&&(k===0||st[k-1][3]!==x[3])?`<div class="fg">🤝 ${nf(n)} ${MSH(n)} متعادلين بالكامل في المركز ${x[3]}</div>`:'';
     return hd+`<div class="fr ${x[3]<=3?'m'+x[3]:''} ${mine?'me':''}"><span class="rk">${x[3]}</span><span class="cw">${x[1]?crest(x[1],26):'<span class="nocr">⚽</span>'}</span><span class="fn"><b class="${x[0]?'':'anon'}">${x[0]?esc(x[0]):'مشجع'}${BD(x[4])}${mine?' <em>أنت</em>':''}</b><small>${x[1]?CL[x[1]]:'ما اختار نادي'}${tie?' · <i>متعادل</i>':''}</small></span><span class="fp">${nf(x[2])}<small>نقطة</small></span></div>`}).join('')}
-    ${!ALL&&st.length>5?`<button class="fmore" id="fMore">شوف أول ${nf(st.length)} ▾</button>`:''}${ALL&&more?`<div class="fm">${more===1?'ومشجع ثاني متعادل':`و${nf(more)} ${MSH(more)} ثانيين متعادلين`} في المركز ${R[R.length-1]} ما يطلعون هني (نطلع أول 10 بس)</div>`:''}</div>`:`<div class="card how" style="text-align:center">ما في نقاط لين الحين</div>`}
+    ${!ALL&&st.length>5?`<button class="fmore" id="fMore">شوف أول ${nf(st.length)} ▾</button>`:''}${ALL&&more?`<div class="fm">${more===1?'ومشجع ثاني متعادل':`و${nf(more)} ${MSH(more)} ثانيين متعادلين`} في المركز ${R[R.length-1]} ما يطلعون هني (نطلع أول 11 بس)</div>`:''}</div>`:`<div class="card how" style="text-align:center">ما في نقاط لين الحين</div>`}
    ${window.EL3FAN&&!nm?`<div class="stn"><button class="lk" id="nmBtn">اكتب اسمك في بطاقة المشجع</button> عشان يطلع اسمك هني (لازم اسم ونادي).</div>`:''}`}
 /* «منو بيسجل؟» و«خماسي الفانتازي»: مخفيين لين الإطلاق (khamsa/config.json، قرار إبراهيم: الإثنين 23 نوفمبر 8 المسا) */
 const K5H=Date.now()>=1795449600000?'':'hidden';

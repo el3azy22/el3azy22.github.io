@@ -82,7 +82,7 @@ cl3 = {r[0]: r[1] for r in F.boards({'mano': two}, None, set())[0]['mano']['club
 check('تعادل الأندية: الأقل أخطاء ثم الأسرع (النصر، الوصل، العين)', (cl3['nasr'], cl3['wasl'], cl3['ain']), (1, 2, 3))
 ten = {f'u{i}': st(12, 0, 2, 5, 'ain', f'م{i:02d}') for i in range(13)}
 b4 = F.boards({'mano': ten}, None, set())[0]['all']
-check('13 متعادلين بالكامل: 10 يطلعون والباقي في more', (len(b4['fans']), b4['more'], {x[3] for x in b4['fans']}), (10, 3, {1}))
+check('13 متعادلين بالكامل: 11 يطلعون (مثل النخبة) والباقي في more', (len(b4['fans']), b4['more'], {x[3] for x in b4['fans']}), (11, 2, {1}))
 m1 = F.collect_mano({'3': {'easy': {'U1xxxxxxxxxxx': {'g': 2, 'c': 'ain', 't': 5, 'sec': 40}}, 'pro': {'U1xxxxxxxxxxx': {'g': 0, 'c': 'ain', 't': 6, 'sec': 5000}}}}, 1, 7)
 check('منو اللاعب: نقاط 5، أخطاء 1+6، لعبتين، ثواني 40 + حد ساعة', [m1['U1xxxxxxxxxx'][k] for k in ('pts', 'mis', 'plays', 'sec')], [5, 7, 2, 3640])
 
