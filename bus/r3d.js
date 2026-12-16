@@ -59,10 +59,10 @@ function resize3() {
 const loader = new GLTFLoader();
 function load(name) { return new Promise(ok => loader.load('m3d/' + name + '.glb', g => ok(g.scene), undefined, () => ok(null))); }
 async function loadModels() {
-  const [coach, palm, patrol, suv, lx] = await Promise.all(['coach', 'palm', 'patrol', 'suv', 'lx600'].map(load));
+  const [coach, palm, patrol, suv, lx, sedan] = await Promise.all(['coach', 'palm', 'patrol', 'suv', 'lx600', 'sedan'].map(load));
   // نيسان باترول ولكزس LX: أشهر سيارات شوارع الإمارات، الواجهة لقدّام مثل باقي النماذج
   const turn = (m, a) => { if (!m) return null; const g = new THREE.Group(); m.rotation.y = a; g.add(m); return g; };
-  Object.assign(models, {coach, palm, lamp: modernLamp(), patrol, suv, lx: turn(lx, Math.PI)});
+  Object.assign(models, {coach, palm, lamp: modernLamp(), patrol, suv, lx: turn(lx, Math.PI), sedan: turn(sedan, 0)});
   if (coach) setupBus(coach);
 }
 const liveryTex = {};
@@ -331,6 +331,58 @@ function drawBg(hz, yaw) {
   lay(G.farC, 1); lay(G.nearC, 1.6);
 }
 
+
+// ===== التكاسي حسب الإمارة =====
+// دبي: جسم بيج وسقف أحمر (مؤسسة دبي للتاكسي) · أبوظبي: فضي وعلامة صفرا فوق · الشارقة وعجمان: أبيض وعلامة فوق
+function taxiKey() { const c = (G.TH && G.TH.city) || ''; return /دبي|حتا/.test(c) ? 'taxiDxb' : /الشارقة|خورفكان|كلباء|عجمان/.test(c) ? 'taxiShj' : 'taxiAuh'; }
+const TAXI = {taxiDxb: {body: '#d6c39b', roof: '#b3122a', sign: '#ffffff'}, taxiAuh: {body: '#b9bdc2', roof: null, sign: '#f2c230'}, taxiShj: {body: '#eeeeea', roof: null, sign: '#f2c230'}};
+function taxiModel(k) {
+  if (models[k]) return models[k]; const base = models.sedan; if (!base) return null; const T = TAXI[k], g = base.clone(true);
+  g.traverse(o => { if (!o.isMesh) return; const m0 = Array.isArray(o.material) ? o.material[0] : o.material; if (!m0 || m0.name !== 'Clearcoat') return;
+    const m = new THREE.MeshStandardMaterial({color: T.body, roughness: .35, metalness: .25});
+    if (T.roof) { const rc = new THREE.Color(T.roof); m.onBeforeCompile = sh => { sh.uniforms.uR = {value: rc};
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP;varying vec3 vON;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP=position;vON=normal;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP;varying vec3 vON;uniform vec3 uR;').replace('#include <color_fragment>', '#include <color_fragment>\nif(vOP.y>1.25&&vON.y>0.55)diffuseColor.rgb=uR;'); };
+      m.customProgramCacheKey = () => 'taxiroof'; }
+    o.material = m; });
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(.75, .2, .28).translate(0, 1.62, .15), new THREE.MeshStandardMaterial({color: T.sign, emissive: T.sign, emissiveIntensity: .7})); g.add(sign);
+  return models[k] = g;
+}
+// ===== البنايات ثلاثية الأبعاد: واجهات حجر وزجاج مثل مدن الإمارات، والشبابيك تنور بالليل =====
+let bldMesh = null, bldN = 0;
+const BLDC = ['#d8c6a3', '#cdb28b', '#e6e1d6', '#c9a27c', '#bfb7a8', '#d2c09c'].map(c => new THREE.Color(c)), GLASSC = ['#5f8496', '#6d8f8a', '#4f6f86'].map(c => new THREE.Color(c));
+function bldInit() {
+  const m = new THREE.MeshStandardMaterial({color: 0xffffff, roughness: .85, metalness: 0});
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;varying vec3 vNn;varying float vSeed;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 sc=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vP=position*sc;vNn=normal;vSeed=instanceMatrix[3].x*.137+instanceMatrix[3].z*.071;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;varying vec3 vNn;varying float vSeed;float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+vSeed)*43758.5453);}')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 winE=vec3(0.0);
+        if(abs(vNn.y)<0.5){
+          float u=abs(vNn.x)>0.5?vP.z:vP.x; float v=vP.y;
+          vec2 cell=floor(vec2(u/3.1,v/3.4)); vec2 f=fract(vec2(u/3.1,v/3.4));
+          float top=step(v, vP.y*0.0+1e5);
+          if(v<3.6){ float shop=step(0.08,f.x)*step(f.x,0.92)*step(0.12,v/3.6)*step(v/3.6,0.8); vec3 sc2=mix(vec3(.85,.9,1.0),vec3(1.0,.85,.6),h21(cell+3.0)); winE=sc2*shop*step(0.3,h21(cell+7.0))*1.1; diffuseColor.rgb=mix(diffuseColor.rgb*0.55,vec3(.06,.07,.08),shop); }
+          else { float w=step(0.22,f.x)*step(f.x,0.78)*step(0.28,f.y)*step(f.y,0.82); float lit=step(0.64,h21(cell)); diffuseColor.rgb=mix(diffuseColor.rgb*0.72,vec3(.05,.07,.1)+0.05*f.y,w); winE=w*lit*mix(vec3(1.0,.74,.42),vec3(.92,.9,.82),h21(cell+1.0))*0.75; }
+        } else { diffuseColor.rgb*=0.62; }`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=winE;');
+  };
+  m.customProgramCacheKey = () => 'bld3';
+  bldMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), m, 260); bldMesh.count = 0; bldMesh.frustumCulled = false;
+  bldMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(260 * 3), 3); scene.add(bldMesh);
+}
+function bldBegin() { if (!bldMesh) bldInit(); bldN = 0; }
+function bld3(i, sp, p) {
+  if (bldN >= 260) return false; const hsh = x => { const s = Math.sin(i * 12.9898 + x * 78.233) * 43758.5453; return s - Math.floor(s); };
+  const dxb = /dxb/.test((G.TH && G.TH.far) || '') || /دبي/.test((G.TH && G.TH.city) || '');
+  const w = 13 + hsh(1) * 12, d = 12 + hsh(2) * 8, glass = dxb && hsh(5) > .55;
+  const fl = dxb ? 6 + Math.floor(hsh(3) * (hsh(4) > .7 ? 30 : 12)) : 3 + Math.floor(hsh(3) * 6), h = 3.6 + fl * 3.4;
+  const side = Math.sign(sp.offset) || 1, lat = side * (Math.abs(sp.offset) * G.ROADW * M + d / 2 + 2), q = at(i * G.SEG, lat / M);
+  _e.set(0, -q.th, 0); _q.setFromEuler(_e); _s.set(w, h, d); _p.set(q.x, q.y - .2, q.z); _m.compose(_p, _q, _s); bldMesh.setMatrixAt(bldN, _m);
+  bldMesh.setColorAt(bldN, glass ? GLASSC[Math.floor(hsh(6) * 3)] : BLDC[Math.floor(hsh(6) * BLDC.length)]); bldN++; return true;
+}
+function bldEnd() { if (!bldMesh) return; bldMesh.count = bldN; bldMesh.instanceMatrix.needsUpdate = true; if (bldMesh.instanceColor) bldMesh.instanceColor.needsUpdate = true; }
 const CARMAP = {patrol: 'patrol', lc: 'lx', range: 'suv', jetour: 'patrol', vtc: 'lx'};
 // ===== المطر ثلاثي الأبعاد: قطرات حول الكاميرا، شارع مبلول، رشاش ورا الباص، برق بعيد، ومساحات في الكابينة =====
 let rainObj = null, spray = [], sprayTex = null, flash = 0, nextBolt = 0, bolt = null, lastBz = 0, drops = [], wipeA = 0;
@@ -457,6 +509,7 @@ function frame3() {
   poolN = 0; instBegin();
   const base = Math.floor(G.position / G.SEG), N = built.n;
   const PL = instanced('palm', models.palm, 600), LP = instanced('lamp', models.lamp, 400);
+  bldBegin(); const bldSet = new Set(G.S.bld || []);
   const palmSet = new Set(G.S.palms || []), lampSet = new Set([G.S.lampL, G.S.lampR, G.S.lampFL, G.S.lampFR]);
   for (let n = 0; n < VIEW; n++) {
     const i = base + n; if (i >= N) break; const s = G.segments[i];
@@ -468,6 +521,7 @@ function frame3() {
       const img = sp.bb ? G.S[sp.bb] : sp.stT !== undefined ? (G.picked[sp.stT] === 1 ? G.S.stTE : G.S.stT[sp.stT]) : sp.stn !== undefined ? (G.picked[sp.stn] === 1 ? G.S.stE[sp.stn] : (Math.floor(G.playT * 2.4) % 2 ? G.S.stW : G.S.st)[sp.stn]) : sp.img;
       if (palmSet.has(img) && n > 170) continue;   // النخل البعيد يختفي في الضباب، فما نرسمه
       if (palmSet.has(img) && PL) { const sc = sp.ww * M / 5.2; if (placeInst(PL, p.x, p.y, p.z, (i * 2.3) % 6.28, sc)) continue; }
+      if (bldSet.has(img) && bld3(i, sp, p)) continue;
       if (lampSet.has(img) && LP) { const flip = sp.offset > 0 ? Math.PI : 0; if (placeInst(LP, p.x, p.y, p.z, -p.th + flip, 1)) continue; }
       const gantry = img === G.S.gantry || img === G.S.bridge || img === G.S.arch;
       bill(img, p.x, p.y, p.z, sp.ww * M, sp.ox ?? -.5, gantry ? -p.th : yaw);
@@ -477,12 +531,12 @@ function frame3() {
       // الصدمة تبين واقعية: السيارة ما تدخل في الباص، تندف لقدّام أو على الجنب
       { const dz = (cz - bz) * MZ, dx = (cl - G.playerX * G.ROADW) * M, HW = 2.6, HL = (dz >= 0 ? 8.8 : 8.4);
         if (Math.abs(dx) < HW && Math.abs(dz) < HL) { if (Math.abs(dx) < 1.5) cz = dz < -5 ? bz - HL / MZ : bz + HL / MZ; else cl = G.playerX * G.ROADW + Math.sign(dx || 1) * HW / M; } }
-      const p = at(cz, cl), mn = CARMAP[c.type], I = mn && instanced('car_' + mn, models[mn], 160);
+      const p = at(cz, cl), mn = c.type === 'taxi' ? taxiKey() : CARMAP[c.type], I = mn && instanced('car_' + mn, mn.startsWith('taxi') ? taxiModel(mn) : models[mn], 160);
       if (I && placeInst(I, p.x, p.y, p.z, -p.th + Math.PI, 1)) continue; bill(c.img, p.x, p.y, p.z, c.ww * M, -.5, -p.th); }
   }
   if (G.amb && G.amb.z > G.position + G.SEG) { const p = at(G.amb.z, G.amb.x * G.ROADW); bill(G.S.amb, p.x, p.y, p.z, 620 * M, -.5, -p.th); }
   for (let k = poolN; k < pool.length; k++) pool[k].visible = false;
-  instEnd();
+  instEnd(); bldEnd();
   // المطر
   safe('rain', () => { rain3(G.clock || 0, wet); spray3(bz, wet, dt); lightning(G.clock || 0, dt, wet); });
   hemi.intensity += flash * 2.2; ambW(wet);
@@ -715,7 +769,7 @@ function lights3(e, w, h) {
 }
 
 const CAMS = ['chase', 'cab', 'drone'], CAMN = {chase: 'خلف الباص', cab: 'كابينة السواق', drone: 'الدرون'};
-try { R3D.cam = localStorage.getItem('bus_cam') || 'chase'; } catch (e) { R3D.cam = 'chase'; } if (!CAMS.includes(R3D.cam)) R3D.cam = 'chase';
+R3D.cam = 'chase';   // كاميرا وحدة خلف الباص (الكابينة والدرون انشالوا 16 ديسمبر)
 R3D.setCam = c => { R3D.cam = c; try { localStorage.setItem('bus_cam', c); } catch (e) {} const n = document.getElementById('camNm'); if (n) n.textContent = CAMN[c]; };
 function camBtn() { const b = document.getElementById('bCam'); if (!b) return; b.hidden = false; R3D.setCam(R3D.cam); b.addEventListener('click', e => { e.stopPropagation(); R3D.setCam(CAMS[(CAMS.indexOf(R3D.cam) + 1) % 3]); }); }
 R3D._m = models; R3D._T = THREE;
@@ -743,7 +797,7 @@ R3D.init = async () => {
   try {
     const t = document.createElement('canvas').getContext('webgl2'); if (!t) throw new Error('no webgl2');
     let slow = 0; try { slow = +localStorage.getItem('bus_3d_slow') || 0; } catch (e) {} if (slow >= 2 && !/[?&]3d\b/.test(location.search)) { gcount('r3d-skip-slow'); throw new Error('slow device'); }
-    make(); await loadModels(); R3D.ready = true; R3D.on = true; R3D.wet = true; camBtn();
+    make(); await loadModels(); R3D.ready = true; R3D.on = true; R3D.wet = true;
   } catch (e) { R3D.failed = true; console.warn('3D off:', e); }
 };
 R3D.init();
