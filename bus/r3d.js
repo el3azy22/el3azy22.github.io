@@ -4,6 +4,7 @@
 // والسما والجبال والمعالم البعيدة ترتسم ورا العالم من نفس رسومات اللعبة.
 import * as THREE from 'three';
 import {GLTFLoader} from './lib/loaders/GLTFLoader.js';
+import {mergeGeometries} from './lib/utils/BufferGeometryUtils.js';
 
 const M = 1/250;               // وحدة اللعبة ← متر (حارة 933 وحدة ≈ 3.7 م)
 const KC = 0.0011;             // انحناء اللعبة ← زاوية حقيقية لكل شريحة
@@ -274,6 +275,7 @@ function drawBg(hz, yaw) {
   lay(G.farC, 1); lay(G.nearC, 1.6);
 }
 
+const CARMAP = {patrol: 'patrol', lc: 'suv', range: 'suv', jetour: 'suv', vtc: 'pickup'};
 // ===== كل إطار =====
 const _v = new THREE.Vector3();
 function frame3() {
@@ -293,10 +295,24 @@ function frame3() {
     if (brakeMat) brakeMat.emissiveIntensity = G.keys.brake && G.state === 'play' ? 5 : 1.2;
   }
   // الكاميرا: ورا الباص وفوقه، وتلحقه بنعومة
-  const back = at(bz - 17 / M, G.playerX * G.ROADW * .85), ahead = at(bz + 40 / M, G.playerX * G.ROADW * .4);
-  const tgtPos = new THREE.Vector3(back.x, back.y + 6.4, back.z), tgtLook = new THREE.Vector3(ahead.x, ahead.y + 1.2, ahead.z);
-  if (!camInit || G.state === 'menu' || G.state === 'count') { camPos.copy(tgtPos); camLook.copy(tgtLook); camInit = true; }
-  else { const now = performance.now(), dt = Math.min(.1, (now - (frame3.t || now)) / 1000); frame3.t = now; camPos.lerp(tgtPos, 1 - Math.exp(-dt * 14)); camLook.lerp(tgtLook, 1 - Math.exp(-dt * 16)); }
+  const cam = R3D.cam, lx = G.playerX * G.ROADW, now = performance.now(), dt = Math.min(.1, (now - (frame3.t || now)) / 1000); frame3.t = now;
+  let tgtPos, tgtLook, snap = !camInit || G.state === 'menu' || G.state === 'count';
+  if (G.state === 'finish' && G.won) {
+    // لقطة الوصول: الكاميرا تلف من ورا الباص لقدّامه والملعب ورا
+    const k = Math.min(1, Math.max(0, 1 - (G.finishT || 0) / 1.8)), a = k * k * (3 - 2 * k), ang = Math.PI * (.08 + .8 * a), sd = lx > 0 ? -1 : 1, lat = Math.max(-G.ROADW * .92, Math.min(G.ROADW * .92, lx + sd * Math.sin(ang) * 6.5 / M)), side = at(bz - Math.cos(ang) * 17 / M, lat);
+    tgtPos = new THREE.Vector3(side.x, side.y + 5 - 2.6 * a, side.z); const lk = at(bz + 14 / M * a, lx); tgtLook = new THREE.Vector3(lk.x, lk.y + 1.8 + 3.5 * a, lk.z);
+    if (!frame3.fin) { frame3.fin = 1; } busObj && (busObj.visible = true);
+  } else if (cam === 'cab') {
+    const f = at(bz + 5.4 / M, lx), a2 = at(bz + 60 / M, lx * .7); tgtPos = new THREE.Vector3(f.x, f.y + 2.75, f.z); tgtLook = new THREE.Vector3(a2.x, a2.y + 2.2, a2.z); snap = true;
+  } else if (cam === 'drone') {
+    const b = at(bz - 34 / M, lx * .6), a2 = at(bz + 30 / M, lx * .3); tgtPos = new THREE.Vector3(b.x, b.y + 24, b.z); tgtLook = new THREE.Vector3(a2.x, a2.y, a2.z);
+  } else {
+    const back = at(bz - 17 / M, lx * .85), ahead = at(bz + 40 / M, lx * .4); tgtPos = new THREE.Vector3(back.x, back.y + 6.4, back.z); tgtLook = new THREE.Vector3(ahead.x, ahead.y + 1.2, ahead.z);
+  }
+  if (G.state !== 'finish') frame3.fin = 0;
+  if (busObj) busObj.visible = !(cam === 'cab' && G.state !== 'finish');
+  if (snap) { camPos.copy(tgtPos); camLook.copy(tgtLook); camInit = true; }
+  else { camPos.lerp(tgtPos, 1 - Math.exp(-dt * (G.state === 'finish' ? 6 : 14))); camLook.lerp(tgtLook, 1 - Math.exp(-dt * (G.state === 'finish' ? 6 : 16))); }
   const sh = (G.shake || 0) > 0 && G.state === 'play' ? shake : 0;
   camera.position.set(camPos.x + (Math.random() - .5) * sh * .5, camPos.y + (Math.random() - .5) * sh * .4, camPos.z);
   camera.lookAt(camLook);
@@ -322,11 +338,14 @@ function frame3() {
       bill(img, p.x, p.y, p.z, sp.ww * M, sp.ox ?? -.5, gantry ? -p.th : yaw);
     }
     for (const it of s.items) { if (it.taken) continue; const p = at(sz, it.offset * G.ROADW); bill(it.type === 'star' ? G.S.star : G.S.nitro, p.x, p.y, p.z, (it.type === 'star' ? 230 : 200) * M, -.5, -camYaw, (110 + Math.sin(G.clock * 4 + s.index) * 35) * M); }
-    for (const c of s.cars) { const p = at(sz + c.pct * G.SEG, c.offset * G.ROADW); bill(c.img, p.x, p.y, p.z, c.ww * M, -.5, -p.th); }
+    for (const c of s.cars) { const p = at(sz + c.pct * G.SEG, c.offset * G.ROADW), mn = CARMAP[c.type], I = mn && instanced('car_' + mn, models[mn], 160);
+      if (I && placeInst(I, p.x, p.y, p.z, -p.th, 1)) continue; bill(c.img, p.x, p.y, p.z, c.ww * M, -.5, -p.th); }
   }
   if (G.amb && G.amb.z > G.position + G.SEG) { const p = at(G.amb.z, G.amb.x * G.ROADW); bill(G.S.amb, p.x, p.y, p.z, 620 * M, -.5, -p.th); }
   for (let k = poolN; k < pool.length; k++) pool[k].visible = false;
   instEnd();
+  // يوم المباراة
+  buildDay(); dayFrame(G.clock || 0); escort(bz, G.clock || 0); ghost3();
   // الملعب في آخر الطريق
   stadium3(N);
   // الخلفية: خط الأفق من الكاميرا
@@ -349,9 +368,174 @@ function stadium3(N) {
     for (const sx of [-.42, -.15, .15, .42]) { const g = new THREE.Sprite(glowSpr); g.scale.set(70, 70, 1); g.position.set(sx * w, h * .92, 2); stadMesh.add(g); }
     scene.add(stadMesh); stadKey = key;
   }
-  stadMesh.position.set(e.x, e.y - 2, e.z); stadMesh.rotation.y = -e.th;
+  stadMesh.position.set(e.x, e.y - 2, e.z); stadMesh.rotation.y = -e.th; lights3(e, stadMesh.children[0].scale.x, stadMesh.children[0].scale.y);
 }
 
+// ===== يوم المباراة: أعلام الناديين، لوحات المباراة، الجماهير، سيارات المشجعين، المرافقة، أنوار الملعب =====
+const CREST = {};
+function crest(id) { if (CREST[id] !== undefined) return CREST[id]; const im = new Image(); CREST[id] = null; im.onload = () => { CREST[id] = im; dayKey = ''; }; im.src = '/tashkila/assets/crests/' + id + '.png'; return null; }
+function lum(h) { const c = new THREE.Color(h); return .299 * c.r + .587 * c.g + .114 * c.b; }
+function flagTex(cl) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 160; const g = c.getContext('2d');
+  g.fillStyle = cl.c1; g.fillRect(0, 0, 256, 160);
+  g.fillStyle = cl.c3 || cl.c2; g.fillRect(0, 128, 256, 32); g.fillStyle = cl.c2; g.fillRect(0, 120, 256, 8);
+  const im = crest(cl.id); if (im) { const h = 96, w = h * im.naturalWidth / im.naturalHeight; g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(128, 60, 54, 0, 7); g.fill(); g.drawImage(im, 128 - w / 2 * .8, 60 - h / 2 * .8, w * .8, h * .8); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const waveU = {t: {value: 0}};
+function waveMat(map) {
+  const m = new THREE.MeshStandardMaterial({map, side: THREE.DoubleSide, roughness: .85});
+  m.onBeforeCompile = sh => { sh.uniforms.uT = waveU.t; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat k = max(0.0, position.x - xMin);\ntransformed.z += sin(k * 2.6 - uT * 5.0 + position.y) * 0.13 * k;').replace('xMin', '0.0'); };
+  return m;
+}
+function flagModel(cl, w, h, poleH) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(.05, .07, poleH, 8).translate(0, poleH / 2, 0), new THREE.MeshStandardMaterial({color: 0xcfd3d8, metalness: .8, roughness: .3})));
+  g.add(new THREE.Mesh(new THREE.PlaneGeometry(w, h, 14, 2).translate(w / 2 + .05, poleH - h / 2 - .1, 0), waveMat(flagTex(cl))));
+  return g;
+}
+function posterTex(home, away, st, kick) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
+  const bgd = g.createLinearGradient(0, 0, 1024, 512); bgd.addColorStop(0, '#0b1830'); bgd.addColorStop(1, '#162c4d'); g.fillStyle = bgd; g.fillRect(0, 0, 1024, 512);
+  g.fillStyle = home.c1; g.fillRect(0, 0, 512, 16); g.fillStyle = away.c1; g.fillRect(512, 0, 512, 16);
+  g.strokeStyle = '#D7B465'; g.lineWidth = 8; g.strokeRect(10, 26, 1004, 476);
+  g.fillStyle = '#D7B465'; g.font = '800 54px "Readex Pro", sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.fillText('يوم المباراة', 512, 106);
+  const ci = (cl, x) => { g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(x, 250, 96, 0, 7); g.fill(); const im = crest(cl.id); if (im) { const h = 150, w = h * im.naturalWidth / im.naturalHeight; g.drawImage(im, x - w / 2, 250 - h / 2, w, h); }
+    g.fillStyle = '#fff'; g.font = '800 46px "Readex Pro", sans-serif'; g.fillText(cl.name, x, 410); };
+  if (home.id !== away.id) { ci(home, 784); ci(away, 240); g.fillStyle = '#fff'; g.font = '800 64px "Readex Pro", sans-serif'; g.fillText(kick, 512, 272); }
+  else { ci(home, 700); g.fillStyle = '#fff'; g.font = '800 60px "Readex Pro", sans-serif'; g.fillText(kick, 330, 230); g.font = '700 40px "Readex Pro", sans-serif'; g.fillStyle = '#D7B465'; g.fillText('الجمهور ينتظر الباص', 330, 300); }
+  g.fillStyle = '#D7B465'; g.font = '700 34px "Readex Pro", sans-serif'; g.fillText(st, 512, 470);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function posterModel(tex) {
+  const g = new THREE.Group(), metal = new THREE.MeshStandardMaterial({color: 0x6f747c, metalness: .7, roughness: .4});
+  for (const x of [-2.6, 2.6]) g.add(new THREE.Mesh(new THREE.BoxGeometry(.22, 4.2, .22).translate(x, 2.1, 0), metal));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(8.4, 4.3, .25).translate(0, 6.1, -.15), metal));
+  g.add(new THREE.Mesh(new THREE.PlaneGeometry(8.2, 4.1).translate(0, 6.1, 0), new THREE.MeshStandardMaterial({map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: .55, roughness: .6})));
+  return g;
+}
+// مشجع بسيط: جسم ورأس ويدين مرفوعة (لون النادي لكل نسخة)
+function fanGeo() {
+  const parts = [new THREE.CylinderGeometry(.22, .26, 1.0, 7).translate(0, .95, 0), new THREE.SphereGeometry(.17, 8, 6).translate(0, 1.62, 0),
+    new THREE.CylinderGeometry(.06, .06, .62, 5).rotateZ(.45).translate(-.33, 1.6, 0), new THREE.CylinderGeometry(.06, .06, .62, 5).rotateZ(-.45).translate(.33, 1.6, 0),
+    new THREE.CylinderGeometry(.09, .09, .5, 5).translate(-.1, .25, 0), new THREE.CylinderGeometry(.09, .09, .5, 5).translate(.1, .25, 0)];
+  return mergeGeometries(parts.map(p => p.toNonIndexed()));
+}
+let fanMesh = null;
+function fans(max) {
+  if (fanMesh) return fanMesh;
+  fanMesh = new THREE.InstancedMesh(fanGeo(), new THREE.MeshStandardMaterial({color: 0xffffff, roughness: .8}), max);
+  fanMesh.count = 0; fanMesh.frustumCulled = false; fanMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); scene.add(fanMesh); return fanMesh;
+}
+// دراجة شرطة: هيكل أبيض وأخضر، وشرطي، وأنوار زرقا وحمرا تومض
+function policeBike() {
+  const g = new THREE.Group(), wh = new THREE.MeshStandardMaterial({color: 0xf4f4f4, roughness: .3, metalness: .2}), dk = new THREE.MeshStandardMaterial({color: 0x15181c, roughness: .6}), gr = new THREE.MeshStandardMaterial({color: 0x0a6b3a, roughness: .4});
+  for (const z of [-.75, .75]) g.add(new THREE.Mesh(new THREE.TorusGeometry(.32, .1, 8, 16).rotateY(Math.PI / 2).translate(0, .34, z), dk));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(.42, .5, 1.5).translate(0, .78, 0), wh));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(.44, .12, 1.52).translate(0, .66, 0), gr));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(.5, .45, .36).translate(0, 1.15, -.62), wh));
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(.38, .6, .3).translate(0, 1.38, .2), new THREE.MeshStandardMaterial({color: 0x2a3a2a, roughness: .7})));
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(.17, 10, 8).translate(0, 1.82, .12), wh));
+  const bl = new THREE.MeshBasicMaterial({color: 0x2f6bff}), rd = new THREE.MeshBasicMaterial({color: 0xff2a2a});
+  const L1 = new THREE.Mesh(new THREE.BoxGeometry(.12, .1, .1).translate(-.16, 1.42, -.68), bl), L2 = new THREE.Mesh(new THREE.BoxGeometry(.12, .1, .1).translate(.16, 1.42, -.68), rd);
+  g.add(L1, L2); const s1 = new THREE.Sprite(new THREE.SpriteMaterial({map: glowSpr.map, color: 0x3d7bff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})), s2 = new THREE.Sprite(new THREE.SpriteMaterial({map: glowSpr.map, color: 0xff3030, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false}));
+  s1.position.set(-.16, 1.42, -.7); s2.position.set(.16, 1.42, -.7); s1.scale.set(2.4, 2.4, 1); s2.scale.set(2.4, 2.4, 1); g.add(s1, s2);
+  g.userData.fl = [L1, L2, s1, s2]; g.scale.setScalar(1.05); return g;
+}
+let day = null, dayKey = '', bikes = [], ghostObj = null, ghostMats = [], ghostLbl = null, ghostKey = '', masts = null;
+function buildDay() {
+  const home = G.host, away = G.club; if (!home || !away) return;
+  const k = home.id + away.id + G.routeKey + (CREST[home.id] ? 1 : 0) + (CREST[away.id] ? 1 : 0);
+  if (k === dayKey && day) return; dayKey = k;
+  if (day) { for (const o of day.objs) scene.remove(o); }
+  const objs = [], N = built.n, fz = G.finishZ / G.SEG, hw = G.ROADW * M;
+  const kick = (() => { const t = G.kick || 72000, h = Math.floor(t / 3600) % 12 || 12, m = Math.floor(t % 3600 / 60); return 'الليلة ' + h + ':' + String(m).padStart(2, '0'); })();
+  const st = (G.TH && G.TH.st) || '';
+  const fH = flagModel(home, 2.2, 1.35, 6.5), fA = flagModel(away, 2.2, 1.35, 6.5), ptex = posterTex(home, away, st, kick);
+  // أعلام على الأعمدة، تكثر كل ما قربت من الملعب
+  for (let i = 30; i < Math.min(N, fz + 25); i++) {
+    const near = i > fz - 160, step = near ? 6 : 26; if (i % step) continue;
+    for (const side of [-1, 1]) { const f = ((i / step) + (side > 0 ? 1 : 0)) % 2 ? fH : fA, o = f.clone(); const p = at(i * G.SEG, side * (G.ROADW + 1250));
+      o.position.set(p.x, p.y, p.z); o.rotation.y = -p.th + (side > 0 ? Math.PI : 0) + Math.PI / 2; scene.add(o); objs.push(o); }
+  }
+  // لوحات المباراة
+  for (let i = 70; i < Math.min(N, fz - 10); i += 110) { const side = (i / 110 | 0) % 2 ? 1 : -1, o = posterModel(ptex), p = at(i * G.SEG, side * (G.ROADW + 3600));
+    o.position.set(p.x, p.y, p.z); o.rotation.y = -p.th + (side > 0 ? -.35 : .35); scene.add(o); objs.push(o); }
+  // سيارات المشجعين واقفة على الجنب قبل الملعب، وفوقها أعلام صغيرة
+  const cars = ['patrol', 'suv', 'pickup'].map(n => models[n]).filter(Boolean);
+  if (cars.length) for (let i = Math.max(5, Math.floor(fz - 70)); i < Math.min(N, fz - 4); i += 4) {
+    for (const side of [-1, 1]) { if ((i * 7 + side * 3) % 5 === 0) continue; const m = cars[(i + (side > 0 ? 1 : 0)) % cars.length].clone(), p = at(i * G.SEG + (side > 0 ? 90 : 0), side * (G.ROADW + 1900));
+      m.position.set(p.x, p.y, p.z); m.rotation.y = -p.th + side * .5; const fl = flagModel((i + side) % 2 ? home : away, .9, .55, 2.4); fl.position.set(.5 * side, 1.7, 1.2); fl.rotation.y = Math.PI / 2; m.add(fl); scene.add(m); objs.push(m); }
+  }
+  // الجماهير على الجنبين آخر الطريق: نص لكل نادي
+  const FM = fans(1400); let n = 0; const ch = new THREE.Color(home.c1), ca = new THREE.Color(away.c1), w = new THREE.Color('#f2f2f2');
+  const H2 = lum(home.c1) < .12 ? new THREE.Color(home.c3 || home.c2) : ch, A2 = lum(away.c1) < .12 ? new THREE.Color(away.c3 || away.c2) : ca;
+  const fanPos = [];
+  for (let i = Math.max(3, Math.floor(fz - 42)); i < Math.min(N, fz + 22); i++) for (const side of [-1, 1]) for (let r = 0; r < 3; r++) for (let q = 0; q < 2; q++) {
+    if (n >= 1400) break; const p = at(i * G.SEG + q * 100, side * (G.ROADW + 1150 + r * 210 + ((i * 13 + r * 7 + q) % 5) * 30));
+    fanPos.push([p.x, p.y, p.z, -p.th + (side > 0 ? -Math.PI / 2 : Math.PI / 2), (i * 31 + r * 17 + q * 7) % 97 / 97]);
+    FM.setColorAt(n, (side < 0 ? (((i + r + q) % 3) ? H2 : w) : (((i + r + q) % 3) ? A2 : w))); n++;
+  }
+  FM.count = n; FM.instanceColor.needsUpdate = true;
+  // أبراج أنوار الملعب
+  day = {objs, fanPos, home, away};
+}
+function dayFrame(t) {
+  if (!day) return; waveU.t.value = t;
+  for (const o of day.objs) { const dx = o.position.x - camPos.x, dz = o.position.z - camPos.z; o.visible = dx * dx + dz * dz < 810000; }
+  const FM = fanMesh; if (FM) { for (let k = 0; k < day.fanPos.length; k++) { const f = day.fanPos[k], j = Math.max(0, Math.sin(t * 7 + f[4] * 40)) * .22; _e.set(0, f[3], 0); _q.setFromEuler(_e); _s.set(1, 1, 1); _p.set(f[0], f[1] + j, f[2]); _m.compose(_p, _q, _s); FM.setMatrixAt(k, _m); } FM.instanceMatrix.needsUpdate = true; }
+}
+// المرافقة: دراجتين شرطة على جنبي الباص في آخر الطريق
+function escort(bz, t) {
+  if (!bikes.length) { for (let i = 0; i < 2; i++) { const b = policeBike(); b.visible = false; scene.add(b); bikes.push(b); } }
+  const on = G.state !== 'menu' && bz > G.finishZ * .62;
+  bikes.forEach((b, i) => {
+    b.visible = on; if (!on) return; const side = i ? 1 : -1, p = at(bz + 9 / M + i * 3 / M, side * (G.ROADW + 300));
+    b.position.set(p.x, p.y, p.z); b.rotation.set(0, -p.th, side * .04);
+    const ph = Math.floor(t * 6 + i) % 2; b.userData.fl[0].visible = b.userData.fl[2].visible = !!ph; b.userData.fl[1].visible = b.userData.fl[3].visible = !ph;
+  });
+}
+// باص المنافس (الشبح) ثلاثي الأبعاد وشفاف بلون ناديه
+function ghost3() {
+  const gh = G.ghost;
+  if (!gh || !models.coach) { if (ghostObj) ghostObj.visible = false; return; }
+  if (!ghostObj) {
+    ghostObj = new THREE.Group(); const m = models.coach.clone(true); m.rotation.y = Math.PI; ghostObj.add(m);
+    m.traverse(o => { if (o.isMesh) { const gm = new THREE.MeshStandardMaterial({color: 0xffffff, transparent: true, opacity: .38, depthWrite: false, roughness: .4, emissive: 0x000000}); ghostMats.push(gm); o.material = gm; } });
+    const lc = document.createElement('canvas'); lc.width = 512; lc.height = 96; ghostLbl = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(lc), transparent: true, depthWrite: false, fog: false})); ghostLbl.userData.c = lc;
+    ghostLbl.scale.set(7, 1.3, 1); ghostLbl.position.set(0, 5.2, 0); ghostObj.add(ghostLbl); scene.add(ghostObj);
+  }
+  const key = gh.c.id + gh.label;
+  if (key !== ghostKey) { ghostKey = key; const c = new THREE.Color(gh.c.c1), e = lum(gh.c.c1) < .12 ? new THREE.Color(gh.c.c3 || '#D7B465') : c; ghostMats.forEach(m => { m.color.copy(e); m.emissive.copy(e).multiplyScalar(.35); });
+    const lc = ghostLbl.userData.c, g = lc.getContext('2d'); g.clearRect(0, 0, 512, 96); g.fillStyle = 'rgba(7,18,26,.78)'; g.beginPath(); g.roundRect(6, 10, 500, 76, 38); g.fill(); g.strokeStyle = '#D7B465'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#F3E3BC'; g.font = '800 40px "Readex Pro", sans-serif'; g.textAlign = 'center'; g.direction = 'rtl'; g.fillText(gh.label, 256, 62); ghostLbl.material.map.needsUpdate = true; }
+  const p = at(gh.z, gh.x * G.ROADW); ghostObj.visible = true; ghostObj.position.set(p.x, p.y, p.z); ghostObj.rotation.set(0, -p.th, 0);
+}
+// أنوار الملعب: أبراج كشافات وأشعة في السما تبين من بعيد
+function lights3(e, w, h) {
+  if (!masts) {
+    masts = new THREE.Group(); const metal = new THREE.MeshStandardMaterial({color: 0x8a9098, metalness: .7, roughness: .35});
+    const bc = document.createElement('canvas'); bc.width = 64; bc.height = 256; const b = bc.getContext('2d'); const gr = b.createLinearGradient(0, 256, 0, 0); gr.addColorStop(0, 'rgba(255,244,220,.55)'); gr.addColorStop(1, 'rgba(255,244,220,0)'); b.fillStyle = gr; b.fillRect(0, 0, 64, 256);
+    const bh = b.createLinearGradient(0, 0, 64, 0); bh.addColorStop(0, 'rgba(0,0,0,1)'); bh.addColorStop(.5, 'rgba(0,0,0,0)'); bh.addColorStop(1, 'rgba(0,0,0,1)'); b.globalCompositeOperation = 'destination-out'; b.fillStyle = bh; b.fillRect(0, 0, 64, 256);
+    const beamM = new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false});
+    for (const sx of [-.48, -.16, .16, .48]) {
+      const m = new THREE.Group(); m.add(new THREE.Mesh(new THREE.CylinderGeometry(.5, .9, h * 1.15, 8).translate(0, h * 1.15 / 2, 0), metal));
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(12, 6, 1).translate(0, h * 1.15 + 2, 0), new THREE.MeshBasicMaterial({color: 0xfff6e0})); m.add(panel);
+      const gl = new THREE.Sprite(glowSpr); gl.scale.set(90, 90, 1); gl.position.set(0, h * 1.15 + 2, 2); m.add(gl);
+      const beam = new THREE.Mesh(new THREE.PlaneGeometry(18, 420).translate(0, 210, 0), beamM); beam.position.y = h * 1.15 + 3; beam.userData.beam = 1; m.add(beam);
+      m.position.x = sx * w; m.userData.sx = sx; masts.add(m);
+    }
+    scene.add(masts);
+  }
+  masts.position.set(e.x, e.y - 2, e.z); masts.rotation.y = -e.th;
+  const t = G.clock || 0; masts.children.forEach((m, i) => { const b = m.children.find(o => o.userData.beam); if (b) { b.rotation.z = Math.sin(t * .6 + i * 1.7) * .35 + (m.userData.sx < 0 ? .18 : -.18); b.rotation.y = camYaw + e.th; } });
+}
+
+const CAMS = ['chase', 'cab', 'drone'], CAMN = {chase: 'خلف الباص', cab: 'كابينة السواق', drone: 'الدرون'};
+try { R3D.cam = localStorage.getItem('bus_cam') || 'chase'; } catch (e) { R3D.cam = 'chase'; } if (!CAMS.includes(R3D.cam)) R3D.cam = 'chase';
+R3D.setCam = c => { R3D.cam = c; try { localStorage.setItem('bus_cam', c); } catch (e) {} const n = document.getElementById('camNm'); if (n) n.textContent = CAMN[c]; };
+function camBtn() { const b = document.getElementById('bCam'); if (!b) return; b.hidden = false; R3D.setCam(R3D.cam); b.addEventListener('click', e => { e.stopPropagation(); R3D.setCam(CAMS[(CAMS.indexOf(R3D.cam) + 1) % 3]); }); }
 R3D.active = () => R3D.on && R3D.ready;
 R3D.frame = () => { try { frame3(); } catch (err) { console.error(err); R3D.on = false; R3D.failed = true; document.getElementById('g3d') && (document.getElementById('g3d').style.display = 'none'); } };
 R3D.canvas = () => glc;
@@ -359,7 +543,7 @@ R3D.layers = () => [bgc, glc, document.getElementById('game')];
 R3D.init = async () => {
   try {
     const t = document.createElement('canvas').getContext('webgl2'); if (!t) throw new Error('no webgl2');
-    make(); await loadModels(); R3D.ready = true; R3D.on = true;
+    make(); await loadModels(); R3D.ready = true; R3D.on = true; camBtn();
   } catch (e) { R3D.failed = true; console.warn('3D off:', e); }
 };
 R3D.init();
