@@ -347,7 +347,7 @@ body.mir .speed{left:auto;right:calc(var(--sr) + 10px);flex-direction:row-revers
     <div class="note" id="rHint"></div>
     <div class="card fan" id="rFanC"><div class="dot" id="rDot"></div><div><b id="rFan">جمهور العين</b><small id="rFanS">نتيجتك بتنحسب لجمهور ناديك أول ما ينطلق دوري الجماهير على المنصة.</small></div></div>
     <div class="note" id="rBest"></div>
-    <button class="btn" id="bShare">شارك البطاقة</button>
+    <button class="btn" id="bShare">شارك البطاقة</button><button class="btn" id="bClip" style="display:none">🎬 شارك مقطعك</button>
     <button class="btn ghost" id="bAgain">عيد الجولة</button>
     <button class="btn ghost" id="bMenu2">غيّر الباص</button>
   </div>
@@ -699,14 +699,49 @@ function drawLampReal(g,w,h,flip,flag){g.save();if(flip){g.translate(w,0);g.scal
   const im=RI.lamp,k=h/im.naturalHeight,iw=im.naturalWidth*k;glow(g,18+iw*.86,h*.05,44,'rgba(255,226,150,.75)');g.drawImage(im,18,0,iw,h);g.restore();
   if(flag){g.save();const fx=flip?w-32-58:32;g.fillStyle='#9aa0a8';g.fillRect(flip?w-34:28,96,3,4);uaeFlag(g,fx,100,58,36,true);g.restore();}}
 function drawImgLm(g,im,x,base,ht,hz=.2){const w=ht*im.naturalWidth/im.naturalHeight;if(hz&&im!==RI.burj)im=haze(im,'#1e1c3a',hz);glow(g,x,base-ht*.45,ht*.5,'rgba(150,170,255,.12)');g.drawImage(im,x-w/2,base-ht,w,ht);}
+// ====== الوقت والطقس الحقيقي (للشكل بس، ما يأثر على السباق ولا على الإعادة في السيرفر) ======
+const STAD_LL={ain:[24.245,55.717],wahda:[24.447,54.399],jazira:[24.453,54.392],baniyas:[24.383,54.698],dhafra:[23.68,53.70],nasr:[25.245,55.316],united:[25.245,55.316],
+  wasl:[25.226,55.302],shabab:[25.284,55.36],sharjah:[25.33,55.42],ajman:[25.40,55.47],kalba:[25.05,56.35],hatta:[24.80,56.12],khorfakkan:[25.33,56.35]};
+let ENV={look:'night',wx:null,amt:0,rain:0,src:0,label:''},envKey='';
+const WX_AR={rain:'مطر',fog:'ضباب',dust:'غبار',clear:'صافي'};
+function envWhen(){// وقت السباق بالإمارات: في التحدي = يوم المباراة ووقت صافرتها، وفي اللعب الحر = الحين
+  if(MODE==='round'&&RMATCH&&RMATCH.t)return RMATCH.t-5*60e3;return Date.now();}
+function fetchEnv(){const st=STAGE,ll=STAD_LL[st];if(!ll)return;const t=envWhen(),d=new Date(t+4*3600e3),ymd=d.toISOString().slice(0,10),hr=d.getUTCHours(),key=st+'|'+ymd+'|'+hr;
+  if(key===envKey)return;envKey=key;
+  const cached=(()=>{try{return JSON.parse(sessionStorage.getItem('bus_env_'+key)||'null');}catch(e){return null;}})();if(cached){applyEnv(cached);return;}
+  const q=`latitude=${ll[0]}&longitude=${ll[1]}&timezone=Asia%2FDubai&start_date=${ymd}&end_date=${ymd}`;
+  const to=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal;};
+  Promise.all([fetch('https://api.open-meteo.com/v1/forecast?'+q+'&hourly=weather_code,visibility,precipitation&daily=sunset',{signal:to(4000)}).then(r=>r.json()),
+    fetch('https://air-quality-api.open-meteo.com/v1/air-quality?'+q+'&hourly=dust',{signal:to(4000)}).then(r=>r.json()).catch(()=>null)]).then(([f,a])=>{
+    const H=f.hourly,i=Math.min(hr,(H.time||[]).length-1),code=H.weather_code[i],vis=H.visibility?H.visibility[i]:20000,pr=H.precipitation?H.precipitation[i]:0,dust=a&&a.hourly&&a.hourly.dust?a.hourly.dust[i]||0:0;
+    const ss=f.daily&&f.daily.sunset&&f.daily.sunset[0];let ssMin=17*60+40;if(ss){const m=ss.match(/T(\d\d):(\d\d)/);if(m)ssMin=+m[1]*60+ +m[2];}
+    const nowMin=d.getUTCHours()*60+d.getUTCMinutes();
+    const e={look:nowMin<ssMin+25?'sunset':'night',wx:null,amt:0,rain:0,src:1};
+    if(pr>=.2||[51,53,55,61,63,65,80,81,82,95,96,99].includes(code)){e.wx='rain';e.rain=Math.min(1,.45+pr*.25);e.amt=.12;}
+    else if(code===45||code===48||vis<2500){e.wx='fog';e.amt=clamp(.42-vis/8000,.2,.42);}
+    else if(dust>=120||(dust>=60&&vis<6000)){e.wx='dust';e.amt=clamp(.16+dust/1200,.18,.4);}
+    try{sessionStorage.setItem('bus_env_'+key,JSON.stringify(e));}catch(_){}applyEnv(e);}).catch(()=>{envKey='';});}
+function applyEnv(e){const lookChanged=e.look!==ENV.look||e.wx!==ENV.wx;ENV=Object.assign({label:''},e);
+  ENV.label=(MODE==='round'?'الجو وقت المباراة في ':'الجو الحين في ')+((typeof TH!=='undefined'&&TH&&TH.st)||'')+': '+WX_AR[ENV.wx||'clear'];
+  if(lookChanged&&cvs.width)buildBg();
+  if(state==='count'||state==='play')toast((ENV.wx==='rain'?'🌧 ':ENV.wx==='dust'?'🌪 ':ENV.wx==='fog'?'🌫 ':ENV.look==='sunset'?'🌇 ':'🌙 ')+ENV.label);}
+// المطر: خطوط تنزل + لمعة على الشارع
+let RAIN=null;function drawRain(dt){if(!ENV.rain)return;if(!RAIN){const R=rng(9);RAIN=Array.from({length:140},()=>({x:R(),y:R(),l:.03+R()*.05,v:1.6+R()*1.2}));}
+  ctx.save();ctx.fillStyle='rgba(20,26,44,'+(.18*ENV.rain)+')';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(200,215,235,'+(.32*ENV.rain)+')';ctx.lineWidth=Math.max(1,W/400);ctx.beginPath();
+  const n=Math.round(RAIN.length*ENV.rain),sp=1+speed/MAXS;for(let i=0;i<n;i++){const r=RAIN[i];r.y+=r.v*dt*sp;if(r.y>1.1){r.y=-.1;}const x=r.x*W,y=r.y*H,l=r.l*H;ctx.moveTo(x,y);ctx.lineTo(x-l*.12,y+l);}ctx.stroke();
+  const g=ctx.createLinearGradient(0,HZ,0,H);g.addColorStop(0,'rgba(170,190,220,0)');g.addColorStop(1,'rgba(170,190,220,'+(.10*ENV.rain)+')');ctx.fillStyle=g;ctx.fillRect(0,HZ,W,H-HZ);ctx.restore();}
 function buildBg(){
   const R=rng(11);
   skyC=RI.sky?mk(W,HZ+2,(g,w,h)=>{const im=RI.sky,sw=Math.max(w,h*im.naturalWidth/im.naturalHeight*1.08),sh=sw*im.naturalHeight/im.naturalWidth;
       g.fillStyle='#2a2f52';g.fillRect(0,0,w,h);g.drawImage(im,(w-sw)*.42,h-sh,sw,sh);
+      if(ENV.look==='sunset'){const sg=g.createLinearGradient(0,0,0,h);sg.addColorStop(0,'rgba(40,70,130,.25)');sg.addColorStop(.6,'rgba(255,150,80,.10)');sg.addColorStop(1,'rgba(255,170,90,.35)');g.fillStyle=sg;g.fillRect(0,0,w,h);
+        const sx=w*.24,sy=h*.93,sr=Math.min(w,H)*.05;glow(g,sx,sy,sr*9,'rgba(255,170,90,.45)');glow(g,sx,sy,sr*3,'rgba(255,220,160,.6)');g.fillStyle='#ffe3b0';g.beginPath();g.arc(sx,sy,sr,0,Math.PI*2);g.fill();}
+      else{
       const tg=g.createLinearGradient(0,0,0,h*.5);tg.addColorStop(0,'rgba(12,16,40,.55)');tg.addColorStop(1,'rgba(12,16,40,0)');g.fillStyle=tg;g.fillRect(0,0,w,h*.5);
       for(let i=0;i<40;i++){g.fillStyle='rgba(255,255,255,'+(.15+R()*.35)+')';g.fillRect(R()*w,R()*h*.35,1.1,1.1);}
-      const mx=w*.74,my=h*.26,mr=Math.min(w,H)*.035;glow(g,mx,my,mr*5,'rgba(255,240,220,.22)');g.fillStyle='#f4efe2';g.beginPath();g.arc(mx,my,mr,0,Math.PI*2);g.fill();
-      g.fillStyle='rgba(200,190,170,.3)';g.beginPath();g.arc(mx-mr*.3,my-mr*.2,mr*.2,0,Math.PI*2);g.fill();},DPR):mk(W,HZ+2,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#08142b');gr.addColorStop(.45,'#251d4b');gr.addColorStop(.78,'#6d3656');gr.addColorStop(1,'#c26846');g.fillStyle=gr;g.fillRect(0,0,w,h);
+      if(!ENV.wx){const mx=w*.74,my=h*.26,mr=Math.min(w,H)*.035;glow(g,mx,my,mr*5,'rgba(255,240,220,.22)');g.fillStyle='#f4efe2';g.beginPath();g.arc(mx,my,mr,0,Math.PI*2);g.fill();
+      g.fillStyle='rgba(200,190,170,.3)';g.beginPath();g.arc(mx-mr*.3,my-mr*.2,mr*.2,0,Math.PI*2);g.fill();}}
+      if(ENV.wx==='rain'||ENV.wx==='fog'||ENV.wx==='dust'){g.fillStyle=ENV.wx==='dust'?'rgba(150,115,80,.35)':'rgba(90,100,120,.4)';g.fillRect(0,0,w,h);}},DPR):mk(W,HZ+2,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#08142b');gr.addColorStop(.45,'#251d4b');gr.addColorStop(.78,'#6d3656');gr.addColorStop(1,'#c26846');g.fillStyle=gr;g.fillRect(0,0,w,h);
     for(let i=0;i<110;i++){g.fillStyle='rgba(255,255,255,'+(.25+R()*.6)+')';const s=R()<.15?2:1.2;g.fillRect(R()*w,R()*h*.6,s,s);}
     const mx=w*.72,my=h*.3,mr=Math.min(w,H)*.06;glow(g,mx,my,mr*4.5,'rgba(255,240,210,.35)');g.fillStyle='#fff6dc';g.beginPath();g.arc(mx,my,mr,0,Math.PI*2);g.fill();
     g.fillStyle='rgba(220,205,170,.35)';g.beginPath();g.arc(mx-mr*.3,my-mr*.2,mr*.18,0,Math.PI*2);g.fill();g.beginPath();g.arc(mx+mr*.25,my+mr*.3,mr*.12,0,Math.PI*2);g.fill();},DPR);
@@ -1403,7 +1438,7 @@ function render(){const _t0=performance.now();
   const playerY=interp(pSeg.p1.world.y,pSeg.p2.world.y,pPct);
   let maxy=H,x=0,dx=-(base.curve*basePct);tunList=[];tunFirst=null;
   // الطقس: الضباب والغبار يقصرون مدى الرؤية ويغيرون لون الأفق
-  let wx=0,wk='fog';for(let k=-30;k<=30;k+=6){const sg=segments[clamp(pSeg.index+k,0,segments.length-1)];if(sg.wx){wx+=1/11;wk=sg.wx;}}wxAmt=interp(wxAmt,wx,.08);
+  let wx=0,wk='fog';for(let k=-30;k<=30;k+=6){const sg=segments[clamp(pSeg.index+k,0,segments.length-1)];if(sg.wx){wx+=1/11;wk=sg.wx;}}if((ENV.wx==='fog'||ENV.wx==='dust'||ENV.wx==='rain')&&ENV.amt>wx){wx=ENV.amt;if(!segments[pSeg.index].wx)wk=ENV.wx==='dust'?'dust':'fog';}wxAmt=interp(wxAmt,wx,.08);
   curFog=wxAmt>.02?mixCol(FOG,wk==='dust'?'#a7825a':'#9aa3ad',Math.min(1,wxAmt*1.3)):FOG;const dN=Math.round(drawN*(1-.7*wxAmt)),fd=FOGD+wxAmt*26;
   for(let n=0;n<dN;n++){const i=base.index+n;if(i>=segments.length)break;const s=segments[i];
     s.fog=1/Math.exp(Math.pow(n/dN,2)*fd);s.clip=maxy;
@@ -1431,6 +1466,7 @@ function render(){const _t0=performance.now();
     if(s===pSeg)drawPlayer(pSeg,pPct);}
   if(wxAmt>.02){ctx.fillStyle=curFog;ctx.globalAlpha=Math.min(.85,wxAmt*.9);ctx.fillRect(0,0,W,HZ+H*.04);const hg=ctx.createLinearGradient(0,HZ,0,H*.8);hg.addColorStop(0,curFog);hg.addColorStop(1,'rgba(0,0,0,0)');ctx.globalAlpha=Math.min(.7,wxAmt*.75);ctx.fillStyle=hg;ctx.fillRect(0,HZ,W,H*.8-HZ);ctx.globalAlpha=1;}
   if(boost>0)speedLines();
+  drawRain(1/60);
   if(amb&&amb.z<position+PLAYERZ){const on=Math.floor(clock*5)%2;ctx.save();ctx.lineWidth=14;ctx.strokeStyle=on?'rgba(255,40,40,.75)':'rgba(40,110,255,.75)';ctx.strokeRect(7,7,W-14,H-14);ctx.restore();}
   drawSparks();
   const _d=performance.now()-_t0;qualityTick(_d,1/60);perfStat.n++;perfStat.ms+=_d;if(_d>perfStat.max)perfStat.max=_d;
@@ -1462,7 +1498,7 @@ function update(dt){
   const steer=state==='play'?(keys.left?-1:0)+(keys.right?1:0):0;
   if(ramp){const k=(position+PLAYERZ)/SEG-ramp.at;ramp.rel=clamp(ramp.rel+dxs*steer,-.3,.3);playerX=rampC(Math.max(0,k)/EXN)+ramp.rel;}
   else{const nS=segments[(pSeg.index+1)%segments.length],fr=((position+PLAYERZ)%SEG)/SEG,cv=pSeg.curve+(nS.curve-pSeg.curve)*fr;playerX+=dxs*steer;playerX-=dxs*sp*cv*.27;curvNow=cv;}
-  tilt=interp(tilt,steer*.03-curvNow*sp*.006,Math.min(1,dt*5));   // الباص يميل شوي مع المنحنى، وبهدوء
+  tilt=interp(tilt,steer*.045-curvNow*sp*.009,Math.min(1,dt*4));   // الباص يميل شوي مع المنحنى، وبهدوء
   if(state==='play'){
     if(boost>0){boost-=dt;speed+=ACC*1.4*dt;if(speed>NITROS)speed=NITROS;}
     else if(keys.brake)speed+=BRAKE*dt;
@@ -1553,10 +1589,10 @@ function boardFx(i){const c=$('stCard');stK=-1;stHint='';$('stopHint').classList
 function stationHudOff(){try{$('fcard').classList.remove('on')}catch(e){}stK=-1;stTx='';stHint='';clearTimeout(stOkT);$('stCard').classList.remove('on','ok');document.body.classList.remove('stOn');$('stopHint').classList.remove('on');bNitro.classList.remove('dim');}
 let toastT=null;function toast(t,bad){const e=$('toast');e.textContent=t;e.classList.toggle('bad',!!bad);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1300);}
 function showCount(t){countEl.style.display='block';countEl.textContent=t;countEl.classList.remove('pop');void countEl.offsetWidth;countEl.classList.add('pop');}
-function resetRace(){STB=null;GTOP=null;stationHudOff();picked=[0,0,0];vSaid=new Set();vQueue=[];vCount=0;vEnd=0;window.__vEndP=0;lastStarT=-9;ramp=null;amb=null;for(const m of MECH){m.x=-1.75;m.active=false;m.done=false;m.skid=false;m.hit=false;m.used=false;m.fired=false;m.rad=false;}for(const st of STATIONS)st.warned=false;curPath=[];paintSquad();position=0;playerX=0;speed=0;inv=0;sparks=[];rec=[];nitroQ=false;playT=0;tipStage=0;timeLeft=timeLimit;stars=0;crashes=0;fines=0;charges=2;boost=0;shake=0;tilt=0;stadOff=0;lastIdx=0;for(const s of segments)for(const it of s.items)it.taken=false;resetCars();}
+function resetRace(){STB=null;GTOP=null;clipReset();stationHudOff();picked=[0,0,0];vSaid=new Set();vQueue=[];vCount=0;vEnd=0;window.__vEndP=0;lastStarT=-9;ramp=null;amb=null;for(const m of MECH){m.x=-1.75;m.active=false;m.done=false;m.skid=false;m.hit=false;m.used=false;m.fired=false;m.rad=false;}for(const st of STATIONS)st.warned=false;curPath=[];paintSquad();position=0;playerX=0;speed=0;inv=0;sparks=[];rec=[];nitroQ=false;playT=0;tipStage=0;timeLeft=timeLimit;stars=0;crashes=0;fines=0;charges=2;boost=0;shake=0;tilt=0;stadOff=0;lastIdx=0;for(const s of segments)for(const it of s.items)it.taken=false;resetCars();}
 let lastCount=4;
 let LAST=null;
-function startRace(){if(MODE==='round'&&!CH){chStart();return;}DAY=ymdOf(pday(Date.now()));initAudio();loadMusic();{const k=KICK,h=Math.floor(k/3600)%12||12,m=Math.floor(k%3600/60);const e=$('tKick');if(e)e.textContent='الصافرة '+h+':'+String(m).padStart(2,'0');}gc('start-'+MODE+'-'+STAGE);if(!musicUnlocked){musicUnlocked=true;const pr=music.play();if(pr)pr.then(()=>{if(state==='menu'||!musicOn)music.pause();}).catch(()=>{});}resetRace();['menu','result','pauseS'].forEach(i=>$(i).classList.remove('on'));hud.classList.add('on');state='count';countT=3.2;lastCount=4;musicSync();}
+function startRace(){if(MODE==='round'&&!CH){chStart();return;}DAY=ymdOf(pday(Date.now()));try{fetchEnv();}catch(e){}initAudio();loadMusic();{const k=KICK,h=Math.floor(k/3600)%12||12,m=Math.floor(k%3600/60);const e=$('tKick');if(e)e.textContent='الصافرة '+h+':'+String(m).padStart(2,'0');}gc('start-'+MODE+'-'+STAGE);if(!musicUnlocked){musicUnlocked=true;const pr=music.play();if(pr)pr.then(()=>{if(state==='menu'||!musicOn)music.pause();}).catch(()=>{});}resetRace();['menu','result','pauseS'].forEach(i=>$(i).classList.remove('on'));hud.classList.add('on');state='count';countT=3.2;lastCount=4;musicSync();}
 function endRace(w){won=w;state='finish';finishT=w?1.8:1.4;keys.left=keys.right=keys.brake=false;showCount(w?'وصلت!':'الصافرة!');sfx(w?'win':'lose');V(w?9:10,3,1);$('tip').classList.remove('on');
   if(tipStage>=3){tut=false;try{localStorage.setItem('bus_tut3','1')}catch(e){}}}
 let best=0,bestStars=0;
@@ -1666,7 +1702,7 @@ $('bMirror').addEventListener('click',()=>{const on=document.body.classList.togg
 // مكساج: كل الأصوات تمر على قناة رئيسية فيها ضاغط، عشان ما تتزاحم ولا تعلى فجأة
 let outN=null;function OUT(){return outN||ac.destination;}
 function initAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();
-  {const c=ac.createDynamicsCompressor();c.threshold.value=-20;c.knee.value=12;c.ratio.value=4;c.attack.value=.01;c.release.value=.25;const m=ac.createGain();m.gain.value=.9;m.connect(c);c.connect(ac.destination);outN=m;const an=ac.createAnalyser();an.fftSize=2048;c.connect(an);window.__an=an;}
+  {const c=ac.createDynamicsCompressor();c.threshold.value=-20;c.knee.value=12;c.ratio.value=4;c.attack.value=.01;c.release.value=.25;const m=ac.createGain();m.gain.value=.9;m.connect(c);c.connect(ac.destination);outN=m;window.__comp=c;const an=ac.createAnalyser();an.fftSize=2048;c.connect(an);window.__an=an;}
   const o1=ac.createOscillator(),o2=ac.createOscillator();o1.type='triangle';o2.type='sine';
   const n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;n.loop=true;
   const nf=ac.createBiquadFilter();nf.type='lowpass';nf.frequency.value=120;const ng=ac.createGain();ng.gain.value=.18;
@@ -1692,7 +1728,7 @@ function beep(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.ty
 function noise(t,d,f,v,type){const n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type=type||'lowpass';fl.frequency.value=f;const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(OUT());s.start(t);}
 function whistle(t){const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();o.frequency.value=3000;l.frequency.value=28;lg.gain.value=140;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.03);g.gain.setValueAtTime(.09,t+.9);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(g);g.connect(OUT());o.start(t);l.start(t);o.stop(t+1.2);l.stop(t+1.2);}
 const SFX_LEAD={crash:.4,flash:.4,board:.55,miss:.4,siren:.5,win:1.0,lose:1.1,bump:.3};let lastStarT=-9;
-function sfx(k){const small=k==='star'||k==='pick';
+function sfx(k){if(k==='crash'||k==='bump')try{navigator.vibrate&&navigator.vibrate(k==='crash'?[70,40,70]:35);}catch(e){}const small=k==='star'||k==='pick';
   if(small&&(voiceT>0||(k==='star'&&playT-lastStarT<1)))return;if(k==='star')lastStarT=playT;
   if(window.__alog)window.__alog.push([+playT.toFixed(2),'s',k]);if(!ac||!engineOn)return;try{const t=ac.currentTime;if(SFX_LEAD[k])sfxLeadT=t+SFX_LEAD[k];
   if(SB[k]){playB(k,t);return;}if(SFXF.includes(k))return;
@@ -1736,7 +1772,7 @@ const tl=e=>{e.preventDefault();padSync(e.touches,e.type==='touchstart'?e.change
 // للماوس (الكمبيوتر) نفس المنطق بإصبع واحد
 let mouseDown=false;pad.addEventListener('mousedown',e=>{mouseDown=true;padSync([e],[e]);});addEventListener('mousemove',e=>{if(mouseDown)padSync([e]);});addEventListener('mouseup',()=>{if(mouseDown){mouseDown=false;padSync([]);}});
 $('bPause').addEventListener('click',pause);$('bResume').addEventListener('click',resume);$('bRestart').addEventListener('click',startRace);
-$('bMenu').addEventListener('click',toMenu);$('bMenu2').addEventListener('click',toMenu);$('bAgain').addEventListener('click',()=>{if(MODE==='round'){setFree();paintRoute();}startRace();});$('bStart').addEventListener('click',startRace);$('bShare').addEventListener('click',()=>{if(LAST)doShare(LAST);});document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click',()=>{if(state!=='menu')return;if(b.dataset.m==='free'){setFree();paintRoute();}else roundTab();}));
+$('bMenu').addEventListener('click',toMenu);$('bMenu2').addEventListener('click',toMenu);$('bAgain').addEventListener('click',()=>{if(MODE==='round'){setFree();paintRoute();}startRace();});$('bStart').addEventListener('click',startRace);$('bClip').addEventListener('click',shareClip);$('bShare').addEventListener('click',()=>{if(LAST)doShare(LAST);});document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click',()=>{if(state!=='menu')return;if(b.dataset.m==='free'){setFree();paintRoute();}else roundTab();}));
 const km={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'brake',' ':'brake'};
 addEventListener('keydown',e=>{if(km[e.key]){keys[km[e.key]]=true;e.preventDefault();}if(e.key==='ArrowUp'||e.key==='Shift'||e.key==='n')nitroQ=true;if(e.key==='Escape'||e.key==='p')state==='pause'?resume():pause();});
 addEventListener('keyup',e=>{if(km[e.key])keys[km[e.key]]=false;});
@@ -1826,9 +1862,9 @@ function frame(ts){const dt=Math.min(.25,(ts-lt)/1000||0);lt=ts;inFrame=true;voi
     if(countT<=0){state='play';nitroQ=false;if(CH&&!CH.on)chOn();showCount('انطلق!');sfx('go');V(1,3);setTimeout(()=>{if(state==='play')countEl.style.display='none';},700);}clock+=dt;}
   else if(state==='menu'){clock+=dt;position+=MAXS*.35*dt;if(position>finishZ-3000)position=0;updateCars(dt);}
   else if(state!=='pause'){accT+=dt;let n=0;const _u=performance.now();while(accT>=STEP&&n<10){update(STEP);accT-=STEP;n++;}if(n>=10)accT=0;perfStat.upd=(perfStat.upd||0)+performance.now()-_u;perfStat.steps=(perfStat.steps||0)+n;}
-  render();const _h=performance.now();updateHud(Math.min(dt,.05));perfStat.hud=(perfStat.hud||0)+performance.now()-_h;engineTick();audioTick(Math.min(dt,.05));inFrame=false;requestAnimationFrame(frame);}
+  render();if(!SIM_ONLY_)clipTick();{const k=shake>0&&state==='play'?shake:0;if(k>0){const m=Math.min(W,H)*.012*k;cvs.style.transform=`translate(${((Math.random()*2-1)*m).toFixed(1)}px,${((Math.random()*2-1)*m).toFixed(1)}px) scale(1.025)`;CAMSH=1;}else if(CAMSH){cvs.style.transform='';CAMSH=0;}}const _h=performance.now();updateHud(Math.min(dt,.05));perfStat.hud=(perfStat.hud||0)+performance.now()-_h;engineTick();audioTick(Math.min(dt,.05));inFrame=false;requestAnimationFrame(frame);}
 let QA_NOTRAFFIC=false;
-if(location.hash==='#qa')window.__bus={curves:()=>segments.map(s=>s.curve),get S(){return S},sfx:k=>sfx(k),V:(a,b,c)=>V(a,b,c),set engK(v){ENG_K=v},get sfxG(){return SFXG},get sbN(){return Object.keys(SB).length},get st(){return STATIONS.map(s=>({i:s.i,at:s.at}))},get right(){return RIGHT()},card:(r)=>shareCard(r).toDataURL('image/jpeg',.85),get charges(){return charges},get boost(){return boost},get picked(){return picked.slice()},set speedRaw(v){speed=v},set noTraffic(v){QA_NOTRAFFIC=v},get state(){return state},set pos(z){position=z},get pos(){return position},get finishZ(){return finishZ},get stars(){return stars},get crashes(){return crashes},get fines(){return fines},get timeLimit(){return timeLimit},get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get speed(){return toKmh(speed)},get x(){return playerX},set x(v){playerX=v},keys,cars:()=>traffic.filter(c=>c.on),get rec(){return rec},set day(v){DAY=v},
+if(location.hash==='#qa')window.__bus={curves:()=>segments.map(s=>s.curve),get S(){return S},sfx:k=>sfx(k),V:(a,b,c)=>V(a,b,c),set engK(v){ENG_K=v},setEnv:e=>applyEnv(e),get env(){return ENV},get sfxG(){return SFXG},get sbN(){return Object.keys(SB).length},get st(){return STATIONS.map(s=>({i:s.i,at:s.at}))},get right(){return RIGHT()},get clip(){return CLIP},card:(r)=>shareCard(r).toDataURL('image/jpeg',.85),get charges(){return charges},get boost(){return boost},get picked(){return picked.slice()},set speedRaw(v){speed=v},set noTraffic(v){QA_NOTRAFFIC=v},get state(){return state},set pos(z){position=z},get pos(){return position},get finishZ(){return finishZ},get stars(){return stars},get crashes(){return crashes},get fines(){return fines},get timeLimit(){return timeLimit},get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get speed(){return toKmh(speed)},get x(){return playerX},set x(v){playerX=v},keys,cars:()=>traffic.filter(c=>c.on),get rec(){return rec},set day(v){DAY=v},
 botsim(day,skill){DAY=day;const R=rng(day*7+skill),react=[18,8,3][skill],look=[22,34,46][skill],err=[.25,.1,.02][skill];
   resetRace();state='play';const was=tut;tut=false;SIM=true;let n=0,target=0,walls=0,cuts=0,wallOn=false;const prevOff=new Map();
   while(state==='play'&&n<20000){const pz=position+PLAYERZ;
@@ -2069,6 +2105,33 @@ function shareCard(r){const c=document.createElement('canvas');c.width=1080;c.he
   g.save();g.direction='ltr';txt(g,'☆'.repeat(3-r.rating)+'★'.repeat(r.rating),540,1160,FONT(700,80),'#D7B465');g.restore();
   txt(g,'النتيجة '+r.score+' · اللاعبين '+r.nP+'/3',540,1240,FONT(600,36),'#cdbf9f');
   txt(g,'el3azy.com · منصة العازي',540,1305,FONT(600,30),'#D7B465');return c;}
+// ====== «مقطعك»: يتصوّر آخر الطريق لين الوصول (10 ثواني تقريباً)، ومعه الصوت، وينشارك فيديو ======
+let CLIP={rec:null,cv:null,g:null,chunks:[],blob:null,mime:'',t0:0,on:false,done:false,stopAt:0};
+function clipMime(){if(!window.MediaRecorder)return '';for(const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4;codecs=avc1.4D401F,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'])try{if(MediaRecorder.isTypeSupported(m))return m;}catch(e){}return '';}
+function clipReset(){try{if(CLIP.rec&&CLIP.rec.state!=='inactive')CLIP.rec.stop();}catch(e){}CLIP={rec:null,cv:null,g:null,chunks:[],blob:null,mime:'',t0:0,on:false,done:false,stopAt:0};clipBtn();}
+function clipStart(){if(CLIP.on||CLIP.done)return;const mime=clipMime();if(!mime||!cvs.captureStream)return;
+  try{const cv=document.createElement('canvas');cv.width=720;cv.height=1280;const g=cv.getContext('2d');const st=cv.captureStream(30);
+    if(ac&&window.__comp&&/mp4a|webm/.test(mime)){try{const d=ac.createMediaStreamDestination();window.__comp.connect(d);CLIP.dst=d;d.stream.getAudioTracks().forEach(t=>st.addTrack(t));}catch(e){}}
+    const rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:4e6});rec.ondataavailable=e=>{if(e.data&&e.data.size)CLIP.chunks.push(e.data);};
+    rec.onstop=()=>{CLIP.on=false;if(CLIP.chunks.length){CLIP.blob=new Blob(CLIP.chunks,{type:mime.split(';')[0]});CLIP.done=true;}try{CLIP.dst&&window.__comp.disconnect(CLIP.dst);}catch(e){}clipBtn();};
+    Object.assign(CLIP,{rec,cv,g,mime,on:true,t0:clock});rec.start(500);clipDraw();}catch(e){CLIP.on=false;}}
+function clipDraw(){const {g,cv}=CLIP;if(!g)return;const W2=cv.width,H2=cv.height,sc=Math.max(W2/cvs.width,H2/cvs.height),dw=cvs.width*sc,dh=cvs.height*sc;
+  g.drawImage(cvs,(W2-dw)/2,(H2-dh)/2,dw,dh);
+  const tg=g.createLinearGradient(0,0,0,190);tg.addColorStop(0,'rgba(7,29,43,.92)');tg.addColorStop(1,'rgba(7,29,43,0)');g.fillStyle=tg;g.fillRect(0,0,W2,190);
+  g.textAlign='center';g.textBaseline='middle';g.direction='rtl';
+  g.font=FONT(700,44);g.fillStyle='#D7B465';g.fillText('باص '+club.name+' ← '+TH.st,W2/2,62);
+  const left=Math.max(0,timeLeft),mm=Math.floor(left/60),ss=Math.floor(left%60);g.font=FONT(600,30);g.fillStyle='#fff';
+  g.fillText(state==='finish'&&won?'وصل قبل الصافرة بـ '+left.toFixed(1)+' ثانية':'باقي على الصافرة '+mm+':'+String(ss).padStart(2,'0'),W2/2,116);
+  if(state==='finish'&&won){g.font=FONT(700,120);g.lineWidth=10;g.strokeStyle='rgba(7,29,43,.85)';g.strokeText('وصلت!',W2/2,H2*.42);g.fillStyle='#D7B465';g.fillText('وصلت!',W2/2,H2*.42);}
+  const bg=g.createLinearGradient(0,H2-120,0,H2);bg.addColorStop(0,'rgba(7,29,43,0)');bg.addColorStop(1,'rgba(7,29,43,.92)');g.fillStyle=bg;g.fillRect(0,H2-120,W2,120);
+  g.font=FONT(700,34);g.fillStyle='#fff';g.direction='ltr';g.fillText('el3azy.com/bus',W2/2,H2-48);g.direction='rtl';}
+const SIM_ONLY_=false;let CAMSH=0;function clipTick(){if(!CLIP.on&&!CLIP.done&&state==='play'){const rem=(finishZ-position)/Math.max(speed,MAXS*.6);if(rem<9.5)clipStart();}
+  if(CLIP.on){clipDraw();if(state==='finish'&&!CLIP.stopAt)CLIP.stopAt=clock+2.2;if((CLIP.stopAt&&clock>=CLIP.stopAt)||clock-CLIP.t0>16||state==='menu'){try{CLIP.rec.stop();}catch(e){}CLIP.stopAt=0;}}}
+function clipBtn(){const b=$('bClip');if(!b)return;b.style.display=CLIP.done||CLIP.on?'':'none';b.disabled=!CLIP.done;b.textContent=CLIP.done?'🎬 شارك مقطعك':'🎬 يجهز مقطعك…';}
+async function shareClip(){if(!CLIP.blob)return;gc('clip-'+MODE);const ext=CLIP.mime.includes('mp4')?'mp4':'webm',name='bus-el3azy.'+ext,f=new File([CLIP.blob],name,{type:CLIP.blob.type});
+  const text='وصّلت باص '+club.name+' لـ'+TH.st+' · جرّبها على el3azy.com/bus #منصة_العازي';
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(CLIP.blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('انحفظ المقطع في جهازك');}
 async function doShare(r){gc('share-'+MODE);const c=shareCard(r);const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));const f=new File([blob],'bus-el3azy.png',{type:'image/png'});
   const text='وصّلت باص '+club.name+' لـ'+TH.st+' '+'★'.repeat(r.rating)+' · جرّبها على el3azy.com #منصة_العازي';
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return;}}catch(e){if(e&&e.name==='AbortError')return;}
