@@ -1,7 +1,7 @@
 """مسيرة اللاعب في FotMob: المراكز اللي لعبها في كل مسيرته (عدد المباريات في كل مركز) — قرار إبراهيم 4 ديسمبر.
 المطابقة: نفس النادي + نفس رقم القميص + الاسم يشبه (مثل fotmob_roles.py).
 الناتج fotmob_career.json = {معرّف لاعبنا: {"fm": رقم FotMob, "main": المركز الأساسي, "n": {DF: عدد، MD: عدد، ...}}}.
-الأجنحة (RW/LW) والمهاجمين = FW · الظهير والجناح الدفاعي = DF · الوسط بكل أنواعه (ومنها RM/LM) = MD."""
+الأجنحة (RW/LW) والمهاجمين وصانع الألعاب (AM) = FW · الظهير والجناح الدفاعي = DF · الوسط بكل أنواعه (ومنها RM/LM) = MD."""
 import json, os, re, sys, difflib, unicodedata, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'khamsa'))
@@ -10,7 +10,7 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fotmob_career.json')
 G = {'keeper': 'GK', 'centerback': 'DF', 'rightback': 'DF', 'leftback': 'DF', 'rightwingback': 'DF', 'leftwingback': 'DF',
      'defensivemidfielder': 'MD', 'centermidfielder': 'MD', 'rightmidfielder': 'MD', 'leftmidfielder': 'MD',
-     'centerattackingmidfielder': 'MD', 'rightwinger': 'FW', 'leftwinger': 'FW', 'striker': 'FW', 'centerforward': 'FW'}
+     'centerattackingmidfielder': 'FW', 'rightwinger': 'FW', 'leftwinger': 'FW', 'striker': 'FW', 'centerforward': 'FW'}
 
 
 def nrm(s):

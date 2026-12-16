@@ -128,7 +128,7 @@ def second(pid,p,old,oldp=None):
   if pr: return pr[0][1]   # بدأ بمركز ثاني في المواسم اللي طافت: 3 مباريات أو أكثر وخُمس مبارياته على الأقل (قرار إبراهيم 5 ديسمبر)
   cm=career(pid)
   if cm and cm not in (p,'GK'): return cm   # مسيرته في FotMob بمركز ثاني (قرار إبراهيم 5 ديسمبر)
-  if old and old not in (p,'GK'): return old
+  # (17 ديسمبر) انشال «خله على مركزه الثاني القديم»: كان يخلي مراكز ثانية من الأنظمة القديمة بدون مصدر (طارمي و28 غيره)
   # المركز الأساسي تغيّر: القديم يصير الثاني لو بدأ فيه 3 مباريات أو أكثر في المواسم اللي طافت
   if oldp and oldp not in (p,'GK') and (LPREV.get(pid) or {}).get(oldp,0)>=3: return oldp
   return None

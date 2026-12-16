@@ -93,6 +93,21 @@ for pid, p in P.items():
 for pid, pos in MANO.items():
     if pid in P:
         check('قرار إبراهيم يغلب ' + pid, P[pid]['p'] == pos)
+# كل مركز ثاني لازم وراه مصدر حالي (17 ديسمبر، بعد طارمي و28 غيره ظلوا على مراكز ثانية من الأنظمة القديمة)
+for pid, p in P.items():
+    p2 = p.get('p2')
+    if not p2: continue
+    src = set()
+    if MANO2.get(pid): src.add(MANO2[pid])
+    src |= {x for x in (p.get('pr'), FAP.get(pid)) if x}
+    now = _cat('2026-2027', pid)
+    src |= {k for k, v in now.items() if v >= 2}
+    past = sum((_cat(s_, pid) for s_ in ('2023-2024', '2024-2025', '2025-2026')), collections.Counter())
+    src |= {k for k, v in past.items() if v >= 3}
+    cc = CRR.get(pid) or {}
+    if cc.get('main'): src.add(cc['main'])
+    elif cc.get('n') and sum(cc['n'].values()) >= 3: src.add(max(cc['n'], key=cc['n'].get))
+    check('المركز الثاني وراه مصدر ' + pid, p2 in src, f"{p2} · المصادر {sorted(src)}")
 check('التسجيل في الاتحاد لأغلب اللاعبين', len(FAP) >= 500, len(FAP))
 check('مسيرة FotMob لأغلب اللاعبين', len(CRR) >= 400, len(CRR))
 check('تشكيلات الرابطة 4 مواسم', all(len(json.load(open(f'{SY}/league_lineups_{s_}.json'))) >= 50 for s_ in ['2023-2024', '2024-2025', '2025-2026', '2026-2027']))
@@ -111,7 +126,7 @@ check('الخلوي هجوم والثاني وسط', (g('mohammed-elkhaloui'), g
 check('علي صالح وفابيو ليما هجوم', g('ali-saleh-ali-saleh-amro') == 'FW' and g('fabio-virginio-de-lima') == 'FW')
 check('فهد جاسم هجوم والثاني مدافع', (g('fahad-jasim-mohamed-abdalla-yousif-al-ali'), g('fahad-jasim-mohamed-abdalla-yousif-al-ali', 'p2')) == ('FW', 'DF'))
 check('ميلوني مدافع والثاني وسط (4 ديسمبر)', (g('marcus-vinicius'), g('marcus-vinicius', 'p2')) == ('DF', 'MD'))
-check('بالاسيوس الوصل مهاجم والثاني وسط', (g('brahian-palacios-alzate'), g('brahian-palacios-alzate', 'p2')) == ('FW', 'MD'))
+check('بالاسيوس الوصل مهاجم بدون مركز ثاني (17 ديسمبر: الوسط كان من رسم خطوط الرابطة، وFotMob ما فيه إلا مباراة وحدة وسط)', (g('brahian-palacios-alzate'), g('brahian-palacios-alzate', 'p2')) == ('FW', None))
 check('ماتياس بلاسيوس العين وسط', g('matias-damian-palacios') == 'MD')
 check('لوان مارتينس مهاجم والثاني وسط (قرار إبراهيم)', (g('luan-martins-pereira'), g('luan-martins-pereira', 'p2')) == ('FW', 'MD'))
 check('أبوناموس خط الهجوم والثاني مدافع (قرار إبراهيم)', (g('ahmed-shehda-mohamed-hussin-abunamous'), g('ahmed-shehda-mohamed-hussin-abunamous', 'p2')) == ('FW', 'DF'))
