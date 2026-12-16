@@ -173,7 +173,7 @@ h1 em{font-style:normal;color:var(--gold)}
 #stCard .ds{flex:none;text-align:center;min-width:52px;line-height:1.1}#stCard .ds b{display:block;font-size:22px;color:#ffd34d;direction:ltr}#stCard .ds small{font-size:11px;color:#cdbf9f}
 #stCard.ok{border-color:#7ee08a;animation:stpop .45s}#stCard.ok .no{background:#7ee08a}#stCard.ok .ds b{color:#7ee08a}
 @keyframes stpop{0%{transform:translate(-50%,0) scale(1)}40%{transform:translate(-50%,0) scale(1.08)}100%{transform:translate(-50%,0) scale(1)}}
-#stopHint{position:fixed;right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 206px);display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 12px;border-radius:14px;background:rgba(7,29,43,.92);border:2px solid #ffd34d;color:#fff;font-size:15px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+#stopHint{position:fixed;right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 216px);display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 12px;border-radius:14px;background:rgba(7,29,43,.92);border:2px solid #ffd34d;color:#fff;font-size:15px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
 #stopHint.on{opacity:1}#stopHint i{font-style:normal;color:#ffd34d;font-size:14px;animation:bob .8s infinite}#stopHint.warn{border-color:#ff7a6e}#stopHint.warn i{color:#ff7a6e}#stopHint.good{border-color:#7ee08a}#stopHint.good i{color:#7ee08a}
 @keyframes bob{50%{transform:translateY(4px)}}
 .ctl.dim{opacity:.35}
@@ -197,7 +197,7 @@ body.mir .speed{left:auto;right:calc(var(--sr) + 10px);flex-direction:row-revers
 .fan small{font-size:12px;color:#bdb193;line-height:1.5}
 
 /* ===== واجهة السباق المتطورة (زجاج داكن، أيقونات مرسومة، إضاءة على الضغط) ===== */
-.hud .box,.hud .pausebtn{background:linear-gradient(180deg,rgba(24,38,58,.80),rgba(6,14,24,.90));border:1px solid rgba(215,180,101,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -8px 16px rgba(0,0,0,.25),0 8px 20px rgba(0,0,0,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hud .box,.hud .pausebtn{background:linear-gradient(180deg,rgba(24,38,58,.80),rgba(6,14,24,.90));border:1px solid rgba(215,180,101,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -8px 16px rgba(0,0,0,.25),0 8px 20px rgba(0,0,0,.38);}
 .hud .box small{display:flex;align-items:center;justify-content:center;gap:4px;letter-spacing:.2px}
 .hud .box small svg{width:12px;height:12px;flex:none}
 .hud .box b{text-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -686,7 +686,7 @@ function loadReal(){const job=[['sky',REAL3D.sky],...Object.entries(REAL3D.lm)];
 // نسخة باهتة شوي (ضباب المسافة) من صورة، تنحفظ
 const HZC=new Map();function haze(im,col,a){const k=im.src+col+a;if(HZC.has(k))return HZC.get(k);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,c.width,c.height);c.lw=c.width;c.lh=c.height;HZC.set(k,c);return c;}
 // نعيد رسم السبرايت في نفس اللوحة (المسار محفوظ فيه مراجعها)، وبدقة أعلى
-function repaint(c,fn,sc=2){c.width=Math.ceil(c.lw*sc);c.height=Math.ceil(c.lh*sc);const g=c.getContext('2d');g.setTransform(sc,0,0,sc,0,0);g.clearRect(0,0,c.lw,c.lh);fn(g,c.lw,c.lh);}
+function repaint(c,fn,sc=2){c._m=null;c.width=Math.ceil(c.lw*sc);c.height=Math.ceil(c.lh*sc);const g=c.getContext('2d');g.setTransform(sc,0,0,sc,0,0);g.clearRect(0,0,c.lw,c.lh);fn(g,c.lw,c.lh);}
 function fitImg(g,im,w,h,ax=.5,shadow=0){const k=Math.min(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k,x=(w-iw)*ax;
   if(shadow){const cx=x+iw/2,cy=h-1;g.save();g.translate(cx,cy);g.scale(1,.18);const sg=g.createRadialGradient(0,0,1,0,0,iw*.55);sg.addColorStop(0,'rgba(0,0,0,'+shadow+')');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(-iw,-iw,iw*2,iw*2);g.restore();}
   g.drawImage(im,x,h-ih,iw,ih);}
@@ -698,7 +698,7 @@ function applyReal(){
 function drawLampReal(g,w,h,flip,flag){g.save();if(flip){g.translate(w,0);g.scale(-1,1);}
   const im=RI.lamp,k=h/im.naturalHeight,iw=im.naturalWidth*k;glow(g,18+iw*.86,h*.05,44,'rgba(255,226,150,.75)');g.drawImage(im,18,0,iw,h);g.restore();
   if(flag){g.save();const fx=flip?w-32-58:32;g.fillStyle='#9aa0a8';g.fillRect(flip?w-34:28,96,3,4);uaeFlag(g,fx,100,58,36,true);g.restore();}}
-function drawImgLm(g,im,x,base,ht,hz=.2){const w=ht*im.naturalWidth/im.naturalHeight;if(hz&&im!==RI.burj)im=haze(im,'#2a2850',hz);glow(g,x,base-ht*.45,ht*.5,'rgba(150,170,255,.12)');g.drawImage(im,x-w/2,base-ht,w,ht);}
+function drawImgLm(g,im,x,base,ht,hz=.2){const w=ht*im.naturalWidth/im.naturalHeight;if(hz&&im!==RI.burj)im=haze(im,'#1e1c3a',hz);glow(g,x,base-ht*.45,ht*.5,'rgba(150,170,255,.12)');g.drawImage(im,x-w/2,base-ht,w,ht);}
 function buildBg(){
   const R=rng(11);
   skyC=RI.sky?mk(W,HZ+2,(g,w,h)=>{const im=RI.sky,sw=Math.max(w,h*im.naturalWidth/im.naturalHeight*1.08),sh=sw*im.naturalHeight/im.naturalWidth;
@@ -863,7 +863,7 @@ function farArt(g,w,h){const T=TH,R=rng(hashStr(STAGE)+7),Lx=w*.3;
   skyline(g,R,w,base,dxb?.03:.02,T.lm.includes('suburb')?.04:(dxb?.13:.09),gaps,['#2a2848','#262541','#2e2c4e','#24233d']);
   for(const lm of T.lm){const x=lm===T.lm[0]?Lx:L2;
     if(lm==='burj'){if(RI.burj)drawImgLm(g,RI.burj,x,base,H*.40);else drawBurj(g,x,base,H*.38);}else if(lm==='frame'){if(RI.frame)drawImgLm(g,RI.frame,x,base,H*.17);else drawFrame(g,x,base,H*.15);}else if(lm==='cgate'){if(RI.cgate)drawImgLm(g,RI.cgate,x,base,H*.2);else drawCapitalGate(g,x,base,H*.2);}else if(lm==='clock'){if(RI.clock)drawImgLm(g,RI.clock,x,base,H*.13);else drawClockFar(g,x,base,H*.13);}else if(lm==='mosque'){if(RI.mosque)drawImgLm(g,RI.mosque,x+W*.02,base,Math.min(H*.2,W*.62*RI.mosque.naturalHeight/RI.mosque.naturalWidth));else drawGrandMosque(g,x+W*.02,base);}else if(lm==='aldar'){if(RI.aldar)drawImgLm(g,RI.aldar,x,base,Math.min(H*.13,W*.19));else drawAldar(g,x,base,Math.min(H*.07,W*.1));}
-    else if(lm==='zbridge')drawZBridge(g,x,base);else if(lm==='szr'){if(RI.szr)drawImgLm(g,RI.szr,x,base,H*.3,.42);else drawEmiratesTowers(g,x,base);}else if(lm==='metro')drawMetro(g,R,w,base);
+    else if(lm==='zbridge')drawZBridge(g,x,base);else if(lm==='szr'){if(RI.szr)drawImgLm(g,RI.szr,x,base,H*.3,.55);else drawEmiratesTowers(g,x,base);}else if(lm==='metro')drawMetro(g,R,w,base);
     else if(lm==='skyline')skyline(g,R,W*.5,base,.08,.16,[],['#30305a']);else if(lm==='creek'){for(let i=0;i<6;i++){const dx=w*(.08+i*.15);g.fillStyle='#4a3424';g.beginPath();g.moveTo(dx,h-H*.008);g.lineTo(dx+W*.03,h-H*.008);g.lineTo(dx+W*.025,h-H*.002);g.lineTo(dx+W*.004,h-H*.002);g.fill();glow(g,dx+W*.015,h-H*.011,4,'rgba(255,200,120,.9)');}}
     else if(lm==='suburb'){for(let i=0;i<5;i++){const mx=x-W*.1+i*W*.05;g.fillStyle='#e8e2d6';g.beginPath();g.ellipse(mx,base-H*.012,W*.008,H*.008,0,Math.PI,0);g.fill();g.fillRect(mx-W*.008,base-H*.012,W*.016,H*.012);if(i%2===0)g.fillRect(mx+W*.012,base-H*.035,W*.003,H*.035);}}}
 }
@@ -1350,7 +1350,7 @@ function renderSeg(s){
   const r1=w1/7,r2=w2/7;
   poly(x1-w1-r1,y1,x1-w1,y1,x2-w2,y2,x2-w2-r2,y2,c.rumble);poly(x1+w1+r1,y1,x1+w1,y1,x2+w2,y2,x2+w2+r2,y2,c.rumble);
   poly(x1-w1,y1,x1+w1,y1,x2+w2,y2,x2-w2,y2,c.road);
-  if(ASPH&&w1>W*.04){const k=w1/160;ASPH.setTransform(new DOMMatrix([k,0,0,k*.5,x1,y1-((s.index*53)%256)*k*.5]));ctx.fillStyle=ASPH;ctx.beginPath();ctx.moveTo(x1-w1,y1);ctx.lineTo(x1+w1,y1);ctx.lineTo(x2+w2,y2);ctx.lineTo(x2-w2,y2);ctx.fill();}
+  if(ASPH&&w1>W*.1){const k=w1/160;ASPH.setTransform(new DOMMatrix([k,0,0,k*.5,x1,y1-((s.index*53)%256)*k*.5]));ctx.fillStyle=ASPH;ctx.beginPath();ctx.moveTo(x1-w1,y1);ctx.lineTo(x1+w1,y1);ctx.lineTo(x2+w2,y2);ctx.lineTo(x2-w2,y2);ctx.fill();}
   const e1=w1/48,e2=w2/48;
   poly(x1-w1+e1*.8,y1,x1-w1+e1*2,y1,x2-w2+e2*2,y2,x2-w2+e2*.8,y2,'#e3b222');poly(x1+w1-e1*2,y1,x1+w1-e1*.8,y1,x2+w2-e2*.8,y2,x2+w2-e2*2,y2,'#dedede');
   if(c.lane){const l1=w1/36,l2=w2/36,lw1=w1*2/LANES,lw2=w2*2/LANES;let a=x1-w1+lw1,b=x2-w2+lw2;for(let l=1;l<LANES;l++){poly(a-l1/2,y1,a+l1/2,y1,b+l2/2,y2,b-l2/2,y2,c.lane);a+=lw1;b+=lw2;}}
@@ -1366,8 +1366,13 @@ function renderSeg(s){
 function drawSprite(img,ww,scale,x,y,ox,clipY,yOff){
   const dw=ww*scale*WS;if(dw<.6||dw>W*9)return;const dh=dw*img.lh/img.lw,dx=x+dw*ox,dy=y-dh-(yOff||0)*scale*VS;
   const clipH=clipY?Math.max(0,dy+dh-clipY):0;if(clipH>=dh)return;
-  ctx.drawImage(img,0,0,img.width,img.height-img.height*clipH/dh,dx,dy,dw,dh-clipH);
+  const src=mip(img,dw);
+  ctx.drawImage(src,0,0,src.width,src.height-src.height*clipH/dh,dx,dy,dw,dh-clipH);
 }
+// نسخ مصغّرة جاهزة من كل صورة (أسرع وأنعم لما تكون بعيدة)
+function mip(img,dw){let w=img.width;if(dw*2.2>w||!w)return img;if(!img._m)img._m=[];let i=0,src=img;
+  while(dw*2.2<w&&w>8){if(!img._m[i]){const c=document.createElement('canvas');c.width=Math.max(1,src.width>>1);c.height=Math.max(1,src.height>>1);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,c.width,c.height);img._m[i]=c;}src=img._m[i];w=src.width;i++;}
+  return src;}
 function drawLayer(img,off){const w=img.lw;let x=-(((off%w)+w)%w);ctx.drawImage(img,x,0,w,img.lh);if(x+w<W)ctx.drawImage(img,x+w,0,w,img.lh);}
 let wxAmt=0,curFog='#4a3047',tunList=[],tunFirst=null,tunClip=null;function mixCol(a,b,t){const p=x=>[parseInt(x.slice(1,3),16),parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16)],A=p(a),B=p(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';}
 let perfStat={n:0,ms:0,max:0},CT={},drawN=DRAW,qLevel=0,emaMs=0,slowT=0;
