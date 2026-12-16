@@ -302,8 +302,8 @@ footer a{color:inherit}
 .mine-line .ml{display:flex;align-items:center;gap:10px}
 .mine-line .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mine-line .go a{text-align:center;text-decoration:none;font-weight:700;font-size:13px;padding:9px 6px;border-radius:12px;background:var(--gold);color:var(--navy)}.mine-line .go a+a{background:rgba(255,245,229,.06);color:var(--ivory);border:1px solid rgba(215,180,101,.4)}
 .bpts{font-size:12.5px;opacity:.75;text-align:center;margin:-4px 0 10px;line-height:1.7}.bpts a{color:var(--gold)}
-.bseg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 12px}.bseg button{font-size:11.5px!important}
-.bseg button{flex:1 1 0;min-width:52px;white-space:nowrap;padding-left:2px!important;padding-right:2px!important;border:1px solid rgba(215,180,101,.35);background:rgba(12,38,56,.8);border-radius:20px;padding:8px 4px;font-weight:600;font-size:12px;font-family:inherit;color:var(--ivory);opacity:.75}
+.bseg{display:flex;gap:4px;margin:4px 0 12px}.bseg button{font-size:11.5px!important}
+.bseg button{flex:1 1 auto;min-width:0;white-space:nowrap;padding-left:3px!important;padding-right:3px!important;border:1px solid rgba(215,180,101,.35);background:rgba(12,38,56,.8);border-radius:20px;padding:8px 4px;font-weight:600;font-size:12px;font-family:inherit;color:var(--ivory);opacity:.75}
 .bseg button.on{background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--gold3,#B08A3E));color:var(--navy);opacity:1;border-color:transparent}
 .tbl.v2 .th,.tbl.v2 .tr{grid-template-columns:24px 30px 1fr 64px}
 .tbl.v2 .tr[data-c]{cursor:pointer}.tbl.v2 .tr .tot:after{content:'⌄';display:block;font-size:11px;opacity:.45;line-height:.6;text-align:center}.tbl.v2 .tr.open .tot:after{content:'⌃'}
@@ -389,7 +389,7 @@ function meXI(V){if(T!=='week')return '';const u=MYU(),r=RK&&RK.week,me=r&&u&&r[
   if((((V[B].xt||{})[c])||[]).includes(u))return `<div class="hint">⚽ أنت متعادل مع آخر واحد في نخبة جمهور ${CL[c]}</div>`;
   if(L.length>=xi)return `<div class="hint">⚽ تحتاج <b>${nf(L[xi-1][1]-me[1]+1)}</b> نقطة زيادة عشان تدخل نخبة جمهور ${CL[c]}</div>`;
   return ''}
-const BS={all:'الكل',mano:'🕵️ منو',pred:'🔮 توقعات',tp:'🧩 تشكيلة',k5:'🖐️ خماسي',grid:'🔢 شبكة',bus:'🚌 باص',rate:'⭐ تقييم'};   // أسماء قصيرة عشان تدخل كلها في الشاشة
+const BS={all:'الكل',mano:'منو',pred:'توقعات',tp:'تشكيلة',k5:'خماسي',grid:'شبكة',bus:'باص',rate:'تقييم'};   // أسماء قصيرة بدون رموز عشان تدخل كلها في سطر واحد (16 ديسمبر)
 // سطر واحد تحت عنوان اللوحة: من وين تجي النقاط فيها (التفاصيل في «كيف ينحسب الترتيب؟»)
 const PTS={mano:'من أول محاولة 6 نقاط، وتنقص نقطة مع كل محاولة',pred:'النتيجة بالضبط 10 · الفائز والفارق 6 · الفائز بس 4 · ⭐ المضاعفة ×2',
   tp:'نقطة لكل أساسي توقعته صح · ⚽ منو بيسجل: لو سجّل 3',k5:'نقاط أداء لاعبيك الخمسة · <a href="../khamsa/">الجدول</a>',grid:'جواب صح نقطة · النادر نقطتين',bus:'★ 3 · ★★ 6 · ★★★ 9',rate:'نقطتين لكل مباراة لناديك تقيّم فيها 11 لاعب أو أكثر'};
