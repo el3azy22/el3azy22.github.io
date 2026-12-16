@@ -117,6 +117,7 @@ def decide(pid,reg,cur):
   return (cm or reg),'reg'
 def second(pid,p,old,oldp=None):
   if p=='GK': return None
+  if MANO2.get(pid)=='-': return None   # بدون مركز ثاني (قرار بالاسم، مثل طارمي 17 ديسمبر)
   if MANO2.get(pid) and MANO2[pid]!=p: return MANO2[pid]
   for rg in (REGL.get(pid),FAP.get(pid)):
     if rg and rg not in (p,'GK'): return rg   # v4.1: التسجيل (الرابطة ثم الاتحاد): التسجيل (الرابطة والاتحاد) = المركز الثاني لو يختلف

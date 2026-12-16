@@ -85,7 +85,7 @@ for pid, p in P.items():
     check('الأولوية v4.1 ' + pid, p['p'] == exp, f"{p['p']} != {exp}")
     if p['p'] != 'GK':
         if pid in MANO2:
-            check('المركز الثاني بقرار إبراهيم ' + pid, p.get('p2') == MANO2[pid])
+            check('المركز الثاني بقرار إبراهيم ' + pid, p.get('p2') == (None if MANO2[pid] == '-' else MANO2[pid]))   # «-» = بدون مركز ثاني
         else:
             rg = next((x for x in (rl, rf) if x and x not in (p['p'], 'GK')), None)
             if rg:
