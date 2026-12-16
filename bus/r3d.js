@@ -46,10 +46,11 @@ function make() {
 }
 function resize3() {
   if (!renderer) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, (window.DPR3 || 2));
+  const dpr = R3D.pr || (R3D.pr = Math.min(window.devicePixelRatio || 1, window.DPR3 || 1.5));
   renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth / innerHeight < .7 ? 66 : 55; camera.updateProjectionMatrix();
-  bgc.width = wsc.width = Math.round(innerWidth * Math.min(2, window.devicePixelRatio || 1)); bgc.height = wsc.height = Math.round(innerHeight * Math.min(2, window.devicePixelRatio || 1));
+  bgc.width = Math.round(innerWidth); bgc.height = Math.round(innerHeight);   // الخلفية ناعمة أصلاً، فبدقة 1 توفر على التلفون
+  wsc.width = Math.round(innerWidth * Math.min(1.5, window.devicePixelRatio || 1)); wsc.height = Math.round(innerHeight * Math.min(1.5, window.devicePixelRatio || 1));
 }
 
 // ===== نماذج =====
@@ -348,8 +349,9 @@ function drawBolt(hz) {
 }
 // الكابينة: طبلون، وقطرات على الزجاج ومساحتين وقت المطر
 function cab2d(on, amt, dt) {
-  const w = wsc.width, h = wsc.height, k = w / innerWidth; ws.clearRect(0, 0, w, h);
-  if (!on) { drops.length = 0; return; }
+  const w = wsc.width, h = wsc.height, k = w / innerWidth;
+  if (!on) { if (cab2d.drawn) { ws.clearRect(0, 0, w, h); cab2d.drawn = false; } drops.length = 0; return; }
+  ws.clearRect(0, 0, w, h); cab2d.drawn = true;
   if (amt > 0) {
     for (let i = 0; i < 40 * amt * dt * 6; i++) drops.push({x: Math.random() * w, y: Math.random() * h * .78, r: (1.5 + Math.random() * 3.5) * k, a: 0});
     if (drops.length > 260) drops.splice(0, drops.length - 260);
@@ -640,19 +642,26 @@ R3D.setCam = c => { R3D.cam = c; try { localStorage.setItem('bus_cam', c); } cat
 function camBtn() { const b = document.getElementById('bCam'); if (!b) return; b.hidden = false; R3D.setCam(R3D.cam); b.addEventListener('click', e => { e.stopPropagation(); R3D.setCam(CAMS[(CAMS.indexOf(R3D.cam) + 1) % 3]); }); }
 R3D._crew = () => [crewBody && crewBody.count, crewKey, SEATS.length];
 R3D.active = () => R3D.on && R3D.ready;
-// لو التلفون ثقيل على الثلاثي الأبعاد (أبطأ من 22 إطار بالثانية لمدة 5 ثواني من السواقة)، يرجع للعرض العادي بروحه
-let perfT = 0, perfN = 0, perfS = 0;
+// لو التلفون ثقيل: ننزّل دقة الرسم خطوة خطوة (من غير ما يتغير شكل اللعبة)، ولو بعد أقل دقة بقى بطيء،
+// يرجع للعرض العادي بعد ما يخلص السباق (مب في نصه)، والمرة الجاية يبدا عادي على هالتلفون
+let perfT = 0, perfN = 0, perfS = 0, pendOff = false;
 function perfCheck() {
-  const now = performance.now(); if (perfT && G.state === 'play') { perfS += Math.min(200, now - perfT); perfN++; } perfT = now;
-  if (perfN >= 300) { const avg = perfS / perfN; perfS = perfN = 0; if (avg > 45 && !window.R3D_KEEP) R3D.off(); }
+  const now = performance.now(), st = G.state; if (perfT && st === 'play') { perfS += Math.min(200, now - perfT); perfN++; } perfT = now;
+  if (pendOff && st !== 'play' && st !== 'count' && st !== 'pause') { pendOff = false; try { localStorage.setItem('bus_3d_slow', String((+localStorage.getItem('bus_3d_slow') || 0) + 1)); } catch (e) {} gcount('r3d-slow-off'); R3D.off(); return; }
+  if (perfN >= 90) { const avg = perfS / perfN; perfS = perfN = 0;
+    if (avg > 26 && R3D.pr > 1) { R3D.pr = Math.max(1, +(R3D.pr - .25).toFixed(2)); resize3(); gcount('r3d-pr-' + R3D.pr); }
+    else if (avg > 48 && R3D.pr <= 1 && !window.R3D_KEEP) pendOff = true;
+    else if (avg < 20) { try { localStorage.removeItem('bus_3d_slow'); } catch (e) {} } }
 }
+function gcount(n) { try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: 'bus-' + n, title: 'bus-' + n, event: true}); } catch (e) {} }
 R3D.off = () => { R3D.on = false; for (const id of ['g3d', 'g3bg', 'g3ws']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; } const b = document.getElementById('bCam'); if (b) b.hidden = true; };
-R3D.frame = () => { perfCheck(); try { frame3(); } catch (err) { console.error(err); R3D.failed = true; R3D.off(); } };
+R3D.frame = () => { perfCheck(); try { frame3(); } catch (err) { console.error(err); R3D.failed = true; gcount('r3d-error'); R3D.off(); } };
 R3D.canvas = () => glc;
 R3D.layers = () => [bgc, glc, wsc, document.getElementById('game')];
 R3D.init = async () => {
   try {
     const t = document.createElement('canvas').getContext('webgl2'); if (!t) throw new Error('no webgl2');
+    let slow = 0; try { slow = +localStorage.getItem('bus_3d_slow') || 0; } catch (e) {} if (slow >= 2 && !/[?&]3d\b/.test(location.search)) { gcount('r3d-skip-slow'); throw new Error('slow device'); }
     make(); await loadModels(); R3D.ready = true; R3D.on = true; R3D.wet = true; camBtn();
   } catch (e) { R3D.failed = true; console.warn('3D off:', e); }
 };
