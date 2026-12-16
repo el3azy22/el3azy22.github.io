@@ -1661,11 +1661,20 @@ function initAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitA
   o1.connect(f);o2.connect(m2);m2.connect(f);n.connect(nf);nf.connect(ng);ng.connect(f);f.connect(g);g.connect(OUT());o1.start();o2.start();n.start();eng={o1,o2,f,g};
   // هتاف الجماهير: ضجيج مفلتر يعلى كل ما قربت من الملعب
   const cb=ac.createBuffer(2,ac.sampleRate*3,ac.sampleRate);for(let ch=0;ch<2;ch++){const cd=cb.getChannelData(ch);let v=0;for(let i=0;i<cd.length;i++){v=v*.6+(Math.random()*2-1)*.4;cd[i]=v*(1+.35*Math.sin(i/ac.sampleRate*Math.PI*2*(1.7+ch*.3)));}}
-  const cs=ac.createBufferSource();cs.buffer=cb;cs.loop=true;const b1=ac.createBiquadFilter();b1.type='bandpass';b1.frequency.value=520;b1.Q.value=1.1;const b2=ac.createBiquadFilter();b2.type='lowpass';b2.frequency.value=1500;b2.Q.value=.5;crowdG=ac.createGain();crowdG.gain.value=0;cs.connect(b1);b1.connect(b2);b2.connect(crowdG);crowdG.connect(OUT());cs.start();
-  hookMusic();loadVoice();}catch(e){ac=null;}}
+  const cs=ac.createBufferSource();cs.buffer=cb;cs.loop=true;const b1=ac.createBiquadFilter();b1.type='bandpass';b1.frequency.value=520;b1.Q.value=1.1;const b2=ac.createBiquadFilter();b2.type='lowpass';b2.frequency.value=1500;b2.Q.value=.5;crowdG=ac.createGain();crowdG.gain.value=0;cs.connect(b1);b1.connect(b2);b2.connect(crowdG);crowdG.connect(OUT());cs.start();crowdSyn=b2;
+  hookMusic();loadVoice();loadSfx();}catch(e){ac=null;}}
+// أصوات حقيقية مسجّلة (CC0) بدل النغمات المصنوعة بالكود
+const SFXF=['crash','bump','nitro','star','pick','board','miss','flash','c','go','win','lose','horn','siren','engine','crowd'],SB={};
+const SFXG={crash:.55,bump:.5,nitro:.4,star:.32,pick:.32,board:.4,miss:.35,flash:.35,c:.35,go:.45,win:.5,lose:.4,horn:.4,siren:.3};
+let ENGB=null,CRWB=null,crowdSyn=null;
+function loadSfx(){SFXF.forEach(k=>fetch('sfx/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>{SB[k]=buf;
+  if(k==='engine'){const s=ac.createBufferSource();s.buffer=buf;s.loop=true;const g=ac.createGain();g.gain.value=0;s.connect(g);g.connect(OUT());s.start();ENGB={s,g};}
+  if(k==='crowd'){const s=ac.createBufferSource();s.buffer=buf;s.loop=true;s.connect(crowdG);s.start();CRWB=s;try{crowdSyn.disconnect();}catch(e){}}}).catch(()=>{}));}
+function playB(k,t){const b=SB[k];if(!b)return;const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=SFXG[k]||.4;s.connect(g);g.connect(OUT());s.start(t);}
 function engineTick(){if(!eng)return;const sp=speed/MAXS,t=ac.currentTime,base=32+sp*48+(boost>0?14:0);eng.o1.frequency.setTargetAtTime(base,t,.1);eng.o2.frequency.setTargetAtTime(base/2,t,.1);eng.f.frequency.setTargetAtTime(160+sp*200,t,.1);
   // المحرك صوت خلفي هادي، وينزل أكثر لما الأغنية شغالة أو الجمهور يعلى
-  const on=engineOn&&(state==='play'||state==='finish'||state==='count');eng.g.gain.setTargetAtTime(on?(.009+sp*.005)*(musicOn&&hasMusic?.7:1)*(1-.6*crowdLvl())*(duckT>0?.5:1)*(voiceT>0?.6:1):0,t,.15);}
+  const on=engineOn&&(state==='play'||state==='finish'||state==='count');const ev=on?(.009+sp*.005)*(musicOn&&hasMusic?.7:1)*(1-.6*crowdLvl())*(duckT>0?.5:1)*(voiceT>0?.6:1):0;if(ENGB){eng.g.gain.setTargetAtTime(0,t,.1);ENGB.g.gain.setTargetAtTime(ev*ENG_K,t,.15);ENGB.s.playbackRate.setTargetAtTime(.72+sp*.5+(boost>0?.12:0),t,.12);}else eng.g.gain.setTargetAtTime(ev,t,.15);}
+let ENG_K=10;
 function beep(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.09,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(OUT());o.start(t);o.stop(t+d+.02);}
 function noise(t,d,f,v,type){const n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type=type||'lowpass';fl.frequency.value=f;const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(OUT());s.start(t);}
 function whistle(t){const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();o.frequency.value=3000;l.frequency.value=28;lg.gain.value=140;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.03);g.gain.setValueAtTime(.09,t+.9);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(g);g.connect(OUT());o.start(t);l.start(t);o.stop(t+1.2);l.stop(t+1.2);}
@@ -1673,6 +1682,7 @@ const SFX_LEAD={crash:.4,flash:.4,board:.55,miss:.4,siren:.5,win:1.0,lose:1.1,bu
 function sfx(k){const small=k==='star'||k==='pick';
   if(small&&(voiceT>0||(k==='star'&&playT-lastStarT<1)))return;if(k==='star')lastStarT=playT;
   if(window.__alog)window.__alog.push([+playT.toFixed(2),'s',k]);if(!ac||!engineOn)return;try{const t=ac.currentTime;if(SFX_LEAD[k])sfxLeadT=t+SFX_LEAD[k];
+  if(SB[k]){playB(k,t);return;}if(SFXF.includes(k))return;
   if(k==='star'){beep(988,t,.07,'sine',.045);beep(1480,t+.05,.1,'sine',.04);}
   else if(k==='pick'){beep(660,t,.08,'square',.035);beep(990,t+.08,.12,'square',.035);}
   else if(k==='crash'){noise(t,.35,700,.35);beep(90,t,.25,'triangle',.2);}
@@ -1805,7 +1815,7 @@ function frame(ts){const dt=Math.min(.25,(ts-lt)/1000||0);lt=ts;inFrame=true;voi
   else if(state!=='pause'){accT+=dt;let n=0;const _u=performance.now();while(accT>=STEP&&n<10){update(STEP);accT-=STEP;n++;}if(n>=10)accT=0;perfStat.upd=(perfStat.upd||0)+performance.now()-_u;perfStat.steps=(perfStat.steps||0)+n;}
   render();const _h=performance.now();updateHud(Math.min(dt,.05));perfStat.hud=(perfStat.hud||0)+performance.now()-_h;engineTick();audioTick(Math.min(dt,.05));inFrame=false;requestAnimationFrame(frame);}
 let QA_NOTRAFFIC=false;
-if(location.hash==='#qa')window.__bus={curves:()=>segments.map(s=>s.curve),get S(){return S},get charges(){return charges},get boost(){return boost},get picked(){return picked.slice()},set speedRaw(v){speed=v},set noTraffic(v){QA_NOTRAFFIC=v},get state(){return state},set pos(z){position=z},get pos(){return position},get finishZ(){return finishZ},get stars(){return stars},get crashes(){return crashes},get fines(){return fines},get timeLimit(){return timeLimit},get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get speed(){return toKmh(speed)},get x(){return playerX},set x(v){playerX=v},keys,cars:()=>traffic.filter(c=>c.on),get rec(){return rec},set day(v){DAY=v},
+if(location.hash==='#qa')window.__bus={curves:()=>segments.map(s=>s.curve),get S(){return S},sfx:k=>sfx(k),V:(a,b,c)=>V(a,b,c),set engK(v){ENG_K=v},get sfxG(){return SFXG},get sbN(){return Object.keys(SB).length},get charges(){return charges},get boost(){return boost},get picked(){return picked.slice()},set speedRaw(v){speed=v},set noTraffic(v){QA_NOTRAFFIC=v},get state(){return state},set pos(z){position=z},get pos(){return position},get finishZ(){return finishZ},get stars(){return stars},get crashes(){return crashes},get fines(){return fines},get timeLimit(){return timeLimit},get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get speed(){return toKmh(speed)},get x(){return playerX},set x(v){playerX=v},keys,cars:()=>traffic.filter(c=>c.on),get rec(){return rec},set day(v){DAY=v},
 botsim(day,skill){DAY=day;const R=rng(day*7+skill),react=[18,8,3][skill],look=[22,34,46][skill],err=[.25,.1,.02][skill];
   resetRace();state='play';const was=tut;tut=false;SIM=true;let n=0,target=0,walls=0,cuts=0,wallOn=false;const prevOff=new Map();
   while(state==='play'&&n<20000){const pz=position+PLAYERZ;
