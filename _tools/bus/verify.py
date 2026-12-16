@@ -160,7 +160,7 @@ def main():
             b = p.chromium.launch(**({'executable_path': exe} if exe else {}))
             pg = b.new_page(viewport={'width': 390, 'height': 800})
             pg.route('**/*.mp3', lambda r: r.abort())
-            pg.goto(f'http://127.0.0.1:{PORT}/bus/#qa')
+            pg.goto(f'http://127.0.0.1:{PORT}/bus/?2d#qa')   # ?2d: المُعيد ما يحتاج العرض الثلاثي الأبعاد
             pg.wait_for_function('window.__bus && window.__bus.routes().length > 0', timeout=60000)
             out, paths = {}, {}
             for d, u, x in todo:

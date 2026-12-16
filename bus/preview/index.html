@@ -154,6 +154,7 @@ h1 em{font-style:normal;color:var(--gold)}
 .btn.off{opacity:.45;filter:grayscale(.4)}
 .pts{margin-top:12px;background:rgba(255,245,229,.04);border:1px solid rgba(215,180,101,.28);border-radius:14px;padding:11px 12px 10px;text-align:right}.pts h4{font-size:14px;color:var(--gold);margin:0 0 6px;font-weight:700}.pts .r{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.08)}.pts .r:last-of-type{border-bottom:0}.pts .r small{display:block;font-size:10.5px;opacity:.6}.pts .r span{font-weight:600}.pts .r b{color:var(--gold);font-size:14px;white-space:nowrap;direction:ltr}.pts .r b.z{color:#e08a8a}.pts p{font-size:11.5px;opacity:.72;margin:8px 0 0;line-height:1.75;font-weight:400}
 
+.wxp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 2px}.wxp span{font-size:13px;font-weight:800;color:#D7B465;margin-inline-end:2px}.wxp button{font:inherit;font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;border:1px solid rgba(215,180,101,.35);background:rgba(255,255,255,.04);color:#e9dcc0;cursor:pointer}.wxp button.on{background:linear-gradient(135deg,#D7B465,#b8913f);color:#0b1830;border-color:transparent}
 .vsnote{margin:10px 0 14px;padding:12px;border-radius:14px;background:rgba(215,180,101,.1);border:1px solid rgba(215,180,101,.45);color:#f3e3bc;font-weight:700;font-size:14.5px;line-height:1.7;text-align:center}
 .vsres{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(215,180,101,.18),rgba(215,180,101,.05));border:1px solid rgba(215,180,101,.55);font-weight:800;font-size:16px;line-height:1.7;text-align:center;color:#fff}.vsres small{display:block;font-weight:600;font-size:13.5px;color:#e9dcc0}
 .btn.vsb{background:linear-gradient(135deg,#D7B465,#b8913f);color:#0b1830}
@@ -286,7 +287,7 @@ body.mir .speed{left:auto;right:calc(var(--sr) + 10px);flex-direction:row-revers
     </section>
     <div class="modes" id="modes"><button data-m="free" class="on">لعب حر</button><button data-m="round">تحدي الجولة</button></div>
     <div class="card panel" id="mPanel">
-      <div data-p="free"><div class="stagecard"><div class="num" id="mRouteNo">الدور<br>الأول</div><div><b id="mRouteT">العين ← ملعب هزاع بن زايد</b><small id="mRouteSub"></small><small id="mRouteNote"></small><small id="mBest"></small></div></div><div class="mnote">لعب حر: أي باص وأي ملعب، للتدريب وما ينحسب لناديك.</div></div>
+      <div data-p="free"><div class="stagecard"><div class="num" id="mRouteNo">الدور<br>الأول</div><div><b id="mRouteT">العين ← ملعب هزاع بن زايد</b><small id="mRouteSub"></small><small id="mRouteNote"></small><small id="mBest"></small></div></div><div class="wxp" id="wxP"><span>الجو</span><button data-w="real">الحقيقي</button><button data-w="clear">صافي</button><button data-w="rain">🌧 مطر</button><button data-w="fog">🌫 ضباب</button><button data-w="dust">🌪 غبار</button></div><div class="mnote">لعب حر: أي باص وأي ملعب، للتدريب وما ينحسب لناديك.</div></div>
       <div data-p="round" hidden id="mRound" class="round"></div>
     </div>
     <div class="card season" id="mSeason"></div>
@@ -746,8 +747,14 @@ function fetchEnv(){const st=STAGE,ll=STAD_LL[st];if(!ll)return;const t=envWhen(
     else if(code===45||code===48||vis<2500){e.wx='fog';e.amt=clamp(.42-vis/8000,.2,.42);}
     else if(dust>=120||(dust>=60&&vis<6000)){e.wx='dust';e.amt=clamp(.16+dust/1200,.18,.4);}
     try{sessionStorage.setItem('bus_env_'+key,JSON.stringify(e));}catch(_){}applyEnv(e);}).catch(()=>{envKey='';});}
-function applyEnv(e){const lookChanged=e.look!==ENV.look||e.wx!==ENV.wx;ENV=Object.assign({label:''},e);
-  ENV.label=(MODE==='round'?'الجو وقت المباراة في ':'الجو الحين في ')+((typeof TH!=='undefined'&&TH&&TH.st)||'')+': '+WX_AR[ENV.wx||'clear'];
+let WXP='real',ENVBASE=null;try{WXP=localStorage.getItem('bus_wx')||'real';}catch(e){}
+// اللعب الحر: تختار الجو بنفسك. تحدي الجولة دايماً على الجو الحقيقي وقت المباراة. الجو للشكل بس، ما يغير الفيزياء
+function wxForce(e){if(MODE!=='free'||WXP==='real')return e;const o=Object.assign({},e,{forced:1});
+  if(WXP==='clear')Object.assign(o,{wx:null,amt:0,rain:0});else if(WXP==='rain')Object.assign(o,{wx:'rain',rain:.9,amt:.14});else if(WXP==='fog')Object.assign(o,{wx:'fog',amt:.36,rain:0});else if(WXP==='dust')Object.assign(o,{wx:'dust',amt:.3,rain:0});return o;}
+function paintWx(){document.querySelectorAll('#wxP button').forEach(b=>b.classList.toggle('on',b.dataset.w===WXP));}
+function setWx(w){WXP=w;try{localStorage.setItem('bus_wx',w);}catch(e){}paintWx();applyEnv(ENVBASE||ENV);}
+function applyEnv(e){ENVBASE=Object.assign({},e);delete ENVBASE.forced;e=wxForce(ENVBASE);const lookChanged=e.look!==ENV.look||e.wx!==ENV.wx;ENV=Object.assign({label:''},e);
+  ENV.label=(ENV.forced?'اخترت الجو في ':MODE==='round'?'الجو وقت المباراة في ':'الجو الحين في ')+((typeof TH!=='undefined'&&TH&&TH.st)||'')+': '+WX_AR[ENV.wx||'clear'];
   if(lookChanged&&cvs.width)buildBg();
   if(state==='count'||state==='play')toast((ENV.wx==='rain'?'🌧 ':ENV.wx==='dust'?'🌪 ':ENV.wx==='fog'?'🌫 ':ENV.look==='sunset'?'🌇 ':'🌙 ')+ENV.label);}
 // المطر: خطوط تنزل + لمعة على الشارع
@@ -1454,7 +1461,7 @@ function qualityTick(ms,dt){emaMs=emaMs*.9+ms*.1;if(state!=='play'){slowT=0;retu
 function wxTick(){const pSeg=findSeg(position+PLAYERZ);let wx=0,wk='fog';for(let k=-30;k<=30;k+=6){const sg=segments[clamp(pSeg.index+k,0,segments.length-1)];if(sg.wx){wx+=1/11;wk=sg.wx;}}
   if((ENV.wx==='fog'||ENV.wx==='dust'||ENV.wx==='rain')&&ENV.amt>wx){wx=ENV.amt;if(!segments[pSeg.index].wx)wk=ENV.wx==='dust'?'dust':'fog';}wxAmt=interp(wxAmt,wx,.08);
   curFog=wxAmt>.02?mixCol(FOG,wk==='dust'?'#a7825a':'#9aa3ad',Math.min(1,wxAmt*1.3)):FOG;ghostCalc();}
-function overlay2D(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);if(boost>0)speedLines();drawRain(1/60);
+function overlay2D(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);if(boost>0)speedLines();if(!(window.R3D&&R3D.wet))drawRain(1/60);
   if(amb&&amb.z<position+PLAYERZ){const on=Math.floor(clock*5)%2;ctx.save();ctx.lineWidth=14;ctx.strokeStyle=on?'rgba(255,40,40,.75)':'rgba(40,110,255,.75)';ctx.strokeRect(7,7,W-14,H-14);ctx.restore();}
   if(flashA>0){ctx.fillStyle='rgba(255,255,255,'+flashA+')';ctx.fillRect(0,0,W,H);}drawSparks();}
 function render(){const _t0=performance.now();
@@ -1624,7 +1631,7 @@ function showCount(t){countEl.style.display='block';countEl.textContent=t;countE
 function resetRace(){STB=null;GTOP=null;clipReset();stationHudOff();picked=[0,0,0];vSaid=new Set();vQueue=[];vCount=0;vEnd=0;window.__vEndP=0;lastStarT=-9;ramp=null;amb=null;for(const m of MECH){m.x=-1.75;m.active=false;m.done=false;m.skid=false;m.hit=false;m.used=false;m.fired=false;m.rad=false;}for(const st of STATIONS)st.warned=false;curPath=[];paintSquad();position=0;playerX=0;speed=0;inv=0;sparks=[];rec=[];nitroQ=false;playT=0;tipStage=0;timeLeft=timeLimit;stars=0;crashes=0;fines=0;charges=2;boost=0;shake=0;tilt=0;stadOff=0;lastIdx=0;for(const s of segments)for(const it of s.items)it.taken=false;resetCars();}
 let lastCount=4;
 let LAST=null;
-function startRace(){if(MODE==='round'&&!CH){chStart();return;}DAY=ymdOf(pday(Date.now()));try{fetchEnv();}catch(e){}initAudio();loadMusic();{const k=KICK,h=Math.floor(k/3600)%12||12,m=Math.floor(k%3600/60);const e=$('tKick');if(e)e.textContent='الصافرة '+h+':'+String(m).padStart(2,'0');}gc('start-'+MODE+'-'+STAGE);if(!musicUnlocked){musicUnlocked=true;const pr=music.play();if(pr)pr.then(()=>{if(state==='menu'||!musicOn)music.pause();}).catch(()=>{});}resetRace();if(MODE==='round'&&CH&&RIVAL&&RIVAL.r===routeKey)ghostPath=RIVAL.p;if(vsOn())ghostPath=FV.p;['menu','result','pauseS'].forEach(i=>$(i).classList.remove('on'));hud.classList.add('on');state='count';countT=3.2;lastCount=4;musicSync();}
+function startRace(){if(MODE==='round'&&!CH){chStart();return;}DAY=ymdOf(pday(Date.now()));try{fetchEnv();if(ENVBASE)applyEnv(ENVBASE);else if(MODE==='free'&&WXP!=='real')applyEnv(ENV);}catch(e){}initAudio();loadMusic();{const k=KICK,h=Math.floor(k/3600)%12||12,m=Math.floor(k%3600/60);const e=$('tKick');if(e)e.textContent='الصافرة '+h+':'+String(m).padStart(2,'0');}gc('start-'+MODE+'-'+STAGE);if(!musicUnlocked){musicUnlocked=true;const pr=music.play();if(pr)pr.then(()=>{if(state==='menu'||!musicOn)music.pause();}).catch(()=>{});}resetRace();if(MODE==='round'&&CH&&RIVAL&&RIVAL.r===routeKey)ghostPath=RIVAL.p;if(vsOn())ghostPath=FV.p;['menu','result','pauseS'].forEach(i=>$(i).classList.remove('on'));hud.classList.add('on');state='count';countT=3.2;lastCount=4;musicSync();}
 function endRace(w){won=w;state='finish';finishT=w?1.8:1.4;keys.left=keys.right=keys.brake=false;showCount(w?'وصلت!':'الصافرة!');sfx(w?'win':'lose');V(w?9:10,3,1);$('tip').classList.remove('on');
   if(tipStage>=3){tut=false;try{localStorage.setItem('bus_tut3','1')}catch(e){}}}
 let best=0,bestStars=0;
@@ -1716,6 +1723,7 @@ function duck(){duckT=.9;}
 function crowdLvl(){if(!(state==='play'||state==='finish'||state==='done'))return 0;const pr=clamp((position+PLAYERZ)/finishZ,0,1);return clamp((pr-.8)/.2,0,1);}
 function audioTick(dt){if(!ac)return;const t=ac.currentTime;if(duckT>0)duckT-=dt;const cl=crowdLvl();
   if(musicGain){const on=musicOn&&state!=='pause';musicGain.gain.setTargetAtTime(on?MUSIC_VOL*(state==='menu'?.8:1)*(duckT>0?.6:1)*(voiceT>0?.5:1)*(1-.25*cl):0,t,on?.35:.15);}
+  if(RAINB){const live=engineOn&&(state==='play'||state==='finish'||state==='count'||state==='done');RAINB.g.gain.setTargetAtTime(live&&ENV.rain?(.16+.14*ENV.rain)*(window.R3D&&R3D.cam==='cab'?1.25:1):0,t,.6);}
   if(crowdG){const pr=clamp((position+PLAYERZ)/finishZ,0,1),live=engineOn&&(state==='play'||state==='finish'||state==='done');crowdG.gain.setTargetAtTime(live?.1*Math.pow(cl,1.3)*(.88+.12*Math.sin(clock*1.3))*(duckT>0?.6:1)*(voiceT>0?.55:1)+(state==='finish'&&won?.12:0):0,t,.35);}}
 // السبب 1: صفحات المنصة تسمح بتشغيل الصوت من روابط blob: بس، فنحمّل الملف ونحوله لـ blob
 // السبب 2: الآيفون ما يحمّل الصوت قبل أول لمسة، فما نربط ظهور الزر بالتحميل
@@ -1746,11 +1754,12 @@ function initAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitA
   const cs=ac.createBufferSource();cs.buffer=cb;cs.loop=true;const b1=ac.createBiquadFilter();b1.type='bandpass';b1.frequency.value=520;b1.Q.value=1.1;const b2=ac.createBiquadFilter();b2.type='lowpass';b2.frequency.value=1500;b2.Q.value=.5;crowdG=ac.createGain();crowdG.gain.value=0;cs.connect(b1);b1.connect(b2);b2.connect(crowdG);crowdG.connect(OUT());cs.start();crowdSyn=b2;
   hookMusic();loadVoice();loadSfx();}catch(e){ac=null;}}
 // أصوات حقيقية مسجّلة (CC0) بدل النغمات المصنوعة بالكود
-const SFXF=['crash','bump','nitro','star','pick','board','miss','flash','c','go','win','lose','horn','siren','engine','crowd'],SB={};
+const SFXF=['crash','bump','nitro','star','pick','board','miss','flash','c','go','win','lose','horn','siren','engine','crowd','rain'],SB={};
 const SFXG={crash:.55,bump:.5,nitro:.4,star:.32,pick:.32,board:.4,miss:.35,flash:.35,c:.35,go:.45,win:.5,lose:.4,horn:.4,siren:.3};
-let ENGB=null,CRWB=null,crowdSyn=null;
+let ENGB=null,CRWB=null,crowdSyn=null,RAINB=null;
 function loadSfx(){SFXF.forEach(k=>fetch('sfx/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(buf=>{SB[k]=buf;
   if(k==='engine'){const s=ac.createBufferSource();s.buffer=buf;s.loop=true;const g=ac.createGain();g.gain.value=0;s.connect(g);g.connect(OUT());s.start();ENGB={s,g};}
+  if(k==='rain'){const s=ac.createBufferSource();s.buffer=buf;s.loop=true;const g=ac.createGain();g.gain.value=0;s.connect(g);g.connect(OUT());s.start();RAINB={s,g};}
   if(k==='crowd'){const s=ac.createBufferSource();s.buffer=buf;s.loop=true;s.connect(crowdG);s.start();CRWB=s;try{crowdSyn.disconnect();}catch(e){}}}).catch(()=>{}));}
 function playB(k,t){const b=SB[k];if(!b)return;const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=SFXG[k]||.4;s.connect(g);g.connect(OUT());s.start(t);}
 function engineTick(){if(!eng)return;const sp=speed/MAXS,t=ac.currentTime,base=32+sp*48+(boost>0?14:0);eng.o1.frequency.setTargetAtTime(base,t,.1);eng.o2.frequency.setTargetAtTime(base/2,t,.1);eng.f.frequency.setTargetAtTime(160+sp*200,t,.1);
@@ -1805,7 +1814,7 @@ const tl=e=>{e.preventDefault();padSync(e.touches,e.type==='touchstart'?e.change
 // للماوس (الكمبيوتر) نفس المنطق بإصبع واحد
 let mouseDown=false;pad.addEventListener('mousedown',e=>{mouseDown=true;padSync([e],[e]);});addEventListener('mousemove',e=>{if(mouseDown)padSync([e]);});addEventListener('mouseup',()=>{if(mouseDown){mouseDown=false;padSync([]);}});
 $('bPause').addEventListener('click',pause);$('bResume').addEventListener('click',resume);$('bRestart').addEventListener('click',startRace);
-$('bMenu').addEventListener('click',toMenu);$('bMenu2').addEventListener('click',toMenu);$('bAgain').addEventListener('click',()=>{if(MODE==='round'){setFree();paintRoute();}startRace();});$('bStart').addEventListener('click',startRace);$('bClip').addEventListener('click',shareClip);$('bVs').addEventListener('click',vsShare);$('bVsGo').addEventListener('click',()=>{$('vsM').classList.remove('on');gc('vs-go');startRace();});$('bVsX').addEventListener('click',()=>$('vsM').classList.remove('on'));$('bShare').addEventListener('click',()=>{if(LAST)doShare(LAST);});document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click',()=>{if(state!=='menu')return;if(b.dataset.m==='free'){setFree();paintRoute();}else roundTab();}));
+$('bMenu').addEventListener('click',toMenu);$('bMenu2').addEventListener('click',toMenu);$('bAgain').addEventListener('click',()=>{if(MODE==='round'){setFree();paintRoute();}startRace();});$('bStart').addEventListener('click',startRace);$('bClip').addEventListener('click',shareClip);$('bVs').addEventListener('click',vsShare);document.querySelectorAll('#wxP button').forEach(b=>b.addEventListener('click',()=>setWx(b.dataset.w)));paintWx();$('bVsGo').addEventListener('click',()=>{$('vsM').classList.remove('on');gc('vs-go');startRace();});$('bVsX').addEventListener('click',()=>$('vsM').classList.remove('on'));$('bShare').addEventListener('click',()=>{if(LAST)doShare(LAST);});document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click',()=>{if(state!=='menu')return;if(b.dataset.m==='free'){setFree();paintRoute();}else roundTab();}));
 const km={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'brake',' ':'brake'};
 addEventListener('keydown',e=>{if(km[e.key]){keys[km[e.key]]=true;e.preventDefault();}if(e.key==='ArrowUp'||e.key==='Shift'||e.key==='n')nitroQ=true;if(e.key==='Escape'||e.key==='p')state==='pause'?resume():pause();});
 addEventListener('keyup',e=>{if(km[e.key])keys[km[e.key]]=false;});
@@ -2018,7 +2027,7 @@ function paintSeason(){const el=$('mSeason');if(!el)return;const [s,m]=passStars
 const P0=1794859200000,PDMS=864e5,PTS=[0,3,6,9],DB=RATE_DB;
 const pday=t=>Math.floor((t-P0)/PDMS)+1;
 function ymdOf(d){const x=new Date(P0+(d-1)*PDMS+4*3600e3);return x.getUTCFullYear()*10000+(x.getUTCMonth()+1)*100+x.getUTCDate();}
-const DEMO=!!window.BUS_DEMO;   // نسخة التجربة (bus/preview): التحدي مفتوح على مباراة ناديك الياية كأنها اليوم، وما ينرسل شي
+const DEMO=!!window.BUS_DEMO;   // نسخة التجربة (bus/preview): التحدي مفتوح على مباراة ناديك القادمة كأنها اليوم، وما ينرسل شي
 let BUS_START=0,CH=null,CHR=null;try{BUS_START=+localStorage.getItem('bus_start')||0;}catch(e){}
 function chLive(){return DEMO||BUS_START>0&&pday(Date.now())>=BUS_START;}
 const CHK=DEMO?'bus_chd_':'bus_ch_';

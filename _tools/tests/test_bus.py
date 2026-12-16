@@ -42,7 +42,7 @@ def recording(dnum):
         with sync_playwright() as p:
             b = p.chromium.launch(executable_path='/usr/bin/google-chrome'); pg = b.new_page()
             pg.route('**/*', lambda r: r.continue_() if r.request.url.startswith('http://127.0.0.1') and not r.request.url.endswith('.mp3') else r.abort())
-            pg.goto('http://127.0.0.1:8798/bus/#qa'); pg.wait_for_function('window.__bus && __bus.routes().length > 0')
+            pg.goto('http://127.0.0.1:8798/bus/?2d#qa'); pg.wait_for_function('window.__bus && __bus.routes().length > 0')
             if not pg.evaluate("'STAR3' in __bus"):
                 b.close(); return None
             o = pg.evaluate("""([day, dnum]) => {const B=__bus;const st='ain';
