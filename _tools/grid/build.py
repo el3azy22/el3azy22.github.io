@@ -31,8 +31,35 @@ try:     # أيام لها شبكة خاصة (مثل «شبكة الاتحاد»
     THEMES = json.load(open(os.path.join(ROOT, 'grid', 'config.json'), encoding='utf8')).get('themes') or {}
 except Exception:
     THEMES = {}
-MIN_ANS, MAX_ANS, MAX_ALL = 2, 12, 20   # المشاركين هالموسم 2–12، وكل الأجوبة (مع البدلاء) 20 بالكثير
-WT = {'nat': 4, 'mix': 3, 'gl': 2, 'st': 2, 'num': 0.6, 'age': 0.7, 'pos': 1}
+MIN_ANS, MAX_ANS, MAX_ALL = 2, 12, 20   # النظام الأول (لين اليوم 33): المشاركين هالموسم 2–12، وكل الأجوبة (مع البدلاء) 20 بالكثير
+# النظام الجديد (قرار إبراهيم 17 ديسمبر «طبق»، بعد متابع: «التكرار يصير ممل»): من اليوم V2 (الأحد 20 ديسمبر)
+#   شروط جديدة (القارة، لعب 10 مباريات، العمر 25–29، سجّل هدفين) · الخانة أضيق: 2–6 مشاركين و12 كل الأجوبة
+#   «شبكة الخبير» الخميس والجمعة والسبت: 2–4 مشاركين و8 كل الأجوبة، وعمودين مركّبين بالكثير
+try:
+    V2 = int(json.load(open(os.path.join(ROOT, 'grid', 'config.json'), encoding='utf8')).get('v2') or 0)
+except Exception:
+    V2 = 0
+LIM = {'old': (2, 12, 20), 'v2': (2, 6, 12), 'x': (2, 4, 8)}
+WT = {'nat': 4, 'mix': 3, 'gl': 2, 'st': 2, 'num': 0.6, 'age': 0.7, 'pos': 1, 'k': 2.5, 'ap': 2}
+CONT = {   # القارة: من الجنسية الأساسية أو الثانية (مثل شرط الجنسية)
+    'أوروبا': 'فرنسا صربيا البرتغال المملكة_المتحدة بلجيكا إسبانيا هولندا السويد سلوفينيا النمسا كرواتيا تركيا ألبانيا رومانيا ألمانيا إيطاليا سويسرا مقدونيا_الشمالية البوسنة_والهرسك اليونان روسيا',
+    'أفريقيا': 'السنغال المغرب غانا ساحل_العاج مالي مصر تونس الكاميرون الرأس_الأخضر نيجيريا غينيا غينيا_بيساو غامبيا بوركينا_فاسو تنزانيا بنين أنغولا جزر_القمر جنوب_أفريقيا السودان موزمبيق سيراليون الكونغو_الديمقراطية توغو الكونغو الغابون أوغندا الجزائر ليبيا',
+    'أمريكا الجنوبية': 'البرازيل الأرجنتين الأوروغواي فنزويلا بوليفيا باراغواي بيرو كولومبيا سورينام تشيلي الإكوادور',
+    'آسيا': 'إيران سوريا اليمن فلسطين الأردن عمان الهند اليابان أوزبكستان باكستان العراق لبنان السعودية الكويت قطر البحرين كوريا_الجنوبية الصين',
+}
+CONT = {k: {x.replace('_', ' ') for x in v.split()} for k, v in CONT.items()}
+CIC = {'أوروبا': '🌍', 'أفريقيا': '🌍', 'أمريكا الجنوبية': '🌎', 'آسيا': '🌏'}
+
+
+def mode(d):
+    """نظام اليوم d: old لين V2، وبعدها v2، والخميس والجمعة والسبت x (اليوم 1 ثلاثاء: الخميس = (d-1)%7 == 2)."""
+    if not V2 or d < V2:
+        return 'old'
+    return 'x' if (d - 1) % 7 in (2, 3, 4) else 'v2'
+
+
+def incont(p, k):
+    return bool({p.get('nat'), p.get('nat2')} & CONT[k])
 POS = {'GK': 'حارس', 'DF': 'دفاع', 'MD': 'وسط', 'FW': 'هجوم'}
 
 
@@ -74,6 +101,24 @@ def catalog(players):
     C['st:res'] = {'t': 'st', 'l': 'مقيم', 'q': 'لاعب مقيم', 'ic': 'txt:مقيم', 'f': lambda p: p.get('st') == 'res'}
     # الأهداف: سجّل في الدوري هالموسم (حسب آخر تحديث للبيانات قبل الشبكة)
     C['gl:1'] = {'t': 'gl', 'l': 'سجّل هدف هالموسم', 'q': 'لاعب سجّل هدف أو أكثر في الدوري هالموسم', 'ic': 'ball', 'f': lambda p: (p.get('gl') or 0) >= 1}
+    # النظام الجديد (17 ديسمبر): v=2 = ما تطلع إلا من اليوم V2
+    for k in CONT:
+        C['k:' + k] = {'t': 'k', 'v': 2, 'l': f'من {k}', 'q': f'لاعب جنسيته من {k}', 'ic': CIC[k],
+                       'f': (lambda k: lambda p: incont(p, k))(k)}
+    C['ap:10'] = {'t': 'ap', 'v': 2, 'l': 'لعب 10 مباريات أو أكثر', 'q': 'لاعب شارك في 10 مباريات أو أكثر في الدوري هالموسم', 'ic': 'txt:10+',
+                  'f': lambda p: (p.get('ap') or 0) >= 10}
+    C['a:25'] = {'t': 'age', 'v': 2, 'l': 'العمر من 25 إلى 29', 'q': 'لاعب عمره من 25 إلى 29 سنة', 'ic': 'txt:25–29',
+                 'f': lambda p: 25 <= (p.get('a') or 0) <= 29}
+    C['gl:2'] = {'t': 'gl', 'v': 2, 'l': 'سجّل هدفين أو أكثر', 'q': 'لاعب سجّل هدفين أو أكثر في الدوري هالموسم', 'ic': 'ball',
+                 'f': lambda p: (p.get('gl') or 0) >= 2}
+    for k, nm in POS.items():
+        if k == 'GK':
+            continue
+        for kk in ('أوروبا', 'أفريقيا', 'أمريكا الجنوبية'):
+            C[f'p:{k}+k:{kk}'] = {'t': 'mix', 'v': 2, 'l': f'{nm} من {kk}', 'q': f'لاعب مركزه {nm}، وجنسيته من {kk}', 'ic': 'pos:' + k,
+                                  'f': (lambda k, kk: lambda p: k in (p.get('p'), p.get('p2')) and incont(p, kk))(k, kk)}
+        C[f'p:{k}+ap:10'] = {'t': 'mix', 'v': 2, 'l': f'{nm} لعب 10 مباريات', 'q': f'لاعب مركزه {nm}، وشارك في 10 مباريات أو أكثر هالموسم', 'ic': 'pos:' + k,
+                             'f': (lambda k: lambda p: k in (p.get('p'), p.get('p2')) and (p.get('ap') or 0) >= 10)(k)}
     # المركّبة: مركز + عمر، أو مركز + البرازيل (أكثر جنسية أجنبية)
     for k, nm in POS.items():
         if k != 'GK':
@@ -113,9 +158,20 @@ def answers(players, club, cond):
     return sorted(p['id'] for p in players if p['c'] == club and cond['f'](p))
 
 
-def ok_cols(cols, C):
+def ok_cols(cols, C, md='old'):
     ts = [C[c]['t'] for c in cols]
-    if ts.count('mix') > 1:
+    if ts.count('mix') > (2 if md == 'x' else 1):
+        return False
+    if ts.count('k') > 1 or ts.count('ap') > 1:
+        return False
+    # القارة ما تطلع مع جنسية من نفس القارة، ولا مع مركّب فيه قارة (تكرار)
+    ks = [c.split('k:')[1] for c in cols if 'k:' in c]
+    if len(ks) != len(set(ks)):
+        return False
+    for c in cols:
+        if c.startswith('n:') and any(c[2:] in CONT[k] for k in ks):
+            return False
+    if sum(1 for c in cols if 'ap:' in c) > 1:
         return False
     if ts.count('age') > 1:
         return False
@@ -125,6 +181,8 @@ def ok_cols(cols, C):
         return False
     ages = [c.split('a:')[1] for c in cols if 'a:' in c]
     if len(ages) != len(set(ages)):
+        return False
+    if sum(1 for c in cols if 'gl:' in c) > 1:
         return False
     if ts.count('nat') > 2 or ts.count('num') > 1 or ts.count('st') > 1 or ts.count('gl') > 1:
         return False
@@ -136,8 +194,9 @@ def ok_cols(cols, C):
     return sum(1 for c in cols if C[c]['t'] == 'pos' and c != 'p:GK') <= 1
 
 
-def valid_cells(players, C):
-    """{(نادي، شرط): أجوبة} للخانات الصالحة: 2–12 جواب، ومنهم 2 على الأقل شاركوا هالموسم."""
+def valid_cells(players, C, md='old'):
+    """{(نادي، شرط): أجوبة} للخانات الصالحة حسب نظام اليوم (LIM): مثلاً 2–12 مشارك هالموسم، وكل الأجوبة 20 بالكثير."""
+    MIN_ANS, MAX_ANS, MAX_ALL = LIM[md]
     V = {}
     for club in sorted({p['c'] for p in players}):
         for k, cond in C.items():
@@ -148,13 +207,13 @@ def valid_cells(players, C):
     return V
 
 
-def make_grid(players, C, rng, club_use, recent, V=None, tries=20000, cond_use=None, theme=None):
+def make_grid(players, C, rng, club_use, recent, V=None, tries=20000, cond_use=None, theme=None, md='old'):
     cond_use = cond_use if cond_use is not None else Counter()
-    V = V if V is not None else valid_cells(players, C)
+    V = V if V is not None else valid_cells(players, C, md)
     clubs = sorted({p['c'] for p in players})
-    # يوم عادي: كل الشروط ما عدا شروط الموضوع · يوم له موضوع: شروطه بس
-    ids = sorted(k for k in C if (C[k]['t'] == theme if theme else C[k]['t'] != 'cit'))
-    okf = ok_theme if theme else (lambda cols: ok_cols(cols, C))
+    # يوم عادي: كل الشروط ما عدا شروط الموضوع · يوم له موضوع: شروطه بس · النظام الأول بدون شروط 17 ديسمبر
+    ids = sorted(k for k in C if (C[k]['t'] == theme if theme else C[k]['t'] != 'cit') and (md != 'old' or not C[k].get('v')))
+    okf = ok_theme if theme else (lambda cols: ok_cols(cols, C, md))
     for _ in range(tries):
         # الأندية أولاً: الأقل ظهوراً لها أولوية قوية (كل الأندية تطلع بالتساوي تقريباً)
         rows = []
@@ -180,6 +239,8 @@ def make_grid(players, C, rng, club_use, recent, V=None, tries=20000, cond_use=N
         sig = (tuple(sorted(rows)), tuple(sorted(cols)))
         if sig in recent:
             continue
+        if md == 'x' and sum(1 for c in cols if C[c]['t'] == 'mix') < 2 and rng.random() < 0.7:
+            continue   # الخبير: الأغلب عمودين مركّبين
         A = {f'{i}{j}': V[(r, c)] for i, r in enumerate(rows) for j, c in enumerate(cols)}
         return {'r': rows, 'c': [{'id': c, 'l': C[c]['l'], 'q': C[c]['q'], 'ic': C[c]['ic']} for c in cols], 'a': A}, sig
     raise SystemExit('ما قدرت أبني شبكة تحقق الشروط')
@@ -219,7 +280,7 @@ def req(method, path, h, body=None):
 def fill(existing, first, last, P, rng):
     """يكمّل الجدول: الأيام first..last. اليوم الحالي واللي بعده ثابتين لو موجودين."""
     C = catalog(P)
-    V = valid_cells(P, C)
+    VS = {md: valid_cells(P, C, md) for md in LIM}
     out, club_use, recent, cond_use = {}, Counter(), set(), Counter()
     lock_until = today()
     for d in range(first, last + 1):
@@ -228,8 +289,11 @@ def fill(existing, first, last, P, rng):
             out[str(d)] = g
         else:
             th = THEMES.get(str(d)) or {}
-            g, sig = make_grid(P, C, rng, club_use, recent, V, cond_use=cond_use, theme=th.get('only'))
+            md = 'old' if th.get('only') else mode(d)
+            g, sig = make_grid(P, C, rng, club_use, recent, VS[md], cond_use=cond_use, theme=th.get('only'), md=md)
             g['n'] = d - first + 1 if not GRID_START else d - GRID_START + 1
+            if md == 'x':
+                g['x'] = 1   # شبكة الخبير
             if th.get('t'):
                 g['t'] = th['t']
             out[str(d)] = g
@@ -274,8 +338,8 @@ def main():
     if cmd == 'preview':
         g = fill({}, first, first + ahead - 1, P, random.Random(7))
         C = catalog(P)
-        for d, x in list(g.items())[:5]:
-            print(d, x['r'], [c['l'] for c in x['c']], {k: len(v) for k, v in x['a'].items()})
+        for d, x in list(g.items())[:int(os.environ.get('SHOW') or 5)]:
+            print(d, mode(int(d)), x['r'], [c['l'] for c in x['c']], {k: len(v) for k, v in x['a'].items()})
         sizes = [len(v) for x in g.values() for v in x['a'].values()]
         print('أيام', len(g), '· أجوبة الخانة: أقل', min(sizes), 'أكثر', max(sizes), 'متوسط', round(sum(sizes) / len(sizes), 1), '· شروط', len(C))
         return

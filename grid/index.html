@@ -116,7 +116,7 @@ header img{width:46px;height:46px;object-fit:contain}
 .corner{min-height:96px}
 .thm{margin:2px 0 10px;padding:12px 14px;border-radius:16px;text-align:center;background:linear-gradient(90deg,rgba(0,115,47,.28),rgba(255,255,255,.06) 50%,rgba(0,0,0,.25)),rgba(255,255,255,.03);border:1px solid rgba(215,180,101,.35);position:relative;overflow:hidden}
 .thm::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:#EF3340}
-.thm b{display:block;font-size:17px;color:#fff}.thm small{display:block;margin-top:3px;font-size:12px;color:var(--gold)}
+.thm.xp{background:linear-gradient(90deg,rgba(215,180,101,.22),rgba(255,255,255,.05) 55%,rgba(0,0,0,.25)),rgba(255,255,255,.03)}.thm.xp::before{background:var(--gold)}.thm b{display:block;font-size:17px;color:#fff}.thm small{display:block;margin-top:3px;font-size:12px;color:var(--gold)}
 .cell{border-radius:14px!important}
 .xtb.ml{text-decoration:none;text-align:center}.xtb{display:block;margin-top:10px;width:100%;padding:11px;border-radius:14px;border:1.5px solid var(--gold);background:transparent;color:var(--gold2);font:inherit;font-size:15px;font-weight:700}.xtb small{display:block;font-size:11px;font-weight:400;opacity:.7;margin-top:2px}.cell.xt{border-color:rgba(255,245,229,.3)}.cell.xt img{filter:grayscale(.6) brightness(.8)}
 .tbtn{display:flex;gap:6px;align-self:flex-start;margin-top:4px}.tbtn button,.tbtn a{width:34px;height:34px;border-radius:50%;border:1px solid rgba(215,180,101,.5);background:rgba(215,180,101,.08);color:var(--gold2);font:inherit;font-size:16px;font-weight:700;display:grid;place-items:center;text-decoration:none}
@@ -160,6 +160,7 @@ footer a{color:inherit}
 <div class="ex"><img src="../mano/assets/wahda.png" alt=""><span>مثال من شبكة ثانية: الوحدة × حارس = أي حارس يلعب في الوحدة هالموسم.</span></div>
 <div class="hr"><span>3</span><p>عندك <b>9 محاولات</b> للـ9 خانات. كل اختيار ياخذ محاولة، صح ولا غلط. واللاعب ما يتكرر في خانتين.</p></div>
 <div class="hr"><span>4</span><p>لو خلصت المحاولات وباقي خانات، تقدر تكمّلها في <b>الوقت الإضافي</b>، بس ما تنحسب.</p></div>
+<div class="hr"><span>🧠</span><p><b>شبكة الخبير</b> كل خميس وجمعة وسبت: خانات أضيق وشروط مركّبة أكثر، ونفس النقاط.</p></div>
 <details class="gdet"><summary>معنى الشروط</summary>
 <div class="hr"><span>•</span><p><b>يلعب في النادي هالموسم:</b> اسمه في قائمة النادي هالموسم، حتى لو ما شارك في مباراة.</p></div>
 <div class="hr"><span>•</span><p><b>الجنسية:</b> نفس جنسيته في «منو اللاعب؟»، أو جنسيته الثانية لو مسجل بجنسية غير أصله (كورونادو ينحسب للبرازيل وإيطاليا).</p></div>
@@ -167,7 +168,9 @@ footer a{color:inherit}
 <div class="hr"><span>•</span><p><b>العمر:</b> عمره المسجل هالموسم.</p></div>
 <div class="hr"><span>•</span><p><b>رقم القميص:</b> رقم قميصه المسجل هالموسم.</p></div>
 <div class="hr"><span>•</span><p><b>مواطن / مقيم:</b> وضع اللاعب المسجل في قائمة الدوري، والحاصل على الجنسية الإماراتية يعتبر مواطن.</p></div>
-<div class="hr"><span>•</span><p><b>سجّل هدف هالموسم:</b> عنده هدف أو أكثر في الدوري هالموسم.</p></div>
+<div class="hr"><span>•</span><p><b>سجّل هدف / هدفين هالموسم:</b> أهدافه في الدوري هالموسم (بدون العكسي).</p></div>
+<div class="hr"><span>•</span><p><b>لعب 10 مباريات أو أكثر:</b> مبارياته في الدوري هالموسم، أساسي أو بديل.</p></div>
+<div class="hr"><span>•</span><p><b>من أوروبا / أفريقيا / أمريكا الجنوبية / آسيا:</b> قارة جنسيته (الأساسية أو الثانية).</p></div>
 <div class="hr"><span>•</span><p>الشرط المركّب لازم يتحقق كامل: «وسط والعمر 30+» يعني لاعب يلعب وسط (أو مركزه الثاني وسط) وعمره 30 أو أكثر.</p></div>
 </details>
 <h3 style="margin-top:10px">النقاط</h3>
@@ -204,13 +207,21 @@ const ph=p=>p&&p.ph?`../mano/assets/p/${p.id}.webp`:`../mano/assets/${p?p.c:'log
 const save=()=>store.set(K,S);
 const lb=s=>String(s).replace(/(\d+)\+/g,'<bdi dir="ltr">$1+</bdi>');   // «30+» يطلع صح داخل نص عربي
 // ── الشروط (من رمز الشرط في الجدول) ──
+// القارات (17 ديسمبر): نفس القائمة في _tools/grid/build.py (CONT)
+const KONT=Object.fromEntries(Object.entries({'أوروبا':'فرنسا صربيا البرتغال المملكة_المتحدة بلجيكا إسبانيا هولندا السويد سلوفينيا النمسا كرواتيا تركيا ألبانيا رومانيا ألمانيا إيطاليا سويسرا مقدونيا_الشمالية البوسنة_والهرسك اليونان روسيا',
+ 'أفريقيا':'السنغال المغرب غانا ساحل_العاج مالي مصر تونس الكاميرون الرأس_الأخضر نيجيريا غينيا غينيا_بيساو غامبيا بوركينا_فاسو تنزانيا بنين أنغولا جزر_القمر جنوب_أفريقيا السودان موزمبيق سيراليون الكونغو_الديمقراطية توغو الكونغو الغابون أوغندا الجزائر ليبيا',
+ 'أمريكا الجنوبية':'البرازيل الأرجنتين الأوروغواي فنزويلا بوليفيا باراغواي بيرو كولومبيا سورينام تشيلي الإكوادور',
+ 'آسيا':'إيران سوريا اليمن فلسطين الأردن عمان الهند اليابان أوزبكستان باكستان العراق لبنان السعودية الكويت قطر البحرين كوريا_الجنوبية الصين'}).map(([k,v])=>[k,new Set(v.split(' ').map(x=>x.replace(/_/g,' ')))]));
 function atoms(id){return id.split('+').map(a=>{const [t,v]=a.split(':');
   if(t==='n')return{f:p=>p.nat===v||p.nat2===v,no:p=>`جنسيته ${p.nat}${p.nat2?' (ومسجل '+p.nat2+')':''}، والمطلوب ${v}`};   // الأساسية أو الثانية (9 ديسمبر)
   if(t==='p')return{f:p=>p.p===v||p.p2===v,no:p=>`مركزه ${POS[p.p]||'—'}${p.p2?' (وأحياناً '+POS[p.p2]+')':''}، والمطلوب ${POS[v]}`};   // الأساسي أو الثاني
   if(t==='a'&&v==='30')return{f:p=>(p.a||0)>=30,no:p=>`عمره ${p.a}، والمطلوب 30 أو أكثر`};
   if(t==='a'&&v==='21')return{f:p=>p.a>0&&p.a<=21,no:p=>`عمره ${p.a}، والمطلوب 21 أو أقل`};
   if(t==='st')return{f:p=>p.st===v,no:p=>`في الدوري ${STN[p.st]||'—'}، والمطلوب ${STN[v]}`};
-  if(t==='gl')return{f:p=>(p.gl||0)>=1,no:p=>`ما سجّل في الدوري هالموسم`};
+  if(t==='gl'){const n=+v||1;return{f:p=>(p.gl||0)>=n,no:p=>n===1?`ما سجّل في الدوري هالموسم`:`سجّل ${p.gl||0} هالموسم، والمطلوب ${n} أو أكثر`}}
+  if(t==='a'&&v==='25')return{f:p=>p.a>=25&&p.a<=29,no:p=>`عمره ${p.a}، والمطلوب من 25 إلى 29`};
+  if(t==='ap'){const n=+v;return{f:p=>(p.ap||0)>=n,no:p=>`لعب ${p.ap||0} مباريات هالموسم، والمطلوب ${n} أو أكثر`}}
+  if(t==='k')return{f:p=>KONT[v]&&(KONT[v].has(p.nat)||KONT[v].has(p.nat2)),no:p=>`جنسيته ${p.nat}، مب من ${v}`};
   if(t==='no'){const [x,y]=v.split('-').map(Number);return{f:p=>+p.no>=x&&+p.no<=y,no:p=>`رقم قميصه ${p.no||'—'}، والمطلوب من ${x} إلى ${y}`}}
   return{f:()=>false,no:()=>''}})}
 function icon(c){const ic=c.ic||'';
@@ -231,7 +242,8 @@ const isRare=(k,p)=>{const v=pct(k,p);return v!==null&&v<RARE};
 const points=()=>S.att.filter(x=>x.ok).reduce((s,x)=>s+(isRare(x.k,x.p)?2:1),0);
 const isOver=()=>DNUM*DAY+START<=now();
 function draw(){
-  if(G.t){$('#thm').hidden=false;$('#thm').innerHTML=`<b>${G.t}</b><small>بمناسبة عيد الاتحاد الـ55 · كل الشروط لاعبين مواطنين</small>`}
+  if(G.x){$('#thm').hidden=false;$('#thm').classList.add('xp');$('#thm').innerHTML=`<b>🧠 شبكة الخبير</b><small>الخميس والجمعة والسبت · خانات أضيق وشروط أصعب</small>`}
+  else if(G.t){$('#thm').hidden=false;$('#thm').innerHTML=`<b>${G.t}</b><small>بمناسبة عيد الاتحاد الـ55 · كل الشروط لاعبين مواطنين</small>`}
   const C=cells(),L=left(),done=Object.keys(C).length===9||L<=0,extra=S.xon&&L<=0;
   $('#dots').innerHTML=Array.from({length:9},(_,k)=>`<i class="${k<L?'':'u'}"></i>`).join('');
   $('#sA').textContent=L;$('#sP').textContent=points();
@@ -266,7 +278,7 @@ function endCard(){const C=cells(),n=Object.keys(C).length,mis=S.att.filter(x=>!
    ${manoLink()}
    ${canX?'<button class="xtb" id="xB">⏱️ الوقت الإضافي: كمّل الشبكة<small>نتيجتك ثابتة، والأجوبة الزايدة ما تنحسب</small></button>':''}</div>
    <div class="insight" id="ins"><h3>🔎 اختيارات الجماهير</h3><div style="font-size:12px;opacity:.75">اضغط على أي خانة فيها لاعب، وتشوف أكثر اللاعبين اختياراً فيها وأندرهم.</div></div>`;
-  $('#shB').onclick=()=>{const t=`${G.t?G.t+'\n':''}شبكة الدوري رقم ${G.n} · ${ptxt(points())}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
+  $('#shB').onclick=()=>{const t=`${G.x?'🧠 شبكة الخبير\n':G.t?G.t+'\n':''}شبكة الدوري رقم ${G.n} · ${ptxt(points())}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
     if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t).then(()=>toast('✅ انسخ النص'))}catch(e){}}
     try{window.el3stat&&el3stat('grid','share')}catch(e){}};
   const xb=$('#xB');xb&&(xb.onclick=()=>{S.xon=1;save();draw();scrollTo({top:250,behavior:'smooth'})});
