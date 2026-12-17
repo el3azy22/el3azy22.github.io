@@ -30,7 +30,7 @@ check('الأيام والنظام', [B.mode(d) for d in (31, 32, 33, 34, 35, 36
 
 # الشروط الجديدة موجودة، وما تطلع في النظام الأول
 new = [k for k in C if C[k].get('v') == 2]
-for k in ('k:أوروبا', 'k:أفريقيا', 'k:أمريكا الجنوبية', 'k:آسيا', 'ap:10', 'a:25', 'gl:2'):
+for k in ('k:أوروبا', 'k:أمريكا الجنوبية', 'k:عربي', 'ap:10', 'a:25', 'gl:2'):
     check('شرط جديد ' + k, k in new)
 
 # معنى كل شرط جديد
@@ -38,21 +38,25 @@ br = next(p for p in P if p.get('nat') == 'البرازيل')
 check('البرازيل من أمريكا الجنوبية', C['k:أمريكا الجنوبية']['f'](br) and not C['k:أوروبا']['f'](br))
 both = [p for p in P if p.get('nat2') and B.incont(p, 'أوروبا') and p.get('nat') not in B.CONT['أوروبا']]
 check('القارة تقبل الجنسية الثانية (مثل كورونادو: إيطاليا)', bool(both) and all(C['k:أوروبا']['f'](p) for p in both), len(both))
-check('الإمارات مب من آسيا', not any('الإمارات' in v for v in B.CONT.values()))
+check('«عربي» بدون الإماراتي', not any('الإمارات' in v for v in B.CONT.values()))
+check('بدون أفريقيا وآسيا (17 ديسمبر: يلخبطون)', set(B.CONT) == {'أوروبا', 'أمريكا الجنوبية', 'عربي'})
+for n in ('المغرب', 'مصر', 'سوريا', 'الأردن', 'تونس', 'فلسطين'):
+    check('عربي: ' + n, n in B.CONT['عربي'])
+for n in ('السنغال', 'إيران', 'مالي'):
+    check('مب عربي: ' + n, not any(n in v for v in B.CONT.values()))
 check('10 مباريات', all(C['ap:10']['f'](p) == ((p.get('ap') or 0) >= 10) for p in P))
 check('العمر 25–29', all(C['a:25']['f'](p) == (25 <= (p.get('a') or 0) <= 29) for p in P))
 check('هدفين', all(C['gl:2']['f'](p) == ((p.get('gl') or 0) >= 2) for p in P))
-# كل جنسية أجنبية عندنا لها قارة (إلا اللي من قارات ما نستخدمها)
-outside = {'هايتي', 'كندا', 'أستراليا'}
-nats = {n for p in P for n in (p.get('nat'), p.get('nat2')) if n and n != 'الإمارات'}
-miss = sorted(n for n in nats if n not in outside and not any(n in v for v in B.CONT.values()))
-check('كل الجنسيات لها قارة', not miss, miss)
+# ما في جنسية في مجموعتين
+seen = [n for v in B.CONT.values() for n in v]
+check('كل جنسية في مجموعة وحدة بس', len(seen) == len(set(seen)))
 
 # الصفحة: نفس قائمة القارات، وتفهم كل الشروط الجديدة
 html = open(f'{R}/grid/index.html', encoding='utf8').read()
 m = re.search(r"const KONT=Object\.fromEntries\(Object\.entries\((\{.*?\})\)\.map", html, re.S)
 js = json.loads(m.group(1).replace("'", '"')) if m else {}
 check('قارات الصفحة = المولّد', {k: {x.replace('_', ' ') for x in v.split()} for k, v in js.items()} == B.CONT)
+check('الصفحة تكتب «مب عربي»', "'مب عربي'" in html)
 for t in ("t==='k'", "t==='ap'", "t==='a'&&v==='25'", "const n=+v||1"):
     check('الصفحة تفهم ' + t, t in html)
 check('الصفحة تعرض «شبكة الخبير»', 'شبكة الخبير' in html and 'G.x' in html)
