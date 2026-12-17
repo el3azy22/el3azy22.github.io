@@ -1,17 +1,18 @@
 {
 "abdalla-ali-hassan-mohamed-alnaqbi": {
 "fm": "618340",
-"main": "MD",
+"main": "FW",
 "n": {
-"MD": 19
+"FW": 8,
+"MD": 11
 }
 },
 "abdalla-ramadan-bekheet-soliman-bekheet": {
 "fm": "906131",
 "main": "MD",
 "n": {
-"FW": 2,
-"MD": 7
+"FW": 3,
+"MD": 6
 }
 },
 "abdalla-saleh-khamis-almukhani-aljneibi": {
@@ -103,8 +104,8 @@
 "fm": "1094503",
 "main": "MD",
 "n": {
-"FW": 4,
-"MD": 34
+"FW": 12,
+"MD": 26
 }
 },
 "abdulla-idrees-saqar-mubarak-al-hammadi": {
@@ -163,7 +164,8 @@
 "fm": "863156",
 "main": "MD",
 "n": {
-"MD": 32
+"FW": 11,
+"MD": 21
 }
 },
 "adama-alain-diallo": {
@@ -235,30 +237,32 @@
 "fm": "1532202",
 "main": "MD",
 "n": {
-"FW": 1,
-"MD": 4
+"FW": 2,
+"MD": 3
 }
 },
 "ahmad-noorollah-noorolahi": {
 "fm": "619504",
 "main": "MD",
 "n": {
-"FW": 6,
-"MD": 17
+"FW": 13,
+"MD": 10
 }
 },
 "ahmadou-camara": {
 "fm": "1520104",
 "main": "MD",
 "n": {
-"MD": 16
+"FW": 1,
+"MD": 15
 }
 },
 "ahmed-barman-ali-barman-alhamoudi": {
 "fm": "524013",
 "main": "MD",
 "n": {
-"MD": 13
+"FW": 1,
+"MD": 12
 }
 },
 "ahmed-dballa-mohamad-jshak": {
@@ -295,7 +299,7 @@
 "fm": "1022363",
 "main": null,
 "n": {
-"MD": 1
+"FW": 1
 }
 },
 "ahmed-raed-ali-alshammari": {
@@ -321,10 +325,10 @@
 },
 "ajdin-hrustic": {
 "fm": "675762",
-"main": "MD",
+"main": "FW",
 "n": {
-"FW": 2,
-"MD": 22
+"FW": 13,
+"MD": 10
 }
 },
 "akram-nakach": {
@@ -352,7 +356,8 @@
 "fm": "441173",
 "main": "MD",
 "n": {
-"MD": 7
+"FW": 3,
+"MD": 4
 }
 },
 "alejandro-sebastian-romero-gamarra": {
@@ -388,15 +393,16 @@
 "fm": "931212",
 "main": "FW",
 "n": {
-"FW": 15,
-"MD": 6
+"FW": 17,
+"MD": 4
 }
 },
 "ali-abdulaziz-abbas-abdulla": {
 "fm": "1427263",
 "main": "MD",
 "n": {
-"MD": 3
+"FW": 1,
+"MD": 2
 }
 },
 "ali-hassan-abdulla-murad": {
@@ -486,9 +492,9 @@
 },
 "aniss-karimi": {
 "fm": "1235661",
-"main": "MD",
+"main": "FW",
 "n": {
-"MD": 12
+"FW": 12
 }
 },
 "anthony-junior-dennis": {
@@ -572,10 +578,10 @@
 },
 "azizjon-ganiev": {
 "fm": "629823",
-"main": "MD",
+"main": "FW",
 "n": {
-"FW": 1,
-"MD": 27
+"FW": 11,
+"MD": 17
 }
 },
 "baba-bello-ilou": {
@@ -599,9 +605,10 @@
 },
 "baidy-kane-diakite": {
 "fm": "2459058",
-"main": "MD",
+"main": "FW",
 "n": {
-"MD": 6
+"FW": 5,
+"MD": 1
 }
 },
 "bandar-mohamed-mohamed-saeed-alahbabi": {
@@ -636,8 +643,8 @@
 "fm": "1353470",
 "main": "FW",
 "n": {
-"FW": 15,
-"MD": 2
+"FW": 16,
+"MD": 1
 }
 },
 "brahima-diarra": {
@@ -652,16 +659,16 @@
 "fm": "1476485",
 "main": "MD",
 "n": {
-"FW": 1,
-"MD": 25
+"FW": 5,
+"MD": 21
 }
 },
 "bruno-conceicao-de-oliveira": {
 "fm": "1104099",
 "main": "FW",
 "n": {
-"FW": 18,
-"MD": 15
+"FW": 21,
+"MD": 12
 }
 },
 "bruno-leonardo-dos-santos-covas": {
@@ -692,31 +699,31 @@
 "fm": "1399709",
 "main": "MD",
 "n": {
-"MD": 12
+"FW": 1,
+"MD": 11
 }
 },
 "caio-lucas-fernandes": {
 "fm": "523663",
 "main": "FW",
 "n": {
-"FW": 10,
-"MD": 1
+"FW": 11
 }
 },
 "cameron-mitchel-puertas-castro": {
 "fm": "909907",
 "main": "MD",
 "n": {
-"FW": 1,
-"MD": 20
+"FW": 4,
+"MD": 17
 }
 },
 "carlos-alberto-gomes-da-silva-filho": {
 "fm": "1219068",
 "main": "FW",
 "n": {
-"FW": 7,
-"MD": 3
+"FW": 8,
+"MD": 2
 }
 },
 "carlos-vinicios-santos-de-jesus": {
@@ -814,8 +821,8 @@
 "fm": "1356595",
 "main": "MD",
 "n": {
-"FW": 1,
-"MD": 11
+"FW": 2,
+"MD": 10
 }
 },
 "dominique-mendy": {
@@ -864,7 +871,7 @@
 "main": "DF",
 "n": {
 "DF": 3,
-"MD": 2
+"FW": 2
 }
 },
 "eisa-ahmed-eisa-ali-alhoti": {
@@ -914,16 +921,15 @@
 "fm": "465033",
 "main": "FW",
 "n": {
-"FW": 13,
-"MD": 4
+"FW": 17
 }
 },
 "facundo-daniel-kruspzky": {
 "fm": "1201810",
 "main": "FW",
 "n": {
-"FW": 17,
-"MD": 11
+"FW": 19,
+"MD": 9
 }
 },
 "facundo-ezequiel-insfran-lirussi": {
@@ -966,8 +972,8 @@
 "fm": "474680",
 "main": "FW",
 "n": {
-"FW": 9,
-"MD": 6
+"FW": 11,
+"MD": 4
 }
 },
 "felipe-de-souza-motta-marins": {
@@ -995,8 +1001,8 @@
 "fm": "289258",
 "main": "MD",
 "n": {
-"FW": 1,
-"MD": 6
+"FW": 3,
+"MD": 4
 }
 },
 "georgios-giakomakis": {
@@ -1036,8 +1042,8 @@
 "fm": "1174676",
 "main": "FW",
 "n": {
-"FW": 23,
-"MD": 5
+"FW": 24,
+"MD": 4
 }
 },
 "gustavo-alex-mueller": {
@@ -1051,7 +1057,7 @@
 "fm": "311017",
 "main": null,
 "n": {
-"MD": 1
+"FW": 1
 }
 },
 "hamad-abdulla-mohamed-salim-almeqbaali": {
@@ -1176,9 +1182,10 @@
 },
 "hussain-mahdi-mohammed-mahdi-sadeq": {
 "fm": "915139",
-"main": "MD",
+"main": "FW",
 "n": {
-"MD": 15
+"FW": 9,
+"MD": 6
 }
 },
 "ibrahim-cisse": {
@@ -1211,10 +1218,10 @@
 },
 "igor-caique-coronado": {
 "fm": "263685",
-"main": "MD",
+"main": "FW",
 "n": {
-"FW": 3,
-"MD": 19
+"FW": 17,
+"MD": 5
 }
 },
 "igor-eduardo-schlemper": {
@@ -1249,7 +1256,8 @@
 "fm": "1520779",
 "main": "MD",
 "n": {
-"MD": 22
+"FW": 2,
+"MD": 20
 }
 },
 "ismaila-okpoti-ahmed": {
@@ -1263,14 +1271,16 @@
 "fm": "1055270",
 "main": "MD",
 "n": {
-"MD": 23
+"FW": 8,
+"MD": 15
 }
 },
 "jacob-gildas-awoute": {
 "fm": "1742576",
 "main": "MD",
 "n": {
-"MD": 8
+"FW": 3,
+"MD": 5
 }
 },
 "jadsom-meemyas-de-oliveira-da-silva": {
@@ -1303,7 +1313,8 @@
 "fm": "1237978",
 "main": "MD",
 "n": {
-"MD": 3
+"FW": 1,
+"MD": 2
 }
 },
 "jay-matthew-baisley": {
@@ -1375,9 +1386,9 @@
 },
 "jonas-naafo": {
 "fm": "1830415",
-"main": "MD",
+"main": "FW",
 "n": {
-"MD": 7
+"FW": 7
 }
 },
 "jonatas-da-anunciacao-santos": {
@@ -1435,15 +1446,16 @@
 "main": "MD",
 "n": {
 "DF": 1,
-"MD": 29
+"FW": 1,
+"MD": 28
 }
 },
 "julimar-silva-oliveira-junior": {
 "fm": "1084245",
-"main": "MD",
+"main": "FW",
 "n": {
-"FW": 4,
-"MD": 8
+"FW": 11,
+"MD": 1
 }
 },
 "kahlifa-mubarak-khalfan-khairi-alhammadi": {
@@ -1487,14 +1499,9 @@
 "fm": "1039220",
 "main": "FW",
 "n": {
-"FW": 14,
-"MD": 5
+"FW": 16,
+"MD": 3
 }
-},
-"khaled-ali-nasser-saeed-alhassani": {
-"fm": "1650108",
-"main": null,
-"n": {}
 },
 "khaled-ebraheim-helal-alghais-aldhanhani": {
 "fm": "821897",
@@ -1629,7 +1636,8 @@
 "fm": "1208969",
 "main": "MD",
 "n": {
-"MD": 30
+"FW": 7,
+"MD": 23
 }
 },
 "lautaro-angel-ezequiel-montenegro": {
@@ -1666,22 +1674,24 @@
 "fm": "1560058",
 "main": "MD",
 "n": {
-"MD": 29
+"FW": 2,
+"MD": 27
 }
 },
 "lionel-sebastian-verde": {
 "fm": "1528894",
 "main": null,
 "n": {
-"MD": 2
+"FW": 1,
+"MD": 1
 }
 },
 "lithierry-silva-neves": {
 "fm": "1291309",
 "main": "FW",
 "n": {
-"FW": 9,
-"MD": 6
+"FW": 11,
+"MD": 4
 }
 },
 "lorran-lucas-pereira-de-sousa": {
@@ -1696,8 +1706,8 @@
 "fm": "750077",
 "main": "MD",
 "n": {
-"FW": 8,
-"MD": 11
+"FW": 9,
+"MD": 10
 }
 },
 "lucas-pimenta-peres-lopes": {
@@ -1751,8 +1761,8 @@
 "fm": "469701",
 "main": "MD",
 "n": {
-"FW": 1,
-"MD": 7
+"FW": 2,
+"MD": 6
 }
 },
 "maid-ahmed-said-al-gheilani": {
@@ -1791,8 +1801,8 @@
 "fm": "535603",
 "main": "FW",
 "n": {
-"FW": 27,
-"MD": 14
+"FW": 29,
+"MD": 12
 }
 },
 "malek-moh-eddin-janeer": {
@@ -1813,7 +1823,8 @@
 "fm": "1334346",
 "main": "MD",
 "n": {
-"MD": 36
+"FW": 1,
+"MD": 35
 }
 },
 "mamadou-ndiaye": {
@@ -1906,7 +1917,7 @@
 "fm": "1787572",
 "main": null,
 "n": {
-"MD": 1
+"FW": 1
 }
 },
 "mater-salem-yousef-juma-alhosani": {
@@ -1970,16 +1981,16 @@
 "fm": "848314",
 "main": "FW",
 "n": {
-"FW": 13,
-"MD": 6
+"FW": 18,
+"MD": 1
 }
 },
 "mehdi-taremi": {
 "fm": "619506",
 "main": "FW",
 "n": {
-"FW": 26,
-"MD": 9
+"FW": 34,
+"MD": 1
 }
 },
 "mersad-fariborz-seifi": {
@@ -2038,10 +2049,9 @@
 },
 "mohamed-firas-ben-arbi": {
 "fm": "839896",
-"main": "MD",
+"main": "FW",
 "n": {
-"FW": 10,
-"MD": 8
+"FW": 18
 }
 },
 "mohamed-nasser-saeed-mohamed-alobaidli": {
@@ -2067,8 +2077,8 @@
 "fm": "628504",
 "main": "MD",
 "n": {
-"FW": 1,
-"MD": 13
+"FW": 2,
+"MD": 12
 }
 },
 "mohammad-nasser-abdelaziz-mohammed": {
@@ -2106,16 +2116,16 @@
 "main": "MD",
 "n": {
 "DF": 4,
-"FW": 5,
-"MD": 20
+"FW": 6,
+"MD": 19
 }
 },
 "mohammed-jumah-abdulla-darwish-almansoori": {
 "fm": "1650394",
 "main": "FW",
 "n": {
-"FW": 12,
-"MD": 7
+"FW": 17,
+"MD": 2
 }
 },
 "mohammed-saeed-busanda-ahmed-alfalahi": {
@@ -2156,10 +2166,11 @@
 },
 "moussa-ndiaye": {
 "fm": "1536970",
-"main": "MD",
+"main": "FW",
 "n": {
 "DF": 1,
-"MD": 6
+"FW": 4,
+"MD": 2
 }
 },
 "moustapha-name": {
@@ -2222,7 +2233,8 @@
 "fm": "495962",
 "main": "MD",
 "n": {
-"MD": 29
+"FW": 3,
+"MD": 26
 }
 },
 "nermin-mujkic": {
@@ -2234,25 +2246,26 @@
 },
 "nguessan-jean-frederic-kouadio": {
 "fm": "1273890",
-"main": "MD",
+"main": "FW",
 "n": {
-"MD": 15
+"FW": 6,
+"MD": 9
 }
 },
 "nicolas-ezequiel-gimenez": {
 "fm": "624410",
-"main": "MD",
+"main": "FW",
 "n": {
-"FW": 1,
-"MD": 37
+"FW": 34,
+"MD": 4
 }
 },
 "nikola-vukic": {
 "fm": "1537679",
 "main": "FW",
 "n": {
-"FW": 2,
-"MD": 3
+"FW": 3,
+"MD": 2
 }
 },
 "obaid-ahmed-mohamed-abdoh-ahmed": {
@@ -2276,8 +2289,8 @@
 "fm": "647108",
 "main": "FW",
 "n": {
-"FW": 26,
-"MD": 2
+"FW": 27,
+"MD": 1
 }
 },
 "omar-saeed-mohammed-saleem-binsouaf-alesmaili": {
@@ -2298,8 +2311,7 @@
 "fm": "851198",
 "main": "FW",
 "n": {
-"FW": 21,
-"MD": 1
+"FW": 22
 }
 },
 "oumar-keita": {
@@ -2344,8 +2356,7 @@
 "fm": "1681901",
 "main": "FW",
 "n": {
-"FW": 25,
-"MD": 1
+"FW": 26
 }
 },
 "pedro-javier-pavlov": {
@@ -2393,11 +2404,11 @@
 },
 "ramiro-vaca-ponce": {
 "fm": "832400",
-"main": "MD",
+"main": "FW",
 "n": {
 "DF": 1,
-"FW": 3,
-"MD": 21
+"FW": 15,
+"MD": 9
 }
 },
 "ramon-nazareno-mierez": {
@@ -2463,8 +2474,8 @@
 "fm": "618899",
 "main": "FW",
 "n": {
-"FW": 3,
-"MD": 3
+"FW": 4,
+"MD": 2
 }
 },
 "rejan-alivoda": {
@@ -2472,8 +2483,8 @@
 "main": "MD",
 "n": {
 "DF": 12,
-"FW": 1,
-"MD": 11
+"FW": 2,
+"MD": 10
 }
 },
 "renan-victor-da-silva": {
@@ -2539,8 +2550,7 @@
 "fm": "1437079",
 "main": "FW",
 "n": {
-"FW": 3,
-"MD": 2
+"FW": 5
 }
 },
 "rodrigo-oliveira-d-almeida": {
@@ -2554,8 +2564,8 @@
 "fm": "1826659",
 "main": "MD",
 "n": {
-"FW": 1,
-"MD": 24
+"FW": 2,
+"MD": 23
 }
 },
 "ruben-filipe-canedo-amaral": {
@@ -2686,8 +2696,8 @@
 "fm": "532220",
 "main": "MD",
 "n": {
-"FW": 10,
-"MD": 19
+"FW": 17,
+"MD": 12
 }
 },
 "samir-caetano-de-souza-santos": {
@@ -2735,10 +2745,10 @@
 },
 "selim-amallah": {
 "fm": "658658",
-"main": "MD",
+"main": "FW",
 "n": {
-"FW": 2,
-"MD": 6
+"FW": 5,
+"MD": 3
 }
 },
 "serano-franklin-pedro-seymor": {
@@ -2759,8 +2769,8 @@
 "fm": "1393478",
 "main": "FW",
 "n": {
-"FW": 26,
-"MD": 3
+"FW": 28,
+"MD": 1
 }
 },
 "shaheen-abdalla-abdelrahman-shaheen-almaazmi": {
@@ -2774,8 +2784,8 @@
 "fm": "1586939",
 "main": "FW",
 "n": {
-"FW": 10,
-"MD": 6
+"FW": 11,
+"MD": 5
 }
 },
 "shehab-hossam-sayed-abdallah": {
@@ -2787,14 +2797,16 @@
 "fm": "1399222",
 "main": "MD",
 "n": {
-"MD": 30
+"FW": 1,
+"MD": 29
 }
 },
 "solomon-sosu": {
 "fm": "1640830",
 "main": "MD",
 "n": {
-"MD": 4
+"FW": 1,
+"MD": 3
 }
 },
 "sory-kaba": {
@@ -2866,8 +2878,7 @@
 "fm": "1197090",
 "main": "FW",
 "n": {
-"FW": 10,
-"MD": 1
+"FW": 11
 }
 },
 "sultan-omar-sultan-faraj-alzaabi": {
@@ -2893,7 +2904,8 @@
 "fm": "794093",
 "main": null,
 "n": {
-"MD": 3
+"FW": 1,
+"MD": 2
 }
 },
 "takashi-uchino": {
@@ -2923,14 +2935,15 @@
 "fm": "1466558",
 "main": "MD",
 "n": {
-"MD": 22
+"FW": 3,
+"MD": 19
 }
 },
 "thiago-sa-gomes-scarpino": {
 "fm": "1835026",
 "main": null,
 "n": {
-"MD": 1
+"FW": 1
 }
 },
 "valentin-lando-lazaro": {
@@ -2945,8 +2958,8 @@
 "fm": "1566610",
 "main": "FW",
 "n": {
-"FW": 9,
-"MD": 12
+"FW": 10,
+"MD": 11
 }
 },
 "victor-hugo-ramos-de-souza": {
@@ -3035,8 +3048,7 @@
 "fm": "959373",
 "main": "FW",
 "n": {
-"FW": 10,
-"MD": 2
+"FW": 12
 }
 },
 "yahya-benkhaleq": {
@@ -3119,10 +3131,10 @@
 },
 "yuri-cesar-santos-de-oliveira-silva": {
 "fm": "1173652",
-"main": "MD",
+"main": "FW",
 "n": {
-"FW": 10,
-"MD": 17
+"FW": 25,
+"MD": 2
 }
 },
 "zackariah-mohammed": {
