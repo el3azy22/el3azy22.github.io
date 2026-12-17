@@ -160,17 +160,17 @@ footer a{color:inherit}
 <div class="ex"><img src="../mano/assets/wahda.png" alt=""><span>مثال من شبكة ثانية: الوحدة × حارس = أي حارس يلعب في الوحدة هالموسم.</span></div>
 <div class="hr"><span>3</span><p>عندك <b>9 محاولات</b> للـ9 خانات. كل اختيار ياخذ محاولة، صح ولا غلط. واللاعب ما يتكرر في خانتين.</p></div>
 <div class="hr"><span>4</span><p>لو خلصت المحاولات وباقي خانات، تقدر تكمّلها في <b>الوقت الإضافي</b>، بس ما تنحسب.</p></div>
-<div class="hr"><span>🧠</span><p><b>شبكة الخبير</b> كل خميس وجمعة وسبت: خانات أضيق وشروط مركّبة أكثر، ونفس النقاط.</p></div>
+<div class="hr"><span>🔄</span><p><b>كل يوم شكل:</b> أيام على اليمين أندية، وأيام إمارات أو جنسيات. و<b>شبكة الخبير</b> كل خميس وجمعة وسبت: خانات أضيق وشروط أصعب. ونفس النقاط.</p></div>
 <details class="gdet"><summary>معنى الشروط</summary>
 <div class="hr"><span>•</span><p><b>يلعب في النادي هالموسم:</b> اسمه في قائمة النادي هالموسم، حتى لو ما شارك في مباراة.</p></div>
 <div class="hr"><span>•</span><p><b>الجنسية:</b> نفس جنسيته في «منو اللاعب؟»، أو جنسيته الثانية لو مسجل بجنسية غير أصله (كورونادو ينحسب للبرازيل وإيطاليا).</p></div>
 <div class="hr"><span>•</span><p><b>المركز:</b> حارس، دفاع، وسط، هجوم: المركز اللي يلعب فيه هالموسم، أو مركزه الثاني.</p></div>
 <div class="hr"><span>•</span><p><b>العمر:</b> عمره المسجل هالموسم.</p></div>
-<div class="hr"><span>•</span><p><b>رقم القميص:</b> رقم قميصه المسجل هالموسم.</p></div>
+<div class="hr"><span>•</span><p><b>رقم القميص (من 1 إلى 11، أو 30 وأكثر):</b> رقم قميصه المسجل هالموسم.</p></div>
 <div class="hr"><span>•</span><p><b>مواطن / مقيم:</b> وضع اللاعب المسجل في قائمة الدوري، والحاصل على الجنسية الإماراتية يعتبر مواطن.</p></div>
-<div class="hr"><span>•</span><p><b>سجّل هدف / هدفين هالموسم:</b> أهدافه في الدوري هالموسم (بدون العكسي).</p></div>
-<div class="hr"><span>•</span><p><b>لعب 10 مباريات أو أكثر:</b> مبارياته في الدوري هالموسم، أساسي أو بديل.</p></div>
-<div class="hr"><span>•</span><p><b>من أوروبا / من أمريكا الجنوبية / عربي:</b> من جنسيته (الأساسية أو الثانية). «عربي» = أي جنسية عربية غير الإماراتية.</p></div>
+<div class="hr"><span>•</span><p><b>سجّل هدف / هدفين / 3 أهداف هالموسم:</b> أهدافه في الدوري هالموسم (بدون العكسي).</p></div>
+<div class="hr"><span>•</span><p><b>عدد المباريات (10 أو أكثر، أو من 1 إلى 4):</b> مبارياته في الدوري هالموسم، أساسي أو بديل.</p></div>
+<div class="hr"><span>•</span><p><b>أندية أبوظبي / دبي / الشارقة:</b> يلعب في أي نادي من هالإمارة.</p></div>
 <div class="hr"><span>•</span><p>الشرط المركّب لازم يتحقق كامل: «وسط والعمر 30+» يعني لاعب يلعب وسط (أو مركزه الثاني وسط) وعمره 30 أو أكثر.</p></div>
 </details>
 <h3 style="margin-top:10px">النقاط</h3>
@@ -207,10 +207,8 @@ const ph=p=>p&&p.ph?`../mano/assets/p/${p.id}.webp`:`../mano/assets/${p?p.c:'log
 const save=()=>store.set(K,S);
 const lb=s=>String(s).replace(/(\d+)\+/g,'<bdi dir="ltr">$1+</bdi>');   // «30+» يطلع صح داخل نص عربي
 // ── الشروط (من رمز الشرط في الجدول) ──
-// القارة أو «عربي» (17 ديسمبر): نفس القائمة في _tools/grid/build.py (CONT)
-const KONT=Object.fromEntries(Object.entries({'أوروبا':'فرنسا صربيا البرتغال المملكة_المتحدة بلجيكا إسبانيا هولندا السويد سلوفينيا النمسا كرواتيا تركيا ألبانيا رومانيا ألمانيا إيطاليا سويسرا مقدونيا_الشمالية البوسنة_والهرسك اليونان روسيا',
- 'أمريكا الجنوبية':'البرازيل الأرجنتين الأوروغواي فنزويلا بوليفيا باراغواي بيرو كولومبيا سورينام تشيلي الإكوادور',
- 'عربي':'المغرب مصر تونس الجزائر ليبيا السودان موريتانيا الصومال جيبوتي جزر_القمر سوريا الأردن فلسطين لبنان العراق السعودية الكويت قطر البحرين عمان اليمن'}).map(([k,v])=>[k,new Set(v.split(' ').map(x=>x.replace(/_/g,' ')))]));
+// إمارة كل نادي (نفس «منو اللاعب؟» و_tools/grid/build.py EMI): لشبكة الإمارات
+const EMG={ain:'أبوظبي',wahda:'أبوظبي',jazira:'أبوظبي',baniyas:'أبوظبي',dhafra:'أبوظبي',wasl:'دبي',shababahli:'دبي',nasr:'دبي',hatta:'دبي',united:'دبي',sharjah:'الشارقة',khorfakkan:'الشارقة',kalba:'الشارقة',ajman:'عجمان'};
 function atoms(id){return id.split('+').map(a=>{const [t,v]=a.split(':');
   if(t==='n')return{f:p=>p.nat===v||p.nat2===v,no:p=>`جنسيته ${p.nat}${p.nat2?' (ومسجل '+p.nat2+')':''}، والمطلوب ${v}`};   // الأساسية أو الثانية (9 ديسمبر)
   if(t==='p')return{f:p=>p.p===v||p.p2===v,no:p=>`مركزه ${POS[p.p]||'—'}${p.p2?' (وأحياناً '+POS[p.p2]+')':''}، والمطلوب ${POS[v]}`};   // الأساسي أو الثاني
@@ -219,8 +217,10 @@ function atoms(id){return id.split('+').map(a=>{const [t,v]=a.split(':');
   if(t==='st')return{f:p=>p.st===v,no:p=>`في الدوري ${STN[p.st]||'—'}، والمطلوب ${STN[v]}`};
   if(t==='gl'){const n=+v||1;return{f:p=>(p.gl||0)>=n,no:p=>n===1?`ما سجّل في الدوري هالموسم`:`سجّل ${p.gl||0} هالموسم، والمطلوب ${n} أو أكثر`}}
   if(t==='a'&&v==='25')return{f:p=>p.a>=25&&p.a<=29,no:p=>`عمره ${p.a}، والمطلوب من 25 إلى 29`};
-  if(t==='ap'){const n=+v;return{f:p=>(p.ap||0)>=n,no:p=>`لعب ${p.ap||0} مباريات هالموسم، والمطلوب ${n} أو أكثر`}}
-  if(t==='k')return{f:p=>KONT[v]&&(KONT[v].has(p.nat)||KONT[v].has(p.nat2)),no:p=>`جنسيته ${p.nat}، ${v==='عربي'?'مب عربي':'مب من '+v}`};
+  if(t==='ap'){const [x,y]=v.split('-').map(Number);return y?{f:p=>(p.ap||0)>=x&&(p.ap||0)<=y,no:p=>`لعب ${p.ap||0} مباريات هالموسم، والمطلوب من ${x} إلى ${y}`}:{f:p=>(p.ap||0)>=x,no:p=>`لعب ${p.ap||0} مباريات هالموسم، والمطلوب ${x} أو أكثر`}}
+  if(t==='club')return{f:p=>p.c===v,no:p=>`يلعب في ${CLN[p.c]||p.c}، مب ${CLN[v]||v}`};
+  if(t==='em')return{f:p=>EMG[p.c]===v,no:p=>`يلعب في ${CLN[p.c]||p.c} (${EMG[p.c]||'—'})، والمطلوب نادي من ${v}`};
+  if(t==='no'&&v==='30+')return{f:p=>+p.no>=30,no:p=>`رقم قميصه ${p.no||'—'}، والمطلوب 30 أو أكثر`};
   if(t==='no'){const [x,y]=v.split('-').map(Number);return{f:p=>+p.no>=x&&+p.no<=y,no:p=>`رقم قميصه ${p.no||'—'}، والمطلوب من ${x} إلى ${y}`}}
   return{f:()=>false,no:()=>''}})}
 function icon(c){const ic=c.ic||'';
@@ -228,7 +228,9 @@ function icon(c){const ic=c.ic||'';
   if(ic.startsWith('flag:'))return `<div class="ic">${FLAG(ic.slice(5))}</div>`;
   if(ic==='ball')return `<div class="ic"><svg viewBox="0 0 40 40" style="width:36px;height:36px" fill="none" stroke="#F6E3AE" stroke-width="1.7" stroke-linejoin="round"><circle cx="20" cy="20" r="15" fill="rgba(215,180,101,.15)"/><path d="M20 12.5l6.2 4.5-2.4 7.3h-7.6l-2.4-7.3z" fill="#D7B465"/><path d="M20 12.5V5.3M26.2 17l6.9-2.2M23.8 24.3l4.3 5.9M16.2 24.3l-4.3 5.9M13.8 17l-6.9-2.2"/></svg></div>`;
   if(ic==='txt:مقيم')return `<div class="ic"><svg viewBox="0 0 40 40" style="width:36px;height:36px" fill="none" stroke="#F6E3AE" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M7 19 20 8l13 11" /><path d="M10.5 17v15h19V17" fill="rgba(215,180,101,.15)"/><rect x="17" y="23" width="6" height="9" fill="#D7B465" stroke="none"/></svg></div>`;
-  if(ic==='dad')return `<div class="ic"><svg viewBox="0 0 40 40" style="width:38px;height:38px"><path d="M8 9h24a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H17l-7 6v-6H8a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z" fill="rgba(215,180,101,.18)" stroke="#F6E3AE" stroke-width="1.6" stroke-linejoin="round"/><text x="20" y="25" text-anchor="middle" font-size="15" font-weight="700" fill="#F6E3AE" font-family="R,sans-serif">ض</text></svg></div>`;   // «عربي» = لغة الضاد
+  if(ic.startsWith('club:'))return crest(ic.slice(5),38);
+  if(ic==='em')return `<div class="ic"><svg viewBox="0 0 40 40" style="width:36px;height:36px" fill="none" stroke="#F6E3AE" stroke-width="1.6" stroke-linejoin="round"><path d="M5 34h30" stroke-linecap="round"/><rect x="8" y="18" width="7" height="16" fill="rgba(215,180,101,.15)"/><path d="M17 34V9l4-4 4 4v25" fill="rgba(215,180,101,.25)"/><rect x="27" y="14" width="6" height="20" fill="rgba(215,180,101,.15)"/></svg></div>`;   // أبراج = إمارة
+  if(ic==='shirt30')return `<div class="ic"><svg viewBox="0 0 40 40" class="pt" style="width:38px;height:38px"><path d="M14 5l-9 5 3 8 5-2v19h14V16l5 2 3-8-9-5c-1 3-3.5 4.5-6 4.5S15 8 14 5z" fill="rgba(215,180,101,.18)" stroke="#F6E3AE" stroke-width="1.6" stroke-linejoin="round"/><text x="20" y="27" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F6E3AE" font-family="R,sans-serif" direction="ltr">30+</text></svg></div>`;
   if(ic==='shirt')return `<div class="ic"><svg viewBox="0 0 40 40" class="pt" style="width:38px;height:38px"><path d="M14 5l-9 5 3 8 5-2v19h14V16l5 2 3-8-9-5c-1 3-3.5 4.5-6 4.5S15 8 14 5z" fill="rgba(215,180,101,.18)" stroke="#F6E3AE" stroke-width="1.6" stroke-linejoin="round"/><text x="20" y="27" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F6E3AE" font-family="R,sans-serif">1–11</text></svg></div>`;
   if(ic.startsWith('txt:'))return `<div class="ic txt">${ic.slice(4)}</div>`;
   return `<div class="ic">${ic}</div>`}
@@ -241,14 +243,19 @@ const pct=(k,p)=>{const n=sol(k);return n>=THR?Math.round(100*((GC[k]||{})[p]||0
 const isRare=(k,p)=>{const v=pct(k,p);return v!==null&&v<RARE};
 const points=()=>S.att.filter(x=>x.ok).reduce((s,x)=>s+(isRare(x.k,x.p)?2:1),0);
 const isOver=()=>DNUM*DAY+START<=now();
+// اليمين: أندية (G.r) أو شروط (G.rl: إمارات/جنسيات، النظام الجديد 17 ديسمبر)
+const RL=i=>G.rl?G.rl[i].l:(CLN[G.r[i]]||G.r[i]);
+const RH=(i,sz)=>G.rl?icon(G.rl[i]):crest(G.r[i],sz||38);
+const KT={em:'🏙️ شبكة الإمارات',nat:'🌍 شبكة الجنسيات'};
 function draw(){
-  if(G.x){$('#thm').hidden=false;$('#thm').classList.add('xp');$('#thm').innerHTML=`<b>🧠 شبكة الخبير</b><small>الخميس والجمعة والسبت · خانات أضيق وشروط أصعب</small>`}
+  if(G.x){$('#thm').hidden=false;$('#thm').classList.add('xp');$('#thm').innerHTML=`<b>🧠 شبكة الخبير${G.k?' · '+KT[G.k].slice(KT[G.k].indexOf(' ')+1):''}</b><small>الخميس والجمعة والسبت · خانات أضيق وشروط أصعب</small>`}
+  else if(G.k){$('#thm').hidden=false;$('#thm').classList.add('xp');$('#thm').innerHTML=`<b>${KT[G.k]}</b><small>${G.k==='em'?'كل صف إمارة: أي نادي منها ينقبل':'كل صف جنسية، واللاعب من أي نادي'}</small>`}
   else if(G.t){$('#thm').hidden=false;$('#thm').innerHTML=`<b>${G.t}</b><small>بمناسبة عيد الاتحاد الـ55 · كل الشروط لاعبين مواطنين</small>`}
   const C=cells(),L=left(),done=Object.keys(C).length===9||L<=0,extra=S.xon&&L<=0;
   $('#dots').innerHTML=Array.from({length:9},(_,k)=>`<i class="${k<L?'':'u'}"></i>`).join('');
   $('#sA').textContent=L;$('#sP').textContent=points();
   let h=`<div class="corner">الشبكة<br>رقم<b>${G.n}</b></div>`+G.c.map((c,j)=>`<div class="hd" id="c${j}">${icon(c)}<small>${lb(c.l)}</small></div>`).join('');
-  G.r.forEach((r,i)=>{h+=`<div class="hd cl" id="r${i}">${crest(r,38)}<small>${CLN[r]||r}</small></div>`;
+  G.r.forEach((r,i)=>{h+=`<div class="hd cl" id="r${i}">${RH(i)}<small>${lb(RL(i))}</small></div>`;
     G.c.forEach((c,j)=>{const k=''+i+j,pid=C[k],xp=S.ex[k];
       if(pid){const p=PM[pid]||{id:pid,n:pid},v=pct(k,pid),rare=v!==null&&v<RARE;
         h+=`<div class="cell ok ${rare?'rare':''}" data-v="${k}"><img src="${ph(p)}" alt=""><span class="pc ${isOver()?'':'pv'}">${v===null?'✓':v+'%'}</span>${rare?'<span class="st2">⭐</span>':''}<div class="nm">${p.n}</div></div>`}
@@ -278,7 +285,7 @@ function endCard(){const C=cells(),n=Object.keys(C).length,mis=S.att.filter(x=>!
    ${manoLink()}
    ${canX?'<button class="xtb" id="xB">⏱️ الوقت الإضافي: كمّل الشبكة<small>نتيجتك ثابتة، والأجوبة الزايدة ما تنحسب</small></button>':''}</div>
    <div class="insight" id="ins"><h3>🔎 اختيارات الجماهير</h3><div style="font-size:12px;opacity:.75">اضغط على أي خانة فيها لاعب، وتشوف أكثر اللاعبين اختياراً فيها وأندرهم.</div></div>`;
-  $('#shB').onclick=()=>{const t=`${G.x?'🧠 شبكة الخبير\n':G.t?G.t+'\n':''}شبكة الدوري رقم ${G.n} · ${ptxt(points())}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
+  $('#shB').onclick=()=>{const t=`${G.x?'🧠 شبكة الخبير\n':G.k?KT[G.k]+'\n':G.t?G.t+'\n':''}شبكة الدوري رقم ${G.n} · ${ptxt(points())}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
     if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t).then(()=>toast('✅ انسخ النص'))}catch(e){}}
     try{window.el3stat&&el3stat('grid','share')}catch(e){}};
   const xb=$('#xB');xb&&(xb.onclick=()=>{S.xon=1;save();draw();scrollTo({top:250,behavior:'smooth'})});
@@ -291,14 +298,14 @@ function manoLink(){try{const g=k=>{try{return JSON.parse(localStorage.getItem('
 let TMOV=false,TY=0;addEventListener('touchstart',e=>{TMOV=false;TY=e.touches[0].clientY},{passive:true});addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-TY)>8)TMOV=true},{passive:true});
 function crowd(k){const box=$('#ins');if(!box)return;const n=sol(k),i=+k[0],j=+k[1];
   const L=Object.entries(GC[k]||{}).filter(([p])=>(G.a[k]||[]).includes(p)).sort((a,b)=>b[1]-a[1]);
-  const head=`<h3>🔎 «${CLN[G.r[i]]} × ${lb(G.c[j].l)}»</h3>`;
+  const head=`<h3>🔎 «${lb(RL(i))} × ${lb(G.c[j].l)}»</h3>`;
   if(n<THR){box.innerHTML=head+`<div style="font-size:12.5px;opacity:.8">حلها ${n} مشجع لين الحين. الاختيارات تطلع بعد ${THR}.</div>`;return}
   const row=([p,c])=>`<div class="r"><img src="${ph(PM[p])}" alt="">${(PM[p]||{}).n||p}<em>${Math.round(100*c/n)}%</em></div>`;
   box.innerHTML=head+`<div style="font-size:12px;opacity:.7">الأكثر اختياراً</div>${L.slice(0,3).map(row).join('')}`+(L.length>3?`<div style="font-size:12px;opacity:.7;margin-top:6px">الأندر</div>${L.slice(-2).reverse().map(row).join('')}`:'');
   if(box.getBoundingClientRect().top>innerHeight-90)box.scrollIntoView({behavior:'smooth',block:'nearest'})}   // ننزل بس لو الصندوق مب ظاهر، عشان الصفحة ما ترجع تنزل كل ما يطلع المشجع فوق
 // ── البحث والاختيار ──
 function open(k){cur=k;const i=+k[0],j=+k[1];if(!S.t0){S.t0=now();save()}
-  $('#oq').innerHTML=`${crest(G.r[i],34)}<div>اكتب ${G.c[j].q}<br>يلعب في ${CLN[G.r[i]]} هالموسم${/st:cit|^cit:/.test(G.c[j].id)?'<small class="qn">الحاصل على الجنسية الإماراتية يعتبر مواطن</small>':''}</div>`;
+  $('#oq').innerHTML=G.rl?`${RH(i)}<div>اكتب لاعب يحقق الاثنين:<br><b>${lb(RL(i))}</b> + <b>${lb(G.c[j].l)}</b>${/st:cit/.test(G.c[j].id)?'<small class="qn">الحاصل على الجنسية الإماراتية يعتبر مواطن</small>':''}</div>`:`${crest(G.r[i],34)}<div>اكتب ${G.c[j].q}<br>يلعب في ${CLN[G.r[i]]} هالموسم${/st:cit|^cit:/.test(G.c[j].id)?'<small class="qn">الحاصل على الجنسية الإماراتية يعتبر مواطن</small>':''}</div>`;
   $('#oi').value='';$('#os').innerHTML='';$('#ov').classList.add('on');setTimeout(()=>$('#oi').focus(),60)}
 function ovOff(){const i=$('#oi');i&&i.blur();$('#ov').classList.remove('on');setTimeout(()=>scrollTo(scrollX,scrollY),120)} // تلفونات آيفون: الكيبورد لو تسكر وهو مفتوح تعلق الصفحة وما تقدر تطلع فوق
 $('#ov').onclick=e=>{if(e.target.id==='ov')ovOff()};
@@ -320,7 +327,8 @@ function pick(id){const k=cur,i=+k[0],j=+k[1];ovOff();
   if(ok){toast('✅ صح! '+(sol(k)>=THR?'':'النسبة تطلع بعد 30 حل'))}else{toast('❌ '+why(p,i,j),3200)}
   draw();if(!ok){const e=document.querySelector(`.cell[data-k="${k}"]`);e&&e.classList.add('bad')}
   flush()}
-function why(p,i,j){if(!p)return'ما يجمع الشرطين';const w=[];if(p.c!==G.r[i])w.push(`يلعب في ${CLN[p.c]||p.c}، مب ${CLN[G.r[i]]}`);
+function why(p,i,j){if(!p)return'ما يجمع الشرطين';const w=[];
+  if(G.rl)atoms(G.r[i]).forEach(a=>{if(!a.f(p))w.push(a.no(p))});else if(p.c!==G.r[i])w.push(`يلعب في ${CLN[p.c]||p.c}، مب ${CLN[G.r[i]]}`);
   atoms(G.c[j].id).forEach(a=>{if(!a.f(p))w.push(a.no(p))});return `${p.n}: ${w.join(' · ')||'بياناته تغيّرت بعد ما انبنت شبكة اليوم'}`}
 // ── الإرسال للسيرفر (بالترتيب، وكل محاولة مرة وحدة) ──
 let busy=false;
@@ -350,9 +358,9 @@ async function loadCounts(){try{
 function clk(){const t=Math.max(0,Math.floor((START+DNUM*DAY-now())/1000)),f=x=>String(x).padStart(2,'0');$('#sT').textContent=`${f(Math.floor(t/3600))}:${f(Math.floor(t%3600/60))}:${f(t%60)}`}
 // ── الشرح أول مرة ──
 let ts=0;const TUT=()=>[
- {el:['#r0','#r1','#r2'],tx:'على اليمين <b>3 أندية</b>، كل صف نادي.'},
+ {el:['#r0','#r1','#r2'],tx:G.rl?(G.k==='em'?'على اليمين <b>3 إمارات</b>، كل صف إمارة وأي نادي منها ينقبل.':'على اليمين <b>3 جنسيات</b>، كل صف جنسية.'):'على اليمين <b>3 أندية</b>، كل صف نادي.'},
  {el:['#c0','#c1','#c2'],tx:'وفوق <b>3 شروط</b>، كل عمود شرط.'},
- {el:['#r0','#c0','#x00'],demo:1,tx:`كل خانة سؤال. هذي معناها: <b>${G.c[0].q}، ويلعب في ${CLN[G.r[0]]} هالموسم</b>. أي لاعب يحقق الاثنين ينقبل.`},
+ {el:['#r0','#c0','#x00'],demo:1,tx:G.rl?`كل خانة سؤال. هذي معناها: لاعب يحقق <b>${lb(RL(0))}</b> و<b>${lb(G.c[0].l)}</b>. أي لاعب يحقق الاثنين ينقبل.`:`كل خانة سؤال. هذي معناها: <b>${G.c[0].q}، ويلعب في ${CLN[G.r[0]]} هالموسم</b>. أي لاعب يحقق الاثنين ينقبل.`},
  {el:['.board','.bar'],tx:'عندك <b>9 محاولات</b> بس للـ<b>9 خانات</b>. كل اختيار ياخذ محاولة، صح ولا غلط، فأي غلط يكلفك خانة.<br>جاهز؟'}];
 function tut(){document.querySelectorAll('.ghost').forEach(e=>e.remove());const T=TUT();
   if(ts>=T.length){$('#tut').innerHTML='';store.set('el3azy_grid_tut',1);return}

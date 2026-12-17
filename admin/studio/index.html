@@ -487,15 +487,15 @@ function gridHead(x,W,q,y){const cl=D.clubs,CW=240,X0=W-70-190;   // عمود ا
     const ws=c.l.split(' ');if(x.measureText(c.l).width>CW-30&&ws.length>1){const h=Math.ceil(ws.length/2);x.fillText(ws.slice(0,h).join(' '),cx,y+32);x.fillText(ws.slice(h).join(' '),cx,y+66)}else x.fillText(c.l,cx,y+50)});
   return {CW,X0,rowY:i=>y+112+i*238,rowH:226,cl}}
 async function cardGT(d,q,yd){const g=gridFrame(d,'تحدي اليوم','شبكة الدوري'),{x,W}=g;const L=gridHead(x,W,q,350);
-  for(let i=0;i<3;i++){const y=L.rowY(i),c=q.r[i];crestAt(x,CR[c],c,W-70-95,y+L.rowH/2-22,104);x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`700 28px ${F}`;x.fillText(L.cl[c],W-70-95,y+L.rowH-22);
+  for(let i=0;i<3;i++){const y=L.rowY(i),c=q.r[i];if(q.rl){x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`700 34px ${F}`;x.fillText(q.rl[i].l,W-70-95,y+L.rowH/2+12)}else{crestAt(x,CR[c],c,W-70-95,y+L.rowH/2-22,104);x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`700 28px ${F}`;x.fillText(L.cl[c],W-70-95,y+L.rowH-22)}   // اليمين إمارات أو جنسيات (17 ديسمبر): اسمها بس
     for(let j=0;j<3;j++){const cx=L.X0-L.CW*j-L.CW/2;rr(x,cx-L.CW/2+6,y,L.CW-12,L.rowH,22);x.fillStyle='rgba(12,38,56,.85)';x.fill();x.strokeStyle='rgba(215,180,101,.3)';x.lineWidth=2;x.stroke();
       x.fillStyle='rgba(215,180,101,.55)';x.font=`700 84px ${F}`;x.fillText('؟',cx,y+L.rowH/2+4)}}
   x.textAlign='center';x.fillStyle='rgba(255,245,229,.8)';x.font=`500 28px ${F}`;x.fillText(yd&&yd.n?`أمس لعبها ${yd.n} مشجع · تقدر تحلها كاملة؟`:'9 خانات · 9 محاولات · تقدر تحلها كاملة؟',W/2,1195);
   footer(x,W,'العب الحين','el3azy.com/grid');
-  const text=`🔢 شبكة الدوري رقم ${d-GDC.start+1}\n${q.r.map(c=>L.cl[c]).join(' · ')}\n${q.c.map(c=>c.l).join(' · ')}\n\n9 خانات و9 محاولات، والجواب النادر بنقطتين 💎\nel3azy.com/grid`;
+  const text=`🔢 شبكة الدوري رقم ${d-GDC.start+1}\n${(q.rl?q.rl.map(r=>r.l):q.r.map(c=>L.cl[c])).join(' · ')}\n${q.c.map(c=>c.l).join(' · ')}\n\n9 خانات و9 محاولات، والجواب النادر بنقطتين 💎\nel3azy.com/grid`;
   return {cv:g.cv,text}}
 async function cardGR(d,q,gc,gn,st){const g=gridFrame(d,'نتايج أمس','أندر الإجابات'),{x,W}=g;const L=gridHead(x,W,q,350);let best=null;
-  for(let i=0;i<3;i++){const y=L.rowY(i),c=q.r[i];crestAt(x,CR[c],c,W-70-95,y+L.rowH/2-22,104);x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`700 28px ${F}`;x.fillText(L.cl[c],W-70-95,y+L.rowH-22);
+  for(let i=0;i<3;i++){const y=L.rowY(i),c=q.r[i];if(q.rl){x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`700 34px ${F}`;x.fillText(q.rl[i].l,W-70-95,y+L.rowH/2+12)}else{crestAt(x,CR[c],c,W-70-95,y+L.rowH/2-22,104);x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`700 28px ${F}`;x.fillText(L.cl[c],W-70-95,y+L.rowH-22)}   // اليمين إمارات أو جنسيات (17 ديسمبر): اسمها بس
     for(let j=0;j<3;j++){const k=''+i+j,cx=L.X0-L.CW*j-L.CW/2,ok=(q.a[k]||[]),cnt=gc[k]||{},n=gn[k]||0;
       const picks=ok.filter(id=>cnt[id]>0).sort((a,b)=>cnt[a]-cnt[b]||String(a).localeCompare(String(b)));const id=picks[0],p=id&&BY[id],pc=n&&id?Math.max(1,Math.round(cnt[id]/n*100)):null;
       rr(x,cx-L.CW/2+6,y,L.CW-12,L.rowH,22);x.fillStyle=pc!=null&&pc<10?'rgba(215,180,101,.16)':'rgba(12,38,56,.85)';x.fill();x.strokeStyle=pc!=null&&pc<10?'rgba(215,180,101,.75)':'rgba(215,180,101,.3)';x.lineWidth=2;x.stroke();
