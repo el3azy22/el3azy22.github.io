@@ -3,13 +3,14 @@
 name: squads-sync
 on:
   schedule:
-    - cron: '23 1 * * *'   # 5:23 الصبح بتوقيت الإمارات
+    - cron: '23 1 * * *'   # 5:23 الصبح بتوقيت الإمارات. احتياط: GitHub يأخّره، فـ fans-live تشغّلها في وقتها (_tools/sync/due.sh)
   workflow_dispatch:
   push:   # لما يتغير كود المزامنة نشغلها فوراً (درس 4 ديسمبر: فشلت الصبح وما انعادت لين اليوم الثاني)
     branches: [main]
     paths: ['_tools/sync/sync.py', '_tools/guard/data_check.py', '.github/workflows/sync.yml']
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: squads-sync   # طابور خاص: المزامنة تكتب في ملفات اللاعبين بس، وتحديث «قيّم اللاعبين» ما يلمسها (9 ديسمبر)
   cancel-in-progress: false
@@ -19,11 +20,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # تشغيل الجدول المتأخر يوقف لو مزامنة اليوم خلصت (اليدوي وتغيير الكود يشتغلون دايماً)
+      - name: already done today?
+        id: today
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if bash _tools/sync/due.sh done; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
+        if: steps.today.outputs.skip != '1'
         with:
           python-version: '3.12'
       - run: pip install pillow google-auth requests
+        if: steps.today.outputs.skip != '1'
       - name: sync
+        if: steps.today.outputs.skip != '1'
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
         run: |
@@ -41,6 +54,8 @@ jobs:
           git add -A tashkila/squads.json mano/data.json mano/assets/p _tools/sync/report.json _tools/sync/match_apps.json _tools/sync/career_pos.json _tools/sync/season_pos.json _tools/sync/season_lineups.json _tools/sync/prev_pos.json _tools/sync/prev_lineups.json _tools/sync/pos_hist.json _tools/sync/lineup_only.json _tools/sync/uaefa_only.json _tools/sync/league_lineups_2026-2027.json _tools/sync/fa_pos.json _tools/sync/fotmob_career.json _tools/sync/fm_pos.json _tools/sync/fm_lineups_2026-2027.json _tools/sync/added_done.json
           if ! git diff --cached --quiet; then
             git commit -m "مزامنة القوائم من المواقع الرسمية" -q
-            git pull --rebase -q && git push -q
+            pushed=0
+            for i in 1 2 3; do git pull --rebase -q && git push -q && pushed=1 && break; sleep 10; done
+            [ "$pushed" = 1 ] || { echo "::error::ما انرفعت المزامنة"; exit 1; }
           fi
           python3 -c "import json,sys;r=json.load(open('_tools/sync/report.json'));sys.exit(1 if r['problems'] else 0)" || echo "::warning::في ملاحظات في تقرير المزامنة"

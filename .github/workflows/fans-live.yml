@@ -32,6 +32,8 @@ jobs:
       - name: loop
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           git config user.name "el3azy-bot"
           git config user.email "el3azy-bot@users.noreply.github.com"
@@ -43,6 +45,8 @@ jobs:
           [ "$win_end" -lt "$deadline" ] && deadline=$win_end
           while :; do
             git pull --rebase -q || { git rebase --abort 2>/dev/null; git reset -q --hard origin/main; git pull -q || true; }
+            # المزامنة اليومية (5:23 الصبح): نشغّلها من هني لأن جدولها يتأخر لين 19 ساعة. مرة باليوم بس (17 ديسمبر)
+            bash _tools/sync/due.sh start || echo "::warning::ما قدرنا نشيك على المزامنة اليومية"
             [ -n "$BUS" ] && { python3 _tools/bus/verify.py || echo "::warning::مُعيد الباص فشل"; }
             python3 _tools/fans/build.py || echo "::warning::دوري الجماهير فشل في هالدورة"
             git add fans/data.json fans/acc.json fans/ranks.json fans/tp.json fans/play.json fans/geo.json $( [ -e fans/ring.json ] && echo fans/ring.json )

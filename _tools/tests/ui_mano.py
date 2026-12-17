@@ -10,9 +10,11 @@ import test_rules as T
 PROD = 'https://el3azy-3b64e-default-rtdb.europe-west1.firebasedatabase.app'
 D = json.load(open(os.path.join(T.ROOT, 'mano', 'data.json')))
 NM = {p['id']: p['n'] for p in D['players']}
-E = D.get('schedule') or ['soufiane-rahimi'] + [p['id'] for p in D['players'] if p.get('ap', 0) >= 5 and p['id'] != 'soufiane-rahimi'][:40]   # بعد النقل: الجدول في q (الاختبار يكتبه في المحاكي)
-P = ['alassane-diallo']
 day = (int(time.time() * 1000) - 1794859200000) // 86400000 + 1
+# بعد النقل: الجدول في q (الاختبار يكتبه في المحاكي). لازم يوصل لين اليوم الحقيقي: كان 30 يوم بس فطاح الاختبار من اليوم 31 (17 ديسمبر)
+E = D.get('schedule') or ['soufiane-rahimi'] + [p['id'] for p in D['players'] if p.get('ap', 0) >= 5 and p['id'] != 'soufiane-rahimi'][:max(40, day + 5)]
+assert len(E) > day, f'جدول الاختبار {len(E)} يوم واليوم {day}'
+P = ['alassane-diallo']
 
 
 def fake_signup(uid):
@@ -72,7 +74,7 @@ async def restore(b, uid, club):
 async def main():
     T.load_rules(1794859200000, []); T.reset()
     if E:
-        requests.put(T.url('q'), data=json.dumps({str(i + 1): x for i, x in enumerate(E[:30])}), headers=T.OWNER)
+        requests.put(T.url('q'), data=json.dumps({str(i + 1): x for i, x in enumerate(E)}), headers=T.OWNER)
     print(f'— رحلة منو اللاعب (اليوم {day}) —')
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
