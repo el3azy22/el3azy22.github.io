@@ -160,7 +160,7 @@ footer a{color:inherit}
 <div class="ex"><img src="../mano/assets/wahda.png" alt=""><span>مثال من شبكة ثانية: الوحدة × حارس = أي حارس يلعب في الوحدة هالموسم.</span></div>
 <div class="hr"><span>3</span><p>عندك <b>9 محاولات</b> للـ9 خانات. كل اختيار ياخذ محاولة، صح ولا غلط. واللاعب ما يتكرر في خانتين.</p></div>
 <div class="hr"><span>4</span><p>لو خلصت المحاولات وباقي خانات، تقدر تكمّلها في <b>الوقت الإضافي</b>، بس ما تنحسب.</p></div>
-<div class="hr"><span>🔄</span><p><b>كل يوم شكل:</b> أيام على اليمين أندية، وأيام جنسيات (اللاعب من أي نادي). و<b>شبكة الخبير</b> كل خميس وجمعة وسبت: خانات أضيق وشروط أصعب. ونفس النقاط.</p></div>
+<div class="hr"><span>🔄</span><p><b>كل يوم شكل:</b> أيام على اليمين أندية، وأيام جنسيات (اللاعب من أي نادي)، و<b>⚽ شبكة الجولة</b> يوم المباريات: الأندية اللي تلعب اليوم. و<b>شبكة الخبير</b> كل خميس وجمعة وسبت: خانات أضيق وشروط أصعب. ونفس النقاط.</p></div>
 <details class="gdet"><summary>معنى الشروط</summary>
 <div class="hr"><span>•</span><p><b>يلعب في النادي هالموسم:</b> اسمه في قائمة النادي هالموسم، حتى لو ما شارك في مباراة.</p></div>
 <div class="hr"><span>•</span><p><b>الجنسية:</b> نفس جنسيته في «منو اللاعب؟»، أو جنسيته الثانية لو مسجل بجنسية غير أصله (كورونادو ينحسب للبرازيل وإيطاليا).</p></div>
@@ -244,7 +244,8 @@ const RL=i=>G.rl?G.rl[i].l:(CLN[G.r[i]]||G.r[i]);
 const RH=(i,sz)=>G.rl?icon(G.rl[i]):crest(G.r[i],sz||38);
 const KT={nat:'🌍 شبكة الجنسيات'};
 function draw(){
-  if(G.x){$('#thm').hidden=false;$('#thm').classList.add('xp');$('#thm').innerHTML=`<b>🧠 شبكة الخبير${G.k?' · '+KT[G.k].slice(KT[G.k].indexOf(' ')+1):''}</b><small>الخميس والجمعة والسبت · خانات أضيق وشروط أصعب</small>`}
+  if(G.x){$('#thm').hidden=false;$('#thm').classList.add('xp');$('#thm').innerHTML=`<b>🧠 شبكة الخبير${G.j?' · الجولة':G.k?' · '+KT[G.k].slice(KT[G.k].indexOf(' ')+1):''}</b><small>${G.j?'أندية مباريات اليوم · ':''}خانات أضيق وشروط أصعب</small>`}
+  else if(G.j){$('#thm').hidden=false;$('#thm').classList.add('xp');$('#thm').innerHTML=`<b>⚽ شبكة الجولة</b><small>الأندية اللي تلعب اليوم</small>`}
   else if(G.k){$('#thm').hidden=false;$('#thm').classList.add('xp');$('#thm').innerHTML=`<b>${KT[G.k]}</b><small>كل صف جنسية، واللاعب من أي نادي</small>`}
   else if(G.t){$('#thm').hidden=false;$('#thm').innerHTML=`<b>${G.t}</b><small>بمناسبة عيد الاتحاد الـ55 · كل الشروط لاعبين مواطنين</small>`}
   const C=cells(),L=left(),done=Object.keys(C).length===9||L<=0,extra=S.xon&&L<=0;
@@ -281,7 +282,7 @@ function endCard(){const C=cells(),n=Object.keys(C).length,mis=S.att.filter(x=>!
    ${manoLink()}
    ${canX?'<button class="xtb" id="xB">⏱️ الوقت الإضافي: كمّل الشبكة<small>نتيجتك ثابتة، والأجوبة الزايدة ما تنحسب</small></button>':''}</div>
    <div class="insight" id="ins"><h3>🔎 اختيارات الجماهير</h3><div style="font-size:12px;opacity:.75">اضغط على أي خانة فيها لاعب، وتشوف أكثر اللاعبين اختياراً فيها وأندرهم.</div></div>`;
-  $('#shB').onclick=()=>{const t=`${G.x?'🧠 شبكة الخبير\n':G.k?KT[G.k]+'\n':G.t?G.t+'\n':''}شبكة الدوري رقم ${G.n} · ${ptxt(points())}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
+  $('#shB').onclick=()=>{const t=`${G.x?'🧠 شبكة الخبير\n':G.j?'⚽ شبكة الجولة\n':G.k?KT[G.k]+'\n':G.t?G.t+'\n':''}شبكة الدوري رقم ${G.n} · ${ptxt(points())}\n${share()}\nel3azy.com/grid\n\n#منصة_العازي`;
     if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t).then(()=>toast('✅ انسخ النص'))}catch(e){}}
     try{window.el3stat&&el3stat('grid','share')}catch(e){}};
   const xb=$('#xB');xb&&(xb.onclick=()=>{S.xon=1;save();draw();scrollTo({top:250,behavior:'smooth'})});

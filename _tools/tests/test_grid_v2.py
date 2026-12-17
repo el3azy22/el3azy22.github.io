@@ -27,7 +27,7 @@ check('النظام الجديد من اليوم 34 (الأحد 20 ديسمبر)
 # الأيام (اليوم 1 ثلاثاء): النظام والنوع
 D = (31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41)
 check('النظام لكل يوم', [B.mode(d) for d in D] == ['old', 'old', 'old', 'v2', 'v2', 'v2', 'v2', 'x', 'x', 'x', 'v2'])
-check('نوع اليمين لكل يوم', [B.kind(d) for d in D] == ['club', 'club', 'club', 'club', 'nat', 'club', 'nat', 'club', 'nat', 'club', 'club'],
+check('نوع اليمين لكل يوم', [B.kind(d) for d in D] == ['club', 'club', 'club', 'club', 'nat', 'club', 'nat', 'club', 'club', 'club', 'club'],
       [B.kind(d) for d in D])
 
 # بدون مجموعات جنسيات (قرار إبراهيم: «مب نوع في جنسية اللاعب»)
@@ -48,15 +48,23 @@ html = open(f'{R}/grid/index.html', encoding='utf8').read()
 for t in ("t==='club'", "t==='ap'", "t==='no'&&v==='30+'", "t==='a'&&v==='25'", "const n=+v||1", "ic.startsWith('club:')",
           "ic==='shirt30'", 'G.rl', 'شبكة الجنسيات', 'شبكة الخبير'):
     check('الصفحة: ' + t, t in html)
+check('الصفحة تعرض «شبكة الجولة»', 'G.j' in html and 'شبكة الجولة' in html)
 check('الصفحة بدون القارات والإمارات', 'KONT' not in html and "'dad'" not in html and 'EMG' not in html and 'شبكة الإمارات' not in html)
 studio = open(f'{R}/admin/studio/index.html', encoding='utf8').read()
 check('الاستوديو يعرف اليمين الجديد', 'q.rl' in studio)
 
 # البناء: 4 أسابيع من اليوم 30 بعدة بذور
+MDAYS = B.match_days()
+check('أيام المباريات من match/data.json', len(MDAYS) >= 3)
+nj = 0
 for seed in (1, 2, 3):
     g = B.fill({}, 30, 58, P, random.Random(seed))
     for d, x in g.items():
-        d = int(d); md = B.mode(d); kd = B.kind(d)
+        d = int(d); md = B.mode(d); kd = 'club' if x.get('j') else B.kind(d)
+        if x.get('j'):
+            check(f'اليوم {d}: شبكة الجولة من أندية مباريات اليوم', set(x['r']) <= MDAYS.get(d, set()) and len(MDAYS.get(d, ())) >= 3, x['r'])
+        elif md != 'old' and len(MDAYS.get(d, ())) >= 3:
+            nj += 1
         mn, mx, mall = B.LIM[md + ('w' if kd != 'club' else '')]
         ids = [c['id'] for c in x['c']]
         if md == 'old':
@@ -80,7 +88,9 @@ for seed in (1, 2, 3):
                 check(f'اليوم {d} خانة {i}{j}: الحجم', mn <= played <= mx and len(a) <= mall, (md, kd, played, len(a)))
                 every = sorted(p['id'] for p in P if f(p) and C[k]['f'](p))
                 check(f'اليوم {d} خانة {i}{j}: الأجوبة = كل اللي يحققون الاثنين', a == every)
-    check('في أسبوعين على الأقل 4 أيام جنسيات', sum(1 for d in g if B.kind(int(d)) == 'nat' and int(d) >= 34) >= 4)
+    check('في أسبوعين على الأقل يومين جنسيات', sum(1 for x in g.values() if x.get('k') == 'nat') >= 2)
+    check('فيه أيام «شبكة الجولة»', sum(1 for x in g.values() if x.get('j')) >= 1)
+check('أغلب أيام المباريات صارت «شبكة الجولة»', nj <= 3, nj)
 
 # إضافة الأجوبة بعد تصحيح البيانات تشتغل لليمين الجديد بعد
 g = B.fill({}, 35, 35, P, random.Random(9))['35']

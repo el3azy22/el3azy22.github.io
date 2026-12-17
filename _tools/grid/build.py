@@ -44,7 +44,7 @@ LIM = {'old': (2, 12, 20), 'v2': (2, 6, 12), 'x': (2, 4, 8),
        'v2w': (2, 10, 16), 'xw': (2, 6, 10)}   # w = اليمين جنسيات: الخانة من كل الدوري، فالحد أوسع شوي
 WT = {'nat': 4, 'mix': 3, 'gl': 2, 'st': 2, 'num': 0.6, 'age': 0.7, 'pos': 1, 'ap': 2, 'club': 1, 'em': 1}
 # نوع اليمين حسب يوم الأسبوع (اليوم 1 ثلاثاء): 0 ثلاثاء · 1 أربعاء · 2 خميس · 3 جمعة · 4 سبت · 5 أحد · 6 إثنين
-KINDS = {0: 'club', 1: 'nat', 2: 'club', 3: 'nat', 4: 'club', 5: 'club', 6: 'nat'}   # «أندية أبوظبي/دبي» انشالت (إبراهيم: «سيئة»، 17 ديسمبر)   # المراكز على اليمين ما نستخدمها: الخانة من كل الدوري تطلع أجوبتها وايد، وما تصلح إلا مع بني ياس
+KINDS = {0: 'club', 1: 'nat', 2: 'club', 3: 'club', 4: 'club', 5: 'club', 6: 'nat'}   # الجنسيات يومين بس عشان ما تتكرر (17 ديسمبر)   # «أندية أبوظبي/دبي» انشالت (إبراهيم: «سيئة»، 17 ديسمبر)   # المراكز على اليمين ما نستخدمها: الخانة من كل الدوري تطلع أجوبتها وايد، وما تصلح إلا مع بني ياس
 KT = {'nat': '🌍 شبكة الجنسيات'}   # سطر فوق الشبكة (الأندية بدون سطر)
 GRP = {'club': 'place', 'em': 'place', 'n': 'nat', 'st': 'nat', 'p': 'pos', 'a': 'age', 'no': 'num', 'gl': 'gl', 'ap': 'ap'}
 
@@ -54,6 +54,22 @@ def grp(cid):
     if ':' not in cid:
         return {'place'}
     return {GRP.get(a.split(':')[0], a.split(':')[0]) for a in cid.split('+')}
+
+
+def match_days():
+    """{يوم: أندية تلعب فيه} من match/data.json (مباريات الجولة + مباريات كل نادي القادمة) — لـ«شبكة الجولة»."""
+    out = {}
+    try:
+        m = json.load(open(os.path.join(ROOT, 'match', 'data.json'), encoding='utf8'))
+    except Exception:
+        return out
+    L = list(m.get('matches') or []) + [x for v in (m.get('next') or {}).values() for x in (v or [])]
+    for x in L:
+        if not x or not x.get('t') or not x.get('h') or not x.get('a'):
+            continue
+        d = (int(x['t']) - START) // DAYMS + 1
+        out.setdefault(d, set()).update((x['h'], x['a']))
+    return out
 
 
 def kind(d):
@@ -237,10 +253,11 @@ def valid_cells(players, C, md='old'):
     return Cells(players, C, md)
 
 
-def make_grid(players, C, rng, club_use, recent, V=None, tries=20000, cond_use=None, theme=None, md='old', kd='club'):
+def make_grid(players, C, rng, club_use, recent, V=None, tries=20000, cond_use=None, theme=None, md='old', kd='club', only=None):
+    """only = أندية «شبكة الجولة»: الصفوف منها بس."""
     cond_use = cond_use if cond_use is not None else Counter()
     V = V if V is not None else valid_cells(players, C, md)
-    clubs = sorted({p['c'] for p in players})
+    clubs = sorted(only) if only else sorted({p['c'] for p in players})
     # يوم عادي: كل الشروط ما عدا شروط الموضوع · يوم له موضوع: شروطه بس · النظام الأول بدون شروط 17 ديسمبر
     ids = sorted(k for k in C if (C[k]['t'] == theme if theme else C[k]['t'] != 'cit') and (md != 'old' or not C[k].get('v')))
     okf = ok_theme if theme else (lambda cols: ok_cols(cols, C, md))
@@ -329,6 +346,7 @@ def fill(existing, first, last, P, rng):
     """يكمّل الجدول: الأيام first..last. اليوم الحالي واللي بعده ثابتين لو موجودين."""
     C = catalog(P)
     VS = {md: valid_cells(P, C, md) for md in LIM}
+    MD = match_days()
     out, club_use, recent, cond_use = {}, Counter(), set(), Counter()
     lock_until = today()
     for d in range(first, last + 1):
@@ -339,7 +357,16 @@ def fill(existing, first, last, P, rng):
             th = THEMES.get(str(d)) or {}
             md = 'old' if th.get('only') else mode(d)
             kd = 'club' if th.get('only') else kind(d)
-            g, sig = make_grid(P, C, rng, club_use, recent, VS[md + ('w' if kd != 'club' else '')], cond_use=cond_use, theme=th.get('only'), md=md, kd=kd)
+            g = None
+            if not th.get('only') and md != 'old' and len(MD.get(d, ())) >= 3:   # «شبكة الجولة»: أندية مباريات اليوم (تغلب نوع اليوم)
+                kd = 'club'
+                try:
+                    g, sig = make_grid(P, C, rng, club_use, recent, VS[md], tries=4000, cond_use=cond_use, md=md, kd=kd, only=MD[d])
+                    g['j'] = 1
+                except SystemExit:
+                    g = None
+            if g is None:
+                g, sig = make_grid(P, C, rng, club_use, recent, VS[md + ('w' if kd != 'club' else '')], cond_use=cond_use, theme=th.get('only'), md=md, kd=kd)
             g['n'] = d - first + 1 if not GRID_START else d - GRID_START + 1
             if md == 'x':
                 g['x'] = 1   # شبكة الخبير
@@ -396,7 +423,7 @@ def main():
         g = fill({}, first, first + ahead - 1, P, random.Random(7))
         C = catalog(P)
         for d, x in list(g.items())[:int(os.environ.get('SHOW') or 5)]:
-            print(d, mode(int(d)), kind(int(d)), x['r'], [c['l'] for c in x['c']], {k: len(v) for k, v in x['a'].items()})
+            print(d, mode(int(d)), kind(int(d)), 'جولة' if x.get('j') else '', x['r'], [c['l'] for c in x['c']], {k: len(v) for k, v in x['a'].items()})
         sizes = [len(v) for x in g.values() for v in x['a'].values()]
         print('أيام', len(g), '· أجوبة الخانة: أقل', min(sizes), 'أكثر', max(sizes), 'متوسط', round(sum(sizes) / len(sizes), 1), '· شروط', len(C))
         return
