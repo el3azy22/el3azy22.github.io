@@ -34,8 +34,9 @@ def auth_routes(uid, refresh):
     return signup, secure
 
 
-async def device(b, uid, refresh, seed=None, url='http://localhost:8765/'):
+async def device(b, uid, refresh, seed=None, url='http://localhost:8765/', icon=False):
     ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+    if icon: await ctx.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true})")   # مفتوحة من أيقونة الشاشة الرئيسية
     js = ";".join(f"localStorage.setItem({json.dumps(k)},{json.dumps(json.dumps(v))})" for k, v in (seed or {}).items())
     await ctx.add_init_script(js)
     # «أول 55» (ليلة عيد الاتحاد) يطلع نافذة فوق الصفحة ويغطي الأزرار؛ مب جزء من اختبار النقل
@@ -136,7 +137,30 @@ async def main():
         await pg2.click('.fz-card'); await pg2.wait_for_timeout(300); await pg2.click('.fz-gt')
         await pg2.fill('.fz-in', rk); await pg2.click('.fz-go'); await pg2.wait_for_timeout(1500)
         chk('غلط' in (await pg2.text_content('.fz-err') or ''), 'الرمز القديم ما يشتغل بعد التغيير')
-        chk(not (ea + eb + ec + er + eg), f'أخطاء {ea + eb + ec + er + eg}')
+        # أول فتح من أيقونة الشاشة الرئيسية بدون بطاقة: يسأل «عندك بطاقة قبل؟» (قرار 18 ديسمبر)
+        ci, pi, ei = await device(b, 'mvI', 'rt-mvI', icon=True)
+        chk(await pi.locator('.fz-ia .ia-y').is_visible(), 'الأيقونة بدون بطاقة: يسأل «عندك بطاقة قبل؟»')
+        await pi.mouse.click(5, 5); await pi.wait_for_timeout(200)
+        chk(await pi.locator('.fz-ia').count() == 1, 'السؤال ما يتسكر بالضغط برا')
+        await pi.click('.ia-y'); await pi.wait_for_timeout(300)
+        chk('رمز الاسترجاع' in (await pi.text_content('.fz-ia .fz-why') or ''), '«هيه» يفتح خانة رمز الاسترجاع')
+        await pi.click('.fz-close'); await pi.wait_for_timeout(200)
+        chk(await pi.locator('.fz-ia .ia-n').is_visible(), '«رجوع» يرجّع للسؤال')
+        await pi.click('.ia-y'); await pi.wait_for_timeout(300)
+        await pi.fill('.fz-in', rk2); await pi.click('.fz-go'); await pi.wait_for_timeout(3000)
+        ls = await pi.evaluate("()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)]))")
+        chk(json.loads(ls.get('el3azy_fb', '{}')).get('u') == 'mvA', 'الأيقونة: رمز الاسترجاع رجّع البطاقة')
+        chk(await pi.locator('.fz-ia').count() == 0, 'بعد الرجوع ما يسأل مرة ثانية')
+        await ci.close()
+        cj, pj, ej = await device(b, 'mvJ', 'rt-mvJ', icon=True)
+        await pj.click('.ia-n'); await pj.wait_for_timeout(200); await pj.reload(); await pj.wait_for_timeout(1500)
+        chk(await pj.locator('.fz-ia').count() == 0, '«أنا مشجع جديد»: ما يسأل مرة ثانية')
+        await cj.close()
+        ck, pk, ek = await device(b, 'mvA', 'rt-mvA', A, icon=True)
+        chk(await pk.locator('.fz-ia').count() == 0, 'الأيقونة وعنده بطاقة: ما يسأل')
+        cl, pl, el = await device(b, 'mvL', 'rt-mvL')
+        chk(await pl.locator('.fz-ia').count() == 0, 'المتصفح العادي: ما يسأل')
+        chk(not (ea + eb + ec + er + eg + ei + ej + ek + el), f'أخطاء {ea + eb + ec + er + eg + ei + ej + ek + el}')
         await b.close()
     print(f'النتيجة: {ok} نجح · {fail} فشل')
     sys.exit(1 if fail else 0)

@@ -349,25 +349,25 @@ async function moveOut(bg){
   sh.querySelector('.fz-cp').onclick=e=>cp(link,e.target,'✓ تم نسخ الرابط');
   sh.querySelector('.fz-close').onclick=()=>bg.remove();
 }
-function moveIn(bg,pre){
+function moveIn(bg,pre,rkMode){
   if(!bg){addCss();bg=document.createElement('div');bg.className='fz-bg';bg.innerHTML='<div class="fz-sh" role="dialog" aria-modal="true"></div>';document.body.appendChild(bg);bg.onclick=e=>{if(e.target===bg)bg.remove()}}
   const sh=bg.querySelector('.fz-sh'),had=club()!==null;
-  sh.innerHTML=TILE+`<h2>عندي رمز نقل</h2>
-    <p class="fz-why">اكتب الرمز اللي طلع لك في تلفونك الثاني<br>(بطاقة المشجع ← «انقل بطاقتك لتلفون ثاني»).</p>
+  sh.innerHTML=TILE+`<h2>${rkMode?'رجّع بطاقتك':'عندي رمز نقل'}</h2>
+    <p class="fz-why">${rkMode?'اكتب <b>رمز الاسترجاع</b> اللي في بطاقتك<br>(أو رمز نقل من تلفونك الثاني)':'اكتب الرمز اللي طلع لك في تلفونك الثاني<br>(بطاقة المشجع ← «انقل بطاقتك لتلفون ثاني»)'}.</p>
     <input class="fz-name fz-in" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${pre?fmtCode(pickCode(pre)):''}">
     <p class="fz-err"></p>
     ${had?'<p class="fz-hint">البطاقة اللي في هالتلفون بتتبدل بالبطاقة اللي تنقلها.</p>':''}
-    <button class="fz-ok fz-go" type="button">انقل البطاقة</button>
-    <div class="fz-row" style="justify-content:center"><button class="fz-link fz-close" type="button" style="opacity:.7">إلغاء</button></div>`;
+    <button class="fz-ok fz-go" type="button">${rkMode?'رجّع بطاقتي':'انقل البطاقة'}</button>
+    <div class="fz-row" style="justify-content:center"><button class="fz-link fz-close" type="button" style="opacity:.7">${rkMode?'رجوع':'إلغاء'}</button></div>`;
   const inp=sh.querySelector('.fz-in'),go=sh.querySelector('.fz-go'),err=sh.querySelector('.fz-err');
   inp.oninput=()=>{const c=pickCode(inp.value);inp.value=c.length>4?fmtCode(c):c;err.textContent=''};
-  sh.querySelector('.fz-close').onclick=()=>bg.remove();
+  sh.querySelector('.fz-close').onclick=()=>rkMode?iconAsk(bg):bg.remove();
   go.onclick=async()=>{if(pickCode(inp.value).length!==8){err.textContent='الرمز 8 حروف وأرقام';return}
     go.disabled=true;go.textContent='لحظة...';
     try{const f=await useCode(pickCode(inp.value));
       sh.innerHTML=TILE+`<h2>رجعت لك بطاقتك ✅</h2><p class="fz-why">${f&&f.c&&f.c!=='none'?`جمهور <b>${CL[f.c]||''}</b>${f.n?' · '+esc(f.n):''}<br>`:''}نقاطك وتوقعاتك كلها هني.</p>`;
       setTimeout(()=>location.reload(),1400)}
-    catch(e){go.disabled=false;go.textContent='انقل البطاقة';err.textContent=e.message==='net'?'ما قدرنا نكمل، تأكد من الإنترنت وجرب مرة ثانية':'الرمز غلط أو انتهى. سو رمز جديد من تلفونك الثاني'}};
+    catch(e){go.disabled=false;go.textContent=rkMode?'رجّع بطاقتي':'انقل البطاقة';err.textContent=e.message==='net'?'ما قدرنا نكمل، تأكد من الإنترنت وجرب مرة ثانية':'الرمز غلط أو انتهى. سو رمز جديد من تلفونك الثاني'}};
   if(!pre)setTimeout(()=>inp.focus(),50);
 }
 
@@ -405,13 +405,13 @@ const wbCss=`.fz-wb{margin:8px 0 2px;padding:7px 12px;border-radius:12px;border:
 .fz-steps li:before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#D7B465;color:#0B2232;font-weight:700;font-size:13px;margin-top:2px}`;
 function wbHow(){addCss();const bg=document.createElement('div');bg.className='fz-bg';const has=club()!==null;
   const op=`اضغط <b>⋯</b> أو <b>🧭</b> فوق، واختار <b>«فتح في المتصفح»</b>`,st=INAPP?(has?[`اضغط <b>«انقل بطاقتك»</b> تحت، وانسخ الرمز`,op,`في سفاري: <b>بطاقة المشجع</b> ← <b>«عندي رمز نقل»</b> والصق الرمز`]:[op,`في سفاري: <b>مشاركة</b> ← <b>«إضافة إلى الشاشة الرئيسية»</b>`])
-    :[`اضغط <b>مشاركة</b> تحت`,`اختار <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>إضافة</b>`,has?`افتح المنصة من الأيقونة، وانقل بطاقتك لها برمز النقل`:`افتح المنصة من الأيقونة`];
+    :[...(has?[`<b>صوّر رمز الاسترجاع</b> اللي تحت واحفظه`]:[]),`اضغط <b>مشاركة</b> تحت`,`اختار <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>إضافة</b>`,has?`افتح المنصة من الأيقونة، واضغط <b>«هيه، رجّع بطاقتي»</b> واكتب <b>رمز الاسترجاع</b>`:`افتح المنصة من الأيقونة`];
   bg.innerHTML=`<div class="fz-sh" role="dialog" aria-modal="true"><h2>${INAPP?'افتحها برا '+INAPP[1]:'حط المنصة على شاشتك'}</h2>
     <p class="fz-why">${INAPP?'المتصفح اللي داخل التطبيق ممكن يمسح بطاقتك ونقاطك لما تسكّره':'تفتحها بضغطة وحدة، وبطاقتك تظل محفوظة'}</p>
     <ol class="fz-steps">${st.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>
-    ${has?'<button class="fz-ok wb-mv" type="button">📲 انقل بطاقتك</button>':''}<div class="fz-row" style="justify-content:center"><button class="fz-link fz-close" type="button">تم</button></div></div>`;
+    ${has&&!INAPP?'<div class="pf-rkc" hidden style="margin:0 0 12px"></div>':has?'<button class="fz-ok wb-mv" type="button">📲 انقل بطاقتك</button>':''}<div class="fz-row" style="justify-content:center"><button class="fz-link fz-close" type="button">تم</button></div></div>`;
   document.body.appendChild(bg);bg.onclick=e=>{if(e.target===bg)bg.remove()};bg.querySelector('.fz-close').onclick=()=>bg.remove();
-  const mv=bg.querySelector('.wb-mv');if(mv)mv.onclick=()=>moveOut(bg);gc(INAPP?'wb-how-app':'wb-how-saf')}
+  const mv=bg.querySelector('.wb-mv');if(mv)mv.onclick=()=>moveOut(bg);rkRow(bg.querySelector('.pf-rkc'));gc(INAPP?'wb-how-app':'wb-how-saf')}
 function banner(){
   if(!(INAPP||IOSSAF)||/\/(bus|admin)\//.test(location.pathname)||document.querySelector('.fz-wb'))return;
   const K=INAPP?'wb_app':'wb_saf',v=PID.get(K);if(v&&Date.now()<v)return;
@@ -557,9 +557,25 @@ const RCSS=`.rg{display:flex;gap:14px;align-items:center;margin:4px 0 14px;paddi
 .rg-d i{display:block;width:12px;height:5px;border-radius:3px;background:rgba(255,245,229,.12)}.rg-d i.on{background:#D7B465}.rg-d .ft i{opacity:.5}
 .rg-d small{font-size:9.5px;opacity:.6;margin-top:1px}.rg-d .td small{opacity:1;color:#F2DDA4;font-weight:700}
 .rg-h{display:block;font-size:10.5px!important;opacity:.6!important}.rg-sh{margin-top:8px!important;padding:9px!important;font-size:14px!important}`;
+/* ---------- أول فتح من أيقونة الشاشة الرئيسية (قرار إبراهيم 18 ديسمبر) ----------
+   أيقونة الآيفون تطبيق منفصل عن سفاري وما تشوف بطاقته، فكانت المنصة تسوي له بطاقة جديدة بدون ما تسأله.
+   الحين: لو انفتحت من الأيقونة وما في بطاقة في التلفون، نسأله «عندك بطاقة قبل؟» قبل ما يلعب */
+const STAND=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+const hasCard=()=>!!(PID.get('fb','el3azy_mano_fb')||PID.get('fb','el3azy_rate_fb'))||club()!==null;
+function iconAsk(bg){
+  if(!bg){addCss();bg=document.createElement('div');bg.className='fz-bg fz-ia';bg.innerHTML='<div class="fz-sh" role="dialog" aria-modal="true"></div>';document.body.appendChild(bg)}
+  const sh=bg.querySelector('.fz-sh');
+  sh.innerHTML=TILE+`<h2>عندك بطاقة مشجع قبل؟</h2>
+    <p class="fz-why">لو كنت تلعب في المنصة من المتصفح قبل، رجّع بطاقتك ونقاطك برمز الاسترجاع</p>
+    <button class="fz-ok ia-y" type="button">🔐 هيه، رجّع بطاقتي</button>
+    <div class="fz-row" style="justify-content:center"><button class="fz-link ia-n" type="button">لا، أنا مشجع جديد</button></div>`;
+  sh.querySelector('.ia-y').onclick=()=>{gc('icon-ask-yes');moveIn(bg,null,true)};
+  sh.querySelector('.ia-n').onclick=()=>{PID.set('ia_new',1);gc('icon-ask-new');bg.remove()};
+}
+function iconFirst(){if(!STAND||hasCard()||PID.get('ia_new')||/\/admin\//.test(location.pathname)||/nql=/.test(location.hash)||document.querySelector('.fz-ia'))return;gc('icon-ask');iconAsk()}
 window.EL3FAN={club,name,set,open,render,sync,tok,lock,pzForm,pzMine,pzLoad,mark,ring:ringLoad,badge,hasBadge,myRing};
 ringLoad();
-const go=()=>{healedNote();render();sync();heal();
+const go=()=>{healedNote();render();sync();heal();iconFirst();
   const m=location.hash.match(/nql=([A-Za-z0-9-]{8,9})/);if(m){history.replaceState(null,'',location.pathname+location.search);moveIn(null,m[1])}};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
 })();
