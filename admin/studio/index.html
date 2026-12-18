@@ -77,6 +77,12 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <div id="bG"><img class="prev" id="iG" alt=""><div class="tw" id="tG"></div>
     <div class="btns"><button class="btn" data-share="G">شارك الصورة</button><button class="btn g" data-copy="G">انسخ النص</button></div></div>
   </section>
+  <section class="card" id="cG2">
+    <h2>🔢 الشبكة بشكل جديد <small>من الأحد 20 ديسمبر</small></h2>
+    <p class="when">انشرها السبت 19 ديسمبر 9 بالليل، قبل ما تنطلق الشبكة الجديدة 12 بالليل. ما فيها أي جواب ولا شروط شبكة الأحد.</p>
+    <div id="bG2"><img class="prev" id="iG2" alt=""><div class="tw" id="tG2"></div>
+    <div class="btns"><button class="btn" data-share="G2">شارك الصورة</button><button class="btn g" data-copy="G2">انسخ النص</button></div></div>
+  </section>
   <section class="card" id="cJ">
     <h2>🚌 باص الفريق <small>لعبة جديدة</small></h2>
     <p class="when">انشرها يوم تنزل اللعبة (الإثنين 4 يناير)، وارجع ذكّرهم قبل أول تحدي (السبت 16 يناير).</p>
@@ -89,6 +95,12 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <p class="when">انشرها الأربعاء 9 ديسمبر، وذكّر فيها الجمعة قبل أول مباراة في الجولة 11.</p>
     <div id="bQ"><img class="prev" id="iQ" alt=""><div class="tw" id="tQ"></div>
     <div class="btns"><button class="btn" data-share="Q">شارك الصورة</button><button class="btn g" data-copy="Q">انسخ النص</button></div></div>
+  </section>
+  <section class="card" id="cRD">
+    <h2>📅 الجولة القادمة <small id="dRD">كل المباريات والكاب</small></h2>
+    <p class="when">انشرها قبل أول مباراة في الجولة بيوم، 9 بالليل.</p>
+    <div id="bRD"><img class="prev" id="iRD" alt=""><div class="tw" id="tRD"></div>
+    <div class="btns"><button class="btn" data-share="RD">شارك الصورة</button><button class="btn g" data-copy="RD">انسخ النص</button></div></div>
   </section>
   <section class="card" id="cP">
     <h2>🧢 فائز الجولة <small id="dP">دوري التوقعات × ROVE</small></h2>
@@ -158,6 +170,8 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <p class="when">جدول الدوري كامل للـ14 نادي، يتحدث مع كل نقطة. انشره بعد إعلان بطل الأسبوع أو نص الأسبوع.</p>
     <div id="bL"><img class="prev" id="iL" alt=""><div class="tw" id="tL"></div>
     <div class="btns"><button class="btn" data-share="L">شارك الصورة</button><button class="btn g" data-copy="L">انسخ النص</button></div></div>
+    <div id="bL2"><h3 style="margin:18px 0 8px;color:var(--gold2,#F1DDAE);font-size:15px">⏱️ الموسم لين الحين (مع الأسبوع الشغال)</h3><img class="prev" id="iL2" alt=""><div class="tw" id="tL2"></div>
+    <div class="btns"><button class="btn" data-share="L2">شارك الصورة</button><button class="btn g" data-copy="L2">انسخ النص</button></div></div>
   </section>
   <section class="card" id="cC">
     <h2>🏆 ترتيب الأندية <small>دوري الجماهير · الأسبوع الحالي</small></h2>
@@ -581,19 +595,20 @@ async function rE(){
 }
 
 /* L: جدول ترتيب الجماهير — الموسم (fans/data.json → season.all.clubs) + كم أسبوع فاز فيه كل نادي */
-async function cardL(){
+async function cardL(mode){const LIVE=mode==='live';
   if(!FANS||!DEMO)FANS=await fetch('../../fans/data.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
   const S=FANS&&FANS.season&&FANS.season.all;if(!S)return {cv:frame('','','').cv,text:'',empty:true};
   const won={};(FANS.weeks||[]).filter(w=>w.final).forEach(w=>w.boards.all.clubs.filter(r=>r[1]===1&&r[2]>0).forEach(r=>won[r[0]]=(won[r[0]]||0)+1));
   const FW=(FANS.weeks||[]).filter(w=>w.final),fw=FW.length;
+  const LW=(FANS.weeks||[]).filter(w=>!w.final).pop();if(LIVE&&!LW)return {cv:frame('','','').cv,text:'',empty:true};   // «لين الحين»: الموسم مع نقاط الأسبوع الشغال (season.all)
   // «بعد N أسابيع» = مجموع الأسابيع اللي خلصت بس (8 ديسمبر: كان ياخذ الموسم مع نقاط الأسبوع الشغال، فالأرقام تختلف عن صورة الأسبوع)
   let rows;
-  if(fw){const T={};S.clubs.forEach(r=>T[r[0]]={k:r[0],pts:0,mis:0,sec:0});
+  if(fw&&!LIVE){const T={};S.clubs.forEach(r=>T[r[0]]={k:r[0],pts:0,mis:0,sec:0});
     FW.forEach(w=>w.boards.all.clubs.forEach(r=>{const o=T[r[0]]||(T[r[0]]={k:r[0],pts:0,mis:0,sec:0});o.pts+=r[2]||0;o.mis+=r[5]||0;o.sec+=r[6]||0}));
     rows=Object.values(T).sort((a,b)=>b.pts-a.pts||a.mis-b.mis||a.sec-b.sec);
     rows.forEach((o,i)=>{const p=rows[i-1];o.rk=p&&p.pts===o.pts&&p.mis===o.mis&&p.sec===o.sec?p.rk:i+1;o.w=won[o.k]||0})}
   else rows=S.clubs.map(r=>({k:r[0],rk:r[1],pts:r[2],w:won[r[0]]||0}));
-  const {cv,x,W}=frame(fw?`بعد ${fw===1?'أسبوع واحد':fw===2?'أسبوعين':fw+' أسابيع'}`:'الأسبوع الأول · لين الحين','دوري الجماهير','جدول الترتيب');
+  const {cv,x,W}=frame(LIVE?`مع الأسبوع ${LW.w} · لين الحين`:fw?`بعد ${fw===1?'أسبوع واحد':fw===2?'أسبوعين':fw+' أسابيع'}`:'الأسبوع الأول · لين الحين','دوري الجماهير','جدول الترتيب');
   const y0=372,rh=58,cl=D.clubs;
   x.font=`500 22px ${F}`;x.fillStyle='rgba(255,245,229,.5)';x.textAlign='center';x.fillText('النقاط',150,y0-4);x.fillText('بطل الأسبوع',300,y0-4);
   x.textAlign='right';x.fillText('النادي',W-170,y0-4);
@@ -607,7 +622,7 @@ async function cardL(){
     x.fillStyle=lead?'#D7B465':o.pts?'#FFF5E5':'rgba(255,245,229,.45)';x.font=`700 28px ${F}`;x.fillText(o.pts.toLocaleString('en-US'),150,cy);x.direction='rtl'});
   footer(x,W,'العب وارفع ترتيب ناديك','el3azy.com/fans');
   const top=rows.filter(r=>r.pts>0).slice(0,3),M=['🥇','🥈','🥉'];
-  const text=top.length?`📊 جدول ترتيب الجماهير · ${fw?'الموسم بعد '+(fw===1?'أسبوع واحد':fw===2?'أسبوعين':fw+' أسابيع'):'لين الحين'}\n${top.map(o=>`${M[Math.min(2,o.rk-1)]} ${cl[o.k]} · ${o.pts.toLocaleString('en-US')} نقطة`).join('\n')}\n\nوين ناديك؟ 👀\n${URL_F}`:'';
+  const text=top.length?`📊 جدول ترتيب الجماهير · ${LIVE?`الموسم مع الأسبوع ${LW.w} (لين الحين)`:fw?'الموسم بعد '+(fw===1?'أسبوع واحد':fw===2?'أسبوعين':fw+' أسابيع'):'لين الحين'}\n${top.map(o=>`${M[Math.min(2,o.rk-1)]} ${cl[o.k]} · ${o.pts.toLocaleString('en-US')} نقطة`).join('\n')}\n\nوين ناديك؟ 👀\n${URL_F}`:'';
   return {cv,text,empty:!top.length};
 }
 
@@ -787,6 +802,63 @@ async function cardG(){
   return {cv,text};
 }
 
+/* G2: الشبكة بشكل جديد (v4.1 من اليوم 34، طلب مستشار النمو 18 ديسمبر، «موافق» من إبراهيم) · مثال بشروط من القسم 8، بدون أندية ولا شبكة يوم معيّن */
+async function cardG2(){
+  GRC=GRC||await fetch('../../grid/config.json?v='+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  const v2=GRC.v2||0;if(!v2)return {cv:frame('','','').cv,text:'',empty:true};
+  const L=1794859200000+(v2-1)*864e5,T=Date.now(),live=T>=L,n=new Date(L+4*3600e3),eve=new Date(L-864e5+4*3600e3);
+  const tonight=new Date(T+4*3600e3).toISOString().slice(0,10)===eve.toISOString().slice(0,10);
+  const when=tonight?'الليلة 12 بالليل':`${DAYS[n.getUTCDay()]} ${n.getUTCDate()} ${MONS[n.getUTCMonth()]}`;
+  const {cv,x,W}=frame(live?'انطلقت!':'من '+when,'شروط جديدة','شبكة الدوري بشكل جديد');
+  const cs=170,ch=112,gp=12,hh=92,bw=cs*4+gp*3,X0=(W-bw)/2,Y0=348;   // الخانات أعرض من طولها عشان القائمة تحت تاخذ مكانها
+  const colX=k=>X0+bw-cs-(k+1)*(cs+gp);
+  const heads=[['سجّل 3','أهداف أو أكثر'],['رقم القميص','\u206630\u2069 أو أكثر'],['لعب من 1','إلى 4 مباريات']],rows=[['🛡️','نادي'],['🌍','جنسية'],['🛡️','نادي']];
+  x.textAlign='center';x.direction='rtl';
+  rr(x,X0+bw-cs,Y0,cs,hh,22);x.fillStyle='rgba(215,180,101,.16)';x.fill();x.strokeStyle='rgba(215,180,101,.55)';x.lineWidth=2;x.stroke();
+  x.fillStyle='#D7B465';x.font=`600 30px ${F}`;x.fillText('مثال',X0+bw-cs/2,Y0+hh/2+2);
+  heads.forEach(([a,b],k)=>{const cx=colX(k);rr(x,cx,Y0,cs,hh,22);x.fillStyle='rgba(12,38,56,.92)';x.fill();x.strokeStyle='rgba(215,180,101,.45)';x.lineWidth=2;x.stroke();
+    x.fillStyle='#F0D99A';x.font=`700 27px ${F}`;x.fillText(a,cx+cs/2,Y0+33);x.fillStyle='rgba(255,245,229,.85)';x.font=`500 22px ${F}`;x.fillText(b,cx+cs/2,Y0+65)});
+  rows.forEach(([ic,t],r)=>{const y=Y0+hh+gp+r*(ch+gp),cx=X0+bw-cs;rr(x,cx,y,cs,ch,24);x.fillStyle='rgba(12,38,56,.92)';x.fill();x.strokeStyle='rgba(215,180,101,.45)';x.lineWidth=2;x.stroke();
+    x.font=`44px ${F}`;x.fillStyle='#fff';x.fillText(ic,cx+cs/2,y+42);x.fillStyle='#FFF5E5';x.font=`600 26px ${F}`;x.fillText(t,cx+cs/2,y+ch-24);
+    for(let k=0;k<3;k++){const gx=colX(k);rr(x,gx,y,cs,ch,24);x.fillStyle='rgba(215,180,101,.07)';x.fill();x.setLineDash([8,7]);x.strokeStyle='rgba(215,180,101,.5)';x.stroke();x.setLineDash([]);
+      x.fillStyle='rgba(215,180,101,.55)';x.font=`700 56px ${F}`;x.fillText('؟',gx+cs/2,y+ch/2+4)}});
+  const pts=[['🆕','شروط جديدة','مثل: مواطن سجّل هدف · دفاع أو وسط سجّل هدف'],['🎯','خانات أضيق','واللاعب النادر بنقطتين 💎'],['🔄','يوم أندية ويوم جنسيات','وأيام الجولة الشبكة من الأندية اللي تلعب'],['🧠','«شبكة الخبير» كل خميس وجمعة وسبت','أول وحدة الخميس 24 ديسمبر']];
+  const y0=Y0+hh+gp+3*(ch+gp)+18,h=78;
+  pts.forEach(([ic,t,d],i)=>{const y=y0+i*(h+12);rr(x,70,y,W-140,h,22);x.fillStyle='rgba(12,38,56,.88)';x.fill();x.strokeStyle='rgba(215,180,101,.35)';x.lineWidth=2;x.stroke();
+    x.textAlign='center';x.font=`38px ${F}`;x.fillStyle='#fff';x.fillText(ic,W-122,y+h/2+2);
+    x.textAlign='right';x.direction='rtl';x.fillStyle='#F0D99A';x.font=`700 28px ${F}`;x.fillText(t,W-172,y+26);
+    x.fillStyle='rgba(255,245,229,.8)';x.font=`500 22px ${F}`;x.fillText(d,W-172,y+56)});
+  footer(x,W,live?'العبها الحين':'تنطلق '+when,'el3azy.com/grid');
+  const text=`🔢 شبكة الدوري بشكل جديد ${live?'من اليوم':tonight?'من الليلة 12':'من '+when}\nشروط جديدة، مثل: لعب من 1 إلى 4 مباريات · سجّل 3 أهداف أو أكثر · رقم القميص 30 أو أكثر · مواطن سجّل هدف\nالخانات أضيق، واللاعب النادر بنقطتين\nيوم أندية ويوم جنسيات، وأيام الجولة الشبكة من الأندية اللي تلعب\n🧠 وكل خميس وجمعة وسبت «شبكة الخبير»، أول وحدة الخميس 24 ديسمبر\nel3azy.com/grid`;
+  return {cv,text};
+}
+const rG2=()=>show('G2',cardG2,'grid-new','');
+
+/* RD: الجولة القادمة — كل مبارياتها حسب اليوم، وكاب ROVE (طلب مستشار النمو 18 ديسمبر، «موافق» من إبراهيم) */
+async function cardRD(){
+  const P=await fetch('../../predict/data.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);const T=Date.now();
+  const up=((P&&P.matches)||[]).filter(m=>m.t>T).sort((a,b)=>a.t-b.t);if(!up.length)return {cv:frame('','','').cv,text:'',empty:true};
+  const wk=up[0].wk,ms=up.filter(m=>m.wk===wk),cl=D.clubs;$('#dRD').textContent='الجولة '+wk;
+  const start=ms[0].t,dd=new Date(start+4*3600e3),nd=new Date(T+4*3600e3),days=Math.round((Date.UTC(dd.getUTCFullYear(),dd.getUTCMonth(),dd.getUTCDate())-Date.UTC(nd.getUTCFullYear(),nd.getUTCMonth(),nd.getUTCDate()))/864e5);
+  const tag=days<=0?'تبدأ اليوم':days===1?'تبدأ باجر':'تبدأ '+dateOf(start);
+  const {cv,x,W}=frame(tag,'الجولة '+wk,'دوري التوقعات');
+  const G=[];ms.forEach(m=>{const k=dateOf(m.t);let g=G.find(g=>g.k===k);if(!g)G.push(g={k,ms:[]});g.ms.push(m)});
+  const rh=ms.length>6?92:104,hh=54;let y=352;
+  G.forEach(g=>{x.textAlign='center';x.direction='rtl';x.fillStyle='#D7B465';x.font=`700 30px ${F}`;x.fillText(g.k,W/2,y+hh/2);y+=hh;
+    g.ms.forEach(m=>{rr(x,70,y,W-140,rh-12,22);x.fillStyle='rgba(12,38,56,.85)';x.fill();x.strokeStyle='rgba(215,180,101,.3)';x.lineWidth=2;x.stroke();const cy=y+(rh-12)/2;
+      crestAt(x,CR[m.h],m.h,W-130,cy,54);crestAt(x,CR[m.a],m.a,130,cy,54);
+      x.fillStyle='#FFF5E5';x.font=`700 30px ${F}`;x.textAlign='right';x.direction='rtl';x.fillText(cl[m.h],W-176,cy+2);x.textAlign='left';x.fillText(cl[m.a],176,cy+2);
+      x.textAlign='center';segs(x,W/2,cy+2,[[hm(m.t),`700 28px ${F}`,'#F0D99A'],[' '+dayPart(m.t),`500 24px ${F}`,'rgba(255,245,229,.75)']]);
+      y+=rh});y+=6});
+  if(!PZ)await pzLoad().catch(()=>{});const cap=PZ&&PZ.cfg&&wk>=((PZ.cfg.from)||11);
+  x.textAlign='center';x.direction='rtl';x.fillStyle='rgba(255,245,229,.85)';x.font=`600 28px ${F}`;
+  x.fillText(cap?'🧢 بطل الجولة ياخذ كاب ROVE · التوقع يقفل مع صافرة البداية':'التوقع يقفل مع صافرة البداية',W/2,Math.min(1218,y+30));
+  footer(x,W,'توقّع الحين','el3azy.com/predict');
+  const text=`🔮 الجولة ${wk} ${days<=0?'تبدأ اليوم':days===1?'تبدأ باجر':'تبدأ '+dateOf(start)}\n${G.map(g=>`${g.k.split(' ')[0]}: ${g.ms.map(m=>`${cl[m.h]} × ${cl[m.a]}`).join(' · ')}`).join('\n')}\n${cap?'🧢 بطل الجولة ياخذ كاب من ROVE\n':''}توقّع النتيجة لين صافرة البداية، وتشكيلة ناديك قبل المباراة بساعتين\nel3azy.com/predict`;
+  return {cv,text};
+}
+const rRD=()=>show('RD',cardRD,'round','','ما في جولة قادمة.');
+
 /* J: باص الفريق — باصات الأندية الـ14 (bus/buses) */
 const BUSF={ain:'al_ain',wahda:'al_wahda',jazira:'al_jazira',nasr:'al_nasr',wasl:'al_wasl',shababahli:'shabab_al_ahli',dhafra:'al_dhafra'};
 async function cardJ(){
@@ -865,7 +937,7 @@ let dA,dB,wC,wH,wK;
 const rA=()=>show('A',cardA,dA,(dA===1?'التحدي الأول':'تحدي '+dA)+(dA===Math.max(1,TODAY)?' · اليوم':dA===TODAY+1?' · باجر':''));
 const rB=()=>show('B',cardB,dB,'جواب تحدي '+dB+(dB===TODAY-1?' · أمس':''),'ما في أرقام لهاليوم بعد.<br>الصورة تطلع عقب أول يوم من التحدي.');
 const rC=()=>show('C',cardC,wC,'الأسبوع '+wC,'ما في نقاط للأندية في هذا الأسبوع بعد.<br>ارجع عقب ما الجماهير تلعب.');
-const rL=()=>show('L',cardL,'season','');
+const rL=async()=>{await show('L',cardL,'season','');try{await show('L2',cardL,'live','');if(!OUT.L2)$('#bL2').remove()}catch(e){$('#bL2').remove()}};
 const rK=()=>show('K',cardK,wK,'الأسبوع '+wK,'ما في نقاط للأندية في هذا الأسبوع بعد.');
 const rH=()=>show('H',cardH,wH,'الأسبوع '+wH,'ما في نقاط للمشجعين في هذا الأسبوع بعد.');
 const rI=()=>show('I',cardI,'launch','');
@@ -941,9 +1013,11 @@ async function init(){
   if(Date.now()<(K5C.launch||0)+3*864e5)await rI();else $('#cI').remove();
   await rM();
   try{await rR()}catch(e){$('#bR').innerHTML='<div class="empty">ما قدرنا نحمّل التقييم</div>'}
-  if(Date.now()<1794859200000+17*864e5)await rG();else $('#cG').remove();   // الشبكة: لين 3 أيام بعد انطلاقها
+  if(Date.now()<1794859200000+17*864e5)await rG();else $('#cG').remove();
+  try{const gc=await fetch('../../grid/config.json?v='+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));if(gc.v2&&Date.now()<1794859200000+(gc.v2+2)*864e5)await rG2();else $('#cG2').remove()}catch(e){$('#cG2').remove()}   // الشبكة الجديدة: لين 3 أيام بعد انطلاقها   // الشبكة: لين 3 أيام بعد انطلاقها
   if(Date.now()>=Date.UTC(2027,0,1,20)&&Date.now()<1800129600000)await rJ();else $('#cJ').remove();   // الباص: من يومين قبل نزوله (4 يناير) لين أول تحدي
   try{await rQ()}catch(e){$('#cQ').remove()}
+  try{await rRD()}catch(e){$('#cRD').remove()}
   try{const ks=pzRounds();kP=ks[ks.length-1];if(kP){$('#dPw').textContent=kP==='S'?'بطل الموسم':'الجولة '+kP;await rP()}else{$('#bP').innerHTML=`<div class="empty">أول فايز يطلع ${(()=>{const t=rdEnd((PZ.cfg||{}).from||11);if(!t)return 'بعد الجولة 11';const n=new Date(t+4*3600e3);return DAYS[n.getUTCDay()]+' '+n.getUTCDate()+' '+MONS[n.getUTCMonth()]+' '+hm(t)+' بالليل'})()}.</div>`;$('#cP .step').style.display='none'}
     document.querySelectorAll('#cP [data-d]').forEach(b=>b.onclick=()=>{const ks=pzRounds(),i=ks.indexOf(kP)+(+b.dataset.d);if(i>=0&&i<ks.length){kP=ks[i];$('#dPw').textContent=kP==='S'?'بطل الموسم':'الجولة '+kP;rP()}})}catch(e){$('#cP').remove()}
   try{await rW()}catch(e){$('#cW').remove()}
