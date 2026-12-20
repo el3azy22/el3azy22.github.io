@@ -132,6 +132,9 @@ header .sub{font-size:12px;color:var(--gold);font-weight:600;line-height:1.5}
 .cta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:14px 16px;border-radius:18px;border:1px solid rgba(215,180,101,.5);background:rgba(215,180,101,.08);font-weight:700}
 .cta small{display:block;font-weight:400;font-size:12px;opacity:.75}
 .cta .ar{font-size:22px;color:var(--gold)}
+.cta>div{flex:1;line-height:1.45}.cta small{margin-top:2px}
+.ci{flex:0 0 48px;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(160deg,#173F58,#0B2434);border:1px solid rgba(215,180,101,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.ci svg{width:28px;height:28px;fill:none;stroke:var(--gold2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ci .s{fill:rgba(215,180,101,.14)}.ci .f{fill:var(--gold2);stroke:none}
 .pick{padding:18px;border-radius:22px;text-align:center;background:linear-gradient(165deg,var(--navy2),rgba(7,29,43,.9));border:1px dashed rgba(215,180,101,.5);font-size:14px;line-height:1.8}
 .pick button{margin-top:10px;padding:10px 22px;border-radius:12px;font-weight:700;color:var(--navy);background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,var(--gold3))}
 footer{text-align:center;font-size:11.5px;opacity:.55;margin-top:22px;line-height:1.8}
@@ -161,8 +164,9 @@ footer{text-align:center;font-size:11.5px;opacity:.55;margin-top:22px;line-heigh
 .ld{font-size:12.5px;color:var(--gold);font-weight:600;margin:14px 2px 8px}
 .lr{display:grid;grid-template-columns:1fr auto 1fr 38px;align-items:center;gap:6px;padding:10px;margin-bottom:8px;border-radius:16px;background:linear-gradient(165deg,var(--navy2),rgba(7,29,43,.92));border:1px solid rgba(255,245,229,.08)}
 .lr.me{border-color:rgba(215,180,101,.7)}
-.lt{display:flex;align-items:center;gap:7px;font-size:13px;min-width:0}.lt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lt.a{justify-content:flex-end}
-.lm{text-align:center}.lm b{display:block;font-size:16px;color:var(--gold2)}.lm small{display:block;font-size:9.5px;opacity:.6;max-width:96px;line-height:1.3}
+.lt{display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}.lt b{line-height:1.25}
+@media (max-width:374px){.lt{font-size:12.5px;gap:5px}.lr{gap:4px;padding:10px 8px}}.lt.a{justify-content:flex-end}
+.lm{text-align:center}.lm b{display:block;font-size:16px;line-height:1.3;color:var(--gold2);white-space:nowrap}.lm small{display:block;margin-top:3px;font-size:10px;opacity:.65;max-width:110px;line-height:1.35}
 .lg{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;border:1px solid rgba(215,180,101,.4);color:var(--gold)}
 .lg svg{width:16px;height:16px}
 @media (prefers-reduced-motion:reduce){.beam{animation:none!important}}
@@ -221,7 +225,9 @@ const [D,ST]=await Promise.all([fetch('data.json?v='+Date.now()).then(r=>r.json(
 document.getElementById('sub').textContent=`دوري أدنوك · الجولة ${D.wk}`;
 const now=Date.now(),ms=D.matches.slice().sort((a,b)=>a.t-b.t),ALL={};
 ms.forEach(m=>ALL[m.id]=m);Object.values(D.next||{}).flat().forEach(m=>ALL[m.id]=ALL[m.id]||m);
-const mapUrl=s=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q||s.en)}${s.pid?'&query_place_id='+s.pid:''}`;   /* يفتح صفحة الملعب نفسه في قوقل ماب (اسمه وصوره وموقعه)، ومنها «الاتجاهات» (قرار إبراهيم 20 ديسمبر) */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* موقع الملعب (قرار إبراهيم 20 ديسمبر): الآيفون يفتح خرايط أبل على الملعب باسمه (قوقل ماب بدون تطبيقه يحوّل لمتجر التطبيقات)، وغيره صفحة الملعب في قوقل ماب */
+const mapUrl=s=>IOS&&s.ll?`https://maps.apple.com/?q=${encodeURIComponent(s.ar)}&ll=${s.ll.join(',')}&z=16`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q||s.en)}${s.pid?'&query_place_id='+s.pid:''}`;
 const tkt=(m,cls,lbl)=>m.tk?`<a class="${cls}" href="${m.tk}" target="_blank" rel="noopener">${lbl}</a>`:`<span class="${cls} off" onclick="toast('تذاكر هالمباراة ما انطرحت لين الحين')">${lbl.replace('التذاكر','لم تطرح').replace('تذاكر','لم تطرح')}</span>`;
 const scene=m=>{const s=ST[m.st],sk=skyOf(m.t);return `<div class="scene"><div class="sky ${sk}"></div><div class="stars"></div>${sk==='gold'?'<div class="sun"></div>':''}<div class="beam l"></div><div class="beam r"></div><img class="bld" src="${s.img}" alt="${s.ar}"><div class="fog"></div>`};
 const ics=m=>{const s=ST[m.st],f=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -271,12 +277,12 @@ if(mine){const s=ST[mine.st],nh=+GC[mine.h]||0,na=+GC[mine.a]||0,tot=nh+na,md=sa
 }
 const days=[...new Set(ms.map(m=>dLbl(m.t)))];
 h+=`<div class="sec"><div><small>كل مباريات الجولة</small><h2>الجولة ${D.wk}</h2></div><small class="tap">اضغط أي مباراة</small></div>
- <div id="lv">${days.map(d=>`<div class="ld">${d}</div>`+ms.filter(m=>dLbl(m.t)===d).map(m=>{const s=ST[m.st];return `<button class="lr${mine&&mine.id===m.id?' me':''}" onclick="openM('${m.id}')"><div class="lt">${crest(m.h,26)}<b>${CL[m.h]}</b></div><div class="lm"><b>${hLbl(m.t)}</b><small>${s.ar}</small></div><div class="lt a"><b>${CL[m.a]}</b>${crest(m.a,26)}</div><span class="lg">‹</span></button>`}).join('')).join('')}</div>`;
+ <div id="lv">${days.map(d=>`<div class="ld">${d}</div>`+ms.filter(m=>dLbl(m.t)===d).map(m=>{const s=ST[m.st];return `<button class="lr${mine&&mine.id===m.id?' me':''}" onclick="openM('${m.id}')"><div class="lt">${crest(m.h,26)}<b>${CL[m.h]}</b></div><div class="lm"><b>${hLbl(m.t)}</b><small>${s.ar.replace('بن راشد آل مكتوم','بن راشد').replace(' القاسمي','')}</small></div><div class="lt a"><b>${CL[m.a]}</b>${crest(m.a,26)}</div><span class="lg">‹</span></button>`}).join('')).join('')}</div>`;
 if(mine){const nx=(D.next[club]||[]).slice(0,6);
  h+=`<div class="cal"><div class="hd">${ic('cal')}<b>روزنامة ${CL[club]}<small>كل مبارياته في تقويم تلفونك، وتتعدل بروحها</small><small class="hint">في الآيفون: اضغط «بحث» وبعدها «اشتراك»</small></b><button onclick="subCal('${club}')">أضف</button></div>
  <div class="strip">${nx.map((m,i)=>{const d=uae(m.t),op=m.h===club?m.a:m.h;return `<div class="dt${i?'':' n'}"><b>${d.getUTCDate()}</b><i>${MON[d.getUTCMonth()]}</i><div class="cw">${crest(op,20)}</div><em>${m.h===club?'ملعبه':'خارج'}</em></div>`}).join('')}</div></div>`;}
 h+=` <div class="free">${ic('heart')}<div>كل مشجع يحتاج تذكرة، والطفل تحت السنتين يدخل مجاناً في حضن مرافقه. التذكرة توصلك على الإيميل، وتطلعها من تلفونك عند البوابة</div></div>
- <a class="cta" href="../predict/"><div>توقع نتائج الجولة ${D.wk}<small>قبل الصافرة، ونقاطك لك ولجمهور ناديك</small></div><span class="ar">‹</span></a>`;
+ <a class="cta" href="../predict/"><span class="ci"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="s" cx="15" cy="17" r="11"/><circle cx="15" cy="17" r="6.3"/><circle class="f" cx="15" cy="17" r="2"/><path d="M15 17 26.5 5.5M23 5l3.5.5.5 3.5"/></svg></span><div>توقع نتائج الجولة ${D.wk}<small>قبل الصافرة، ونقاطك لك ولجمهور ناديك</small></div><span class="ar">‹</span></a>`;
 document.getElementById('app').innerHTML=h;
 /* بطاقة أي مباراة (قرار إبراهيم 20 ديسمبر): نفس البطاقة الكاملة، ومباراة ناديك ترجع لبطاقتها فوق */
 window.openM=id=>{const m=ALL[id];if(!m)return;if(mine&&mine.id===id){document.querySelector('.hero').scrollIntoView({behavior:'smooth',block:'start'});return}
