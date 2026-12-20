@@ -204,16 +204,16 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 .lg .you{font-size:13px;margin-top:10px;line-height:1.6;opacity:.9}.lg .you b{color:var(--gold2)}
 .lg .more{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:12px;height:42px;border-radius:13px;font-weight:700;font-size:14.5px;color:var(--gold2);border:1px solid rgba(215,180,101,.45);background:rgba(215,180,101,.07)}
 /* يوم المباراة (إطلاق الإثنين 21 ديسمبر 2 الظهر، قرار إبراهيم): شريط مباراة ناديك فوق التحديات (للي اختار نادي بس) + مربع في الأدوات */
-.mds{display:flex;align-items:center;gap:10px;margin-top:16px;padding:10px 12px;border-radius:18px;text-decoration:none;color:inherit;
- background:linear-gradient(170deg,#173F58,#0B2434 75%);border:1.5px solid rgba(215,180,101,.55);box-shadow:0 10px 26px rgba(0,0,0,.35);transition:transform .15s}
+.mds{position:relative;display:block;margin-top:16px;padding:12px 40px 12px 40px;border-radius:18px;text-decoration:none;color:inherit;text-align:center;
+ background:linear-gradient(170deg,rgba(23,63,88,.85),rgba(11,36,52,.85));border:1px solid rgba(215,180,101,.4);transition:transform .15s}
 .mds:active{transform:scale(.985)}
-.mds .ic{width:44px;height:44px;border-radius:14px;flex:0 0 44px}.mds .ic svg{width:26px;height:26px}
-.mds .m{flex:1;min-width:0}.mds .k{font-size:11.5px;color:var(--gold);font-weight:600}
-.mds .v{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden}
-.mds .v img{object-fit:contain}.mds .d{font-size:12px;opacity:.75;margin-top:2px;white-space:nowrap}
-.mds .go{font-size:13px;font-weight:700;color:var(--navy);background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--gold3));padding:9px 12px;border-radius:12px;white-space:nowrap}
+.mds .k{font-size:11.5px;color:var(--gold);font-weight:600;letter-spacing:.2px}
+.mds .v{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15.5px;font-weight:700;margin-top:6px}
+.mds .v span{display:flex;align-items:center;gap:7px}.mds .v img{object-fit:contain}.mds .v i{font-style:normal;opacity:.45;font-weight:500}
+.mds .d{font-size:12.5px;opacity:.7;margin-top:5px}
+.mds:after{content:'‹';position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--gold);opacity:.8}
 .tile.wide{grid-column:1/-1;flex-direction:row;align-items:center}
-.mds.live{border-color:var(--gold);animation:mdglow 2.6s ease-in-out infinite}.mds.live .d{opacity:1;color:var(--gold2)}.mds.live .d b{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.mds.live{border-color:var(--gold);animation:mdglow 2.6s ease-in-out infinite}.mds.live .d{opacity:1;color:var(--gold2);font-weight:600}.mds.live .d b{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 @keyframes mdglow{50%{box-shadow:0 0 0 3px rgba(215,180,101,.22),0 10px 26px rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){.mds.live{animation:none}}
 /* الأدوات */
@@ -401,8 +401,8 @@ const v=Math.floor(Date.now()/12e4),J=u=>fetch(u+'?v='+v).then(r=>r.ok?r.json():
   const cl=myClub();if(!cl)return;let D;try{D=await fetch('match/data.json?v='+Math.floor(T/3e5)).then(r=>r.json())}catch(e){return}
   const m=(D.next&&D.next[cl]||[]).filter(x=>x.t>T-2*3600e3).sort((a,b)=>a.t-b.t)[0];if(!m)return;
   const u=new Date(m.t+4*3600e3),H=u.getUTCHours(),DY=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-  const day=Math.floor((m.t+4*3600e3)/864e5)-Math.floor((T+4*3600e3)/864e5),dl=m.t<=T?'المباراة شغالة':(day===0?'اليوم':day===1?'باجر':DY[u.getUTCDay()])+` · ${(H%12)||12}:${p2(u.getUTCMinutes())} ${H<12?'ص':'م'}`;
-  const s=$('mdStrip');s.innerHTML=`<div class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><rect class="s" x="3" y="3.5" width="6" height="3.6" rx="1"/><rect class="s" x="23" y="3.5" width="6" height="3.6" rx="1"/><path d="M6 7.1V15M26 7.1V15M4.4 5.3h3.2M24.4 5.3h3.2"/><path class="s" d="M3 15.5h26l-2.6 11.5H5.6Z"/><path d="M4.1 19.5h23.8M5 23.3h22M12.5 27v-3.4h7V27"/></svg></div><div class="m"><div class="k">يوم المباراة · مباراة ناديك</div><div class="v">${crest(m.h,20)}${CN[m.h]} × ${CN[m.a]}${crest(m.a,20)}</div><div class="d">${dl}</div></div><span class="go">التفاصيل</span>`;if(day===0&&m.t>T){s.classList.add('live');const d=s.querySelector('.d'),tk=()=>{const r=Math.max(0,m.t-Date.now()),h=Math.floor(r/36e5),mi=Math.floor(r%36e5/6e4);d.innerHTML=r?`الصافرة بعد <b>${h?h+':'+p2(mi)+'</b> ساعة':mi+'</b> دقيقة'}`:'المباراة شغالة'};tk();setInterval(tk,3e4)}
+  const day=Math.floor((m.t+4*3600e3)/864e5)-Math.floor((T+4*3600e3)/864e5),dl=m.t<=T?'المباراة شغالة':(day===0?'اليوم':day===1?'باجر':DY[u.getUTCDay()]+' '+u.getUTCDate()+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][u.getUTCMonth()])+` · ${(H%12)||12}:${p2(u.getUTCMinutes())} ${H<12?'ص':'م'}`;
+  const s=$('mdStrip');s.innerHTML=`<div class="k">مباراة ناديك</div><div class="v"><span>${crest(m.h,24)}${CN[m.h]}</span><i>×</i><span>${CN[m.a]}${crest(m.a,24)}</span></div><div class="d">${dl}</div>`;if(day===0&&m.t>T){s.classList.add('live');const d=s.querySelector('.d'),tk=()=>{const r=Math.max(0,m.t-Date.now()),h=Math.floor(r/36e5),mi=Math.floor(r%36e5/6e4);d.innerHTML=r?`الصافرة بعد <b>${h?h+':'+p2(mi)+'</b> ساعة':mi+'</b> دقيقة'}`:'المباراة شغالة'};tk();setInterval(tk,3e4)}
   s.hidden=false})();
 {const T=Date.now(),pv=/[?&]bus\b/.test(location.search),c=document.getElementById('busCard');if(c&&(pv||T>=1799006400000)){c.hidden=false;if(T>=1800129600000)document.getElementById('busWhen').remove()}}
 Promise.all([J('predict/data.json'),J('predict/open.json'),J('rate/data.json'),J('fans/data.json'),J('khamsa/config.json'),J('predict/mopen.json'),J('grid/config.json')]).then(([p,o,r,f,k,mo,gc])=>{P=p;OPEN=o||{};window.OPENG=OPEN;MO=mo||{};R=r;FD=f;K5=k||{};GR=gc||{};drawCh();drawLg();
