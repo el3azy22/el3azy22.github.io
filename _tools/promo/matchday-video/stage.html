@@ -81,7 +81,7 @@ H.forEach((h,i)=>{const d=document.createElement('div');d.className='hd';d.id='h
  d.innerHTML=`<div class="lab">${h.lab.length<3?h.lab+' · يوم المباراة':h.lab}</div><div class="l1">${ws(h.l1)}</div><div class="l2">${h.l2}</div>${h.sub?`<div class="sub">${h.sub}</div>`:''}`;HD.appendChild(d);h.el=d});
 // ---------- screen layers
 const SCR=document.getElementById('scr');
-const L={};['home','cd0','cd1','cd2','cd3','cd4','cd5','cd6','cd7','picker','dock','stand0','stand1','stand2','stand3','stand4','stand5','list','sheet','rozn'].forEach(n=>{const i=document.createElement('img');i.className='L';i.src=n+'.png';SCR.appendChild(i);L[n]=i});
+const L={};['home','cd0','cd1','cd2','cd3','cd4','cd5','cd6','cd7','picker','dock','stand0','stand1','list','sheet','rozn'].forEach(n=>{const i=document.createElement('img');i.className='L';i.src=n+'.png';SCR.appendChild(i);L[n]=i});
 const hl=document.createElement('div');hl.className='hl';SCR.appendChild(hl);
 const tap=document.createElement('div');tap.className='tap';SCR.appendChild(tap);
 const ring=document.createElement('div');ring.className='ring';SCR.appendChild(ring);
@@ -89,10 +89,10 @@ const ring=document.createElement('div');ring.className='ring';SCR.appendChild(r
 const WIN=[['home',7.5,13.15],['cd',12.95,19.95],['picker',19.85,25.75],['dock',25.55,31.0],['stand',30.75,36.2],['list',35.95,37.75],['sheet',37.6,39.35],['rozn',39.2,42.2]];
 function layerOp(t,a,b){return Math.min(cl((t-a)/.3),cl((b-t)/.3))}
 // highlights: [t0,t1,rect]
-const HL=[[9.6,12.6,R.strip],[14.0,17.8,R.cd],[18.9,19.7,R.heroBtn],[21.6,22.3,R.rows[0]],[22.3,23.0,R.rows[1]],[23.0,24.6,R.rows[2]],[26.2,27.2,R.tkt],[31.2,33.5,[R.stand[0]+4,R.stand[1]+148,R.stand[2]-8,38]],[33.6,35.5,R.goBtn],[39.7,41.4,R.rozn]];
-const TAPS=[[12.35,R.strip],[19.55,R.heroBtn],[27.0,R.tkt],[37.05,R.wrow]];
+const HL=[[9.6,12.6,R.strip],[14.0,17.8,R.cd],[18.9,19.7,R.heroBtn],[21.6,22.3,R.rows[0]],[22.3,23.0,R.rows[1]],[23.0,24.6,R.rows[2]],[26.2,27.2,R.tkt],[31.2,32.15,[38,207,314,32]],[32.75,35.5,[42,247,306,50]],[39.7,41.4,R.rozn]];
+const TAPS=[[12.35,R.strip],[19.55,R.heroBtn],[27.0,R.tkt],[32.45,[42,247,306,48]],[37.05,R.wrow]];
 // camera keyframes: [t,[scale,ox,oy]] (origin in pt)
-const CAM=[[7.0,[1,195,422]],[10.2,[1,195,458]],[11.4,[1.1,195,458]],[12.9,[1,195,600]],[13.6,[1,195,592]],[14.6,[1.16,195,592]],[17.6,[1.16,195,592]],[18.5,[1,195,673]],[18.9,[1.08,195,673]],[19.8,[1.08,195,673]],[20.4,[1.08,195,668]],[24.8,[1.08,195,668]],[25.6,[1,110,114]],[26.2,[1.12,110,114]],[28.6,[1.12,110,114]],[30.6,[1,195,320]],[31.2,[1.1,195,330]],[35.4,[1.1,195,330]],[36.0,[1,195,500]],[39.4,[1,195,460]],[40.0,[1.06,195,460]],[41.6,[1.06,195,460]]];
+const CAM=[[7.0,[1,195,422]],[10.2,[1,195,458]],[11.4,[1.1,195,458]],[12.9,[1,195,600]],[13.6,[1,195,592]],[14.6,[1.16,195,592]],[17.6,[1.16,195,592]],[18.5,[1,195,673]],[18.9,[1.08,195,673]],[19.8,[1.08,195,673]],[20.4,[1.08,195,668]],[24.8,[1.08,195,668]],[25.6,[1,110,114]],[26.2,[1.12,110,114]],[28.6,[1.12,110,114]],[30.6,[1,195,250]],[31.2,[1.12,195,250]],[35.4,[1.12,195,250]],[36.0,[1,195,500]],[39.4,[1,195,460]],[40.0,[1.06,195,460]],[41.6,[1.06,195,460]]];
 const PH=document.getElementById('ph'),BK=document.getElementById('bk'),FIN=document.getElementById('fin'),OUT=document.getElementById('out');
 function seek(t){
  // beams sway
@@ -114,7 +114,7 @@ function seek(t){
  for(const n in L)L[n].style.opacity=0;
  WIN.forEach(([n,a,b])=>{const o=layerOp(t,a,b);if(o<=0)return;
   if(n==='cd'){const i=cl(Math.floor(t-12.95),0,7);L['cd'+i].style.opacity=o}
-  else if(n==='stand'){const i=cl(Math.floor((t-31.3)/.42),0,5);L['stand'+i].style.opacity=o}
+  else if(n==='stand'){L[t>=32.62?'stand1':'stand0'].style.opacity=o}
   else L[n].style.opacity=o});
  // picker slide-up feel
  if(t>19.85&&t<20.6){const p=eo(prog(t,19.85,.5));L.picker.style.transform=`translateY(${(1-p)*40}px)`}else L.picker.style.transform='';
