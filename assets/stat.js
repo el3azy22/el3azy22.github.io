@@ -1,3 +1,5 @@
+/* قفل الزوم في كل المنصة (قرار إبراهيم 20 ديسمبر): الآيفون يتجاهل user-scalable=no، فنوقف التكبير بالإصبعين، وtouch-action يوقف تكبير الضغطتين بدون ما يأخر الضغط. لوحة الإحصائيات والاستوديو يظلون يقبلون زوم */
+(function(){if(/\/admin\//.test(location.pathname))return;var p=function(e){e.preventDefault()};document.addEventListener('gesturestart',p,{passive:false});document.addEventListener('gesturechange',p,{passive:false});document.documentElement.style.touchAction='manipulation'})();
 /* عداد الإحصائيات الخاص بمنصة العازي (Firebase v/<يوم>): زيارات، زوار، الزوار العائدون، زيارات كل قسم، وأحداث الأغاني.
    ما يرسل أي بيانات شخصية: زيادة +1 بس على أرقام مجمعة. اليوم بتوقيت الإمارات (اليوم 1 = 17 نوفمبر 2026).
    ما يعد في الاختبارات الآلية (navigator.webdriver) إلا مع ?stattest. */
