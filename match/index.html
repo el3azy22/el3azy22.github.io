@@ -210,7 +210,7 @@ const [D,ST]=await Promise.all([fetch('data.json?v='+Date.now()).then(r=>r.json(
 document.getElementById('sub').textContent=`دوري أدنوك · الجولة ${D.wk}`;
 const now=Date.now(),ms=D.matches.slice().sort((a,b)=>a.t-b.t),ALL={};
 ms.forEach(m=>ALL[m.id]=m);Object.values(D.next||{}).flat().forEach(m=>ALL[m.id]=ALL[m.id]||m);
-const mapUrl=s=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q||s.en)}`;
+const mapUrl=s=>`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.ll?s.ll.join(','):(s.q||s.en))}${s.pid?'&destination_place_id='+s.pid:''}&travelmode=driving`;   /* يفتح الملاحة للملعب على طول (قرار إبراهيم 20 ديسمبر) */
 const tkt=(m,cls,lbl)=>m.tk?`<a class="${cls}" href="${m.tk}" target="_blank" rel="noopener">${lbl}</a>`:`<span class="${cls} off" onclick="toast('تذاكر هالمباراة ما انطرحت لين الحين')">${lbl.replace('التذاكر','لم تطرح').replace('تذاكر','لم تطرح')}</span>`;
 const scene=m=>{const s=ST[m.st],sk=skyOf(m.t);return `<div class="scene"><div class="sky ${sk}"></div><div class="stars"></div>${sk==='gold'?'<div class="sun"></div>':''}<div class="beam l"></div><div class="beam r"></div><img class="bld" src="${s.img}" alt="${s.ar}"><div class="fog"></div>`};
 const ics=m=>{const s=ST[m.st],f=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -270,7 +270,7 @@ h+=`<div class="sec"><div><small>كل مباريات الجولة</small><h2>ا�
   <div class="ia"><a href="${mapUrl(s)}" target="_blank" rel="noopener">${ic('nav')}الطريق</a><button onclick="remind('${m.id}')">${ic('bell')}ذكّرني</button>${tkt(m,'',`${ic('tkt')}تذاكر`)}</div></article>`}).join('')}</div>
  <div class="dots" id="dots">${ms.map((m,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div></div>
  <div id="lv" hidden>${days.map(d=>`<div class="ld">${d}</div>`+ms.filter(m=>dLbl(m.t)===d).map(m=>{const s=ST[m.st];return `<div class="lr${mine&&mine.id===m.id?' me':''}"><div class="lt">${crest(m.h,26)}<b>${CL[m.h]}</b></div><div class="lm"><b>${hLbl(m.t)}</b><small>${s.ar}</small></div><div class="lt a"><b>${CL[m.a]}</b>${crest(m.a,26)}</div><a class="lg" href="${mapUrl(s)}" target="_blank" rel="noopener" aria-label="الطريق">${ic('nav')}</a></div>`}).join('')).join('')}</div>
- <div class="free">${ic('heart')}<div>الدخول مجاني للأطفال والنساء وكبار السن، وتستلم التذكرة من شباك الملعب يوم المباراة</div></div>
+ <div class="free">${ic('heart')}<div>كل مشجع يحتاج تذكرة، والطفل تحت السنتين يدخل مجاناً في حضن مرافقه. التذكرة توصلك على الإيميل، وتطلعها من تلفونك عند البوابة</div></div>
  <a class="cta" href="../predict/"><div>توقع نتائج الجولة ${D.wk}<small>قبل الصافرة، ونقاطك لك ولجمهور ناديك</small></div><span class="ar">‹</span></a>`;
 document.getElementById('app').innerHTML=h;
 window.toggleView=()=>{const l=document.getElementById('lv'),c=document.getElementById('cv'),b=document.getElementById('vw');const toList=l.hidden;l.hidden=!toList;c.hidden=toList;b.querySelector('span').textContent=toList?'عرض البطاقات':'كل المباريات';b.classList.toggle('on',toList)};

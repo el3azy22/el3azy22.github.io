@@ -1,13 +1,13 @@
 {
- "_": "ملاعب دوري أدنوك. q = اسم الملعب في خرايط قوقل (يفتح صفحة الملعب بصوره). ll = الإحداثيات (OpenStreetMap). en = اسم الملعب في جدول الرابطة.",
+ "_": "ملاعب دوري أدنوك. pid = رقم الملعب في خرايط قوقل (الطريق يفتح الملاحة للملعب على طول). ll = الإحداثيات من خرايط قوقل. q = اسم الملعب للبحث. en = اسم الملعب في جدول الرابطة.",
  "st": {
   "hazza": {
    "ar": "استاد هزاع بن زايد",
    "en": "Hazza bin Zayed Stadium",
    "city": "العين",
    "ll": [
-    24.2449894,
-    55.717019
+    24.2450328,
+    55.7170787
    ],
    "home": [
     "ain"
@@ -16,15 +16,16 @@
     "Hazza Bin Zayed Stadium"
    ],
    "img": "st/hazza.webp",
-   "q": "Hazza bin Zayed Stadium Al Ain"
+   "q": "Hazza bin Zayed Stadium Al Ain",
+   "pid": "ChIJxaIols2zij4Ri72O1soz4ns"
   },
   "alnahyan": {
    "ar": "استاد آل نهيان",
    "en": "Al Nahyan Stadium",
    "city": "أبوظبي",
    "ll": [
-    24.4693268,
-    54.3761638
+    24.4693856,
+    54.3753124
    ],
    "home": [
     "wahda"
@@ -33,15 +34,16 @@
     "Al Nahyan Stadium"
    ],
    "img": "st/alnahyan.webp",
-   "q": "Al Nahyan Stadium Abu Dhabi"
+   "q": "Al Nahyan Stadium Abu Dhabi",
+   "pid": "ChIJrdexuCRmXj4RI3Q4d9KLTdM"
   },
   "mbz": {
    "ar": "استاد محمد بن زايد",
    "en": "Mohammed bin Zayed Stadium",
    "city": "أبوظبي",
    "ll": [
-    24.4528402,
-    54.3919247
+    24.4527612,
+    54.3921882
    ],
    "home": [
     "jazira"
@@ -51,15 +53,16 @@
     "Mohammed bin Zayed Stadium"
    ],
    "img": "st/mbz.webp",
-   "q": "Mohammed bin Zayed Stadium Abu Dhabi"
+   "q": "Mohammed bin Zayed Stadium Abu Dhabi",
+   "pid": "ChIJuTrO3WJoXj4R5S9C-q63-tE"
   },
   "baniyas": {
    "ar": "استاد بني ياس",
    "en": "Bani Yas Stadium",
    "city": "أبوظبي",
    "ll": [
-    24.3498708,
-    54.6856564
+    24.3498291,
+    54.6856894
    ],
    "home": [
     "baniyas"
@@ -69,15 +72,16 @@
     "Baniyas Stadium"
    ],
    "img": "st/baniyas.webp",
-   "q": "Bani Yas Stadium Abu Dhabi"
+   "q": "Bani Yas Stadium Abu Dhabi",
+   "pid": "ChIJPQvr0W82Xj4RUWCyw6MWe0Q"
   },
   "hbz": {
    "ar": "استاد حمدان بن زايد",
    "en": "Hamdan bin Zayed Stadium",
    "city": "مدينة زايد",
    "ll": [
-    23.6667791,
-    53.6965749
+    23.6689209,
+    53.6936068
    ],
    "home": [
     "dhafra"
@@ -86,15 +90,16 @@
     "Hamdan Bin Zayed Stadium"
    ],
    "img": "st/hbz.webp",
-   "q": "Hamdan Bin Zayed Stadium Madinat Zayed"
+   "q": "Hamdan Bin Zayed Stadium Madinat Zayed",
+   "pid": "ChIJ-zKWggJnZz4RbHOTIHKQYmc"
   },
   "maktoum": {
    "ar": "استاد آل مكتوم",
    "en": "Al Maktoum Stadium",
    "city": "دبي",
    "ll": [
-    25.2398092,
-    55.3128148
+    25.2399256,
+    55.312173
    ],
    "home": [
     "nasr",
@@ -104,13 +109,17 @@
     "Al Maktoum Stadium"
    ],
    "img": "st/maktoum.webp",
-   "q": "Al Maktoum Stadium Dubai"
+   "q": "Al Maktoum Stadium Dubai",
+   "pid": "ChIJIR2E59JCXz4RHPuiYICnfrU"
   },
   "zabeel": {
    "ar": "استاد زعبيل",
    "en": "Zabeel Stadium",
    "city": "دبي",
-   "ll": null,
+   "ll": [
+    25.2188,
+    55.3162238
+   ],
    "home": [
     "wasl"
    ],
@@ -118,15 +127,16 @@
     "Zabeel Stadium"
    ],
    "img": "st/zabeel.webp",
-   "q": "Zabeel Stadium Dubai"
+   "q": "Zabeel Stadium Dubai",
+   "pid": "ChIJixa8b01dXz4R1iKugfDQv5o"
   },
   "rashid": {
    "ar": "استاد راشد",
    "en": "Rashid Stadium",
    "city": "دبي",
    "ll": [
-    25.2796747,
-    55.3599552
+    25.280085,
+    55.3598996
    ],
    "home": [
     "shababahli"
@@ -135,15 +145,16 @@
     "Rashid Stadium"
    ],
    "img": "st/rashid.webp",
-   "q": "Rashid Stadium Dubai"
+   "q": "Rashid Stadium Dubai",
+   "pid": "ChIJqbO7ul9cXz4Ri_BIPXg-pQk"
   },
   "hbr": {
    "ar": "استاد حمدان بن راشد آل مكتوم",
    "en": "Hamdan bin Rashid Al Maktoum Stadium",
    "city": "حتا",
    "ll": [
-    24.8045602,
-    56.1125372
+    24.8038975,
+    56.1123094
    ],
    "home": [
     "hatta"
@@ -153,15 +164,16 @@
     "Hamdan bin Rashid Stadium"
    ],
    "img": "st/hbr.webp",
-   "q": "Hamdan Bin Rashid Al Maktoum Stadium Hatta"
+   "q": "Hamdan Bin Rashid Al Maktoum Stadium Hatta",
+   "pid": "ChIJ97-fkjIZ9T4R0M4S7U5xPl4"
   },
   "sharjah": {
    "ar": "استاد الشارقة",
    "en": "Sharjah Stadium",
    "city": "الشارقة",
    "ll": [
-    25.3332662,
-    55.4193945
+    25.3331352,
+    55.4189209
    ],
    "home": [
     "sharjah"
@@ -170,15 +182,16 @@
     "Sharjah Stadium"
    ],
    "img": "st/sharjah.webp",
-   "q": "Sharjah Football Stadium"
+   "q": "Sharjah Football Stadium",
+   "pid": "ChIJkURmrEZZXz4RpevMpySIA3Y"
   },
   "kalba": {
    "ar": "استاد كلباء",
    "en": "Kalba Stadium",
    "city": "كلباء",
    "ll": [
-    25.0600852,
-    56.3468014
+    25.0599489,
+    56.3467097
    ],
    "home": [
     "kalba"
@@ -187,15 +200,16 @@
     "Kalba Stadium"
    ],
    "img": "st/kalba.webp",
-   "q": "Kalba Stadium"
+   "q": "Kalba Stadium",
+   "pid": "ChIJ0129HlX79D4R2zj9EULLsDs"
   },
   "saqr": {
    "ar": "استاد صقر بن محمد القاسمي",
    "en": "Saqr bin Mohammad Al Qassimi Stadium",
    "city": "خورفكان",
    "ll": [
-    25.3698714,
-    56.3450626
+    25.3699336,
+    56.3451529
    ],
    "home": [
     "khorfakkan"
@@ -204,13 +218,17 @@
     "Saqr bin Mohammad Al Qassimi Stadium"
    ],
    "img": "st/saqr.webp",
-   "q": "Saqr bin Mohammad Al Qassimi Stadium Khorfakkan"
+   "q": "Saqr bin Mohammad Al Qassimi Stadium Khorfakkan",
+   "pid": "ChIJ-7PJExlP9D4RT9i3YUtkq2M"
   },
   "rbs": {
    "ar": "استاد راشد بن سعيد",
    "en": "Rashid bin Saeed Stadium",
    "city": "عجمان",
-   "ll": null,
+   "ll": [
+    25.3924381,
+    55.4500821
+   ],
    "home": [
     "ajman"
    ],
@@ -218,7 +236,8 @@
     "Rashid bin Saeed Stadium"
    ],
    "img": "st/rbs.webp",
-   "q": "Rashid bin Saeed Stadium Ajman"
+   "q": "Rashid bin Saeed Stadium Ajman",
+   "pid": "ChIJo6PNZzRYXz4RWfPmlb3lPmg"
   }
  }
 }
