@@ -226,8 +226,11 @@ document.getElementById('sub').textContent=`دوري أدنوك · الجولة 
 const now=Date.now(),ms=D.matches.slice().sort((a,b)=>a.t-b.t),ALL={};
 ms.forEach(m=>ALL[m.id]=m);Object.values(D.next||{}).flat().forEach(m=>ALL[m.id]=ALL[m.id]||m);
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-/* موقع الملعب (قرار إبراهيم 20 ديسمبر): الآيفون يفتح خرايط أبل على الملعب باسمه (قوقل ماب بدون تطبيقه يحوّل لمتجر التطبيقات)، وغيره صفحة الملعب في قوقل ماب */
+/* موقع الملعب (قرار إبراهيم 20 ديسمبر): الآيفون يفتح تطبيق قوقل ماب على الملعب مباشرة، ولو التطبيق مب موجود يفتح خرايط أبل بعد ثانية ونص. غير الآيفون: صفحة الملعب في قوقل ماب */
 const mapUrl=s=>IOS&&s.ll?`https://maps.apple.com/?q=${encodeURIComponent(s.ar)}&ll=${s.ll.join(',')}&z=16`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q||s.en)}${s.pid?'&query_place_id='+s.pid:''}`;
+const gUrl=s=>`comgooglemaps://?q=${encodeURIComponent(s.q||s.en)}${s.ll?'&center='+s.ll.join(',')+'&zoom=16':''}`;
+const mapA=(s,cls,inner)=>`<a${cls?` class="${cls}"`:''} href="${mapUrl(s)}" target="_blank" rel="noopener"${IOS?` data-g="${gUrl(s)}" onclick="return gm(event,this)"`:''}>${inner}</a>`;
+window.gm=(e,a)=>{e.preventDefault();const t=setTimeout(()=>{if(!document.hidden)location.href=a.href},1500);document.addEventListener('visibilitychange',()=>clearTimeout(t),{once:true});location.href=a.dataset.g;return false}
 const tkt=(m,cls,lbl)=>m.tk?`<a class="${cls}" href="${m.tk}" target="_blank" rel="noopener">${lbl}</a>`:`<span class="${cls} off" onclick="toast('تذاكر هالمباراة ما انطرحت لين الحين')">${lbl.replace('التذاكر','لم تطرح').replace('تذاكر','لم تطرح')}</span>`;
 const scene=m=>{const s=ST[m.st],sk=skyOf(m.t);return `<div class="scene"><div class="sky ${sk}"></div><div class="stars"></div>${sk==='gold'?'<div class="sun"></div>':''}<div class="beam l"></div><div class="beam r"></div><img class="bld" src="${s.img}" alt="${s.ar}"><div class="fog"></div>`};
 const ics=m=>{const s=ST[m.st],f=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -266,9 +269,9 @@ if(mine){const s=ST[mine.st],nh=+GC[mine.h]||0,na=+GC[mine.a]||0,tot=nh+na,md=sa
  h+=`<section class="hero${md?' md':''}">${scene(mine)}<div class="top">${tag}<span class="pill d">الجولة ${mine.wk}</span></div></div>
   <div class="mu"><div class="tm"><div class="cw">${crest(mine.h,56)}</div>${CL[mine.h]}<em>المستضيف</em></div><div class="mid"><div class="d">${md?'اليوم':dLbl(mine.t)}</div><div class="h">${hLbl(mine.t)}</div></div><div class="tm"><div class="cw">${crest(mine.a,56)}</div>${CL[mine.a]}<em>الضيف</em></div></div>
   ${over||live?'':`<div class="cdl">${md?'تبدأ بعد':'باقي على المباراة'}</div><div class="cd" id="cd"></div>`}
-  ${md&&!over?`<a class="go nav" href="${mapUrl(s)}" target="_blank" rel="noopener">${ic('pin')}موقع ${s.ar}</a>`:''}
+  ${md&&!over?mapA(s,'go nav',`${ic('pin')}موقع ${s.ar}`):''}
   <div class="where">${ic('pin')}<div>${s.ar}<small>${s.city}</small></div></div>
-  ${over?`<div class="stand end"><div class="hd"><span>${ic('star')}انتهت المباراة</span></div>${go}<a class="cta2" href="../predict/">توقع نتائج الجولة القادمة ‹</a></div>`:`<div class="dock${md?' two':''}">${md?'':`<a href="${mapUrl(s)}" target="_blank" rel="noopener"><span class="o">${ic('pin')}</span>موقع الملعب</a>`}<button onclick="remind('${mine.id}')"><span class="o">${ic('bell')}</span>ذكّرني</button>${tkt(mine,'',`<span class="o">${ic('tkt')}</span>التذاكر`)}</div>
+  ${over?`<div class="stand end"><div class="hd"><span>${ic('star')}انتهت المباراة</span></div>${go}<a class="cta2" href="../predict/">توقع نتائج الجولة القادمة ‹</a></div>`:`<div class="dock${md?' two':''}">${md?'':mapA(s,'',`<span class="o">${ic('pin')}</span>موقع الملعب`)}<button onclick="remind('${mine.id}')"><span class="o">${ic('bell')}</span>ذكّرني</button>${tkt(mine,'',`<span class="o">${ic('tkt')}</span>التذاكر`)}</div>
   <div class="stand"><div class="hd"><span>${ic('flag')}المدرج</span><small>${tot?`${tot} مشجع أكدوا حضورهم`:'منو جمهوره أكثر حضور؟'}</small></div>${stand}${go}
    <div class="gonote">${tot?'سجّل حضورك وخل جمهور ناديك يتصدر المدرج':`كن أول مشجع من جمهور ${CL[club]} يؤكد حضوره`}</div></div>`}
  </section>`;
@@ -292,7 +295,7 @@ window.openM=id=>{const m=ALL[id];if(!m)return;if(mine&&mine.id===id){document.q
   <div class="mu"><div class="tm"><div class="cw">${crest(m.h,56)}</div>${CL[m.h]}<em>المستضيف</em></div><div class="mid"><div class="d">${md?'اليوم':dLbl(m.t)}</div><div class="h">${hLbl(m.t)}</div></div><div class="tm"><div class="cw">${crest(m.a,56)}</div>${CL[m.a]}<em>الضيف</em></div></div>
   ${over||live?'':`<div class="cdl">${md?'تبدأ بعد':'باقي على المباراة'}</div><div class="cd" id="cd2"></div>`}
   <div class="where">${ic('pin')}<div>${s.ar}<small>${s.city}</small></div></div>
-  ${over?'':`<div class="dock"><a href="${mapUrl(s)}" target="_blank" rel="noopener"><span class="o">${ic('pin')}</span>موقع الملعب</a><button onclick="remind('${m.id}')"><span class="o">${ic('bell')}</span>ذكّرني</button>${tkt(m,'',`<span class="o">${ic('tkt')}</span>التذاكر`)}</div>`}
+  ${over?'':`<div class="dock">${mapA(s,'',`<span class="o">${ic('pin')}</span>موقع الملعب`)}<button onclick="remind('${m.id}')"><span class="o">${ic('bell')}</span>ذكّرني</button>${tkt(m,'',`<span class="o">${ic('tkt')}</span>التذاكر`)}</div>`}
   <div class="shpad"></div></section></div>`;
  document.body.appendChild(bg);document.documentElement.style.overflow='hidden';
  const cd2=bg.querySelector('#cd2');let iv=0;if(cd2){const t=()=>{let x=Math.max(0,m.t-Date.now());const v=[Math.floor(x/864e5),Math.floor(x%864e5/36e5),Math.floor(x%36e5/6e4),Math.floor(x%6e4/1e3)],lb=['يوم','ساعة','دقيقة','ثانية'],k=v[0]?[0,1,2,3]:[1,2,3];cd2.innerHTML=k.map(i=>`<div><b>${pad(v[i])}</b><span>${lb[i]}</span></div>`).join('')};t();iv=setInterval(t,1e3)}
