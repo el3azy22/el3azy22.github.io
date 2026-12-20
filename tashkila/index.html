@@ -147,6 +147,7 @@ body{padding-top:env(safe-area-inset-top)}
 .sheet{padding-bottom:env(safe-area-inset-bottom)}
 </style>
 <link rel="icon" type="image/png" href="/assets/icon/favicon-64.png?v=3">
+<style>.tp-md{margin-top:10px}.tp-st{font-size:12.5px;opacity:.8;text-align:center}.tp-mdb{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:8px}.tp-mdb a{font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:10px;text-decoration:none;color:#F6E3AE;background:rgba(215,180,101,.09);border:1px solid rgba(215,180,101,.3)}</style>
 </head>
 <body>
 <div class="wrap">
@@ -160,9 +161,6 @@ body{padding-top:env(safe-area-inset-top)}
       <p class="sub">صمّم تشكيلتك وشاركها · <b style="color:var(--ivory,#FFF5E5);font-weight:600">مب لعبة فانتازي</b></p>
     </div>
   </header>
-<!-- رابط «يوم المباراة» (إطلاق الإثنين 21 ديسمبر 2 الظهر) -->
-<a id="mdLink" href="../match/" hidden data-gc="md-from-tashkila" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 4px;max-width:420px;height:44px;border-radius:14px;text-decoration:none;font:600 14px 'Readex Pro',sans-serif;color:#F6E3AE;border:1px solid rgba(215,180,101,.45);background:rgba(215,180,101,.08)">🏟️ يوم المباراة: الموعد والملعب والتذاكر ‹</a>
-<script>(function(){var a=document.getElementById('mdLink');if(a&&(Date.now()>=1797847200000||/[?&]md\b/.test(location.search)))a.hidden=false})();</script>
 
 
   <div class="sadu" aria-hidden="true"></div>
@@ -711,7 +709,7 @@ const DB='https://el3azy-3b64e-default-rtdb.europe-west1.firebasedatabase.app',P
 const QA=/[?&]tpqa\b/.test(location.search);
 const TCLUB={shababahli:'shabab'};   // رمز النادي في squads.json لو يختلف عن المنصة
 const AR=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const when=t=>{const d=new Date(t+4*3600e3),h=d.getUTCHours(),m=d.getUTCMinutes();return `${AR[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]} · ${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'الصبح':h<16?'الظهر':'المسا'}`};
+const when=t=>{const d=new Date(t+4*3600e3),h=d.getUTCHours(),m=d.getUTCMinutes();return `${AR[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]} · ${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'ص':'م'}`};
 const tk=p=>p[5]||((p[0]??'')+'|'+p[1]);
 let K5L=1795449600000,SCON=false,PD=null,OPEN={},MOP={},LU={},M=null,TPV=null,ST='',MINE=null,mode='free',saved=null,tick=0,SC=null,MINES=null,scTab='xi';
 const NQT=n=>n===1?'نقطة':n===2?'نقطتين':n>=3&&n<=10?'نقاط':'نقطة';
@@ -753,6 +751,12 @@ async function loadData(){
   [PD,OPEN,LU]=await Promise.all([fetch('../predict/data.json',nc).then(r=>r.json()).catch(()=>({matches:[]})),fetch('../predict/open.json',nc).then(r=>r.json()).catch(()=>({})),fetch('lineups.json',nc).then(r=>r.json()).catch(()=>({}))]);
 }
 function clear(){document.querySelectorAll('.tp-card,.tp-msg,.tp-res,.tp-miss,.tp-go,.tp-sub,.tp-sc,.tp-sw').forEach(e=>e.remove());clearInterval(tick)}
+/* يوم المباراة (من الإثنين 21 ديسمبر 2 الظهر): ملعب المباراة والتذاكر والطريق داخل كرت التوقع */
+async function mdFill(M){const b=q('tpMd');if(!b||!M||M.t<=Date.now()||!(Date.now()>=1797847200000||/[?&]md\b/.test(location.search)))return;
+  try{const[a,z]=await Promise.all([fetch('../match/data.json?v='+Math.floor(Date.now()/3e5)).then(r=>r.json()),fetch('../match/stadiums.json').then(r=>r.json())]);
+   const x=(a.matches||[]).concat(...Object.values(a.next||{})).find(m=>String(m.id)===String(M.id));if(!x)return;const st=(z.st||{})[x.st]||{};
+   const nav=st.ll?`https://www.google.com/maps/dir/?api=1&destination=${st.ll.join(',')}${st.pid?'&destination_place_id='+st.pid:''}&travelmode=driving`:'';
+   b.innerHTML=`${st.ar?`<div class="tp-st">📍 ${st.ar} · ${st.city||''}</div>`:''}<div class="tp-mdb">${x.tk?`<a href="${x.tk}" target="_blank" rel="noopener" data-gc="md-tp-tk">🎟️ التذاكر</a>`:''}${nav?`<a href="${nav}" target="_blank" rel="noopener" data-gc="md-tp-nav">📍 الطريق</a>`:''}<a href="../match/" data-gc="md-tp">🏟️ يوم المباراة</a></div>`;b.hidden=false}catch(e){}}
 async function renderTP(){
   clear();const F=window.EL3FAN;let c=F&&F.club();if(c==='none')c='';
   for(let i=0;i<50&&!CLUBS.length;i++)await new Promise(r=>setTimeout(r,100));const anchor=document.querySelector('.tp-tabs');
@@ -779,10 +783,12 @@ async function renderTP(){
   const card=el(`<div class="tp-card"><div class="k">الجولة ${M.wk} · ${ST==='reveal'?'التشكيلة الأساسية نزلت':ST==='locked'?'انقفل التوقع':'توقّع تشكيلة ناديك'}</div>
    <div class="tp-vs"><div><img src="${crest(M.h)}" alt="">${nm(M.h)}</div><b>×</b><div><img src="${crest(M.a)}" alt="">${nm(M.a)}</div></div>
    <div class="t">${when(M.t)}</div>
+   <div class="tp-md" id="tpMd" hidden></div>
    ${ST==='pick'?`<div class="tp-lock">🔒 يقفل بعد <b id="tpCd"></b></div><div class="tp-rule">اختار الـ11 اللي تتوقعهم أساسيين: كل لاعب صح = <b>نقطة</b> لك ولجمهور ${nm(c)}.</div>`:''}
    ${ST==='soon'?`<div class="tp-lock">⏳ التوقع ينطلق بعد <b id="tpCd"></b></div>`:''}
    ${ST==='locked'?`<div class="tp-lock">🔒 انقفل التوقع · التشكيلة الأساسية تنكشف مع بداية المباراة</div>`:''}</div>`);
   anchor.after(card);if(window._tpSw)anchor.after(window._tpSw);
+  mdFill(M);
   const target=ST==='pick'?lock:ST==='soon'?op:0;
   if(target){const cd=()=>{const t=Math.max(0,Math.floor((target-Date.now())/1000)),f=x=>String(x).padStart(2,'0');const e=q('tpCd');if(e){const D=Math.floor(t/86400),H=Math.floor(t%86400/3600);e.style.direction=D?'rtl':'ltr';e.textContent=D?(D===1?'يوم':D===2?'يومين':D+(D<=10?' أيام':' يوم'))+(H?' و'+(H===1?'ساعة':H===2?'ساعتين':H+(H<=10?' ساعات':' ساعة')):''):`${f(Math.floor(t/3600))}:${f(Math.floor(t%3600/60))}:${f(t%60)}`};if(t<=0){clearInterval(tick);renderTP()}};cd();tick=setInterval(cd,1000)}
   if(ST==='soon'){q('builder').hidden=true;return}

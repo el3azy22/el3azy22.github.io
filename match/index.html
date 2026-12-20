@@ -256,7 +256,7 @@ if(mine){const s=ST[mine.st],nh=+GC[mine.h]||0,na=+GC[mine.a]||0,tot=nh+na,md=sa
    <div class="gonote">${tot?'سجّل حضورك وخل جمهور ناديك يتصدر المدرج':`كن أول مشجع من جمهور ${CL[club]} يؤكد حضوره`}</div></div>`}
  </section>`;
  const nx=(D.next[club]||[]).slice(0,6);
- h+=`<div class="cal"><div class="hd">${ic('cal')}<b>رزنامة ${CL[club]}<small>كل مبارياته في تقويم تلفونك، وتتعدل بروحها</small><small class="hint">في الآيفون: اضغط «بحث» وبعدها «اشتراك»</small></b><button onclick="subCal('${club}')">أضف</button></div>
+ h+=`<div class="cal"><div class="hd">${ic('cal')}<b>روزنامة ${CL[club]}<small>كل مبارياته في تقويم تلفونك، وتتعدل بروحها</small><small class="hint">في الآيفون: اضغط «بحث» وبعدها «اشتراك»</small></b><button onclick="subCal('${club}')">أضف</button></div>
  <div class="strip">${nx.map((m,i)=>{const d=uae(m.t),op=m.h===club?m.a:m.h;return `<div class="dt${i?'':' n'}"><b>${d.getUTCDate()}</b><i>${MON[d.getUTCMonth()]}</i><div class="cw">${crest(op,20)}</div><em>${m.h===club?'ملعبه':'خارج'}</em></div>`}).join('')}</div></div>`;
 }else{
  h+=`<div class="pick">اختار ناديك، ونطلع لك مباراته القادمة أول شي<br>وتضيف كل مبارياته لتقويم تلفونك<br><button onclick="EL3FAN.open&&EL3FAN.open()">اختار ناديك</button></div>`;

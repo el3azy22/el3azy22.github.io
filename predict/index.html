@@ -169,6 +169,8 @@ footer a{color:inherit}
 .res .kt{font-size:12px;color:var(--gold);font-weight:600}
 .pmf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:11.5px;min-height:24px}
 .pmf .when{opacity:.6}
+.pmx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,245,229,.12)}.pmx a,.pmx span{font-size:12px;font-weight:600;padding:6px 10px;border-radius:10px;text-decoration:none;color:var(--gold2);background:rgba(215,180,101,.09);border:1px solid rgba(215,180,101,.28)}.pmx span{color:var(--ivory);opacity:.55;border-color:rgba(255,245,229,.12);background:none}.pmx a:last-child{margin-inline-start:auto;background:none;border-color:transparent;padding-inline:4px}
+
 .pmf .crowd{color:var(--gold2);opacity:.9}
 .dbtn{border:1px solid rgba(215,180,101,.35);background:none;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--gold2);opacity:.75;white-space:nowrap}
 .dbtn.on{background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--gold3));color:var(--navy);opacity:1;border-color:transparent}
@@ -248,9 +250,6 @@ footer a{color:inherit}
     <a class="home" href="../" aria-label="منصة العازي"><img class="logo" src="../mano/assets/logo.png" alt="العازي"></a>
     <div class="ttl"><h1>دوري التوقعات</h1><div class="sub" id="sub">دوري أدنوك · <button id="helpBtn" style="background:none;border:0;color:var(--ivory);opacity:.75;font:500 12px inherit;font-family:inherit;text-decoration:underline;text-decoration-color:rgba(215,180,101,.5);text-underline-offset:3px;padding:0">كيف تلعب؟</button></div></div>
   </header>
-<!-- رابط «يوم المباراة» (إطلاق الإثنين 21 ديسمبر 2 الظهر) -->
-<a id="mdLink" href="../match/" hidden data-gc="md-from-predict" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 4px;max-width:420px;height:44px;border-radius:14px;text-decoration:none;font:600 14px 'Readex Pro',sans-serif;color:#F6E3AE;border:1px solid rgba(215,180,101,.45);background:rgba(215,180,101,.08)">🏟️ يوم المباراة: الموعد والملعب والتذاكر ‹</a>
-<script>(function(){var a=document.getElementById('mdLink');if(a&&(Date.now()>=1797847200000||/[?&]md\b/.test(location.search)))a.hidden=false})();</script>
 
   <div class="sadu" aria-hidden="true"></div>
   <div class="seg" id="tabs" role="tablist">
@@ -400,7 +399,7 @@ function card(m){
   }
   return `<div class="pm ${isD?'dbl':''}" id="m${m.id}"><div class="row">
     <div class="tm"><div class="cw">${crest(m.h,38)}</div>${CL[m.h]}</div>${mid}<div class="tm"><div class="cw">${crest(m.a,38)}</div>${CL[m.a]}</div>
-  </div>${band}<div class="pmf">${foot}</div></div>`;
+  </div>${band}<div class="pmf">${foot}</div>${mdRow(m)}</div>`;
 }
 function renderMe(){
   const r=RD.find(x=>x.wk===CUR);if(!r){$('#app').innerHTML='<div class="empty">ما في مباريات حالياً</div>';return}
@@ -659,10 +658,15 @@ $('#helpBtn').onclick=()=>$('#howto').hidden=false;
 $('#howGo').onclick=()=>{$('#howto').hidden=true;PID.set('pred_how',1)};
 window.addEventListener('el3fan',()=>{resyncOpen();render()});
 
+let MDX=null,MDS={};
+/* يوم المباراة (من الإثنين 21 ديسمبر 2 الظهر): التذاكر والطريق تحت كل مباراة ما بدت */
+const mdRow=m=>{const x=MDX&&MDX[m.id];if(!x||m.t<=Date.now())return '';const st=MDS[x.st]||{},nav=st.ll?`https://www.google.com/maps/dir/?api=1&destination=${st.ll.join(',')}${st.pid?'&destination_place_id='+st.pid:''}&travelmode=driving`:'';
+  return `<div class="pmx">${x.tk?`<a href="${x.tk}" target="_blank" rel="noopener" data-gc="md-pred-tk">🎟️ التذاكر</a>`:'<span>🎟️ التذاكر ما انطرحت</span>'}${nav?`<a href="${nav}" target="_blank" rel="noopener" data-gc="md-pred-nav">📍 الطريق</a>`:''}<a href="../match/" data-gc="md-pred">يوم المباراة ‹</a></div>`};
 async function load(){
   const v=Math.floor(Date.now()/12e4);
   try{
     [D,TB,LK,OP,MO]=await Promise.all([fetch('data.json?v='+v).then(r=>r.json()),fetch('table.json?v='+v).then(r=>r.json()).catch(()=>null),fetch('lock.json?v='+v).then(r=>r.json()).catch(()=>({})),fetch('open.json?v='+v).then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('mopen.json?v='+v).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+    if(Date.now()>=1797847200000||/[?&]md\b/.test(location.search))try{const[a,b]=await Promise.all([fetch('../match/data.json?v='+v).then(r=>r.json()),fetch('../match/stadiums.json').then(r=>r.json())]);MDX={};(a.matches||[]).concat(...Object.values(a.next||{})).forEach(m=>MDX[m.id]=MDX[m.id]||m);MDS=b.st||{}}catch(e){}
     PZD=await fetch('prize.json?v='+v).then(r=>r.ok?r.json():{}).catch(()=>({}));pzDet();
   }catch(e){$('#app').innerHTML='<div class="empty">ما قدرنا نجيب المباريات، حدّث الصفحة</div>';return}
   RD=roundsOf(D.matches);if(CUR==null||!RD.some(r=>r.wk===CUR))CUR=+(Q.get('r')||pickRound());

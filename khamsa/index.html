@@ -215,7 +215,7 @@ body{padding-top:env(safe-area-inset-top)}
 const DB='https://el3azy-3b64e-default-rtdb.europe-west1.firebasedatabase.app';
 const QA=/[?&]k5qa\b/.test(location.search);
 const AR=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const when=t=>{const d=new Date(t+4*3600e3),h=d.getUTCHours(),m=d.getUTCMinutes();return `${AR[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]} · ${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'الصبح':h<16?'الظهر':'المسا'}`};
+const when=t=>{const d=new Date(t+4*3600e3),h=d.getUTCHours(),m=d.getUTCMinutes();return `${AR[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]} · ${(h%12)||12}:${String(m).padStart(2,'0')} ${h<12?'ص':'م'}`};
 const day=t=>{const d=new Date(t+4*3600e3);return `${AR[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]}`},dm=t=>{const d=new Date(t+4*3600e3);return `${d.getUTCDate()} ${MO[d.getUTCMonth()]}`};
 const SLOTS=[{r:'GK',n:'حارس',x:50,y:87},{r:'DEF',n:'مدافع',x:50,y:62.5},{r:'MID',n:'وسط',x:24,y:37.5},{r:'FWD',n:'خط الهجوم',x:50,y:13},{r:null,n:'لاعب حر',t:'لاعب حر · غير الحارس',x:76,y:37.5}];
 const POSN={GK:'حارس',DEF:'مدافع',MID:'وسط',FWD:'خط الهجوم'};
