@@ -293,7 +293,7 @@ if(mine){const s=ST[mine.st],nh=+GC[mine.h]||0,na=+GC[mine.a]||0,tot=nh+na,md=sa
   <div class="where">${ic('pin')}<div>${s.ar}<small>${s.city}</small></div></div>
   ${over?`<div class="stand end"><div class="hd"><span>${ic('star')}انتهت المباراة</span></div>${go}<a class="cta2" href="../predict/">توقع نتائج الجولة القادمة ‹</a></div>`:`<div class="dock${md?' two':''}">${md?'':mapA(s,'',`<span class="o">${ic('pin')}</span>موقع الملعب`)}<button onclick="remind('${mine.id}')"><span class="o">${ic('bell')}</span>ذكّرني</button>${tkt(mine,'',`<span class="o">${ic('tkt')}</span>التذاكر`)}</div>
   <div class="stand"><div class="hd"><span>${ic('flag')}المدرج</span><small>${tot?`${tot} مشجع أكدوا حضورهم`:'منو جمهوره أكثر حضور؟'}</small></div>${stand}${go}
-   <div class="gonote">${tot?'سجّل حضورك وخل جمهور ناديك يتصدر المدرج':`كن أول مشجع من جمهور ${CL[club]} يؤكد حضوره`}</div></div>`}
+   ${isGo(mine.id)?'':`<div class="gonote">${tot?'سجّل حضورك وخل جمهور ناديك يتصدر المدرج':`كن أول مشجع من جمهور ${CL[club]} يؤكد حضوره`}</div>`}</div>`}
  </section>`;
 }else{
  h+=`<div class="pick">اختار ناديك، ونطلع لك مباراته القادمة أول شي<br>وتضيف كل مبارياته لتقويم تلفونك<br><button onclick="EL3FAN.open&&EL3FAN.open()">اختار ناديك</button></div>`;
