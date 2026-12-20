@@ -180,6 +180,12 @@ button.lr{width:100%;font:inherit;color:inherit;text-align:inherit;cursor:pointe
 .shx{position:absolute;top:22px;left:24px;z-index:5;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,245,229,.3);background:rgba(7,29,43,.6);color:var(--ivory);font-size:22px;line-height:1}
 .shpad{height:14px}
 @keyframes shu{from{transform:translateY(40px);opacity:0}}@keyframes shf{from{opacity:0}}
+.mpbg{position:fixed;inset:0;z-index:80;background:rgba(3,12,20,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;animation:shf .2s ease}
+.mp{width:100%;max-width:520px;margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:14px;border-radius:22px;background:linear-gradient(180deg,var(--navy2),var(--navy));border:1px solid rgba(215,180,101,.35);box-shadow:0 -10px 40px rgba(0,0,0,.45);animation:shu .26s cubic-bezier(.2,.8,.2,1)}
+.mpt{text-align:center;font-size:13px;color:var(--gold2);opacity:.85;margin:2px 0 12px;white-space:nowrap;overflow:hidden}
+.mpo{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;margin-bottom:8px;border-radius:15px;border:1px solid rgba(255,245,229,.14);background:rgba(255,245,229,.05);color:var(--ivory);font:600 15.5px inherit;font-family:inherit;white-space:nowrap}
+.mpi{width:34px;height:34px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none}.mpi svg{width:22px;height:22px}.mpi.ap{background:linear-gradient(160deg,#4AB3F4,#1E7BE0)}
+.mpc{width:100%;padding:12px;margin-top:2px;border-radius:15px;border:0;background:transparent;color:var(--gold);font:600 14.5px inherit;font-family:inherit}
 @media (prefers-reduced-motion:reduce){.shbg,.sh{animation:none}}
 </style>
 </head>
@@ -226,11 +232,18 @@ document.getElementById('sub').textContent=`دوري أدنوك · الجولة 
 const now=Date.now(),ms=D.matches.slice().sort((a,b)=>a.t-b.t),ALL={};
 ms.forEach(m=>ALL[m.id]=m);Object.values(D.next||{}).flat().forEach(m=>ALL[m.id]=ALL[m.id]||m);
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-/* موقع الملعب (قرار إبراهيم 20 ديسمبر): الآيفون يفتح تطبيق قوقل ماب على الملعب مباشرة، ولو التطبيق مب موجود يفتح خرايط أبل بعد ثانية ونص. غير الآيفون: صفحة الملعب في قوقل ماب */
-const mapUrl=s=>IOS&&s.ll?`https://maps.apple.com/?q=${encodeURIComponent(s.ar)}&ll=${s.ll.join(',')}&z=16`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q||s.en)}${s.pid?'&query_place_id='+s.pid:''}`;
-const gUrl=s=>`comgooglemaps://?q=${encodeURIComponent(s.q||s.en)}${s.ll?'&center='+s.ll.join(',')+'&zoom=16':''}`;
-const mapA=(s,cls,inner)=>`<a${cls?` class="${cls}"`:''} href="${mapUrl(s)}" target="_blank" rel="noopener"${IOS?` data-g="${gUrl(s)}" onclick="return gm(event,this)"`:''}>${inner}</a>`;
-window.gm=(e,a)=>{e.preventDefault();const t=setTimeout(()=>{if(!document.hidden)location.href=a.href},1500);document.addEventListener('visibilitychange',()=>clearTimeout(t),{once:true});location.href=a.dataset.g;return false}
+/* موقع الملعب (قرار إبراهيم 20 ديسمبر): في الآيفون الزر يعطيك خيارين: «قوقل ماب» (يفتح التطبيق على صفحة الملعب نفسها، ولو التطبيق مب موجود يفتح صفحة الملعب في قوقل ماب على المتصفح) أو «خرايط أبل» (على الملعب باسمه). غير الآيفون: صفحة الملعب في قوقل ماب مباشرة */
+const gWeb=s=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q||s.en)}${s.pid?'&query_place_id='+s.pid:''}`;
+const aUrl=s=>`https://maps.apple.com/?q=${encodeURIComponent(s.ar)}${s.ll?'&ll='+s.ll.join(','):''}&z=16`;
+const gApp=s=>s.pid?`comgooglemapsurl://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.q||s.en)}&query_place_id=${s.pid}`:`comgooglemaps://?q=${encodeURIComponent(s.q||s.en)}${s.ll?'&center='+s.ll.join(',')+'&zoom=16':''}`;
+const mapUrl=gWeb;
+const mapA=(s,cls,inner)=>`<a${cls?` class="${cls}"`:''} href="${gWeb(s)}" target="_blank" rel="noopener"${IOS?` data-g="${gApp(s)}" data-a="${aUrl(s)}" data-n="${s.ar}" onclick="return mpick(event,this)"`:''}>${inner}</a>`;
+window.mpick=(e,a)=>{e.preventDefault();e.stopPropagation();const d=a.dataset,w=a.href,bg=document.createElement('div');bg.className='mpbg';
+ bg.innerHTML=`<div class="mp" role="dialog"><div class="mpt">افتح موقع ${d.n} في</div><button class="mpo" data-k="g"><span class="mpi"><svg viewBox="0 0 24 24"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Z" fill="#EA4335"/><circle cx="12" cy="9.5" r="2.6" fill="#fff"/></svg></span>قوقل ماب</button><button class="mpo" data-k="a"><span class="mpi ap"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 20.5 12 17l7.5 3.5Z" fill="#fff"/></svg></span>خرايط أبل</button><button class="mpc">إلغاء</button></div>`;
+ const close=()=>bg.remove();bg.onclick=ev=>{if(ev.target===bg)close()};bg.querySelector('.mpc').onclick=close;
+ bg.querySelector('[data-k=a]').onclick=()=>{close();location.href=d.a};
+ bg.querySelector('[data-k=g]').onclick=()=>{close();const t=setTimeout(()=>{if(!document.hidden)location.href=w},1500);document.addEventListener('visibilitychange',()=>clearTimeout(t),{once:true});location.href=d.g};
+ document.body.appendChild(bg);return false};
 const tkt=(m,cls,lbl)=>m.tk?`<a class="${cls}" href="${m.tk}" target="_blank" rel="noopener">${lbl}</a>`:`<span class="${cls} off" onclick="toast('تذاكر هالمباراة ما انطرحت لين الحين')">${lbl.replace('التذاكر','لم تطرح').replace('تذاكر','لم تطرح')}</span>`;
 const scene=m=>{const s=ST[m.st],sk=skyOf(m.t);return `<div class="scene"><div class="sky ${sk}"></div><div class="stars"></div>${sk==='gold'?'<div class="sun"></div>':''}<div class="beam l"></div><div class="beam r"></div><img class="bld" src="${s.img}" alt="${s.ar}"><div class="fog"></div>`};
 const ics=m=>{const s=ST[m.st],f=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
