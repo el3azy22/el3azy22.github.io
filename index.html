@@ -209,7 +209,7 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 .mds:active{transform:scale(.985)}
 .mds .k{font-size:11.5px;color:var(--gold);font-weight:600;letter-spacing:.2px}
 .mds .v{display:grid;grid-template-columns:1fr 96px 1fr;align-items:center;margin-top:5px}
-.mds .tm{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.mds .tm img{object-fit:contain;height:24px;width:24px}
+.mds .tm{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.mds .tm img{object-fit:contain;height:32px;width:32px}
 .mds .tm b{font-size:13px;font-weight:700;white-space:nowrap}
 .mds .c{display:flex;flex-direction:column;align-items:center;gap:2px}
 .mds .c small{font-size:10.5px;opacity:.65;white-space:nowrap}
@@ -409,7 +409,7 @@ const v=Math.floor(Date.now()/12e4),J=u=>fetch(u+'?v='+v).then(r=>r.ok?r.json():
   const u=new Date(m.t+4*3600e3),H=u.getUTCHours(),DY=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   const day=Math.floor((m.t+4*3600e3)/864e5)-Math.floor((T+4*3600e3)/864e5),dl=m.t<=T?'المباراة شغالة':(day===0?'اليوم':day===1?'باجر':DY[u.getUTCDay()]+' '+u.getUTCDate()+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][u.getUTCMonth()])+` · ${(H%12)||12}:${p2(u.getUTCMinutes())} ${H<12?'ص':'م'}`;
   const tm=`${(H%12)||12}:${p2(u.getUTCMinutes())}`,ap=H<12?'ص':'م',dd=day===0?'اليوم':day===1?'باجر':DY[u.getUTCDay()]+' '+u.getUTCDate()+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][u.getUTCMonth()];
-  const s=$('mdStrip');s.innerHTML=`<div class="k">مباراة ناديك</div><div class="v"><div class="tm">${crest(m.h,24)}<b>${CN[m.h]}</b></div><div class="c"><small>${dd}</small><strong>${tm}<u>${ap}</u></strong></div><div class="tm">${crest(m.a,24)}<b>${CN[m.a]}</b></div></div>`;
+  const s=$('mdStrip');s.innerHTML=`<div class="k">مباراة ناديك</div><div class="v"><div class="tm">${crest(m.h,32)}<b>${CN[m.h]}</b></div><div class="c"><small>${dd}</small><strong>${tm}<u>${ap}</u></strong></div><div class="tm">${crest(m.a,32)}<b>${CN[m.a]}</b></div></div>`;
   const c=s.querySelector('.c');if(m.t<=T){c.innerHTML='<small>الحين</small><strong style="font-size:15px">المباراة شغالة</strong>'}else if(day===0){s.classList.add('live');const tk=()=>{const r=Math.max(0,m.t-Date.now()),h=Math.floor(r/36e5),mi=Math.floor(r%36e5/6e4);c.innerHTML=r?`<small>الصافرة بعد</small><strong>${h?h+':'+p2(mi)+'<u>ساعة</u>':mi+'<u>دقيقة</u>'}</strong>`:'<small>الحين</small><strong style="font-size:15px">المباراة شغالة</strong>'};tk();setInterval(tk,3e4)}
   s.hidden=false})();
 {const T=Date.now(),pv=/[?&]bus\b/.test(location.search),c=document.getElementById('busCard');if(c&&(pv||T>=1799006400000)){c.hidden=false;if(T>=1800129600000)document.getElementById('busWhen').remove()}}
