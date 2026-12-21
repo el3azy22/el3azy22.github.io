@@ -301,7 +301,7 @@ if(mine){const s=ST[mine.st],nh=+GC[mine.h]||0,na=+GC[mine.a]||0,tot=nh+na,md=sa
 const days=[...new Set(ms.map(m=>dLbl(m.t)))];
 h+=`<div class="sec"><div><small>كل مباريات الجولة</small><h2>الجولة ${D.wk}</h2></div><small class="tap">اضغط أي مباراة</small></div>
  <div id="lv">${days.map(d=>`<div class="ld">${d}</div>`+ms.filter(m=>dLbl(m.t)===d).map(m=>{const s=ST[m.st];return `<button class="lr${mine&&mine.id===m.id?' me':''}" onclick="openM('${m.id}')"><div class="lt">${crest(m.h,26)}<b>${CL[m.h]}</b></div><div class="lm"><b>${hLbl(m.t)}</b><small>${s.ar.replace('بن راشد آل مكتوم','بن راشد').replace(' القاسمي','')}</small></div><div class="lt a"><b>${CL[m.a]}</b>${crest(m.a,26)}</div><span class="lg">‹</span></button>`}).join('')).join('')}</div>`;
-if(mine){const nx=(D.next[club]||[]).slice(0,6);
+if(mine){const nx=(D.next[club]||[]);
  h+=`<div class="cal"><div class="hd">${ic('cal')}<b>روزنامة ${CL[club]}<small>كل مبارياته في تقويم تلفونك، وتتعدل بروحها</small><small class="hint">في الآيفون: اضغط «بحث» وبعدها «اشتراك»</small></b><button onclick="subCal('${club}')">أضف</button></div>
  <div class="strip">${nx.map((m,i)=>{const d=uae(m.t),op=m.h===club?m.a:m.h;return `<div class="dt${i?'':' n'}"><b>${d.getUTCDate()}</b><i>${MON[d.getUTCMonth()]}</i><div class="cw">${crest(op,20)}</div><em>${m.h===club?'ملعبه':'خارج'}</em></div>`}).join('')}</div></div>`;}
 h+=` <div class="free">${ic('heart')}<div>كل مشجع يحتاج تذكرة، والطفل تحت السنتين يدخل مجاناً في حضن مرافقه. التذكرة توصلك على الإيميل، وتطلعها من تلفونك عند البوابة</div></div>
