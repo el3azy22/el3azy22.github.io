@@ -177,7 +177,7 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 .ch.wait{opacity:.72}
 .ch .bd{flex:1;min-width:0}
 .ch b{display:block;font-size:17px;font-weight:700;line-height:1.35}
-.ch .st{display:block;font-size:12.5px;line-height:1.55;margin-top:2px;opacity:.85}
+.ch .st{display:block;font-size:12.5px;line-height:1.55;margin-top:2px;opacity:.85;white-space:nowrap}@media (max-width:374px){.ch .st{font-size:11.5px}}
 .ch .st.ok{color:#8fe3b5;opacity:1;font-weight:600}
 .ch .tm{display:inline-flex;gap:5px;align-items:baseline;font-size:12.5px;font-weight:600;color:var(--gold2);margin-top:4px;white-space:nowrap}
 .ch .tm bdi{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700}
@@ -204,17 +204,17 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 .lg .you{font-size:13px;margin-top:10px;line-height:1.6;opacity:.9}.lg .you b{color:var(--gold2)}
 .lg .more{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:12px;height:42px;border-radius:13px;font-weight:700;font-size:14.5px;color:var(--gold2);border:1px solid rgba(215,180,101,.45);background:rgba(215,180,101,.07)}
 /* يوم المباراة (إطلاق الإثنين 21 ديسمبر 2 الظهر، قرار إبراهيم): شريط مباراة ناديك فوق التحديات (للي اختار نادي بس) + مربع في الأدوات */
-.mds{position:relative;display:block;margin-top:16px;padding:12px 40px 12px 40px;border-radius:18px;text-decoration:none;color:inherit;text-align:center;
+.mds{position:relative;display:block;margin-top:14px;padding:9px 36px 10px;border-radius:18px;text-decoration:none;color:inherit;text-align:center;
  background:linear-gradient(170deg,rgba(23,63,88,.85),rgba(11,36,52,.85));border:1px solid rgba(215,180,101,.4);transition:transform .15s}
 .mds:active{transform:scale(.985)}
 .mds .k{font-size:11.5px;color:var(--gold);font-weight:600;letter-spacing:.2px}
-.mds .v{display:grid;grid-template-columns:1fr 104px 1fr;align-items:center;margin-top:8px}
-.mds .tm{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}.mds .tm img{object-fit:contain;height:34px;width:34px}
-.mds .tm b{font-size:14.5px;font-weight:700;white-space:nowrap}
+.mds .v{display:grid;grid-template-columns:1fr 96px 1fr;align-items:center;margin-top:5px}
+.mds .tm{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.mds .tm img{object-fit:contain;height:24px;width:24px}
+.mds .tm b{font-size:13px;font-weight:700;white-space:nowrap}
 .mds .c{display:flex;flex-direction:column;align-items:center;gap:2px}
-.mds .c small{font-size:11px;opacity:.65;white-space:nowrap}
-.mds .c strong{font-size:21px;font-weight:700;color:var(--gold2);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.15}
-.mds .c strong u{text-decoration:none;font-size:13px;margin-right:3px}
+.mds .c small{font-size:10.5px;opacity:.65;white-space:nowrap}
+.mds .c strong{font-size:17px;font-weight:700;color:var(--gold2);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.15}
+.mds .c strong u{text-decoration:none;font-size:11.5px;margin-right:3px}
 .mds:after{content:'‹';position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--gold);opacity:.8}
 .tile.wide{grid-column:1/-1;flex-direction:row;align-items:center}
 .mds.live{border-color:var(--gold);animation:mdglow 2.6s ease-in-out infinite}.mds.live .d b{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
@@ -348,7 +348,7 @@ function challenges(){
         if(LS('el3azy_rate_sub_'+rm.id+'_'+rm.t))L.push({k:'rate',href:'rate/',s:'done',t:'قيّم اللاعبين',st:`<span class="st ok">✓ قيّمت مباراة ${CN[c]}</span>`,tm:['يسكّر بعد',end-T]});
         else L.push({k:'rate',href:'rate/',s:'todo',dl:end,t:'قيّم اللاعبين',st:`${CN[c]} · نقطتين لناديك`,tm:['يسكّر بعد',end-T],a:'قيّم'})}
       else if(P){const nx=P.matches.filter(m=>(m.h===c||m.a===c)&&m.t+100*60e3>T).sort((a,b)=>a.t-b.t)[0];   // التحدي مكانه هني دايماً: المباراة القادمة لناديك
-        if(nx)L.push({k:'rate',href:'rate/',s:'wait',t:'قيّم اللاعبين',st:`${CN[nx.h]} × ${CN[nx.a]} · نقطتين لناديك`,tm:['يفتح بعد',nx.t+100*60e3-T],a:'شوف'})}}
+        if(nx)L.push({k:'rate',href:'rate/',s:'wait',t:'قيّم اللاعبين',st:`${CN[nx.h]} × ${CN[nx.a]} · نقطتين`,tm:['يفتح بعد',nx.t+100*60e3-T],a:'شوف'})}}
     if(!c)L.push({k:'rate',href:'rate/',s:'wait',t:'قيّم اللاعبين',st:'اختار ناديك، وقيّم لاعبيه بعد كل مباراة',a:'ناديك'});
     // خماسي الفانتازي (khamsa/config.json → launch): أقرب جولة ما خلصت
     if(K5.launch&&T>=K5.launch){const by={},K5O={};P.matches.forEach(m=>(by[m.wk]=by[m.wk]||[]).push(m.t));
@@ -379,7 +379,9 @@ function drawCh(){
     box.innerHTML=L.map((x,i)=>`<a class="ch ${x.s} ${i===0&&x.s==='todo'?'hot':''} ${lastSig&&box.childElementCount?'':'in'}" style="animation-delay:${(.36+i*.05).toFixed(2)}s" href="${x.href}" data-k="${x.k}">
       <div class="ic">${ICO[x.k]}</div>
       <div class="bd"><b>${x.t}</b>${x.st.startsWith('<span')?x.st:`<span class="st">${x.st}</span>`}${x.tm?`<span class="tm"><span>${x.tm[0]}</span><span class="v"></span></span>`:''}</div>
-      <div class="act">${x.s==='done'?'✓':x.a}</div></a>`).join('')}
+      <div class="act">${x.s==='done'?'✓':x.a}</div></a>`).join('');
+    /* سطر واحد بس (قرار إبراهيم 20 ديسمبر): لو السطر ما وسع يصغر الخط شوي */
+    box.querySelectorAll('.st').forEach(e=>{e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>10){f-=.5;e.style.fontSize=f+'px'}})}
   L.forEach(x=>{const v=box.querySelector(`[data-k="${x.k}"] .tm .v`);if(v)v.innerHTML=x.tm[1]==null?'':cd(x.tm[1])});
 }
 
@@ -407,7 +409,7 @@ const v=Math.floor(Date.now()/12e4),J=u=>fetch(u+'?v='+v).then(r=>r.ok?r.json():
   const u=new Date(m.t+4*3600e3),H=u.getUTCHours(),DY=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   const day=Math.floor((m.t+4*3600e3)/864e5)-Math.floor((T+4*3600e3)/864e5),dl=m.t<=T?'المباراة شغالة':(day===0?'اليوم':day===1?'باجر':DY[u.getUTCDay()]+' '+u.getUTCDate()+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][u.getUTCMonth()])+` · ${(H%12)||12}:${p2(u.getUTCMinutes())} ${H<12?'ص':'م'}`;
   const tm=`${(H%12)||12}:${p2(u.getUTCMinutes())}`,ap=H<12?'ص':'م',dd=day===0?'اليوم':day===1?'باجر':DY[u.getUTCDay()]+' '+u.getUTCDate()+' '+['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][u.getUTCMonth()];
-  const s=$('mdStrip');s.innerHTML=`<div class="k">مباراة ناديك</div><div class="v"><div class="tm">${crest(m.h,34)}<b>${CN[m.h]}</b></div><div class="c"><small>${dd}</small><strong>${tm}<u>${ap}</u></strong></div><div class="tm">${crest(m.a,34)}<b>${CN[m.a]}</b></div></div>`;
+  const s=$('mdStrip');s.innerHTML=`<div class="k">مباراة ناديك</div><div class="v"><div class="tm">${crest(m.h,24)}<b>${CN[m.h]}</b></div><div class="c"><small>${dd}</small><strong>${tm}<u>${ap}</u></strong></div><div class="tm">${crest(m.a,24)}<b>${CN[m.a]}</b></div></div>`;
   const c=s.querySelector('.c');if(m.t<=T){c.innerHTML='<small>الحين</small><strong style="font-size:15px">المباراة شغالة</strong>'}else if(day===0){s.classList.add('live');const tk=()=>{const r=Math.max(0,m.t-Date.now()),h=Math.floor(r/36e5),mi=Math.floor(r%36e5/6e4);c.innerHTML=r?`<small>الصافرة بعد</small><strong>${h?h+':'+p2(mi)+'<u>ساعة</u>':mi+'<u>دقيقة</u>'}</strong>`:'<small>الحين</small><strong style="font-size:15px">المباراة شغالة</strong>'};tk();setInterval(tk,3e4)}
   s.hidden=false})();
 {const T=Date.now(),pv=/[?&]bus\b/.test(location.search),c=document.getElementById('busCard');if(c&&(pv||T>=1799006400000)){c.hidden=false;if(T>=1800129600000)document.getElementById('busWhen').remove()}}
