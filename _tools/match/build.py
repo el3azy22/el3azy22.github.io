@@ -80,7 +80,7 @@ def main():
     nxt = {}
     for m in up:
         for c in (m['h'], m['a']):
-            if len(nxt.setdefault(c, [])) < 6: nxt[c].append(rec(m))
+            nxt.setdefault(c, []).append(rec(m))   # كل المباريات المعلنة (قرار إبراهيم 21 ديسمبر)
     json.dump({'updated': time.strftime('%Y-%m-%d %H:%M'), 'wk': wk, 'matches': cur, 'next': nxt}, open(P('match', 'data.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     # تقويم كل نادي (اشتراك يتحدث بروحه)
     os.makedirs(P('match', 'cal'), exist_ok=True)
