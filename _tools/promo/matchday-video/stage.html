@@ -129,7 +129,7 @@ function seek(t){
  // booking card
  const bi=eob(prog(t,27.25,.55)),bo=prog(t,30.1,.35);BK.style.opacity=cl(prog(t,27.25,.2))*(1-bo);BK.style.transform=`translateY(${(1-bi)*120+bo*40}px) scale(${.85+.15*bi})`;
  // final
- const fi=prog(t,41.6,.6),fo=prog(t,47.15,.4);FIN.style.opacity=cl(fi)*(1-fo);
+ const fi=prog(t,41.6,.6),fo=0;FIN.style.opacity=cl(fi)*(1-fo);
  if(fi>0){const ic=FIN.querySelector('.ico'),tt=FIN.querySelector('.t'),ss=FIN.querySelector('.s'),qr=FIN.querySelector('.qr'),lk=FIN.querySelector('.lk'),scn=FIN.querySelector('.sc');
   const a=eob(prog(t,41.7,.7));ic.style.transform=`scale(${a}) rotate(${(1-a)*-60}deg)`;
   const b=eo(prog(t,41.95,.6));tt.style.opacity=b;tt.style.transform=`translateY(${(1-b)*60}px)`;tt.style.filter=`blur(${(1-b)*12}px)`;
@@ -137,7 +137,7 @@ function seek(t){
   const d=eob(prog(t,42.7,.7));qr.style.opacity=cl(prog(t,42.7,.25));qr.style.transform=`scale(${.7+.3*d})`;
   const e=eo(prog(t,43.3,.5));lk.style.opacity=e;lk.style.transform=`translateX(-50%) translateY(${(1-e)*30}px)`;
   scn.style.opacity=eo(prog(t,43.7,.5))}
- const oi=prog(t,47.5,.5);OUT.style.opacity=oi;
+ const oi=0;OUT.style.opacity=oi;
  if(oi>0){const im=OUT.querySelector('img'),f=OUT.querySelector('.f');const a=eob(prog(t,47.5,.8));im.style.transform=`scale(${.8+.2*a})`;im.style.opacity=cl(prog(t,47.5,.3));
   const b=eo(prog(t,48.1,.6));f.style.opacity=b;f.style.transform=`translateY(${(1-b)*40}px)`}
 }
