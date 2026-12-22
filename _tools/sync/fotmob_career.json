@@ -3,7 +3,7 @@
 "fm": "618340",
 "main": "FW",
 "n": {
-"FW": 8,
+"FW": 7,
 "MD": 11
 }
 },
@@ -53,7 +53,7 @@
 "main": "MD",
 "n": {
 "DF": 4,
-"MD": 28
+"MD": 27
 }
 },
 "abdoulaye-sanago": {
@@ -246,7 +246,7 @@
 "main": "MD",
 "n": {
 "FW": 13,
-"MD": 10
+"MD": 9
 }
 },
 "ahmadou-camara": {
@@ -262,14 +262,14 @@
 "main": "MD",
 "n": {
 "FW": 1,
-"MD": 12
+"MD": 11
 }
 },
 "ahmed-dballa-mohamad-jshak": {
 "fm": "959400",
 "main": "DF",
 "n": {
-"DF": 24,
+"DF": 23,
 "FW": 2,
 "MD": 1
 }
@@ -285,7 +285,7 @@
 "fm": "721012",
 "main": "GK",
 "n": {
-"GK": 27
+"GK": 26
 }
 },
 "ahmed-mohammad-shambih-bilal-albalooshi": {
@@ -311,7 +311,7 @@
 "fm": "1002619",
 "main": "MD",
 "n": {
-"DF": 2,
+"DF": 1,
 "FW": 1,
 "MD": 6
 }
@@ -328,14 +328,14 @@
 "main": "FW",
 "n": {
 "FW": 13,
-"MD": 10
+"MD": 9
 }
 },
 "akram-nakach": {
 "fm": "1413380",
 "main": "DF",
 "n": {
-"DF": 17
+"DF": 16
 }
 },
 "al-emhdi-maouhoub": {
@@ -365,7 +365,7 @@
 "main": "MD",
 "n": {
 "FW": 1,
-"MD": 28
+"MD": 27
 }
 },
 "alejandro-vergaz-lozano": {
@@ -393,7 +393,7 @@
 "fm": "931212",
 "main": "FW",
 "n": {
-"FW": 17,
+"FW": 16,
 "MD": 4
 }
 },
@@ -428,7 +428,7 @@
 "fm": "195864",
 "main": "GK",
 "n": {
-"GK": 28
+"GK": 27
 }
 },
 "ali-mohamed-saeed-mohamed-abdulla-almemari": {
@@ -456,7 +456,7 @@
 "fm": "1771193",
 "main": "DF",
 "n": {
-"DF": 15,
+"DF": 14,
 "MD": 1
 }
 },
@@ -564,7 +564,7 @@
 "fm": "865151",
 "main": "FW",
 "n": {
-"FW": 21,
+"FW": 20,
 "MD": 3
 }
 },
@@ -636,7 +636,7 @@
 "fm": "832173",
 "main": "MD",
 "n": {
-"MD": 10
+"MD": 9
 }
 },
 "brahian-palacios-alzate": {
@@ -715,7 +715,7 @@
 "main": "MD",
 "n": {
 "FW": 4,
-"MD": 17
+"MD": 16
 }
 },
 "carlos-alberto-gomes-da-silva-filho": {
@@ -730,7 +730,7 @@
 "fm": "358676",
 "main": "MD",
 "n": {
-"MD": 15
+"MD": 14
 }
 },
 "cedrick-steve-nana-gjeunou": {
@@ -814,7 +814,7 @@
 "fm": "930024",
 "main": "GK",
 "n": {
-"GK": 39
+"GK": 38
 }
 },
 "dominique-celidor-simon": {
@@ -836,7 +836,7 @@
 "fm": "1572725",
 "main": "DF",
 "n": {
-"DF": 25
+"DF": 24
 }
 },
 "dramane-koumare": {
@@ -885,7 +885,7 @@
 "fm": "1295519",
 "main": "FW",
 "n": {
-"FW": 14
+"FW": 13
 }
 },
 "elian-mateo-irala": {
@@ -907,7 +907,7 @@
 "fm": "903133",
 "main": "GK",
 "n": {
-"GK": 40
+"GK": 39
 }
 },
 "ezeckiel-noumonvi": {
@@ -950,7 +950,7 @@
 "fm": "618611",
 "main": "GK",
 "n": {
-"GK": 27
+"GK": 26
 }
 },
 "favour-inyeka-ogbu": {
@@ -965,7 +965,7 @@
 "main": "MD",
 "n": {
 "DF": 1,
-"MD": 25
+"MD": 24
 }
 },
 "federico-nicolas-cartabia": {
@@ -987,7 +987,7 @@
 "fm": "1647369",
 "main": "DF",
 "n": {
-"DF": 4
+"DF": 3
 }
 },
 "gabriel-dos-santos-da-silva": {
@@ -1028,7 +1028,7 @@
 "fm": "430995",
 "main": "DF",
 "n": {
-"DF": 34
+"DF": 33
 }
 },
 "glauber-siqueira-dos-santos-lima": {
@@ -1257,7 +1257,7 @@
 "main": "MD",
 "n": {
 "FW": 2,
-"MD": 20
+"MD": 19
 }
 },
 "ismaila-okpoti-ahmed": {
@@ -1292,9 +1292,9 @@
 },
 "jahnoah-guevara-markelo": {
 "fm": "1334842",
-"main": "DF",
+"main": "MD",
 "n": {
-"DF": 3,
+"DF": 2,
 "FW": 3,
 "MD": 3
 }
@@ -1331,7 +1331,7 @@
 "fm": "776660",
 "main": "DF",
 "n": {
-"DF": 25
+"DF": 24
 }
 },
 "joao-marcelo-soares-de-freitas": {
@@ -1366,7 +1366,7 @@
 "fm": "1094242",
 "main": "DF",
 "n": {
-"DF": 11,
+"DF": 10,
 "FW": 1
 }
 },
@@ -1560,21 +1560,21 @@
 "fm": "197054",
 "main": "GK",
 "n": {
-"GK": 39
+"GK": 38
 }
 },
 "khalid-mohamed-ahmed-hussain-hashemi": {
 "fm": "794121",
-"main": "DF",
+"main": null,
 "n": {
-"DF": 2
+"DF": 1
 }
 },
 "khalid-salem-khalfan-ghumail-mubarak": {
 "fm": "739856",
 "main": "DF",
 "n": {
-"DF": 17
+"DF": 16
 }
 },
 "khalil-ibrahim-ali-abdulla-al-hammadi": {
@@ -1601,7 +1601,7 @@
 "fm": "742058",
 "main": "DF",
 "n": {
-"DF": 11
+"DF": 10
 }
 },
 "khauan-schlickmann-carmon": {
@@ -1615,7 +1615,7 @@
 "fm": "736081",
 "main": "FW",
 "n": {
-"FW": 27
+"FW": 26
 }
 },
 "koray-gunter": {
@@ -1651,8 +1651,7 @@
 "fm": "1138138",
 "main": "FW",
 "n": {
-"FW": 11,
-"MD": 1
+"FW": 11
 }
 },
 "leandro-viana-da-silva-gama": {
@@ -1691,7 +1690,7 @@
 "main": "FW",
 "n": {
 "FW": 11,
-"MD": 4
+"MD": 3
 }
 },
 "lorran-lucas-pereira-de-sousa": {
@@ -1706,7 +1705,7 @@
 "fm": "750077",
 "main": "MD",
 "n": {
-"FW": 9,
+"FW": 8,
 "MD": 10
 }
 },
@@ -1726,7 +1725,7 @@
 "fm": "832398",
 "main": "DF",
 "n": {
-"DF": 27
+"DF": 26
 }
 },
 "luiz-guilherme-turatto-de-almeida": {
@@ -1754,7 +1753,7 @@
 "fm": "1687503",
 "main": "DF",
 "n": {
-"DF": 23
+"DF": 22
 }
 },
 "mahmoud-dahoud": {
@@ -1762,7 +1761,7 @@
 "main": "MD",
 "n": {
 "FW": 2,
-"MD": 6
+"MD": 5
 }
 },
 "maid-ahmed-said-al-gheilani": {
@@ -1857,7 +1856,7 @@
 "fm": "1284503",
 "main": "DF",
 "n": {
-"DF": 29
+"DF": 28
 }
 },
 "marcelo-jose-de-lima-filho": {
@@ -1957,7 +1956,7 @@
 "fm": "964040",
 "main": "MD",
 "n": {
-"MD": 33
+"MD": 32
 }
 },
 "mayed-mohamed-ali-saeed-alyammahi": {
@@ -1989,7 +1988,7 @@
 "fm": "619506",
 "main": "FW",
 "n": {
-"FW": 34,
+"FW": 33,
 "MD": 1
 }
 },
@@ -2107,7 +2106,6 @@
 "fm": "1233047",
 "main": "MD",
 "n": {
-"DF": 1,
 "MD": 6
 }
 },
@@ -2226,7 +2224,7 @@
 "main": "FW",
 "n": {
 "FW": 4,
-"MD": 3
+"MD": 2
 }
 },
 "nemanja-maksimovic": {
@@ -2363,7 +2361,7 @@
 "fm": "1129778",
 "main": "DF",
 "n": {
-"DF": 17,
+"DF": 16,
 "FW": 4,
 "MD": 1
 }
@@ -2391,7 +2389,7 @@
 "fm": "1210509",
 "main": "DF",
 "n": {
-"DF": 23,
+"DF": 22,
 "MD": 2
 }
 },
@@ -2512,7 +2510,7 @@
 "fm": "1068477",
 "main": "DF",
 "n": {
-"DF": 19,
+"DF": 18,
 "MD": 1
 }
 },
@@ -2689,7 +2687,7 @@
 "fm": "618692",
 "main": "DF",
 "n": {
-"DF": 8
+"DF": 7
 }
 },
 "saman-ghoddos": {
@@ -2697,7 +2695,7 @@
 "main": "MD",
 "n": {
 "FW": 17,
-"MD": 12
+"MD": 11
 }
 },
 "samir-caetano-de-souza-santos": {
@@ -2725,7 +2723,7 @@
 "fm": "643712",
 "main": "FW",
 "n": {
-"FW": 23
+"FW": 22
 }
 },
 "seifeddine-jaziri": {
@@ -2747,7 +2745,7 @@
 "fm": "658658",
 "main": "FW",
 "n": {
-"FW": 5,
+"FW": 4,
 "MD": 3
 }
 },
@@ -2866,7 +2864,7 @@
 "fm": "619228",
 "main": "GK",
 "n": {
-"GK": 22
+"GK": 21
 }
 },
 "sultan-abu-daken": {
@@ -2936,7 +2934,7 @@
 "main": "MD",
 "n": {
 "FW": 3,
-"MD": 19
+"MD": 18
 }
 },
 "thiago-sa-gomes-scarpino": {
@@ -2956,9 +2954,9 @@
 },
 "victor-henrique-cardoso-santos": {
 "fm": "1566610",
-"main": "FW",
+"main": "MD",
 "n": {
-"FW": 10,
+"FW": 9,
 "MD": 11
 }
 },
@@ -3002,7 +3000,7 @@
 "fm": "1289722",
 "main": "DF",
 "n": {
-"DF": 11,
+"DF": 10,
 "MD": 1
 }
 },
@@ -3055,7 +3053,7 @@
 "fm": "1501222",
 "main": "DF",
 "n": {
-"DF": 31
+"DF": 30
 }
 },
 "yan-philipe-oliveira-lemos": {
@@ -3119,7 +3117,7 @@
 "fm": "608428",
 "main": "FW",
 "n": {
-"FW": 26
+"FW": 25
 }
 },
 "yousuf-ahmed-safar-shah-alblooshi": {
