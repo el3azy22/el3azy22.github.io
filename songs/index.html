@@ -5,10 +5,10 @@
 <script src="/assets/stat.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>أغاني دورينا وأنديتنا | العازي</title>
-<meta name="description" content="«دورينا» أغنية دوري أدنوك للمحترفين، وأغاني الأندية. اسمعها ونزّلها مجاناً.">
+<meta name="description" content="«أدنوك Pro League» أغنية دوري أدنوك للمحترفين، وأغاني الأندية. اسمعها ونزّلها مجاناً.">
 <meta name="theme-color" content="#071D2B">
 <meta property="og:title" content="أغاني دورينا وأنديتنا — منصة العازي">
-<meta property="og:description" content="«دورينا» أغنية دوري أدنوك للمحترفين، وأغاني الأندية. اسمعها ونزّلها مجاناً.">
+<meta property="og:description" content="«أدنوك Pro League» أغنية دوري أدنوك للمحترفين، وأغاني الأندية. اسمعها ونزّلها مجاناً.">
 <meta property="og:image" content="https://el3azy.com/songs/og.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -175,7 +175,7 @@ function render(){
   <div class="h3">🏟️ أغاني الأندية</div>
   ${ORDER.some(k=>byClub[k])?`<div class="clubs">${ORDER.filter(k=>byClub[k]).map(k=>{const x=byClub[k];return `<button class="${x===cur?'on has':'has'}" data-id="${x.id}"><img src="../mano/assets/${k}.png" alt="">${CL[k]}</button>`}).join('')}</div>`:''}
   ${ORDER.some(k=>!byClub[k])?`<div class="soonrow"><span>أغاني باقي الأندية قريباً</span><div>${ORDER.filter(k=>!byClub[k]).map(k=>`<img src="../mano/assets/${k}.png" alt="${CL[k]}" title="${CL[k]}">`).join('')}</div></div>`:''}
-  ${cur.club?`<button class="btn" id="toLeague" style="width:100%;margin-top:12px">🎵 ارجع لأغنية «دورينا»</button>`:''}`;
+  ${cur.club?`<button class="btn" id="toLeague" style="width:100%;margin-top:12px">🎵 ارجع لأغنية «أدنوك Pro League»</button>`:''}`;
   bind();
 }
 
