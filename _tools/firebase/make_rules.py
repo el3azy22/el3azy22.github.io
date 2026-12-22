@@ -277,7 +277,7 @@ rules["rules"]["rk"]={"$h":{
 # ── عداد الإحصائيات الخاص (موافقة إبراهيم 16 نوفمبر) ── v/<يوم>/{t,u,r,p/<قسم>,s/<أغنية>/<حدث>}
 # زيادة +1 بس لكل طلب. القراءة مفتوحة مثل s و c (أرقام مجمعة بدون أي بيانات شخصية، واللوحة ما فيها تسجيل دخول Firebase).
 VINC=f"newData.isNumber() && {inc}"
-SECS="home|mano|predict|fans|rate|songs|tashkila|grid|khamsa"
+SECS="home|mano|predict|fans|rate|songs|tashkila|grid|khamsa|match"
 rules["rules"]["v"]={".read":True,"$d":{
   ".validate":"$d.matches(/^[1-9][0-9]{0,2}$/)",
   "t":{".write":True,".validate":VINC},"u":{".write":True,".validate":VINC},"r":{".write":True,".validate":VINC},
