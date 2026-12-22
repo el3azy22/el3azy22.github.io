@@ -40,6 +40,16 @@ header a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1
 .grp b{font-size:16px;color:#F6E3AE}.grp small{font-size:11.5px;opacity:.65;white-space:nowrap}
 .card h2{cursor:pointer;user-select:none}.card h2:after{content:'▾';font-size:13px;color:var(--gold);opacity:.8;transition:transform .2s}
 .card.shut h2:after{transform:rotate(90deg)}.card.shut>*:not(h2):not(.when){display:none!important}.card.shut .when{margin-bottom:0}
+.grp.today{background:linear-gradient(90deg,rgba(215,180,101,.32),rgba(215,180,101,.08));border-color:rgba(215,180,101,.6)}
+.grp.lib{margin-top:40px}.grp.sub{margin:18px 0 -4px;padding:6px 12px;background:none;border:0;border-bottom:1px solid rgba(215,180,101,.25);border-radius:0}.grp.sub b{font-size:14.5px}
+.card h2 .at{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:20px;background:var(--gold);color:var(--navy);font-size:12.5px;font-weight:700;vertical-align:2px;white-space:nowrap}
+.why{font-size:13px;color:#F6E3AE;margin:2px 0 8px;line-height:1.6}.card.td .when,.card.td h2 small{display:none}
+.pub{display:block;width:100%;margin-top:12px;padding:11px;border-radius:12px;border:1px dashed rgba(215,180,101,.55);background:transparent;color:var(--gold);font:600 14px 'Readex Pro'}
+.card.pubd{opacity:.55}.card.pubd .pub{border-style:solid;color:#8fe3b5;border-color:rgba(143,227,181,.5)}.card.pubd.shut .pub{display:block!important}
+.seg{display:flex;gap:6px;overflow-x:auto;margin:8px 0 12px;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;padding:8px 13px;border-radius:20px;border:1px solid rgba(215,180,101,.4);background:transparent;color:var(--ivory,#FFF5E5);font:600 13px 'Readex Pro';white-space:nowrap}
+.seg button.on{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.pane .pw{font-size:12.5px;opacity:.75;margin:0 0 10px}
 html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,html.emb .sec-off{display:none!important}html.emb .card{margin-top:12px}
 </style>
 <script>const EMB=new URLSearchParams(location.search).get('embed');if(EMB)document.documentElement.classList.add('emb');</script>
@@ -128,6 +138,13 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <h2>⚽ مباريات اليوم <small>ذكّرهم يتوقعون</small></h2>
     <p class="when">انشرها الصبح يوم المباريات: موعد كل مباراة، ومتى يقفل توقع النتيجة والتشكيلة.</p>
     <div id="bF"><div class="empty">لحظة...</div></div>
+  </section>
+
+  <section class="card" id="cMD">
+    <h2>🏟️ يوم المباراة <small id="dMD">الموعد والملعب والتذاكر والمدرج</small></h2>
+    <p class="when">انشرها الصبح يوم المباريات. فيها كل مباراة بموعدها وملعبها، والتذاكر، وكم واحد أكد حضوره من كل جمهور.</p>
+    <div id="bMD"><img class="prev" id="iMD" alt=""><div class="tw" id="tMD"></div>
+    <div class="btns"><button class="btn" data-share="MD">شارك الصورة</button><button class="btn g" data-copy="MD">انسخ النص</button></div></div>
   </section>
 
   <section class="card" id="cE">
@@ -346,7 +363,7 @@ async function cardC(wk){
 
 /* F: مباريات اليوم — موعد كل مباراة + قفل توقع النتيجة (الصافرة) والتشكيلة (قبلها بساعتين) */
 const hm=t=>{const d=new Date(t+4*3600e3);let h=d.getUTCHours(),m=d.getUTCMinutes();const pm=h>=12;h=h%12||12;return `${h}:${String(m).padStart(2,'0')}`};
-const dayPart=t=>{const h=new Date(t+4*3600e3).getUTCHours();return h<12?'الصبح':h<15?'الظهر':h<18?'العصر':'المسا'};
+const dayPart=t=>new Date(t+4*3600e3).getUTCHours()<12?'ص':'م';   // قرار إبراهيم 20 ديسمبر: «م/ص» في كل المنصة
 const DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],MONS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 async function todayList(){
   const P=await fetch('../../predict/data.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);if(!P)return [];
@@ -386,6 +403,35 @@ function cardTP(L,TP){
   const text=`🧩 ناديك يلعب اليوم؟ توقّع تشكيلته الأساسية\n11 لاعب، وكل أساسي صح = نقطة لجمهور ناديك في دوري الجماهير\n\n${Object.entries(byLock).map(([k,v])=>`⏳ ${v.join('، ')}: يقفل ${hm(+k)} ${dayPart(+k)}`).join('\n')}\n\nمنو يعرف ناديه أكثر؟ 👇\nel3azy.com/tashkila`;
   return {cv,text};
 }
+/* MD: يوم المباراة — أقرب يوم مباريات: الموعد، الملعب، التذاكر، وكم أكد حضوره من كل جمهور (mdc) */
+async function mdDay(){
+  const v=Date.now(),[M,S]=await Promise.all(['data','stadiums'].map(x=>fetch('../../match/'+x+'.json?v='+v).then(r=>r.ok?r.json():null).catch(()=>null)));
+  if(!M)return null;const T=Date.now(),dk=t=>Math.floor((t+4*3600e3)/864e5);
+  const up=(M.matches||[]).filter(m=>m.t+100*60e3>T).sort((a,b)=>a.t-b.t);if(!up.length)return null;
+  const L=up.filter(m=>dk(m.t)===dk(up[0].t));
+  const C=await Promise.all(L.map(m=>fetch(FB+'/mdc/'+m.id+'.json').then(r=>r.ok?r.json():null).catch(()=>null)));
+  L.forEach((m,i)=>m.go=C[i]||{});return {L,S:(S&&S.st)||{}}}
+const stName=(S,k)=>((S[k]||{}).ar||'').replace('بن راشد آل مكتوم','بن راشد').replace(' القاسمي','');
+function cardMD(o){
+  if(!o)return {cv:document.createElement('canvas'),text:'',empty:true};
+  const {L,S}=o,n=new Date(L[0].t+4*3600e3),tag=`${DAYS[n.getUTCDay()]} ${n.getUTCDate()} ${MONS[n.getUTCMonth()]}`,cl=D.clubs;
+  const {cv,x,W}=frame(tag,'','يوم المباراة');
+  const top=350,bot=1215,gap=22,h=Math.min(250,(bot-top-(L.length-1)*gap)/L.length);let y=top+((bot-top)-(L.length*h+(L.length-1)*gap))/2;
+  L.forEach(m=>{rr(x,70,y,W-140,h,30);x.fillStyle='rgba(12,38,56,.85)';x.fill();x.strokeStyle='rgba(215,180,101,.4)';x.lineWidth=2;x.stroke();
+    const cy=y+h*.36;crestAt(x,CR[m.h],m.h,W-170,cy,h>200?92:76);crestAt(x,CR[m.a],m.a,170,cy,h>200?92:76);
+    x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`700 ${h>200?33:29}px ${F}`;x.fillText(cl[m.h],W-310,cy);x.fillText(cl[m.a],310,cy);
+    segs(x,W/2,cy-6,[[hm(m.t),`700 ${h>200?52:44}px ${F}`,'#F0D99A'],[' '+dayPart(m.t),`600 ${h>200?30:26}px ${F}`,'#F0D99A']]);
+    x.fillStyle='rgba(255,245,229,.62)';x.font=`500 ${h>200?24:21}px ${F}`;x.fillText(stName(S,m.st),W/2,cy+(h>200?44:38));
+    const ly=y+h*.8;x.strokeStyle='rgba(215,180,101,.18)';x.beginPath();x.moveTo(110,ly-h*.13);x.lineTo(W-110,ly-h*.13);x.stroke();
+    const gh=m.go[m.h]||0,ga=m.go[m.a]||0,fs=h>200?25:22;
+    const parts=[[m.tk?'🎟️ التذاكر متوفرة':'🎟️ التذاكر ما انطرحت',`500 ${fs}px ${F}`,m.tk?'#D7B465':'rgba(255,245,229,.55)']];
+    if(gh+ga)parts.push(['      📣 أكدوا حضورهم ',`500 ${fs}px ${F}`,'rgba(255,245,229,.75)'],[`${cl[m.h]} ${gh} · ${cl[m.a]} ${ga}`,`700 ${fs}px ${F}`,'#FFF5E5']);
+    segs(x,W/2,ly,parts);y+=h+gap});
+  footer(x,W,'موعد مباراة ناديك والطريق للملعب','el3azy.com/match');
+  const anyGo=L.some(m=>(m.go[m.h]||0)+(m.go[m.a]||0));
+  const text=`🏟️ يوم المباراة · ${tag}\n${L.map(m=>`${cl[m.h]} × ${cl[m.a]} · ${hm(m.t)} ${dayPart(m.t)} · ${stName(S,m.st)}`).join('\n')}\n\n📍 الطريق للملعب بضغطة، 🎟️ رابط التذاكر، و📣 ${anyGo?'شوف كم واحد من جمهورك بيحضر، وأكّد حضورك':'أكّد حضورك وخل جمهور ناديك يتصدر المدرج'}\nel3azy.com/match`;
+  return {cv,text}}
+let MDO=null;const rMD=async()=>{MDO=await mdDay();await show('MD',cardMD,MDO,MDO?(()=>{const n=new Date(MDO.L[0].t+4*3600e3);return DAYS[n.getUTCDay()]+' '+n.getUTCDate()+' '+MONS[n.getUTCMonth()]})():'','ما في مباريات قادمة.')};
 async function rF(){
   const box=$('#bF'),L=await todayList();
   if(!L.length){box.innerHTML='<div class="empty">ما في مباريات باقية اليوم.</div>';OUT.F=null;return}
@@ -890,7 +936,7 @@ async function show(k,fn,arg,label,emptyMsg){
   if(r.empty){if(box){box.dataset.html=box.dataset.html||box.innerHTML;box.innerHTML=`<div class="empty">${emptyMsg}</div>`}OUT[k]=null;return}
   if(box&&box.dataset.html&&!$('#i'+k)){box.innerHTML=box.dataset.html;bindBtns()}
   if(OUT[k]&&OUT[k].url)URL.revokeObjectURL(OUT[k].url);
-  OUT[k]={blob,text:HT(r.text),url:URL.createObjectURL(blob),name:`el3azy-${k}-${arg}.png`};
+  OUT[k]={blob,text:HT(r.text),url:URL.createObjectURL(blob),name:`el3azy-${k}-${typeof arg==='object'?'day':arg}.png`};
   $('#i'+k).src=OUT[k].url;$('#t'+k).textContent=OUT[k].text;
 }
 /* 🧢 جائزة ROVE (القسم 3أ، v3.9): Q = إعلان الجائزة · P = فايز الجولة (predict/prize.json) */
@@ -1023,6 +1069,7 @@ async function init(){
   try{await rW()}catch(e){$('#cW').remove()}
   await rN();
   await rF();
+  try{await rMD()}catch(e){$('#cMD').remove()}
   LE=await crowdList();await rE();
   if(EMB)return;   // داخل لوحة الإحصائيات: صور اليوم بس (الصور الثقيلة الباقية تطيّح صفحة الآيفون)
   await rA();
@@ -1036,15 +1083,70 @@ async function init(){
 function embFit(){if(!EMB)return;document.querySelectorAll('section.card').forEach(c=>{const k=c.id.slice(1);c.classList.toggle('sec-off',!EMB.includes(k)||!!c.querySelector('.empty'))});
   const h=[...document.querySelectorAll('section.card')].some(c=>!c.classList.contains('sec-off'))?document.querySelector('.wrap').scrollHeight+4:0;parent.postMessage({t:'h',h},'*')}
 if(EMB){new ResizeObserver(embFit).observe(document.querySelector('.wrap'));new MutationObserver(embFit).observe(document.querySelector('.wrap'),{childList:true,subtree:true})}
-/* ترتيب الاستوديو (3 ديسمبر، قرار إبراهيم): مجموعات حسب وقت النشر، وكل بطاقة تنطوي بالضغط على عنوانها (وتتذكر) */
-const GRPS=[['📅 كل يوم','12 بالليل والصبح','A B GD'],['⚽ يوم المباريات','قبل المباريات وبعدها','F N E M R'],['🏆 كل أسبوع','نص الأسبوع ونهايته','P C K H L D'],['🚀 إطلاقات','لفترة محدودة','Q I G J']];
-const SHUT0={has:()=>true};   // كلها مطوية أول مرة، وكل بطاقة تتذكر آخر حالة
-if(!EMB){const w=document.querySelector('.wrap');GRPS.forEach(([t,sub,ids])=>{const g=document.createElement('div');g.className='grp';g.innerHTML=`<b>${t}</b><small>${sub}</small>`;w.appendChild(g);
-  ids.split(' ').forEach(k=>{const c=document.getElementById('c'+k);if(!c)return;w.appendChild(c);let st=null;try{st=localStorage.getItem('el3azy_st_'+k)}catch(e){}
-    if(st==='0'||(st===null&&SHUT0.has(k)))c.classList.add('shut');
-    c.querySelector('h2').onclick=()=>{const sh=c.classList.toggle('shut');try{localStorage.setItem('el3azy_st_'+k,sh?'0':'1')}catch(e){}}})})}
-const grpTidy=()=>document.querySelectorAll('.grp').forEach(g=>{let n=g.nextElementSibling,any=false;while(n&&!n.classList.contains('grp')){if(n.classList.contains('card'))any=true;n=n.nextElementSibling}g.style.display=any?'':'none'});
-init().then(()=>{grpTidy();embFit()}).catch(e=>{grpTidy();document.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="empty">ما قدرنا نحمّل البيانات، حدّث الصفحة.</div>')});
+/* ترتيب الاستوديو (قرار إبراهيم 22 ديسمبر): «انشر اليوم» فوق (اللي ينشر اليوم بس، بالوقت، وزر «نشرتها»)، وتحت «المكتبة» بأربع أقسام.
+   بطاقات دوري الجماهير الخمس صارت بطاقة وحدة بتبويبات، وبطاقتين التوقعات بطاقة وحدة */
+const LIB=[['🎮 التحديات','منو اللاعب؟ · الشبكة · الخماسي · التقييم · التوقعات','A B GD M R PR'],['🏟️ يوم المباراة','قبل المباريات ويومها','RD MD F E'],['🏆 دوري الجماهير','نص الأسبوع ونهايته','FL'],['🧢 الرعاة والإطلاقات','الجوائز وأي إطلاق جديد','P Q I G G2 J']];
+const dub=()=>new Date(Date.now()+4*3600e3),dkey=()=>{const n=dub();return n.getUTCFullYear()+'-'+(n.getUTCMonth()+1)+'-'+n.getUTCDate()};
+const has=k=>{const c=document.getElementById('c'+k);return c&&!c.querySelector('.empty')&&!!c.querySelector('img.prev[src]')};
+/* شو ينشر اليوم ومتى (بتوقيت الإمارات) */
+async function plan(){
+  const n=dub(),wd=n.getUTCDay(),P=[],add=(k,h,why)=>{if(has(k)||k==='FL'||k==='PR')P.push({k,h,why})};
+  add('B',9,'جواب أمس ونسبة اللي عرفوه');
+  if(has('GD'))P.push({k:'GD',h:9.1,why:'أندر إجابات أمس الصبح، و«شبكة اليوم» 12 بالليل'});
+  const L=await todayList().catch(()=>[]);
+  if(L.length){add('MD',10,'مباريات اليوم: الموعد والملعب والتذاكر والمدرج');add('F',10.5,'ذكّرهم يتوقعون قبل لا يقفل');
+    const f=L[0].t;add('E',((f-2*3600e3+4*3600e3)/36e5)%24,'بعد قفل توقع التشكيلة وقبل البداية')}
+  if(has('R'))add('R',22,'بعد صافرة النهاية: قيّم الحين، والتقييم بعدها');
+  // الجولة القادمة: قبل أول مباراة فيها بيوم
+  try{const M=await fetch('../../match/data.json?v='+Date.now()).then(r=>r.json()),dk=t=>Math.floor((t+4*3600e3)/864e5),td=dk(Date.now());
+    const first=Math.min(...(M.matches||[]).map(m=>m.t));if(dk(first)-td===1)add('RD',21,'الجولة تبدا باجر');
+    if(dk(first)-td>=0&&dk(first)-td<=1&&has('M'))add('M',20,'الخماسي مفتوح، ذكّرهم قبل أول مباراة');
+    if(dk(first)-td>=1&&dk(first)-td<=3)P.push({k:'PR',h:13,why:'التوقعات مفتوحة والجولة قريبة'})}catch(e){}
+  try{const t=rdEnd(+kP);if(has('P')&&Date.now()>t-6*3600e3&&Date.now()<t+30*3600e3)add('P',21,'فائز الجولة بكاب ROVE')}catch(e){}
+  // دوري الجماهير: الأسبوع من الثلاثاء لين الإثنين
+  if(wd===2)P.push({k:'FL',h:20,why:'نهاية الأسبوع: البطل، والنجوم، وجدول الموسم'});
+  if(wd===6)P.push({k:'FL',h:20,why:'نص الأسبوع: منو متصدر لين الحين'});
+  add('A',23.99,'تحدي باجر: انشرها 12 بالليل');
+  return P.sort((a,b)=>a.h-b.h)}
+const hh=h=>{const H=Math.floor(h)%24,M=Math.round((h-Math.floor(h))*60);return h>=23.9?'12 بالليل':`${H%12||12}${M&&M!==6?':'+String(M).padStart(2,'0'):''} ${H<12?'ص':'م'}`};
+/* بطاقة بتبويبات من بطاقات موجودة */
+function merge(id,icon,title,sub,when,parts){const ps=parts.filter(([k])=>document.getElementById('c'+k));if(!ps.length)return;
+  const c=document.createElement('section');c.className='card';c.id='c'+id;
+  c.innerHTML=`<h2>${icon} ${title} <small>${sub}</small></h2><p class="when">${when}</p><div class="seg">${ps.map(([k,l],i)=>`<button data-t="${k}"${i?'':' class="on"'}>${l}</button>`).join('')}</div>`;
+  ps.forEach(([k],i)=>{const o=document.getElementById('c'+k),p=document.createElement('div');p.className='pane';p.dataset.p=k;if(i)p.hidden=true;
+    const w=o.querySelector('.when');if(w){w.classList.add('pw');p.appendChild(w)}[...o.children].filter(e=>e.tagName!=='H2').forEach(e=>p.appendChild(e));c.appendChild(p);o.remove()});
+  c.querySelectorAll('.seg button').forEach(b=>b.onclick=e=>{e.stopPropagation();c.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));c.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==b.dataset.t)});
+  document.querySelector('.wrap').appendChild(c);return c}
+function fold(c,k,shut){let st=null;try{st=localStorage.getItem('el3azy_st_'+k)}catch(e){}if(st==='0'||(st===null&&shut))c.classList.add('shut');
+  c.querySelector('h2').onclick=()=>{const sh=c.classList.toggle('shut');try{localStorage.setItem('el3azy_st_'+k,sh?'0':'1')}catch(e){}}}
+async function layout(){
+  merge('FL','🏆','دوري الجماهير','الأسبوع والموسم','الثلاثاء (نهاية الأسبوع): البطل الصبح، والنجوم بعده بكم ساعة، وجدول الموسم 8 بالليل. والسبت (نص الأسبوع): منو متصدر لين الحين.',[['K','المتصدر'],['C','ترتيب الأسبوع'],['H','النجوم'],['L','الموسم'],['D','بعد كل أسبوع']]);
+  merge('PR','📣','دوري التوقعات','مفتوح الحين وصور عامة','«مفتوح الحين» للمباريات القريبة، والصور العامة تنفع أي يوم.',[['N','مفتوح الحين'],['W','صور عامة']]);
+  const w=document.querySelector('.wrap'),P=await plan(),dk=dkey();let done={};try{done=JSON.parse(localStorage.getItem('el3azy_pub_'+dk)||'{}')}catch(e){}
+  const g=document.createElement('div');g.className='grp today';g.innerHTML=`<b>📌 انشر اليوم</b><small>${P.length} منشور · بالترتيب</small>`;w.appendChild(g);
+  const used=new Set(),list=[];
+  P.forEach(p=>{const c=document.getElementById('c'+p.k);if(!c||used.has(p.k))return;used.add(p.k);
+    const h2=c.querySelector('h2');h2.insertAdjacentHTML('afterbegin',`<span class="at">${hh(p.h)}</span>`);
+    c.querySelector('.when')?.insertAdjacentHTML('beforebegin',`<p class="why">${p.why}</p>`);
+    const btn=document.createElement('button');btn.className='pub';c.appendChild(btn);
+    const set=v=>{c.classList.toggle('pubd',v);btn.textContent=v?'✓ نشرتها':'نشرتها؟ اضغط هني';if(v)c.classList.add('shut')};
+    btn.onclick=()=>{done[p.k]=!done[p.k];try{localStorage.setItem('el3azy_pub_'+dk,JSON.stringify(done))}catch(e){}set(!!done[p.k]);order()};
+    set(!!done[p.k]);c.classList.add('td');list.push(c);c.querySelector('h2').onclick=()=>c.classList.toggle('shut');
+    if(!done[p.k])c.classList.remove('shut')});
+  const order=()=>{let ref=g;list.filter(c=>!c.classList.contains('pubd')).concat(list.filter(c=>c.classList.contains('pubd'))).forEach(c=>{ref.after(c);ref=c});
+    const left=list.filter(c=>!c.classList.contains('pubd')).length;g.querySelector('small').textContent=list.length?(left?`باقي ${left} من ${list.length}`:'خلصت كل منشورات اليوم ✓'):'ما في شي ينشر اليوم'};
+  // أول وحدة ما انتشرت بس مفتوحة
+  list.forEach((c,i)=>{if(!c.classList.contains('pubd')&&list.filter(x=>!x.classList.contains('pubd')).indexOf(c)>0)c.classList.add('shut')});
+  order();
+  const L=document.createElement('div');L.className='grp lib';L.innerHTML='<b>📚 المكتبة</b><small>كل الصور · تفتح بالضغط</small>';w.appendChild(L);
+  LIB.forEach(([t,sub,ids])=>{const cs=ids.split(' ').map(k=>document.getElementById('c'+k)).filter(c=>c&&!used.has(c.id.slice(1)));if(!cs.length)return;
+    const h=document.createElement('div');h.className='grp sub';h.innerHTML=`<b>${t}</b><small>${sub}</small>`;w.appendChild(h);
+    cs.forEach(c=>{w.appendChild(c);fold(c,c.id.slice(1),true)})});
+  // أي بطاقة ما لها مكان (ما المفروض) تروح آخر المكتبة
+  [...w.querySelectorAll(':scope > section.card')].forEach(c=>{if(!used.has(c.id.slice(1))&&!c.previousElementSibling?.closest('.wrap'))w.appendChild(c)});
+}
+const grpTidy=()=>{};
+init().then(async()=>{if(!EMB){try{await layout()}catch(e){console.error(e)}}embFit()}).catch(e=>{document.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="empty">ما قدرنا نحمّل البيانات، حدّث الصفحة.</div>')});
 })();
 </script>
 <script>
