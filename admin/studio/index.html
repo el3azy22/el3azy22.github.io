@@ -93,6 +93,12 @@ html.emb body{padding:0;background:transparent}html.emb header,html.emb .note,ht
     <div id="bG2"><img class="prev" id="iG2" alt=""><div class="tw" id="tG2"></div>
     <div class="btns"><button class="btn" data-share="G2">شارك الصورة</button><button class="btn g" data-copy="G2">انسخ النص</button></div></div>
   </section>
+  <section class="card" id="cG3">
+    <h2>🧠 شبكة الخبير <small>من الخميس 24 ديسمبر</small></h2>
+    <p class="when">انشرها الخميس 24 ديسمبر 1 الظهر. ما فيها أي جواب ولا أندية شبكة اليوم.</p>
+    <div id="bG3"><img class="prev" id="iG3" alt=""><div class="tw" id="tG3"></div>
+    <div class="btns"><button class="btn" data-share="G3">شارك الصورة</button><button class="btn g" data-copy="G3">انسخ النص</button></div></div>
+  </section>
   <section class="card" id="cJ">
     <h2>🚌 باص الفريق <small>لعبة جديدة</small></h2>
     <p class="when">انشرها يوم تنزل اللعبة (الإثنين 4 يناير)، وارجع ذكّرهم قبل أول تحدي (السبت 16 يناير).</p>
@@ -355,6 +361,12 @@ async function cardC(wk){
   footer(x,W,'العب وارفع ترتيب ناديك','el3azy.com/fans');
   const names=tops.map(o=>D.clubs[o.k]),nm=names.length>1?names.slice(0,-1).join('، ')+' و'+names[names.length-1]:names[0];
   const many=tops.length>1;
+  const LW=((FANS&&FANS.weeks)||[]).filter(w=>!w.final).pop(),dk=t=>Math.floor((t+4*3600e3)/864e5),left=FANS&&FANS.ends?dk(FANS.ends-1)-dk(Date.now()):9;
+  if(rows.length&&!done&&LW&&LW.w===wk&&left>=0&&left<=1){   // آخر يومين في الأسبوع (توصية مستشار النمو 22 ديسمبر، «سو» من إبراهيم)
+    const S=(FANS.season&&FANS.season.all&&FANS.season.all.clubs||[]).slice(0,3).map(r=>D.clubs[r[0]]+' '+r[2]).join(' · ');
+    const FW=(FANS.weeks||[]).filter(w=>w.final).slice(-2).map(w=>(w.boards.all.clubs.find(r=>r[1]===1)||[])[0]),two=FW.length===2&&FW[0]&&FW[0]===FW[1];
+    const text=`🏆 دوري الجماهير · الأسبوع ${wk}\n${left?'باقي يوم واحد':'اليوم آخر يوم'}، والسباق مولّع:\n${rows.slice(0,3).map(o=>D.clubs[o.k]+' '+o.pts).join(' · ')}\n${two?`${D.clubs[FW[0]]} بطل آخر أسبوعين\n`:''}${S?`الموسم لين الحين: ${S}\n`:''}\nالعب «منو اللاعب؟» و«شبكة الدوري» ${left?'اليوم وباجر':'اليوم'}، وكل يوم تحديين لحلقتك، لين الإثنين 12 بالليل\n${URL_F}`;
+    return {cv,text,empty:false}}
   const text=!rows.length?'':done
     ?`🏆 ${many?'أبطال':'بطل'} دوري الجماهير · الأسبوع ${wk}\n${many?'جماهير '+nm+' متعادلين في الصدارة':'جمهور '+nm+' بطل الأسبوع'} بـ${tops[0].pts} نقطة 👏\n\nالأسبوع الجديد بدا، العب وارفع ترتيب ناديك 👇\n${URL_F}`
     :`🏆 دوري الجماهير · الأسبوع ${wk}\n${many?'جماهير '+nm+' متعادلين في الصدارة':'جمهور '+nm+' متصدر'} بـ${tops[0].pts} نقطة.\nكل تحدي تلعبه يزيد نقاط نخبة جمهور ناديك.\n\nمنو بيلحقهم؟ 👇\n${URL_F}`;
@@ -491,13 +503,21 @@ async function photoAt(x,p,cx,cy,r,c){const im=p&&p.ph?await imgOK(p.ph.replace(
   x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#14384F';x.fill();x.clip();
   if(im)x.drawImage(im,cx-r,cy-r,2*r,2*r);else crestAt(x,CR[c],c,cx,cy,r*1.3,.9);x.restore();
   x.beginPath();x.arc(cx,cy,r,0,7);x.strokeStyle='rgba(215,180,101,.7)';x.lineWidth=3;x.stroke()}
-function cardR1(m,rn){const cl=D.clubs,end=m.t+R_CLOSE;
+/* ترتيب الأسبوع الشغال في دوري الجماهير (أول 3): يتحدث بروحه وقت النشر */
+async function liveTop(){if(!FANS||!DEMO)FANS=await fetch('../../fans/data.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+  const LW=((FANS&&FANS.weeks)||[]).filter(w=>!w.final).pop();if(!LW)return null;
+  const t=LW.boards.all.clubs.filter(r=>r[2]>0).slice(0,3);return t.length?{w:LW.w,line:t.map(r=>D.clubs[r[0]]+' '+r[2]).join(' · ')}:null}
+/* «قيّم الحين» (توصية مستشار النمو 22 ديسمبر، «سو» من إبراهيم): نقاط دوري الجماهير (القسم 11 v3.7) وترتيب الأسبوع الشغال */
+async function cardR1(m,rn){const cl=D.clubs,end=m.t+R_CLOSE,lt=await liveTop().catch(()=>null);
   const {cv,x,W}=frame('الجولة '+m.wk,'صافرة النهاية','قيّم اللاعبين');
   scoreBox(x,W,m,350,dateOf(m.t));
-  rowsAt(x,W,690,[['⭐','قيّم كل لاعب من 1 لين 10','لاعبي ناديك أو لاعبي الفريقين'],['🏅','اختار نجم المباراة','الأكثر أصوات يطلع نجم المباراة عند الجماهير'],['⏳','التقييم مفتوح لين '+dateOf(end),hm(end)+' '+dayPart(end)]]);
-  x.textAlign='center';x.fillStyle='rgba(255,245,229,.75)';x.font=`500 28px ${F}`;x.fillText(rn>1?`${rn} قيّموا لين الحين`:rn===1?'واحد قيّم لين الحين':'كن أول واحد يقيّم',W/2,1100);
+  rowsAt(x,W,690,[['⭐','قيّم 11 لاعب أو أكثر من مباراة ناديك','نقطتين تنحسب لك ولجمهور ناديك في دوري الجماهير'],['🏅','اختار نجم المباراة','الأكثر أصوات يطلع نجم المباراة عند الجماهير'],['⏳','التقييم مفتوح لين '+dateOf(end),hm(end)+' '+dayPart(end)]]);
+  x.textAlign='center';
+  if(lt){rr(x,70,1060,W-140,76,22);x.fillStyle='rgba(215,180,101,.12)';x.fill();x.strokeStyle='rgba(215,180,101,.45)';x.lineWidth=2;x.stroke();
+    segs(x,W/2,1098,[['🏆 الأسبوع \u2066'+lt.w+'\u2069:  ',`600 27px ${F}`,'#D7B465'],[lt.line,`600 27px ${F}`,'#FFF5E5']])}
+  x.textAlign='center';x.fillStyle='rgba(255,245,229,.75)';x.font=`500 26px ${F}`;x.fillText(rn>1?`${rn} قيّموا لين الحين`:rn===1?'واحد قيّم لين الحين':'كن أول واحد يقيّم',W/2,lt?1180:1100);
   footer(x,W,'قيّم الحين','el3azy.com/rate');
-  const text=`⭐ ${cl[m.h.c]} ${m.h.sc} - ${m.a.sc} ${cl[m.a.c]}\nشفت المباراة؟ قيّم كل لاعب من 1 لين 10، واختار نجم المباراة 🏅\n\n⏳ التقييم مفتوح لين ${dateOf(end)} الساعة ${hm(end)} ${dayPart(end)}\nel3azy.com/rate`;
+  const text=`⭐ صافرة النهاية: ${cl[m.h.c]} ${m.h.sc} - ${m.a.sc} ${cl[m.a.c]}\nقيّم لاعبين المباراة الحين، واختار نجم المباراة 🏅\n11 لاعب أو أكثر من مباراة ناديك = نقطتين تنحسب لك ولجمهور ناديك في دوري الجماهير\n${lt?`🏆 الأسبوع ${lt.w}: ${lt.line}\n`:''}\n⏳ التقييم مفتوح لين ${dateOf(end)} الساعة ${hm(end)} ${dayPart(end)}\nel3azy.com/rate`;
   return {cv,text}}
 async function cardR2(m,ra,rs,rn){const cl=D.clubs,open=Date.now()<m.t+R_CLOSE;
   const P={};[['h',m.h],['a',m.a]].forEach(([s,t])=>(t.pl||[]).forEach(p=>P[p.i]={...p,c:t.c}));
@@ -879,6 +899,26 @@ async function cardG2(){
   return {cv,text};
 }
 const rG2=()=>show('G2',cardG2,'grid-new','');
+/* G3: «🧠 شبكة الخبير انطلقت» (توصية مستشار النمو 22 ديسمبر، «سو» من إبراهيم) · بدون أي شبكة حقيقية ولا جواب ولا أندية · تظهر من اليوم 37 لين 40 */
+const XP_DAY=38;
+async function cardG3(){
+  const L=1794859200000+(XP_DAY-1)*864e5,T=Date.now(),live=T>=L,n=new Date(L+4*3600e3),when=`${DAYS[n.getUTCDay()]} ${n.getUTCDate()} ${MONS[n.getUTCMonth()]}`;
+  const {cv,x,W}=frame(live?'انطلقت اليوم':'تنطلق '+when,'كل خميس وجمعة وسبت','🧠 شبكة الخبير');
+  const cs=150,ch=86,gp=12,bw=cs*4+gp*3,X0=(W-bw)/2,Y0=350;x.textAlign='center';x.direction='rtl';
+  for(let r=0;r<4;r++)for(let k=0;k<4;k++){const gx=X0+bw-cs-k*(cs+gp),y=Y0+r*(ch+gp);if(!r&&!k)continue;rr(x,gx,y,cs,ch,20);
+    if(!r||!k){x.fillStyle='rgba(12,38,56,.92)';x.fill();x.strokeStyle='rgba(215,180,101,.45)';x.lineWidth=2;x.stroke();x.fillStyle='rgba(240,217,154,.8)';x.font=`700 30px ${F}`;x.fillText(!r?'شرط':'؟',gx+cs/2,y+ch/2+2)}
+    else{x.fillStyle='rgba(215,180,101,.07)';x.fill();x.setLineDash([8,7]);x.strokeStyle='rgba(215,180,101,.5)';x.lineWidth=2;x.stroke();x.setLineDash([]);x.fillStyle='rgba(215,180,101,.55)';x.font=`700 48px ${F}`;x.fillText('؟',gx+cs/2,y+ch/2+4)}}
+  const pts=[['🧠','شبكة أصعب كل خميس وجمعة وسبت','نفس الشبكة اليومية بس للخبراء'],['🎯','كل خانة أجوبتها قليلة','من 2 لين 4 لاعبين لعبوا هالموسم'],['🔗','شروط مركّبة أكثر','مثل: مركز + مواطن، أو مركز + سجّل هدف'],['💎','اللاعب النادر بنقطتين','وكل نقطة تنحسب لك ولجمهور ناديك']];
+  const y0=Y0+4*(ch+gp)+16,h=94;
+  pts.forEach(([ic,t,d],i)=>{const y=y0+i*(h+12);rr(x,70,y,W-140,h,22);x.fillStyle='rgba(12,38,56,.88)';x.fill();x.strokeStyle='rgba(215,180,101,.35)';x.lineWidth=2;x.stroke();
+    x.textAlign='center';x.font=`40px ${F}`;x.fillStyle='#fff';x.fillText(ic,W-124,y+h/2+2);
+    x.textAlign='right';x.direction='rtl';x.fillStyle='#F0D99A';x.font=`700 30px ${F}`;x.fillText(t,W-176,y+32);
+    x.fillStyle='rgba(255,245,229,.8)';x.font=`500 24px ${F}`;x.fillText(d,W-176,y+66)});
+  footer(x,W,live?'العبها الحين':'تنطلق '+when,'el3azy.com/grid');
+  const ev=live?(await todayList().catch(()=>[])).filter(m=>new Date(m.t+4*3600e3).getUTCHours()>=18).pop():null;
+  const text=`🧠 «شبكة الخبير» ${live?'انطلقت اليوم':'تنطلق '+when}\nكل خميس وجمعة وسبت: شبكة أصعب، وكل خانة أجوبتها قليلة\nاللاعب النادر بنقطتين، وكل نقطة تنحسب لك ولجمهور ناديك\n${ev?`جربها قبل ${D.clubs[ev.h]} × ${D.clubs[ev.a]} الليلة\n`:''}el3azy.com/grid`;
+  return {cv,text}}
+const rG3=()=>show('G3',cardG3,'grid-expert','');
 
 /* RD: الجولة القادمة — كل مبارياتها حسب اليوم، وكاب ROVE (طلب مستشار النمو 18 ديسمبر، «موافق» من إبراهيم) */
 async function cardRD(){
@@ -1061,6 +1101,7 @@ async function init(){
   try{await rR()}catch(e){$('#bR').innerHTML='<div class="empty">ما قدرنا نحمّل التقييم</div>'}
   if(Date.now()<1794859200000+17*864e5)await rG();else $('#cG').remove();
   try{const gc=await fetch('../../grid/config.json?v='+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));if(gc.v2&&Date.now()<1794859200000+(gc.v2+2)*864e5)await rG2();else $('#cG2').remove()}catch(e){$('#cG2').remove()}   // الشبكة الجديدة: لين 3 أيام بعد انطلاقها   // الشبكة: لين 3 أيام بعد انطلاقها
+  if(TODAY>=XP_DAY-1&&TODAY<=XP_DAY+2)await rG3();else $('#cG3').remove();   // شبكة الخبير: من اليوم اللي قبلها لين 3 أيام بعدها
   if(Date.now()>=Date.UTC(2027,0,1,20)&&Date.now()<1800129600000)await rJ();else $('#cJ').remove();   // الباص: من يومين قبل نزوله (4 يناير) لين أول تحدي
   try{await rQ()}catch(e){$('#cQ').remove()}
   try{await rRD()}catch(e){$('#cRD').remove()}
@@ -1085,7 +1126,7 @@ function embFit(){if(!EMB)return;document.querySelectorAll('section.card').forEa
 if(EMB){new ResizeObserver(embFit).observe(document.querySelector('.wrap'));new MutationObserver(embFit).observe(document.querySelector('.wrap'),{childList:true,subtree:true})}
 /* ترتيب الاستوديو (قرار إبراهيم 22 ديسمبر): «انشر اليوم» فوق (اللي ينشر اليوم بس، بالوقت، وزر «نشرتها»)، وتحت «المكتبة» بأربع أقسام.
    بطاقات دوري الجماهير الخمس صارت بطاقة وحدة بتبويبات، وبطاقتين التوقعات بطاقة وحدة */
-const LIB=[['🎮 التحديات','منو اللاعب؟ · الشبكة · الخماسي · التقييم · التوقعات','A B GD M R PR'],['🏟️ يوم المباراة','قبل المباريات ويومها','RD MD F E'],['🏆 دوري الجماهير','نص الأسبوع ونهايته','FL'],['🧢 الرعاة والإطلاقات','الجوائز وأي إطلاق جديد','P Q I G G2 J']];
+const LIB=[['🎮 التحديات','منو اللاعب؟ · الشبكة · الخماسي · التقييم · التوقعات','A B GD M R PR'],['🏟️ يوم المباراة','قبل المباريات ويومها','RD MD F E'],['🏆 دوري الجماهير','نص الأسبوع ونهايته','FL'],['🧢 الرعاة والإطلاقات','الجوائز وأي إطلاق جديد','P Q I G G2 G3 J']];
 const dub=()=>new Date(Date.now()+4*3600e3),dkey=()=>{const n=dub();return n.getUTCFullYear()+'-'+(n.getUTCMonth()+1)+'-'+n.getUTCDate()};
 const has=k=>{const c=document.getElementById('c'+k);return c&&!c.querySelector('.empty')&&!!c.querySelector('img.prev[src]')};
 /* شو ينشر اليوم ومتى (بتوقيت الإمارات) */
@@ -1096,7 +1137,8 @@ async function plan(){
   const L=await todayList().catch(()=>[]);
   if(L.length){add('MD',10,'مباريات اليوم: الموعد والملعب والتذاكر والمدرج');add('F',10.5,'ذكّرهم يتوقعون قبل لا يقفل');
     const f=L[0].t;add('E',((f-2*3600e3+4*3600e3)/36e5)%24,'بعد قفل توقع التشكيلة وقبل البداية')}
-  if(has('R'))add('R',22,'بعد صافرة النهاية: قيّم الحين، والتقييم بعدها');
+  if(has('R'))add('R',21.75,'بعد صافرة النهاية: قيّم الحين (فيها نقاط دوري الجماهير وترتيب الأسبوع)، والتقييم بعدها');
+  if(TODAY===XP_DAY&&has('G3'))add('G3',13,'أول «شبكة الخبير» اليوم');
   // الجولة القادمة: قبل أول مباراة فيها بيوم
   try{const M=await fetch('../../match/data.json?v='+Date.now()).then(r=>r.json()),dk=t=>Math.floor((t+4*3600e3)/864e5),td=dk(Date.now());
     const first=Math.min(...(M.matches||[]).map(m=>m.t));if(dk(first)-td===1)add('RD',21,'الجولة تبدا باجر');
@@ -1106,6 +1148,7 @@ async function plan(){
   // دوري الجماهير: الأسبوع من الثلاثاء لين الإثنين
   if(wd===2)P.push({k:'FL',h:20,why:'نهاية الأسبوع: البطل، والنجوم، وجدول الموسم'});
   if(wd===6)P.push({k:'FL',h:20,why:'نص الأسبوع: منو متصدر لين الحين'});
+  if(TODAY===41)P.push({k:'FL',h:21,why:'آخر يوم في الأسبوع 6: صورة «ترتيب الأسبوع»، ونصها فيه أرقام الأسبوع والموسم'});   // الأحد 27 ديسمبر (توصية مستشار النمو 22 ديسمبر)
   add('A',23.99,'تحدي باجر: انشرها 12 بالليل');
   return P.sort((a,b)=>a.h-b.h)}
 const hh=h=>{const H=Math.floor(h)%24,M=Math.round((h-Math.floor(h))*60);return h>=23.9?'12 بالليل':`${H%12||12}${M&&M!==6?':'+String(M).padStart(2,'0'):''} ${H<12?'ص':'م'}`};
