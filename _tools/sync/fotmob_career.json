@@ -11,7 +11,7 @@
 "fm": "906131",
 "main": "MD",
 "n": {
-"FW": 3,
+"FW": 2,
 "MD": 6
 }
 },
@@ -33,7 +33,7 @@
 "fm": "315560",
 "main": "GK",
 "n": {
-"GK": 6
+"GK": 5
 }
 },
 "abdelrahman-saleh-radi-rida-khamis": {
@@ -69,7 +69,7 @@
 "fm": "1441638",
 "main": "FW",
 "n": {
-"FW": 18
+"FW": 17
 }
 },
 "abdul-sallam-mohameed-suliman-al-dabdoub": {
@@ -97,7 +97,7 @@
 "fm": "794049",
 "main": "DF",
 "n": {
-"DF": 25
+"DF": 24
 }
 },
 "abdulla-hamad-mohamed-salmeen-al-menhali": {
@@ -421,7 +421,7 @@
 "fm": "341753",
 "main": "GK",
 "n": {
-"GK": 14
+"GK": 13
 }
 },
 "ali-mohamed-ali-mohamed-alhosani": {
@@ -501,7 +501,7 @@
 "fm": "1614804",
 "main": "MD",
 "n": {
-"MD": 18
+"MD": 17
 }
 },
 "antonio-fialho-de-carvalho-neto": {
@@ -580,7 +580,7 @@
 "fm": "629823",
 "main": "FW",
 "n": {
-"FW": 11,
+"FW": 10,
 "MD": 17
 }
 },
@@ -764,7 +764,7 @@
 "fm": "581132",
 "main": "FW",
 "n": {
-"FW": 15
+"FW": 14
 }
 },
 "christian-benteke-liolo": {
@@ -802,7 +802,7 @@
 "fm": "1458013",
 "main": "FW",
 "n": {
-"FW": 14
+"FW": 13
 }
 },
 "dimas-candido-de-oliveira-filho": {
@@ -863,7 +863,7 @@
 "fm": "496648",
 "main": "DF",
 "n": {
-"DF": 35
+"DF": 34
 }
 },
 "eid-khamis-eid-khamis-alnuaimi": {
@@ -980,7 +980,7 @@
 "fm": "1458867",
 "main": "DF",
 "n": {
-"DF": 6
+"DF": 5
 }
 },
 "fredj-ben-njima": {
@@ -1035,7 +1035,7 @@
 "fm": "1094909",
 "main": "DF",
 "n": {
-"DF": 24
+"DF": 23
 }
 },
 "guilherme-da-silva-goncalves": {
@@ -1184,7 +1184,7 @@
 "fm": "915139",
 "main": "FW",
 "n": {
-"FW": 9,
+"FW": 8,
 "MD": 6
 }
 },
@@ -1199,7 +1199,7 @@
 "fm": "617905",
 "main": "GK",
 "n": {
-"GK": 9
+"GK": 8
 }
 },
 "ibrahim-jaber-abdulla-alhammadi": {
@@ -1462,7 +1462,7 @@
 "fm": "904270",
 "main": "DF",
 "n": {
-"DF": 26
+"DF": 25
 }
 },
 "karim-el-berkaoui": {
@@ -1499,7 +1499,7 @@
 "fm": "1039220",
 "main": "FW",
 "n": {
-"FW": 16,
+"FW": 15,
 "MD": 3
 }
 },
@@ -1637,7 +1637,7 @@
 "main": "MD",
 "n": {
 "FW": 7,
-"MD": 23
+"MD": 22
 }
 },
 "lautaro-angel-ezequiel-montenegro": {
@@ -1737,7 +1737,7 @@
 "fm": "163616",
 "main": "MD",
 "n": {
-"MD": 19
+"MD": 18
 }
 },
 "mackenzie-james-hunt": {
@@ -1823,7 +1823,7 @@
 "main": "MD",
 "n": {
 "FW": 1,
-"MD": 35
+"MD": 34
 }
 },
 "mamadou-ndiaye": {
@@ -1901,7 +1901,7 @@
 "fm": "959026",
 "main": "DF",
 "n": {
-"DF": 14,
+"DF": 13,
 "MD": 1
 }
 },
@@ -1980,7 +1980,7 @@
 "fm": "848314",
 "main": "FW",
 "n": {
-"FW": 18,
+"FW": 17,
 "MD": 1
 }
 },
@@ -2003,7 +2003,7 @@
 "fm": "1110052",
 "main": "DF",
 "n": {
-"DF": 21
+"DF": 20
 }
 },
 "mobin-amir-dehghan": {
@@ -2062,7 +2062,7 @@
 "fm": "721001",
 "main": "DF",
 "n": {
-"DF": 3
+"DF": 2
 }
 },
 "mohammad-abdulbasit-mohd-a-al-abdulla": {
@@ -2114,7 +2114,7 @@
 "main": "MD",
 "n": {
 "DF": 4,
-"FW": 6,
+"FW": 5,
 "MD": 19
 }
 },
@@ -2382,7 +2382,7 @@
 "fm": "1132080",
 "main": "DF",
 "n": {
-"DF": 14
+"DF": 13
 }
 },
 "rafael-vela-rodrigues": {
@@ -2413,7 +2413,7 @@
 "fm": "734439",
 "main": "FW",
 "n": {
-"FW": 20
+"FW": 19
 }
 },
 "ramy-hisham-abdelaziz-mostafa-rabia": {
@@ -2472,7 +2472,7 @@
 "fm": "618899",
 "main": "FW",
 "n": {
-"FW": 4,
+"FW": 3,
 "MD": 2
 }
 },
@@ -2563,7 +2563,7 @@
 "main": "MD",
 "n": {
 "FW": 2,
-"MD": 23
+"MD": 22
 }
 },
 "ruben-filipe-canedo-amaral": {
@@ -2690,6 +2690,13 @@
 "DF": 7
 }
 },
+"sam-mark-koffie": {
+"fm": "2512565",
+"main": "FW",
+"n": {
+"FW": 7
+}
+},
 "saman-ghoddos": {
 "fm": "532220",
 "main": "MD",
@@ -2811,7 +2818,7 @@
 "fm": "822026",
 "main": "FW",
 "n": {
-"FW": 17
+"FW": 16
 }
 },
 "soufiane-bouftini": {
@@ -2825,7 +2832,7 @@
 "fm": "988749",
 "main": "FW",
 "n": {
-"FW": 21
+"FW": 20
 }
 },
 "souleymane-coulibaly": {
@@ -2949,7 +2956,7 @@
 "main": "DF",
 "n": {
 "DF": 20,
-"MD": 11
+"MD": 10
 }
 },
 "victor-henrique-cardoso-santos": {
@@ -2971,14 +2978,14 @@
 "fm": "1708009",
 "main": "DF",
 "n": {
-"DF": 26
+"DF": 25
 }
 },
 "vinicius-silveira-de-mello": {
 "fm": "1258850",
 "main": "FW",
 "n": {
-"FW": 24
+"FW": 23
 }
 },
 "vitor-hugo-brenneisen-vargas": {
@@ -3170,7 +3177,7 @@
 "fm": "1138102",
 "main": "DF",
 "n": {
-"DF": 23
+"DF": 22
 }
 },
 "zayid-sultan-salim-rashid-al-falahi": {
