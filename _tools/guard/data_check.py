@@ -64,7 +64,9 @@ def read_match(f, ours=None, everyone=None):
             'sq': sorted({v['slug'] for v in pd.values() if v.get('slug')} | links)}
 
 
-def main():
+def read_pages():
+    """يقرا صفحات المباريات الجديدة ويحفظها (match_apps.json). ينشغل قبل sync.py بعد ليالي المباريات (`--pages`)،
+    عشان «الفريق الأول بس» يلقى قائمة كل مباراة (قبل كانت المزامنة تسبق الصفحات فما ينفحص أحد ذاك اليوم — 24 ديسمبر)."""
     lineups = json.load(open(os.path.join(SYNC, 'league_lineups_2026-2027.json'), encoding='utf8'))
     cache = json.load(open(CACHE, encoding='utf8')) if os.path.exists(CACHE) else {}
     todo = [f for f in lineups if f not in cache or cache[f].get('v') != 4]
@@ -77,6 +79,11 @@ def main():
             if r is not None:
                 cache[f] = r
     json.dump(cache, open(CACHE, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    return lineups, cache
+
+
+def main():
+    lineups, cache = read_pages()
     missing = [f for f in lineups if f not in cache]
     apps, goals, ogs = {}, {}, {}
     for f, st in lineups.items():
@@ -140,4 +147,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    read_pages() if '--pages' in sys.argv else main()

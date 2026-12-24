@@ -47,6 +47,7 @@ jobs:
           python3 _tools/sync/league_lineups.py 2026-2027 || echo "::warning::تشكيلات الرابطة ما تحدثت (يبقى آخر ملف)"
           python3 _tools/sync/fa_pos.py || echo "::warning::تسجيل الاتحاد ما تحدث (يبقى آخر ملف)"
           python3 _tools/sync/fotmob_career.py || echo "::warning::مسيرة FotMob ما تحدثت (يبقى آخر ملف)"
+          python3 _tools/guard/data_check.py --pages || echo "::warning::صفحات المباريات الجديدة ما انقرت قبل المزامنة"
           python3 _tools/sync/sync.py
           python3 _tools/guard/data_check.py || echo "::warning::فحص المصدرين ما اشتغل"
           python3 _tools/tests/test_positions.py | tail -15 || true
