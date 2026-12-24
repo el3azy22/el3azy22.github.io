@@ -105,7 +105,7 @@
 "main": "MD",
 "n": {
 "FW": 12,
-"MD": 26
+"MD": 25
 }
 },
 "abdulla-idrees-saqar-mubarak-al-hammadi": {
@@ -193,7 +193,7 @@
 "fm": "195857",
 "main": "GK",
 "n": {
-"GK": 30
+"GK": 29
 }
 },
 "adham-khalid-ali-abdelhameed": {
@@ -652,7 +652,7 @@
 "main": "FW",
 "n": {
 "FW": 8,
-"MD": 5
+"MD": 4
 }
 },
 "breno-cascardo-lemos": {
@@ -691,7 +691,7 @@
 "fm": "202114",
 "main": "MD",
 "n": {
-"FW": 6,
+"FW": 5,
 "MD": 7
 }
 },
@@ -707,7 +707,7 @@
 "fm": "523663",
 "main": "FW",
 "n": {
-"FW": 11
+"FW": 10
 }
 },
 "cameron-mitchel-puertas-castro": {
@@ -929,7 +929,7 @@
 "main": "FW",
 "n": {
 "FW": 19,
-"MD": 9
+"MD": 8
 }
 },
 "facundo-ezequiel-insfran-lirussi": {
@@ -1220,7 +1220,7 @@
 "fm": "263685",
 "main": "FW",
 "n": {
-"FW": 17,
+"FW": 16,
 "MD": 5
 }
 },
@@ -1287,7 +1287,7 @@
 "fm": "981862",
 "main": "MD",
 "n": {
-"MD": 33
+"MD": 32
 }
 },
 "jahnoah-guevara-markelo": {
@@ -1507,7 +1507,7 @@
 "fm": "821897",
 "main": "DF",
 "n": {
-"DF": 26
+"DF": 25
 }
 },
 "khaled-mohammed-husain-mousa-alblooshi": {
@@ -1713,7 +1713,7 @@
 "fm": "1128401",
 "main": "DF",
 "n": {
-"DF": 32
+"DF": 31
 }
 },
 "lucas-souza-silva": {
@@ -1781,14 +1781,14 @@
 "fm": "625159",
 "main": "MD",
 "n": {
-"MD": 13
+"MD": 12
 }
 },
 "majid-rashid-sultan-alkhabeel-almehrzi": {
 "fm": "794192",
 "main": "MD",
 "n": {
-"MD": 7
+"MD": 6
 }
 },
 "malang-sagna": {
@@ -1800,7 +1800,7 @@
 "fm": "535603",
 "main": "FW",
 "n": {
-"FW": 29,
+"FW": 28,
 "MD": 12
 }
 },
@@ -1879,7 +1879,7 @@
 "fm": "1094243",
 "main": "DF",
 "n": {
-"DF": 22,
+"DF": 21,
 "MD": 9
 }
 },
@@ -2331,7 +2331,7 @@
 "fm": "1249953",
 "main": "FW",
 "n": {
-"FW": 25,
+"FW": 24,
 "MD": 1
 }
 },
@@ -2570,7 +2570,7 @@
 "fm": "1201280",
 "main": "DF",
 "n": {
-"DF": 30
+"DF": 29
 }
 },
 "saad-elhadani": {
@@ -2723,7 +2723,7 @@
 "fm": "463265",
 "main": "DF",
 "n": {
-"DF": 24
+"DF": 23
 }
 },
 "saviour-amunde-godwin": {
@@ -2782,7 +2782,7 @@
 "fm": "576030",
 "main": "DF",
 "n": {
-"DF": 10
+"DF": 9
 }
 },
 "shavy-warren-babicka": {
@@ -3024,7 +3024,7 @@
 "fm": "873832",
 "main": "FW",
 "n": {
-"FW": 12,
+"FW": 11,
 "MD": 7
 }
 },
