@@ -565,6 +565,8 @@ def main():
                 for k in ('n', 'f'):
                     if k in pl:
                         pl[k] = fixw(pl[k])
+                if pl.get('k') in NF.get('ids', {}):   # اسم لاعب معيّن بمعرفه (ids في name_fixes.json)
+                    pl['n'] = NF['ids'][pl['k']]
     # المركز اللي ينكتب تحت اسم اللاعب = مركزه في المنصة (mano/data.json، نظام المراكز v3.8)، نفس كل التحديات.
     # p يظل مركزه في تشكيلة المباراة (للترتيب والبيانات)، و up للعرض بس
     try:
