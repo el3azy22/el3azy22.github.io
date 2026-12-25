@@ -76,7 +76,8 @@ def main():
     if not up: print('ما في مباريات قادمة'); return
     live = [m for m in ms if m['t'] + 3 * 3600e3 > now]
     wk = (live or up)[0]['wk']
-    cur = [rec(m) for m in ms if m['wk'] == wk]
+    last = max(m['t'] for m in ms if m['wk'] == wk)
+    cur = [rec(m) for m in ms if m['wk'] == wk and m['t'] >= last - 10 * 86400000]   # الجولة المؤجلة: مبارياتها اللي انلعبت قبل بأسابيع ما تطلع ويا الباقي (الجولة 7: الوصل × الظفرة 28 نوفمبر)
     nxt = {}
     for m in up:
         for c in (m['h'], m['a']):

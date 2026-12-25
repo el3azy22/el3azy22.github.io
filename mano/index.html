@@ -272,7 +272,7 @@ header .day{display:flex;align-items:center;gap:6px;white-space:nowrap}
    <li><b>التلميحات في لاعب اليوم:</b> المركز من البداية، وكل غلطة تفتح تلميح: الجنسية، العمر، النادي، رقم القميص، أول حرف.</li>
    <li><b>المركز:</b> المركز اللي يلعب فيه اللاعب فعلاً هالموسم، مب دايماً المسجل في الدوري. ولو يلعب في مركز ثاني، ينذكر في التلميح ويطلع أصفر في تحدي الخبير. وفي تحدي الخبير اضغط على أي لاعب خمّنته وتشوف مركزه.</li>
    <li><b>الجنسية:</b> الدولة اللي يعرف فيها الجمهور اللاعب: منتخبه لو دولي، وإلا بلده الأصلي. ولو مسجل في الدوري بجنسية ثانية (مثل كورونادو: برازيلي ومسجل إيطالي)، تنذكر في التلميح وتطلع أصفر في تحدي الخبير.</li>
-   <li><b>تحدي الخبير</b>: بعد 3 محاولات غلط ينكشف لك نادي اللاعب السري. وكل مشجع يطلع له لاعب سري خاص فيه من نفس مستوى الصعوبة (لاعبين شاركوا من 1 لين 4 مباريات)، عشان الجواب ما ينتشر. وما يتكرر لك نفس اللاعب.</li>
+   <li><b>تحدي الخبير</b>: بعد 3 محاولات غلط ينكشف لك نادي اللاعب السري. وكل مشجع يطلع له لاعب سري خاص فيه من نفس مستوى الصعوبة (لاعبين شاركوا من 1 لين 8 مباريات)، عشان الجواب ما ينتشر. وما يتكرر لك نفس اللاعب لين تخلص القائمة.</li>
    <li><b>تحدي الخبير</b> ينحسب لنفس النادي اللي انحسبت له لعبة لاعب اليوم.</li>
    <li><b>الأخطاء والوقت:</b> كل تخمين غلط خطأ، واللي ما عرف اللاعب = 6 أخطاء. ووقتك من فتح التحدي لين الجواب (بحد ساعة). إذا تساويت مع غيرك في النقاط: الأقل أخطاء، بعدها الأكثر لعب، بعدها الأسرع.</li>
    <li><b>لو انقطع الإنترنت:</b> نتيجتك محفوظة في تلفونك، وتنرسل أول ما ترجع للصفحة في نفس اليوم.</li>
@@ -374,14 +374,15 @@ async function qGet(d){
   v=await fetch(FB.db+'/q/'+d+'.json').then(r=>r.ok?r.json():null).catch(()=>null);
   if(!v&&D.schedule)v=D.schedule[(d-1)%D.schedule.length];   // قبل نقل الجدول للسيرفر
   if(v&&BY[v]){store.set('qa_'+d,v);return v}return null}
-/* «تحدي الخبير»: لاعب عشوائي لكل مشجع من نفس مستوى الصعوبة (شاركوا 1–4 مباريات)، غير لاعب ربعه. ينحفظ لليوم */
+/* «تحدي الخبير»: لاعب عشوائي لكل مشجع من نفس مستوى الصعوبة (شاركوا 1–8 مباريات، v4.2)، غير لاعب ربعه. ينحفظ لليوم */
 const PRO1='alassane-diallo';   // اليوم 1 كان لاعب واحد للكل
-const proPool=()=>(D.pool&&D.pool.length?D.pool:D.players.filter(p=>p.ap>=1&&p.ap<=4&&p.ph&&p.nat&&p.a!=null&&p.no!=null).map(p=>p.id)).filter(id=>BY[id]);
+const proPool=()=>(D.pool&&D.pool.length?D.pool:D.players.filter(p=>p.ap>=1&&p.ap<=8&&p.ph&&p.nat&&p.a!=null&&p.no!=null).map(p=>p.id)).filter(id=>BY[id]);
 function proFor(d,easyId){
   let id=store.get('pa_'+d,null);if(id&&BY[id])return BY[id];
   if(d===1&&BY[PRO1]){id=PRO1}
   else{if(d!==DAY)return null;const seen=new Set(store.get('pa_hist',[]));
-    let P=proPool().filter(x=>x!==easyId&&!seen.has(x));if(!P.length)P=proPool().filter(x=>x!==easyId);if(!P.length)return null;
+    let P=proPool().filter(x=>x!==easyId&&!seen.has(x));   // لو خلصت القائمة (v4.2): يرجع اللي طلعوا له قبل آخر 60 لاعب
+    if(!P.length){const rec=new Set(store.get('pa_hist',[]).slice(-60));P=proPool().filter(x=>x!==easyId&&!rec.has(x))}if(!P.length)P=proPool().filter(x=>x!==easyId);if(!P.length)return null;
     const r=new Uint32Array(1);(window.crypto||{getRandomValues:a=>{a[0]=Math.random()*4294967295;return a}}).getRandomValues(r);
     id=P[r[0]%P.length];store.set('pa_hist',[...seen,id].slice(-400))}
   store.set('pa_'+d,id);return BY[id]}

@@ -130,7 +130,7 @@ def main():
     by = {p['id']: p for p in md['players']}
     before = len(md.get('pool') or [])
     if not missing:
-        md['pool'] = [i for i in md.get('pool') or [] if i in by and 1 <= by[i]['apm'] <= 4 and 1 <= (by[i].get('ap') or 0) <= 4]
+        md['pool'] = [i for i in md.get('pool') or [] if i in by and 1 <= by[i]['apm'] <= 8 and 1 <= (by[i].get('ap') or 0) <= 8]   # v4.2: 1–8 مباريات
     json.dump(md, open(mp, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
 
     rp = os.path.join(SYNC, 'report.json')

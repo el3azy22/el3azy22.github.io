@@ -383,10 +383,10 @@ def main():
     if gone_ids:
         md['players'] = [p for p in md['players'] if p['id'] not in gone_ids]
         ch.append('انشالوا من بيانات «منو اللاعب؟» والشبكة: ' + '، '.join(mp[i]['n'] for i in gone_ids))
-    # «تحدي الخبير»: لاعب عشوائي لكل مشجع من هالقائمة (شاركوا 1–4 مباريات، وموجودين في قوائم الدوري الحين)
-    md['pool'] = [p['id'] for p in md['players'] if p['id'] in seen and 1 <= p.get('ap', 0) <= 4 and p.get('ph') and p.get('nat') and p.get('a') and p.get('no')]
+    # «تحدي الخبير»: لاعب عشوائي لكل مشجع من هالقائمة (شاركوا 1–8 مباريات، v4.2 قرار إبراهيم 25 ديسمبر، وموجودين في قوائم الدوري الحين)
+    md['pool'] = [p['id'] for p in md['players'] if p['id'] in seen and 1 <= p.get('ap', 0) <= 8 and p.get('ph') and p.get('nat') and p.get('a') and p.get('no')]
     md.pop('schedule_pro', None)
-    if len(md['pool']) < 60:
+    if len(md['pool']) < 120:
         pr.append(f'قائمة لاعبين تحدي الخبير صغيرة ({len(md["pool"])} لاعب)')
     left = len(sched) - today - 1
     if sched and left < 30:
