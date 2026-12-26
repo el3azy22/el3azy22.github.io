@@ -301,6 +301,12 @@ except Exception:
     GRID_FLOOR = {}
 
 
+try:   # تعويض بقرار إبراهيم: نقاط زيادة في يوم معيّن لمشجع لعب الشبكة ذاك اليوم (27 ديسمبر)
+    GRID_BONUS = {k: v for k, v in json.load(open(os.path.join(ROOT, '_tools', 'fans', 'grid_bonus.json'), encoding='utf8')).items() if k != '_'}
+except Exception:
+    GRID_BONUS = {}
+
+
 def collect_grid(g_all, d0, d1, act=None):
     """g_all = {يوم: {'q': الشبكة، 'p': {uid: سجل}, 'c': gc، 'n': gn}}."""
     users = defaultdict(stat)
@@ -326,6 +332,7 @@ def _collect_grid(users, g_all, d0, d1, act=None):
             s = users[u[:12]]
             if act is not None:
                 act.setdefault(u[:12], set()).add(d)
+            pts += (GRID_BONUS.get(u[:12]) or {}).get(str(d), 0)
             s['plays'] += 1; s['pts'] += pts; s['mis'] += mis
             s['sec'] += min(int(x.get('s') or 0), 3600)
             t = min(int((y or {}).get('t') or 0) for y in L) or START + (d - 1) * DAYMS

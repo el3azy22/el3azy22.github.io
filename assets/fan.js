@@ -156,6 +156,15 @@ function healedNote(){if(!PID.get('healed'))return;try{localStorage.removeItem('
   const d=document.createElement('div');d.setAttribute('role','status');
   d.style.cssText="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#0f2e40;color:#F6E3AE;border:1px solid rgba(215,180,101,.6);border-radius:14px;padding:12px 16px;font:600 14px 'Readex Pro',system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:center;line-height:1.7";
   d.textContent='✅ رجّعنا بطاقتك ونقاطك';document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
+/* رسالة لمشجع معيّن (تعويض وغيره، قرار إبراهيم 27 ديسمبر): assets/notices.json = {أول 12 حرف من البطاقة: {id, m, to}}.
+   تطلع مرة وحدة لين يسكرها، وبعد «to» ما تطلع. الملف فيه أول 12 حرف بس (نفس اللي في ملفات دوري الجماهير) */
+async function noticeNote(){try{const a=PID.get('fb'),u=a&&a.u?a.u.slice(0,12):null;if(!u)return;
+  const N=await fetch('/assets/notices.json?v='+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():{});const n=N[u];
+  if(!n||!n.m||(n.to&&Date.now()>n.to)||PID.get('nt_'+n.id))return;
+  const d=document.createElement('div');d.setAttribute('role','status');
+  d.style.cssText="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;width:max-content;max-width:min(360px,92vw);background:#0f2e40;color:#F6E3AE;border:1px solid rgba(215,180,101,.6);border-radius:14px;padding:12px 16px 10px;font:600 14px 'Readex Pro',system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45);text-align:center;line-height:1.7";
+  d.innerHTML='<div></div><button style="margin-top:8px;background:#D7B465;color:#071D2B;border:0;border-radius:10px;padding:5px 18px;font:700 13px \'Readex Pro\',system-ui,sans-serif">تمام</button>';
+  d.firstChild.textContent=n.m;d.querySelector('button').onclick=()=>{PID.set('nt_'+n.id,1);d.remove()};document.body.appendChild(d);gc('notice-'+n.id)}catch(e){}}
 /* ---------- الواجهة ---------- */
 const css=`
 .fz-chip{display:inline-flex!important;align-items:center;gap:7px;width:auto!important;height:38px!important;padding:0 11px 0 9px!important;border:1px solid rgba(215,180,101,.45)!important;border-radius:12px!important;background:rgba(215,180,101,.07)!important;color:#F6E3AE!important;font:600 13px 'Readex Pro',system-ui,sans-serif!important;white-space:nowrap;cursor:pointer;text-decoration:none;max-width:62vw;min-width:0;flex:0 1 auto;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -575,7 +584,7 @@ function iconAsk(bg){
 function iconFirst(){if(!STAND||hasCard()||PID.get('ia_new')||/\/admin\//.test(location.pathname)||/nql=/.test(location.hash)||document.querySelector('.fz-ia'))return;gc('icon-ask');iconAsk()}
 window.EL3FAN={club,name,set,open,render,sync,tok,lock,pzForm,pzMine,pzLoad,mark,ring:ringLoad,badge,hasBadge,myRing};
 ringLoad();
-const go=()=>{healedNote();render();sync();heal();iconFirst();
+const go=()=>{healedNote();noticeNote();render();sync();heal();iconFirst();
   const m=location.hash.match(/nql=([A-Za-z0-9-]{8,9})/);if(m){history.replaceState(null,'',location.pathname+location.search);moveIn(null,m[1])}};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go();
 })();
