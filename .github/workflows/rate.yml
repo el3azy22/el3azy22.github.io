@@ -45,17 +45,17 @@ jobs:
           if [ "$h" -lt 11 ] || [ "$h" -ge 22 ]; then deadline=$start; fi
           while :; do
             # نحدّث الكود كل دورة: التشغيل يطول 3 ساعات، وبدون هذا ينشر قواعد Firebase قديمة فوق الجديدة ويتعارض مع أي رفع
-            git pull --rebase -q || { git rebase --abort 2>/dev/null; git reset -q --hard origin/main; git pull -q || true; }
+            git pull --rebase --autostash -q || { git rebase --abort 2>/dev/null || true; git reset -q --hard origin/main; git pull -q || true; }
             python3 _tools/rate/build.py || echo "::warning::build.py فشل في هالدورة"
             python3 _tools/predict/build.py || echo "::warning::predict فشل في هالدورة"
             python3 _tools/match/build.py || echo "::warning::يوم المباراة فشل في هالدورة"
             python3 _tools/firebase/deploy.py || echo "::warning::نشر القواعد فشل في هالدورة"
             [ -n "$BUS" ] && { python3 _tools/bus/verify.py || echo "::warning::مُعيد الباص فشل"; }
             python3 _tools/fans/build.py || echo "::warning::دوري الجماهير فشل في هالدورة"
-            git add match/data.json match/cal _tools/match/venues.json rate/data.json rate/p tashkila/lineups.json $( [ -e _tools/rate/added.json ] && echo _tools/rate/added.json ) khamsa/stats.json predict/data.json predict/table.json $( [ -e predict/prize.json ] && echo predict/prize.json ) predict/picks _tools/predict/cache _tools/firebase/rules.json predict/lock.json predict/open.json predict/mopen.json setup/rules.html fans/data.json fans/acc.json fans/ranks.json fans/tp.json fans/play.json fans/geo.json $( [ -e fans/ring.json ] && echo fans/ring.json )
+            git add match/data.json match/cal _tools/match/venues.json _tools/match/tickets.json rate/data.json rate/p tashkila/lineups.json $( [ -e _tools/rate/added.json ] && echo _tools/rate/added.json ) khamsa/stats.json predict/data.json predict/table.json $( [ -e predict/prize.json ] && echo predict/prize.json ) predict/picks _tools/predict/cache _tools/firebase/rules.json predict/lock.json predict/open.json predict/mopen.json setup/rules.html fans/data.json fans/acc.json fans/ranks.json fans/tp.json fans/play.json fans/geo.json $( [ -e fans/ring.json ] && echo fans/ring.json )
             if ! git diff --cached --quiet; then
               git commit -m "قيّم اللاعبين + دوري التوقعات: تحديث المباريات" -q
-              git pull --rebase -q && git push -q || echo "::warning::push فشل في هالدورة"
+              git pull --rebase --autostash -q && git push -q || echo "::warning::push فشل في هالدورة"
             fi
             now=$(date -u +%s)
             [ $(( now + 8*60 )) -ge "$deadline" ] && break
