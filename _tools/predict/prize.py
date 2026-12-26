@@ -81,12 +81,17 @@ def compute(ms, picks, now, prev, cfg, claims, dq):
         for u, p in (picks.get(m['id']) or {}).items():
             if p.get('x') is True and valid(p, m) and (m['wk'], u) not in dbl:
                 dbl[(m['wk'], u)] = m['id']
-    # المشاركة: الجولات اللي فيها توقع صحيح واحد على الأقل
-    part = defaultdict(set)
-    for m in ms:
-        for u, p in (picks.get(m['id']) or {}).items():
-            if valid(p, m):
-                part[u].add(m['wk'])
+    # المشاركة: الجولات اللي فيها توقع صحيح واحد على الأقل، في مباريات بدت قبل إعلان الجولة
+    # (الجولات اللي بعدها ما تنحسب لها، فاللي شارك في جولتين وقت إعلان الجولة 11 يظل «جولتين» — 26 ديسمبر)
+    def part_at(at):
+        part = defaultdict(set)
+        for m in ms:
+            if m['t'] >= at:
+                continue
+            for u, p in (picks.get(m['id']) or {}).items():
+                if valid(p, m):
+                    part[u].add(m['wk'])
+        return part
     old = copy.deepcopy((prev or {}).get('r', {}))
     out, wins = {}, {}
     won = set()   # اللي استلموا (أو عرضهم مفتوح) في أي جولة: كاب واحد بالموسم
@@ -98,6 +103,7 @@ def compute(ms, picks, now, prev, cfg, claims, dq):
     def advance(key, order, at, allow_won=False):
         ent = old.get(key) or {'at': at, 'ch': []}
         ch = ent['ch']
+        part = part_at(ent.get('at') or at) if key != 'S' else defaultdict(set)
         # تحديث آخر عرض
         if ch and ch[-1]['st'] == 'open':
             o = ch[-1]

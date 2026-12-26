@@ -241,7 +241,7 @@ async function loadPrize(){const el=$('#pzC');if(!el)return;
     return top.map((t,i)=>{let why='';
       if(i===wi)why='🧢 الفايز';
       else if(wi<0||i<wi){const prv=ch.find(x=>x.u===t[0]);
-        why=prv?(PZST[prv.st]||prv.st):!(t[1]||'').trim()||(t[1]||'').trim().length<2?'بدون اسم في البطاقة':k!=='S'&&(t[6]||0)<3?'شارك في '+rnd(t[6]||0)+' · الشرط 3':'فاز بكاب قبل (كاب واحد بالموسم)'}
+        why=prv?(PZST[prv.st]||prv.st):!(t[1]||'').trim()||(t[1]||'').trim().length<2?'بدون اسم في البطاقة':k!=='S'&&(t[6]||0)<3?'شارك في '+rnd(t[6]||0)+' · الشرط 3':Object.entries(S).some(([kk,ee])=>kk!==k&&(ee.ch||[]).some(x=>x.u===t[0]&&(x.st==='claimed'||x.st==='open')))?'فاز بكاب قبل (كاب واحد بالموسم)':'ما انطبقت عليه الشروط وقت الإعلان'}
       return `<tr${i===wi?' style="background:rgba(215,180,101,.1)"':''}><td style="text-align:right">${esc(t[1]||'—')}${why?`<div style="font-size:11px;color:${i===wi?'var(--gold,#D7B465)':'#E8A0A0'};font-weight:600">${why}</div>`:''}</td><td>${t[2]}</td><td>${t[3]}</td><td>${t[4]}</td>${k==='S'?'':`<td>${t[6]||0}</td>`}<td style="font-size:11px;white-space:nowrap">${new Date(t[5]).toLocaleString('ar-AE',{timeZone:'Asia/Dubai',day:'numeric',month:'numeric'})}<br>${new Date(t[5]).toLocaleString('ar-AE',{timeZone:'Asia/Dubai',hour:'numeric',minute:'2-digit'})}</td></tr>`}).join('')};
   const keys=Object.keys(S).sort((x,y)=>(x==='S')-(y==='S')||(+y)-(+x));
   if(!keys.length){el.innerHTML=RQH+'<div class="empty">ما انعلن أي فايز لين الحين. أول فايز بعد الجولة 11.</div>';rqWire();return}

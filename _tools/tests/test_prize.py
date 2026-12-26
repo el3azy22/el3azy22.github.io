@@ -74,5 +74,11 @@ picks['d'] = {'U1aaaaaaaaaaaa': pk(1, 1, T4 - 9 * H), 'U2bbbbbbbbbbbb': pk(0, 0,
 out5, _ = Z.compute(ms, picks, T4 + 27 * H, {'r': out3}, cfg, {'11': {'U1aaaaaaaaaaaa'}}, {})
 check('U1 استلم قبل ← الجولة 12 لـU2', out5['12']['ch'][-1]['u'], 'U2bbbbbbbbbbbb'[:12])
 
+print('— عدد الجولات في ملف التحقق وقت إعلان الجولة (26 ديسمبر) —')
+# U3 ما شارك في الجولة 12 لين بعد إعلان 11؛ ونضيف لـU2 جولة 12: ملف الجولة 11 يظل يعد اللي قبل إعلانها بس
+cnt = lambda o, k, u: next((t[6] for t in o[k]['top'] if t[0] == u[:12]), None)
+check('الجولة 11: U2 = 3 جولات (8 و9… قبل الإعلان)، مب 4 بعد الجولة 12', cnt(out5, '11', 'U2bbbbbbbbbbbb'), 3)
+check('الجولة 12: U2 = 4 جولات', cnt(out5, '12', 'U2bbbbbbbbbbbb'), 4)
+
 print(f'\nالنتيجة: {ok} نجح · {fail} فشل')
 raise SystemExit(1 if fail else 0)
