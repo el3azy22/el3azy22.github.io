@@ -345,9 +345,15 @@ async function flush(){if(busy||!window.EL3FAN)return;busy=true;
   }catch(e){}finally{busy=false;draw();loadCounts()}}
 // الأجوبة ممكن تزيد خلال اليوم لو انصلحت بيانات لاعب (grid_fix): نعيد الحكم على المحاولات بنفس قاعدة الحساب
 // (أول صح لكل خانة، واللاعب ما يتكرر)، عشان اللي انرفض له لاعب وصار صح يشوفه ونقاطه (27 ديسمبر، روشا ومالكوم وميلوني)
-function regrade(tell){if(!G||!G.a)return;const f=new Set(),u=new Set(),got=[];
-  S.att.forEach(x=>{const ok=(G.a[x.k]||[]).includes(x.p)&&!f.has(x.k)&&!u.has(x.p);if(ok&&!x.ok)got.push(x.p);x.ok=ok;if(ok){f.add(x.k);u.add(x.p)}});
-  if(got.length){save();if(tell)setTimeout(()=>toast('✅ '+got.map(id=>(PM[id]||{}).n||'').join('، ')+': صارت إجابتك صح بعد تحديث أرقام اللاعبين، وانحسبت لك',6000),900)}}
+function regrade(tell){if(!G||!G.a)return;const before=points(),was=new Set(S.att.filter(x=>x.ok).map(x=>x.p));
+  // نفس قاعدة الحساب (_tools/fans/build.py grid_points): أول اختيار صح لكل خانة، واللاعب ما يتكرر
+  const cand={};S.att.forEach((x,i)=>{x.ok=false;if((G.a[x.k]||[]).includes(x.p))(cand[x.k]=cand[x.k]||[]).push(i)});
+  const u=new Set();Object.keys(cand).sort((a,b)=>cand[a][0]-cand[b][0]).forEach(k=>{
+    const ok=cand[k].filter(i=>!u.has(S.att[i].p));if(!ok.length)return;
+    const best=ok[0];S.att[best].ok=true;u.add(S.att[best].p)});
+  const got=S.att.filter(x=>x.ok&&!was.has(x.p)).map(x=>x.p);
+  if(got.length||was.size!==u.size)save();
+  if(tell&&got.length&&points()>before)setTimeout(()=>toast('✅ '+got.map(id=>(PM[id]||{}).n||'').join('، ')+': صارت إجابتك صح بعد تحديث أرقام اللاعبين، وانحسبت لك',6000),900)}
 async function restore(){ // جهاز امسح بياناته أو صفحة ثانية: نرجّع المحاولات من السيرفر
   if(S.att.length||!window.EL3FAN)return;
   try{const a=await EL3FAN.tok();const r=await fetch(DB+`/gp/${DNUM}/${a.u}.json?auth=`+a.t).then(r=>r.ok?r.json():null);
