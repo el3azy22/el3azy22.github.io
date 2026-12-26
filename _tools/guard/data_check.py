@@ -97,6 +97,21 @@ def main():
         for sl in cache[f].get('og') or []:
             k = ALIAS.get(sl, sl); ogs[k] = ogs.get(k, 0) + 1
 
+    # آخر مباراة لكل نادي: صفحة اللاعب في الرابطة تتأخر أحياناً أيام عن آخر مباراة (ويليان روشا ومالكوم وميلوني صفحاتهم 9
+    # بعد الجزيرة × الظفرة 25 ديسمبر، وصفحات المباريات والاتحاد 10). لو الفرق كله من آخر مباراة لناديه، الرقم المنشور من المباريات.
+    last = {}
+    for f, st in lineups.items():
+        if f in cache:
+            for c in {x[0] for x in st}:
+                last[c] = f
+    def recent(pid, club):
+        f = last.get(club)
+        if not f:
+            return 0, 0
+        st, cf = lineups[f], cache[f]
+        played = {ALIAS.get(x, x) for x in {y[1] for y in st} | set(cf['on']) | set(cf.get('off') or [])}
+        return (1 if pid in played else 0), sum(1 for x in cf['g'] if ALIAS.get(x, x) == pid)
+
     mp = os.path.join(R, 'mano', 'data.json')
     md = json.load(open(mp, encoding='utf8'))
     diff_ap, diff_gl = [], []
@@ -113,7 +128,8 @@ def main():
             if raw - p['gl']:
                 p['ogx'] = raw - p['gl']
             continue
-        if 'ap' in fx:                    # صفحته غلط وصفحات المباريات وFotMob متفقين (stat_fix.json)
+        ra, rg = recent(p['id'], p['c'])
+        if 'ap' in fx or (ra and p['apm'] - (p.get('ap') or 0) == ra):   # stat_fix.json، أو صفحته متأخرة عن آخر مباراة
             p['ap'] = p['apm']
         if (p.get('ap') or 0) != p['apm']:
             diff_ap.append(f"{p['n']} ({p['c']}) صفحته {p.get('ap') or 0} · المباريات {p['apm']}")
@@ -123,8 +139,10 @@ def main():
         # مرة وحدة بس: لو الفحص انعاد بدون مزامنة جديدة، رقم الصفحة = الحالي + اللي انقص قبل (ogx)
         raw = (p.get('gl') or 0) + (p.pop('ogx', 0) or 0)
         p['gl'] = p['glm'] if 'gl' in fx else max(0, raw - ogs.get(p['id'], 0))
-        if raw - p['gl']:
+        if raw - p['gl'] > 0:
             p['ogx'] = raw - p['gl']
+        if rg and not ogs.get(p['id']) and p['glm'] - p['gl'] == rg:     # سجّل في آخر مباراة وصفحته ما تحدثت
+            p['gl'] = p['glm']
         if (p.get('gl') or 0) != p['glm']:
             diff_gl.append(f"{p['n']} ({p['c']}) صفحته {p.get('gl') or 0} · المباريات {p['glm']}")
     by = {p['id']: p for p in md['players']}
