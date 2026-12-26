@@ -343,11 +343,16 @@ async function flush(){if(busy||!window.EL3FAN)return;busy=true;
       S.sent=n;save()}
     if(S.sec&&S.sent===S.att.length&&!S.secSent){const r=await fetch(DB+`/gp/${DNUM}/${a.u}/s.json?auth=`+a.t,{method:'PUT',body:String(S.sec)});if(r.ok){S.secSent=1;save()}}
   }catch(e){}finally{busy=false;draw();loadCounts()}}
+// الأجوبة ممكن تزيد خلال اليوم لو انصلحت بيانات لاعب (grid_fix): نعيد الحكم على المحاولات بنفس قاعدة الحساب
+// (أول صح لكل خانة، واللاعب ما يتكرر)، عشان اللي انرفض له لاعب وصار صح يشوفه ونقاطه (27 ديسمبر، روشا ومالكوم وميلوني)
+function regrade(tell){if(!G||!G.a)return;const f=new Set(),u=new Set(),got=[];
+  S.att.forEach(x=>{const ok=(G.a[x.k]||[]).includes(x.p)&&!f.has(x.k)&&!u.has(x.p);if(ok&&!x.ok)got.push(x.p);x.ok=ok;if(ok){f.add(x.k);u.add(x.p)}});
+  if(got.length){save();if(tell)setTimeout(()=>toast('✅ '+got.map(id=>(PM[id]||{}).n||'').join('، ')+': صارت إجابتك صح بعد تحديث أرقام اللاعبين، وانحسبت لك',6000),900)}}
 async function restore(){ // جهاز امسح بياناته أو صفحة ثانية: نرجّع المحاولات من السيرفر
   if(S.att.length||!window.EL3FAN)return;
   try{const a=await EL3FAN.tok();const r=await fetch(DB+`/gp/${DNUM}/${a.u}.json?auth=`+a.t).then(r=>r.ok?r.json():null);
     if(r&&r.a){const L=Object.keys(r.a).map(Number).sort((x,y)=>x-y).map(n=>r.a[n]).filter(x=>x&&x.k);   // الأرقام 1..9 ممكن ترجع مصفوفة
-      S.att=L.map(x=>({k:x.k,p:x.p,ok:(G.a[x.k]||[]).includes(x.p)}));S.sent=S.att.length;S.secSent=r.s?1:0;S.sec=r.s||0;save();draw()}}catch(e){}}
+      S.att=L.map(x=>({k:x.k,p:x.p,ok:false}));regrade(false);S.sent=S.att.length;S.secSent=r.s?1:0;S.sec=r.s||0;save();draw()}}catch(e){}}
 async function loadCounts(){try{
   const [c,n]=await Promise.all([fetch(DB+`/gc/${DNUM}.json`).then(r=>r.json()),fetch(DB+`/gn/${DNUM}.json`).then(r=>r.json())]);
   GC=c||{};GN=n||{};draw()}catch(e){}}
@@ -384,7 +389,7 @@ Promise.all([
     if(when)setInterval(()=>{if(now()>=START+(gs.start-1)*DAY)location.reload()},30000);
     else if(now()-(START+(DNUM-1)*DAY)<15*60e3)setTimeout(()=>location.reload(),20000);   // أول 15 دقيقة من اليوم: ساعة التلفون ممكن تسبق السيرفر بثواني، فنعيد المحاولة
     return}
-  G=g;draw();clk();setInterval(clk,1000);
+  G=g;regrade(true);draw();clk();setInterval(clk,1000);
   setInterval(()=>{if(now()>=START+DNUM*DAY)location.reload()},30000);
   gridReplay().then(restore).then(flush);loadCounts();setInterval(loadCounts,60000);
   if(!store.get('el3azy_grid_tut')&&!S.att.length)setTimeout(tut,300);
