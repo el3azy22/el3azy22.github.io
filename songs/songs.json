@@ -21,6 +21,17 @@
    "dur": 315
   },
   {
+   "id": "super",
+   "club": null,
+   "kind": "أغنية كأس سوبر إعمار",
+   "title": "سوبر إعمار",
+   "sub": "ليلة وحدة.. كأس واحد",
+   "file": "super.mp3",
+   "lyrics": "",
+   "cover": "super.jpg",
+   "dur": 153
+  },
+  {
    "id": "wasl",
    "club": "wasl",
    "title": "وصل أحمد",

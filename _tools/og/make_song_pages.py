@@ -34,7 +34,7 @@ async def main():
       await (await pg.query_selector('#og')).screenshot(path=os.path.join(dr,'og.png'))
       from PIL import Image
       Image.open(os.path.join(dr,'og.png')).convert('RGB').save(os.path.join(dr,'og.jpg'),quality=88);os.remove(os.path.join(dr,'og.png'))
-      who=('أغنية '+CL[s['club']]) if s.get('club') else 'أغنية دوري أدنوك للمحترفين'
+      who=('أغنية '+CL[s['club']]) if s.get('club') else s.get('kind','أغنية دوري أدنوك للمحترفين')
       desc=f"«{s['title']}» {who}. اسمعها ونزّلها مجاناً على منصة العازي."
       v=str(abs(hash(json.dumps(s,ensure_ascii=False)))%10**6)
       open(os.path.join(dr,'index.html'),'w',encoding='utf-8').write(PAGE.format(t=html.escape(s['title']),d=html.escape(desc),id=s['id'],v=v))
