@@ -997,32 +997,33 @@ const YEND=1798747200000,YDAY=45;   // 1 يناير 2027 00:00 الإمارات 
 const more=n=>{const f=String(n>=1e4?Math.floor(n/1e3)+' ألف':n>=1e3?Math.floor(n/100)*100:Math.floor(n/10)*10);return {big:f,txt:'أكثر من '+f}};
 async function cardY(){
   const last=Math.min(Math.max(1,TODAY),YDAY),days=[...Array(last).keys()].map(i=>i+1),j=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
-  const [S,RN,PD,vs]=await Promise.all([j(FB+'/s.json'),j(FB+'/rn.json'),j('../../predict/data.json?v='+Date.now()),Promise.all(days.map(d=>j(FB+`/v/${d}/t.json`)))]);
+  const [S,RN,PD,vs,FC,GEO]=await Promise.all([j(FB+'/s.json'),j(FB+'/rn.json'),j('../../predict/data.json?v='+Date.now()),Promise.all(days.map(d=>j(FB+`/v/${d}/t.json`))),j(FB+'/fc.json'),j('../../fans/geo.json?v='+Date.now())]);
   if(!FANS)FANS=await j('../../fans/data.json?v='+Date.now());
   const sv=S?Object.entries(S):[];
   const mano=sv.filter(([d])=>+d>=1&&+d<=last).reduce((a,[,v])=>a+(((v||{}).easy||{}).n||0)+(((v||{}).pro||{}).n||0),0);
   const pred=((PD&&PD.matches)||[]).filter(m=>m.t<YEND).reduce((a,m)=>a+((m.cr||{}).n||0),0);
   const rate=Object.entries(RN||{}).filter(([k])=>+(k.split('_')[1]||0)<YEND).reduce((a,[,v])=>a+(+v||0),0);
   const vis=vs.reduce((a,v)=>a+(+v||0),0);
+  const clubs=Object.entries(FC||{}).filter(([c])=>c!=='none').reduce((a,[,v])=>a+(+v||0),0),named=Object.values((GEO&&GEO.named)||{}).reduce((a,v)=>a+(+v||0),0);   // بطاقة المشجع: اختاروا نادي (مب محايد) · كتبوا أساميهم
   const lead=((FANS&&FANS.season&&FANS.season.all&&FANS.season.all.clubs)||[]).filter(r=>r[1]===1).map(r=>r[0]);
   const {cv,x,W}=frame('حصاد السنة','منصة العازي','🎉 منصة العازي في 2026');
   x.textAlign='center';x.direction='rtl';x.fillStyle='rgba(255,245,229,.75)';x.font=`500 30px ${F}`;x.fillText('من 17 نوفمبر لين آخر يوم في السنة',W/2,372);
-  const T=[['🕵️',more(mano),'لعبة في «منو اللاعب؟»'],['🔮',more(pred),'توقع في دوري التوقعات'],['⭐',more(rate),'تقييم للاعبين'],['👀',more(vis),'زيارة للمنصة']];
-  const gp=24,bw=(W-140-gp)/2,bh=250,y0=420;
+  const T=[['🕵️',more(mano),'لعبوا تحدي «منو اللاعب؟»'],['🔮',more(pred),'توقع في دوري التوقعات'],['🎽',more(clubs),'مشجع اختاروا أنديتهم'],['✏️',more(named),'سجلوا أساميهم'],['⭐',more(rate),'تقييم للاعبين'],['👀',more(vis),'زيارة للمنصة']];
+  const gp=18,bw=(W-140-gp)/2,bh=188,y0=410;
   T.forEach(([ic,n,l],i)=>{const c=i%2,r=i/2|0,bx=W-70-bw-c*(bw+gp),by=y0+r*(bh+gp);rr(x,bx,by,bw,bh,28);
     const g=x.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,'rgba(215,180,101,.20)');g.addColorStop(1,'rgba(12,38,56,.9)');x.fillStyle=g;x.fill();x.strokeStyle='rgba(215,180,101,.5)';x.lineWidth=2;x.stroke();
-    x.textAlign='center';x.font=`40px ${F}`;x.fillText(ic,bx+bw/2,by+48);
-    x.fillStyle='rgba(255,245,229,.6)';x.font=`500 22px ${F}`;x.fillText('أكثر من',bx+bw/2,by+96);
-    x.fillStyle='#F6E3AE';x.font=`700 62px ${F}`;x.fillText(n.big,bx+bw/2,by+160);
-    x.fillStyle='#FFF5E5';x.font=`600 25px ${F}`;x.fillText(l,bx+bw/2,by+220)});
-  const ly=y0+2*bh+gp+30,lh=124;rr(x,70,ly,W-140,lh,26);x.fillStyle='rgba(215,180,101,.14)';x.fill();x.strokeStyle='rgba(215,180,101,.7)';x.lineWidth=2.5;x.stroke();
+    x.textAlign='center';x.font=`34px ${F}`;x.fillText(ic,bx+bw/2,by+34);
+    x.fillStyle='rgba(255,245,229,.6)';x.font=`500 20px ${F}`;x.fillText('أكثر من',bx+bw/2,by+66);
+    x.fillStyle='#F6E3AE';x.font=`700 54px ${F}`;x.fillText(n.big,bx+bw/2,by+124);
+    x.fillStyle='#FFF5E5';x.font=`600 25px ${F}`;x.fillText(l,bx+bw/2,by+168)});
+  const ly=y0+3*bh+2*gp+22,lh=104;rr(x,70,ly,W-140,lh,26);x.fillStyle='rgba(215,180,101,.14)';x.fill();x.strokeStyle='rgba(215,180,101,.7)';x.lineWidth=2.5;x.stroke();
   const ln=lead.map(k=>D.clubs[k]),lt=ln.length?(ln.length>1?`جماهير ${ln.join(' و')} يتصدرون الموسم`:`جمهور ${ln[0]} يتصدر الموسم`):'دوري الجماهير';
   if(lead.length===1&&CR[lead[0]])crestAt(x,CR[lead[0]],lead[0],W-140,ly+lh/2,72);
-  x.textAlign='right';x.fillStyle='#F0D99A';x.font=`700 34px ${F}`;x.fillText('🏆 '+lt,W-(lead.length===1?200:110),ly+44);
-  x.fillStyle='rgba(255,245,229,.75)';x.font=`500 25px ${F}`;x.fillText('في دوري الجماهير',W-(lead.length===1?200:110),ly+88);
-  x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`600 30px ${F}`;x.fillText('وفي 2027 لعبة جديدة: «باص الفريق» الإثنين 4 يناير 🚌',W/2,ly+lh+62);
+  x.textAlign='right';x.fillStyle='#F0D99A';x.font=`700 34px ${F}`;x.fillText('🏆 '+lt,W-(lead.length===1?200:110),ly+36);
+  x.fillStyle='rgba(255,245,229,.75)';x.font=`500 25px ${F}`;x.fillText('في دوري الجماهير',W-(lead.length===1?200:110),ly+74);
+  x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`600 30px ${F}`;x.fillText('وفي 2027 لعبة جديدة: «باص الفريق» الإثنين 4 يناير 🚌',W/2,ly+lh+44);
   footer(x,W,'شكراً لكل واحد لعب معنا','el3azy.com');
-  const text=`🎉 منصة العازي في 2026\nمن 17 نوفمبر لين آخر يوم في السنة:\n🕵️ ${more(mano).txt} لعبة في «منو اللاعب؟»\n🔮 ${more(pred).txt} توقع\n⭐ ${more(rate).txt} تقييم للاعبين\n👀 ${more(vis).txt} زيارة\n${ln.length?`🏆 و${ln.length>1?'جماهير '+ln.join(' و')+' يتصدرون':'جمهور '+ln[0]+' يتصدر'} موسم دوري الجماهير\n`:''}\nشكراً لكل واحد لعب معنا، وفي 2027 لعبة جديدة: «باص الفريق» الإثنين 4 يناير\nel3azy.com`;
+  const text=`🎉 منصة العازي في 2026\nمن 17 نوفمبر لين آخر يوم في السنة:\n🕵️ ${more(mano).txt} لعبوا تحدي «منو اللاعب؟»\n🔮 ${more(pred).txt} توقع\n🎽 ${more(clubs).txt} مشجع اختاروا أنديتهم\n✏️ ${more(named).txt} سجلوا أساميهم\n⭐ ${more(rate).txt} تقييم للاعبين\n👀 ${more(vis).txt} زيارة\n${ln.length?`🏆 و${ln.length>1?'جماهير '+ln.join(' و')+' يتصدرون':'جمهور '+ln[0]+' يتصدر'} موسم دوري الجماهير\n`:''}\nشكراً لكل واحد لعب معنا، وفي 2027 لعبة جديدة: «باص الفريق» الإثنين 4 يناير\nel3azy.com`;
   return {cv,text,empty:!mano}}
 const rY=()=>show('Y',cardY,'2026','','ما قدرنا نحمّل الأرقام.');
 
