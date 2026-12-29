@@ -364,8 +364,15 @@ async function cardC(wk){
   const LW=((FANS&&FANS.weeks)||[]).filter(w=>!w.final).pop(),dk=t=>Math.floor((t+4*3600e3)/864e5),left=FANS&&FANS.ends?dk(FANS.ends-1)-dk(Date.now()):9;
   if(rows.length&&!done&&LW&&LW.w===wk&&left>=0&&left<=1){   // آخر يومين في الأسبوع (توصية مستشار النمو 22 ديسمبر، «سو» من إبراهيم)
     const S=(FANS.season&&FANS.season.all&&FANS.season.all.clubs||[]).slice(0,3).map(r=>D.clubs[r[0]]+' '+r[2]).join(' · ');
-    const FW=(FANS.weeks||[]).filter(w=>w.final).slice(-2).map(w=>(w.boards.all.clubs.find(r=>r[1]===1)||[])[0]),two=FW.length===2&&FW[0]&&FW[0]===FW[1];
-    const text=`🏆 دوري الجماهير · الأسبوع ${wk}\n${left?'باقي يوم واحد':'اليوم آخر يوم'}، والسباق مولّع:\n${rows.slice(0,3).map(o=>D.clubs[o.k]+' '+o.pts).join(' · ')}\n${two?`${D.clubs[FW[0]]} بطل آخر أسبوعين\n`:''}${S?`الموسم لين الحين: ${S}\n`:''}\nالعب «منو اللاعب؟» و«شبكة الدوري» ${left?'اليوم وباجر':'اليوم'}، وكل يوم تحديين لحلقتك، لين الإثنين 12 بالليل\n${URL_F}`;
+    // بطل آخر N أسابيع ورا بعض (بطل واحد بس، مب تعادل)
+    const FWs=(FANS.weeks||[]).filter(w=>w.final).map(w=>w.boards.all.clubs.filter(r=>r[1]===1).map(r=>r[0]));let st=0;
+    for(let i=FWs.length-1;i>=0&&FWs[i].length===1&&FWs[i][0]===FWs[FWs.length-1][0];i--)st++;
+    const stc=st>=2&&FWs[FWs.length-1].length===1?FWs[FWs.length-1][0]:null,stw=st===2?'آخر أسبوعين':st<=10?`آخر ${st} أسابيع`:`آخر ${st} أسبوع`;
+    // مباراة الليلة (المسائية، من 6 بالليل) في الأيام اللي فيها مباريات
+    let tn='';try{const PD=await fetch('../../predict/data.json?v='+Date.now()).then(r=>r.json()),n=new Date(Date.now()+4*3600e3),d0=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate())-4*3600e3;
+      const ev=(PD.matches||[]).filter(m=>m.t>=d0+18*3600e3&&m.t<d0+864e5).sort((a,b)=>a.t-b.t);
+      if(ev.length)tn=(left?'الليلة ':'')+ev.map(m=>`${D.clubs[m.h]} × ${D.clubs[m.a]} ${hm(m.t)} م`).join(' · ')}catch(e){}
+    const text=`🏆 دوري الجماهير · الأسبوع ${wk}\n${left?'باقي يوم واحد':'اليوم آخر يوم'}، والسباق مولّع:\n${rows.slice(0,3).map(o=>D.clubs[o.k]+' '+o.pts).join(' · ')}\n${stc?`${D.clubs[stc]} بطل ${stw}\n`:''}${S?`الموسم لين الحين: ${S}\n`:''}${tn&&left?tn+'\n':''}\nالعب «منو اللاعب؟» و«شبكة الدوري» ${left?'اليوم وباجر':'اليوم'}، وكل نقطة تنحسب لك ولجمهور ناديك\nوكل يوم تحديين لحلقتك، والأسبوع ينتهي ${left?'باجر ':''}الإثنين 12 بالليل\n${URL_F}`;
     return {cv,text,empty:false}}
   const text=!rows.length?'':done
     ?`🏆 ${many?'أبطال':'بطل'} دوري الجماهير · الأسبوع ${wk}\n${many?'جماهير '+nm+' متعادلين في الصدارة':'جمهور '+nm+' بطل الأسبوع'} بـ${tops[0].pts} نقطة 👏\n\nالأسبوع الجديد بدا، العب وارفع ترتيب ناديك 👇\n${URL_F}`
@@ -1162,7 +1169,7 @@ async function plan(){
   if(wd===2)P.push({k:'FL',h:20,why:'نهاية الأسبوع: البطل، والنجوم، وجدول الموسم'});
   if(TODAY===40)P.push({k:'FL',h:21,t:'L2',why:'صدارة الموسم: صورة «متصدر الموسم»، ونصها فيه أرقام الموسم والفرق بين الأول والثاني والثالث'});   // السبت 26 ديسمبر (توصية مستشار النمو 25 ديسمبر، «سو» من إبراهيم)
   else if(wd===6)P.push({k:'FL',h:20,why:'نص الأسبوع: منو متصدر لين الحين'});
-  if(TODAY===41)P.push({k:'FL',h:21,t:'C',why:'آخر يوم في الأسبوع 6: صورة «ترتيب الأسبوع»، ونصها فيه أرقام الأسبوع والموسم'});   // الأحد 27 ديسمبر (توصية مستشار النمو 22 ديسمبر)
+  if(wd===0)P.push({k:'FL',h:21,t:'C',why:'باقي يوم في الأسبوع: صورة «ترتيب الأسبوع»، ونصها فيه أرقام الأسبوع والموسم ومباراة الليلة'});   // كل أحد (توصية مستشار النمو 29 ديسمبر، «سو» من إبراهيم؛ أول مرة الأحد 27 ديسمبر)
   add('A',23.99,'تحدي باجر: انشرها 12 بالليل');
   return P.sort((a,b)=>a.h-b.h)}
 const hh=h=>{const H=Math.floor(h)%24,M=Math.round((h-Math.floor(h))*60);return h>=23.9?'12 بالليل':`${H%12||12}${M&&M!==6?':'+String(M).padStart(2,'0'):''} ${H<12?'ص':'م'}`};
