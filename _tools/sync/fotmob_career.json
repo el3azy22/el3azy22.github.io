@@ -222,7 +222,7 @@
 "fm": "638746",
 "main": "DF",
 "n": {
-"DF": 27
+"DF": 28
 }
 },
 "adyson-do-nascimento-soares": {
@@ -645,7 +645,7 @@
 "fm": "1353470",
 "main": "FW",
 "n": {
-"FW": 15,
+"FW": 16,
 "MD": 1
 }
 },
@@ -685,7 +685,7 @@
 "main": "MD",
 "n": {
 "DF": 2,
-"FW": 4,
+"FW": 3,
 "MD": 9
 }
 },
@@ -717,7 +717,7 @@
 "main": "MD",
 "n": {
 "FW": 4,
-"MD": 16
+"MD": 17
 }
 },
 "carlos-alberto-gomes-da-silva-filho": {
@@ -996,7 +996,7 @@
 "fm": "1713982",
 "main": "DF",
 "n": {
-"DF": 16
+"DF": 17
 }
 },
 "gaston-maximiliano-alvarez-suarez": {
@@ -1172,7 +1172,7 @@
 "fm": "1182091",
 "main": "DF",
 "n": {
-"DF": 34
+"DF": 35
 }
 },
 "hussain-abbas-juma-kharam": {
@@ -1449,7 +1449,7 @@
 "n": {
 "DF": 1,
 "FW": 1,
-"MD": 29
+"MD": 28
 }
 },
 "julimar-silva-oliveira-junior": {
@@ -1639,7 +1639,7 @@
 "main": "MD",
 "n": {
 "FW": 7,
-"MD": 23
+"MD": 22
 }
 },
 "lautaro-angel-ezequiel-montenegro": {
@@ -1990,7 +1990,7 @@
 "fm": "619506",
 "main": "FW",
 "n": {
-"FW": 34,
+"FW": 35,
 "MD": 1
 }
 },
@@ -2040,7 +2040,7 @@
 "fm": "1295451",
 "main": "GK",
 "n": {
-"GK": 11
+"GK": 12
 }
 },
 "mohamed-diao-diallo": {
@@ -2256,7 +2256,7 @@
 "fm": "624410",
 "main": "FW",
 "n": {
-"FW": 35,
+"FW": 36,
 "MD": 4
 }
 },
@@ -2372,7 +2372,7 @@
 "fm": "1282144",
 "main": "DF",
 "n": {
-"DF": 36
+"DF": 37
 }
 },
 "prince-hally-gueye": {
@@ -2529,7 +2529,7 @@
 "main": "MD",
 "n": {
 "DF": 2,
-"MD": 12
+"MD": 13
 }
 },
 "rikelme-hernandes-amorim-rocha": {
@@ -2776,7 +2776,7 @@
 "fm": "1393478",
 "main": "FW",
 "n": {
-"FW": 28,
+"FW": 29,
 "MD": 1
 }
 },
@@ -2820,7 +2820,7 @@
 "fm": "822026",
 "main": "FW",
 "n": {
-"FW": 16
+"FW": 15
 }
 },
 "soufiane-bouftini": {
@@ -2957,7 +2957,7 @@
 "fm": "321140",
 "main": "DF",
 "n": {
-"DF": 21,
+"DF": 20,
 "MD": 10
 }
 },
