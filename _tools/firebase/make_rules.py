@@ -110,6 +110,10 @@ rules["rules"].update({
    "t":{".validate":"newData.isNumber()"},
    "x":{".validate":"newData.isNumber()"},
    "$other":{".validate":False}}},
+ # التسجيل (قرار إبراهيم 29 ديسمبر): fv/$u = true لو المشجع ربط بطاقته بإيميل مأكد (Google أو رابط الإيميل).
+ # السيرفر يقبلها بس لو التوكن فيه إيميل مأكد، والإيميل نفسه ما ينحفظ في القاعدة. المشجع ما يقدر يمسحها؛ المدير بس.
+ "fv":{".read":ISADM,"$u":{".read":"auth != null && auth.uid == $u",
+   ".write":f"(auth != null && auth.uid == $u && auth.token.email_verified == true && newData.val() == true) || ({ISADM} && !newData.exists())"}},
  "fc":{".read":True,"$c":{
    ".write":"auth != null",
    ".validate":(f"$c.matches(/^({FCL})$/) && newData.isNumber() && ({ISADM} && newData.val() >= 0 || "

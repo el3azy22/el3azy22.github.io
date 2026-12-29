@@ -13,11 +13,11 @@ ok = fail = 0
 os.environ['LAUNCH5'] = '0'      # «منو بيسجل؟» و«الخماسي» شغالين في كل الجولات بالاختبار (الإطلاق الحقيقي في khamsa/config.json)
 
 
-def tok(u):
+def tok(u, extra=None):
     e = lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).rstrip(b'=').decode()
     n = int(time.time())
-    return e({'alg': 'none', 'typ': 'JWT'}) + '.' + e({'sub': u, 'user_id': u, 'iat': n, 'exp': n + 3600, 'aud': NS,
-        'iss': 'https://securetoken.google.com/' + NS, 'auth_time': n, 'firebase': {'sign_in_provider': 'anonymous'}}) + '.'
+    return e({'alg': 'none', 'typ': 'JWT'}) + '.' + e(dict({'sub': u, 'user_id': u, 'iat': n, 'exp': n + 3600, 'aud': NS,
+        'iss': 'https://securetoken.google.com/' + NS, 'auth_time': n, 'firebase': {'sign_in_provider': 'anonymous'}}, **(extra or {}))) + '.'
 
 
 def url(path, u=None):
@@ -435,11 +435,25 @@ def rkq_tests():
     check('إبراهيم يمسح بعد التسليم', requests.delete(url('rkq/abcdefghijkl', 'ibr1')).status_code, 200)
 
 
+def fv_tests():
+    print('\n— التسجيل (fv) —')
+    reset({'fv': {}})
+    vt = lambda u, v=True: f'{B}/fv/{u}.json?ns={NS}&auth=' + tok(u, {'email': u + '@x.com', 'email_verified': v, 'firebase': {'sign_in_provider': 'password'}})
+    check('مجهول ما يقدر يسجل نفسه', put('a1', 'fv/a1', True), 401)
+    check('إيميل مب مأكد ما ينقبل', requests.put(vt('a2', False), data='true').status_code, 401)
+    check('إيميل مأكد ينقبل', requests.put(vt('a3'), data='true').status_code, 200)
+    check('ما يسجل غيره', requests.put(f'{B}/fv/a4.json?ns={NS}&auth=' + tok('a3', {'email_verified': True}), data='true').status_code, 401)
+    check('قيمة غير true ترفض', requests.put(vt('a5'), data='"x"').status_code, 401)
+    check('ما يمسح تسجيله', requests.delete(vt('a3')).status_code, 401)
+    check('يقرا تسجيله', requests.get(url('fv/a3', 'a3')).status_code, 200)
+    check('ما يقرا تسجيل غيره', requests.get(url('fv/a3', 'a9')).status_code, 401)
+
+
 if __name__ == '__main__':
     try:
         requests.get(f'{B}/.json?ns={NS}', timeout=3)
     except Exception:
         sys.exit('المحاكي مب شغال على ' + B)
-    mano_tests(); predict_tests(); rate_tests(); fan_tests(); grid_tests(); tp_tests(); k5_tests(); launch_tests(); x_tests(); rk_tests(); r_tests(); prize_tests(); go_tests(); rkq_tests()
+    mano_tests(); predict_tests(); rate_tests(); fan_tests(); grid_tests(); tp_tests(); k5_tests(); launch_tests(); x_tests(); rk_tests(); r_tests(); prize_tests(); go_tests(); rkq_tests(); fv_tests()
     print(f'\nالنتيجة: {ok} نجح · {fail} فشل')
     sys.exit(1 if fail else 0)
