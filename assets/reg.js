@@ -1,0 +1,118 @@
+/* منصة العازي · التسجيل (قرار إبراهيم 29 ديسمبر): مجاني بس — Google والإيميل برابط دخول.
+   - التحديات كلها تظل بدون تسجيل. التسجيل يربط بطاقة المشجع الحالية (الحساب المجهول) بحسابه، فنقاطه ونادِيه ما يتغيرون.
+   - fv/<uid> = true: المشجع مسجّل بإيميل مأكد (السيرفر يقبلها بس لو الإيميل مأكد في التوكن). ما ننحفظ الإيميل في القاعدة.
+   - لو الحساب (Google أو الإيميل) مربوط ببطاقة ثانية: ندخله على بطاقته المسجلة بعد ما يوافق (البطاقة اللي في التلفون تتبدل). */
+(()=>{
+const F=window.EL3FAN;if(!F||!F._i)return;
+const {PID,FB,tok,makeCode,useCode,addCss,esc,gc,CL}=F._i;
+const IT='https://identitytoolkit.googleapis.com/v1/accounts:';
+const UA=navigator.userAgent||'';
+const INAPP=/Twitter|Instagram|Snapchat|musical_ly|TikTok|BytedanceWebview|FBAN|FBAV|FB_IAB|; wv\)/i.test(UA);
+const post=(m,b)=>fetch(IT+m+'?key='+FB.key,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error((j.error&&j.error.message)||'net');return j});
+const claims=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return{}}};
+const mask=e=>{const [a,b]=(e||'').split('@');return a&&b?(a.length<=2?a[0]+'•':a.slice(0,2)+'•••')+'@'+b:''};
+const reg=()=>PID.get('reg');                         // {e, p:'google'|'email'}
+const CSS=`.rg-r{margin:10px 0 6px;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(23,64,90,.9),rgba(11,36,53,.9));border:1px solid rgba(215,180,101,.3);text-align:center}
+.rg-r h4{margin:0 0 4px;font:700 15px 'Readex Pro';color:#FFF5E5}.rg-r p{margin:0 0 12px;font:400 12px 'Readex Pro';color:rgba(255,245,229,.65);line-height:1.7}
+.rg-b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;height:46px;border-radius:23px;border:1px solid rgba(255,245,229,.18);background:#FFF5E5;color:#071D2B;font:600 14.5px 'Readex Pro';cursor:pointer;margin-bottom:8px;white-space:nowrap}
+.rg-b.e{background:none;color:#F6E3AE;border-color:rgba(215,180,101,.45)}.rg-b svg{width:20px;height:20px;flex:none}
+.rg-g{display:flex;justify-content:center;min-height:46px;margin-bottom:8px}
+.rg-ok{display:flex;align-items:center;justify-content:center;gap:8px;font:600 13px 'Readex Pro';color:#F6E3AE}.rg-ok small{color:rgba(255,245,229,.55);font-weight:400;direction:ltr}
+.rg-n{font:400 11px 'Readex Pro';color:rgba(255,245,229,.5);margin-top:4px;line-height:1.6}
+.rg-in{direction:ltr;text-align:center}`;
+function css(){if(document.getElementById('rg-css'))return;const s=document.createElement('style');s.id='rg-css';s.textContent=CSS;document.head.appendChild(s)}
+const GI='<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const EI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
+
+/* بعد ما ينربط: نخزن التوكن الجديد ونكتب fv */
+async function done(j,p,email){
+  const a={t:j.idToken,r:j.refreshToken,u:j.localId,exp:Date.now()+(+j.expiresIn||3600)*1e3};PID.set('fb',a);
+  const e=email||j.email||claims(j.idToken).email||'';PID.set('reg',{e,p});
+  try{await fetch(`${FB.db}/fv/${a.u}.json?auth=${a.t}`,{method:'PUT',body:'true'})}catch(x){}
+  gc('reg-'+p);return a}
+/* الحساب مربوط ببطاقة ثانية: ندخله عليها (بعد موافقته) */
+async function switchTo(j,p,email){
+  const a=await done(j,p,email);
+  const f=await fetch(`${FB.db}/f/${a.u}.json?auth=${a.t}`).then(x=>x.ok?x.json():null).catch(()=>null);
+  try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^el3azy_/.test(k)&&!/^el3azy_(fb|reg|club|name|fan_srv|tz_sent)$/.test(k))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(x){}
+  if(f&&f.c){PID.set('fan_srv',f);PID.set('club',f.c==='none'?'':f.c);PID.set('name',f.n||'')}
+  ['rk','heal','heal_t'].forEach(k=>{try{localStorage.removeItem('el3azy_'+k)}catch(x){}});
+  return f}
+const SWQ='هالحساب مسجّل ببطاقة ثانية ونقاطها محفوظة فيها.\nندخلك عليها؟ البطاقة اللي في هالتلفون بتتبدل فيها.';
+
+/* ---------- Google (Google Identity Services) ---------- */
+let GID=null;
+async function gClient(){if(GID)return GID;
+  // معرّف Google من إعدادات المشروع (يتبدل لو انعادت إعدادات Google في Firebase)
+  try{const j=await post('createAuthUri',{providerId:'google.com',continueUri:location.origin+'/'});GID=new URL(j.authUri).searchParams.get('client_id')}catch(e){}
+  return GID||(GID='31493646841-k3m9qkptcbkgdnrmkgu7m3ault91jk1q.apps.googleusercontent.com')}
+function gLib(){return window.google&&google.accounts&&google.accounts.id?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=1;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function gCred(cred,msg){
+  msg('لحظة...');const a=await tok();
+  const b={postBody:'id_token='+encodeURIComponent(cred)+'&providerId=google.com',requestUri:location.origin,returnSecureToken:true,returnIdpCredential:true};
+  let j;try{j=await post('signInWithIdp',Object.assign({idToken:a.t},b))}catch(e){
+    if(!/FEDERATED_USER_ID_ALREADY_LINKED|EMAIL_EXISTS|CREDENTIAL_ALREADY_IN_USE/.test(e.message))throw e;j=null}
+  if(j&&j.localId===a.u&&!j.errorMessage){await done(j,'google');return 'linked'}
+  if(!confirm(SWQ))return 'cancel';
+  const k=await post('signInWithIdp',b);await switchTo(k,'google');return 'switched'}
+
+/* ---------- الإيميل برابط دخول ---------- */
+async function sendLink(email){
+  let code='';try{code=(await makeCode()).code}catch(e){}           // عشان لو فتح الرابط في متصفح ثاني (مثلاً من X لسفاري) ترجع بطاقته
+  const u=new URL(location.origin+'/');u.searchParams.set('reg','1');if(code)u.searchParams.set('rc',code);
+  await post('sendOobCode',{requestType:'EMAIL_SIGNIN',email,continueUrl:u.href,canHandleCodeInApp:true});
+  PID.set('reg_p',{e:email,t:Date.now()});gc('reg-mail-send')}
+async function landing(){
+  const q=new URLSearchParams(location.search);if(q.get('mode')!=='signIn'||!q.get('oobCode'))return;
+  const oob=q.get('oobCode'),rc=q.get('rc');history.replaceState(null,'',location.pathname);
+  addCss();css();const bg=document.createElement('div');bg.className='fz-bg';bg.innerHTML='<div class="fz-sh" role="dialog" aria-modal="true"><h2>التسجيل</h2><p class="fz-why">لحظة، نكمل تسجيلك...</p></div>';document.body.appendChild(bg);
+  const sh=bg.querySelector('.fz-sh'),fin=(t,ok)=>{sh.innerHTML=`<h2>${ok?'سجّلت ✅':'ما كمل التسجيل'}</h2><p class="fz-why">${t}</p><button class="fz-ok" type="button">تم</button>`;sh.querySelector('.fz-ok').onclick=()=>ok?location.reload():bg.remove()};
+  try{
+    let p=PID.get('reg_p');
+    if(!p&&rc){try{await useCode(rc)}catch(e){}}                    // متصفح ثاني: نرجّع بطاقته أول
+    let email=p&&p.e;
+    if(!email){email=(prompt('اكتب إيميلك اللي وصلك عليه الرابط:')||'').trim();if(!email)return fin('لازم تكتب نفس الإيميل عشان نكمل.')}
+    const a=await tok();let j=null;
+    try{j=await post('signInWithEmailLink',{email,oobCode:oob,idToken:a.t,returnSecureToken:true})}catch(e){
+      if(/INVALID_OOB_CODE|EXPIRED_OOB_CODE/.test(e.message))return fin('الرابط انتهى أو انستخدم قبل. افتح بطاقة المشجع وأرسل رابط جديد.');
+      if(!/EMAIL_EXISTS|CREDENTIAL_ALREADY_IN_USE/.test(e.message))throw e}
+    try{localStorage.removeItem('el3azy_reg_p')}catch(e){}
+    if(j&&j.localId===a.u){await done(j,'email',email);return fin('بطاقتك صارت مربوطة بإيميلك، ونقاطك محفوظة فيها.',true)}
+    if(!confirm(SWQ))return fin('خليناك على البطاقة اللي في هالتلفون.');
+    // نفس الرابط انستخدم مع الربط؟ لو رفض الربط الرابط يظل صالح للدخول
+    const k=await post('signInWithEmailLink',{email,oobCode:oob,returnSecureToken:true});
+    const f=await switchTo(k,'email',email);fin(`رجعت لبطاقتك${f&&f.c&&f.c!=='none'?' · جمهور '+(CL[f.c]||''):''}.`,true)
+  }catch(e){fin(navigator.onLine?'صار خطأ، جرّب ترسل رابط جديد من بطاقة المشجع.':'ما في إنترنت، افتح الرابط مرة ثانية لما يرجع النت.')}
+}
+
+/* ---------- الصف اللي في بطاقة المشجع ---------- */
+/* لين يعتمد إبراهيم الشكل: الصف يطلع بس للتجربة (?regtest مرة وحدة تحفظ في التلفون) */
+const TEST=(()=>{try{if(/[?&]regtest\b/.test(location.search))localStorage.setItem('el3azy_regtest','1');return localStorage.getItem('el3azy_regtest')==='1'}catch(e){return false}})();
+function row(el){if(!el)return;if(!TEST&&!reg()){el.hidden=true;return}css();const r=reg();el.hidden=false;
+  if(r){el.innerHTML=`<div class="rg-r"><div class="rg-ok">✅ مسجّل ${r.p==='google'?'بحساب Google':'بالإيميل'}<small>${esc(mask(r.e))}</small></div><div class="rg-n">بطاقتك مربوطة بحسابك، وتقدر ترجعها من أي تلفون بالدخول بنفس الحساب.</div></div>`;return}
+  el.innerHTML=`<div class="rg-r"><h4>سجّل وادخل منافسة دوري الجماهير</h4><p>التحديات كلها تقدر تلعبها بدون تسجيل.<br>التسجيل عشان تنحسب في ترتيب الجماهير ونخبة ناديك، ونقاطك الحالية ما تضيع.</p>
+    ${INAPP?'':'<div class="rg-g"></div>'}<button class="rg-b e rg-m" type="button">${EI}<span>سجّل بالإيميل</span></button>
+    <div class="rg-n">${INAPP?'التسجيل بحساب Google ما يشتغل داخل هالتطبيق. سجّل بالإيميل، أو افتح المنصة في المتصفح.':'مجاني · ما نطلب كلمة سر · إيميلك ما يطلع لأحد'}</div><p class="fz-err rg-e" style="margin:6px 0 0"></p></div>`;
+  const err=el.querySelector('.rg-e'),msg=t=>{err.style.color='rgba(255,245,229,.7)';err.textContent=t},bad=t=>{err.style.color='';err.textContent=t};
+  el.querySelector('.rg-m').onclick=()=>mailForm(el);
+  const gb=el.querySelector('.rg-g');
+  if(gb)(async()=>{try{const id=await gClient();if(!id){gb.innerHTML=`<button class="rg-b" type="button" disabled style="opacity:.5">${GI}<span>Google · قريباً</span></button>`;return}
+    await gLib();google.accounts.id.initialize({client_id:id,ux_mode:'popup',auto_select:false,callback:async r=>{try{const s=await gCred(r.credential,msg);if(s!=='cancel')location.reload();else msg('')}catch(e){bad(e.message==='net'?'تأكد من الإنترنت وجرب مرة ثانية':'ما قدرنا نكمل التسجيل، جرّب مرة ثانية')}}});
+    gb.innerHTML='';google.accounts.id.renderButton(gb,{type:'standard',theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'ar',width:Math.min(320,gb.clientWidth||300)})}
+    catch(e){gb.innerHTML=`<button class="rg-b" type="button" disabled style="opacity:.5">${GI}<span>Google ما اشتغل هني</span></button>`}})();
+}
+function mailForm(el){const p=PID.get('reg_p');
+  el.innerHTML=`<div class="rg-r"><h4>سجّل بالإيميل</h4><p>نرسل لك رابط، تضغطه وتكون سجّلت. بدون كلمة سر.</p>
+    <input class="fz-name rg-in" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" value="${esc(p&&p.e||'')}">
+    <button class="fz-ok rg-s" type="button">أرسل الرابط</button><p class="fz-err rg-e" style="margin:6px 0 0"></p>
+    <button class="fz-link rg-c" type="button">رجوع</button></div>`;
+  const i=el.querySelector('.rg-in'),s=el.querySelector('.rg-s'),e=el.querySelector('.rg-e');
+  el.querySelector('.rg-c').onclick=()=>row(el);
+  s.onclick=async()=>{const v=i.value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){e.textContent='اكتب إيميل صحيح';return}
+    s.disabled=true;s.textContent='لحظة...';
+    try{await sendLink(v);el.innerHTML=`<div class="rg-r"><h4>📩 شيك إيميلك</h4><p>أرسلنا رابط التسجيل على<br><b dir="ltr" style="color:#F6E3AE">${esc(v)}</b><br>افتحه من هالتلفون خلال 10 دقايق. لو ما لقيته، شيك الرسائل غير المرغوب فيها.</p><button class="fz-link rg-c" type="button">غيّر الإيميل</button></div>`;el.querySelector('.rg-c').onclick=()=>mailForm(el)}
+    catch(x){s.disabled=false;s.textContent='أرسل الرابط';e.textContent=/OPERATION_NOT_ALLOWED|UNAUTHORIZED_DOMAIN/.test(x.message)?'التسجيل بالإيميل يفتح قريباً':/TOO_MANY/.test(x.message)?'جرّبت وايد، انتظر شوي وجرب':'ما قدرنا نرسل الرابط، تأكد من الإنترنت'}}}
+
+window.EL3REG={row,reg,landing};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',landing);else landing();
+})();

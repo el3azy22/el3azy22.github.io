@@ -281,9 +281,11 @@ async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)retur
        ${rows.length>(more?3:show.length)?`<button class="pf-more" type="button">${more?'أقل ▴':'شوف كل التحديات ▾'}</button>`:''}</div>`
       :`<div class="pf-em">ما عندك نقاط ${per} لين الحين.<br>العب أي تحدي، ونقاطك تطلع هني خلال 15 دقيقة تقريباً.</div>`}
      <a class="fz-ok" href="${ROOT}fans/">🏆 الترتيب كامل</a>
+     <div class="pf-reg" hidden></div>
      <div class="pf-rkc" hidden></div>
      <div class="fz-row"><button class="fz-link pf-mk" type="button">📲 انقل بطاقتك لتلفون ثاني</button><button class="fz-link pf-x2" type="button" style="opacity:.7">إغلاق</button></div>`;
     rkRow(box.querySelector('.pf-rkc'));
+    {const rg=box.querySelector('.pf-reg'),go=()=>window.EL3REG&&EL3REG.row(rg);if(window.EL3REG)go();else{let n=0;const iv=setInterval(()=>{if(window.EL3REG||++n>40){clearInterval(iv);go()}},150)}}
     const pzb=box.querySelector('.pz-row .pz-go');pzb&&(pzb.onclick=()=>{const m=pzMine();m&&pzForm(m)});
     box.querySelectorAll('.pf-seg button').forEach(b=>b.onclick=()=>{T=b.dataset.t;draw()});
     const mb=box.querySelector('.pf-more');mb&&(mb.onclick=()=>{more=!more;draw()});
@@ -583,6 +585,9 @@ function iconAsk(bg){
 }
 function iconFirst(){if(!STAND||hasCard()||PID.get('ia_new')||/\/admin\//.test(location.pathname)||/nql=/.test(location.hash)||document.querySelector('.fz-ia'))return;gc('icon-ask');iconAsk()}
 window.EL3FAN={club,name,set,open,render,sync,tok,lock,pzForm,pzMine,pzLoad,mark,ring:ringLoad,badge,hasBadge,myRing};
+window.EL3FAN._i={PID,FB,tok,makeCode,useCode,addCss,esc,gc,CL};
+/* التسجيل (Google والإيميل): ملف منفصل ينحمل بعد البطاقة */
+(()=>{if(window.EL3REG||document.querySelector('script[data-reg]'))return;const s=document.createElement('script');s.src=ROOT+'assets/reg.js?v=1';s.async=true;s.dataset.reg='1';document.head.appendChild(s)})();
 ringLoad();
 const go=()=>{healedNote();noticeNote();render();sync();heal();iconFirst();
   const m=location.hash.match(/nql=([A-Za-z0-9-]{8,9})/);if(m){history.replaceState(null,'',location.pathname+location.search);moveIn(null,m[1])}};
