@@ -21,6 +21,7 @@ const CSS=`.rg-r{margin:10px 0 6px;padding:14px;border-radius:18px;background:li
 .rg-ok{display:flex;align-items:center;justify-content:center;gap:8px;font:600 13px 'Readex Pro';color:#F6E3AE}.rg-ok small{color:rgba(255,245,229,.55);font-weight:400;direction:ltr}
 .rg-n{font:400 11px 'Readex Pro';color:rgba(255,245,229,.5);margin-top:4px;line-height:1.6}
 .rg-in{direction:ltr;text-align:center}
+.rg-x{display:flex;justify-content:center;gap:8px;margin-top:12px}.rg-x button{flex:1;max-width:150px;height:36px;border-radius:18px;background:none;border:1px solid rgba(215,180,101,.4);color:#F6E3AE;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}.rg-x .rg-del{border-color:rgba(255,140,130,.35);color:rgba(255,170,160,.9)}
 .rg-r,.rg-r *{font-family:'Readex Pro',system-ui,-apple-system,sans-serif}`;
 function css(){if(document.getElementById('rg-css'))return;const s=document.createElement('style');s.id='rg-css';s.textContent=CSS;document.head.appendChild(s)}
 const GI='<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -108,7 +109,8 @@ async function landing(){
 /* لين يعتمد إبراهيم الشكل: الصف يطلع بس للتجربة (?regtest مرة وحدة تحفظ في التلفون) */
 const TEST=(()=>{try{if(/[?&]regtest\b/.test(location.search))localStorage.setItem('el3azy_regtest','1');return localStorage.getItem('el3azy_regtest')==='1'}catch(e){return false}})();
 function row(el){if(!el)return;if(!TEST&&!reg()){el.hidden=true;return}css();const r=reg();el.hidden=false;
-  if(r){el.innerHTML=`<div class="rg-r"><div class="rg-ok">✅ مسجّل ${r.p==='google'?'بحساب Google':r.p==='apple'?'بحساب Apple':'بالإيميل'}${/privaterelay\.appleid\.com$/i.test(r.e||'')?'':`<small>${esc(mask(r.e))}</small>`}</div><div class="rg-n">بطاقتك مربوطة بحسابك، وتقدر ترجعها من أي تلفون بالدخول بنفس الحساب.</div></div>`;return}
+  if(r){el.innerHTML=`<div class="rg-r"><div class="rg-ok">✅ مسجّل ${r.p==='google'?'بحساب Google':r.p==='apple'?'بحساب Apple':'بالإيميل'}${/privaterelay\.appleid\.com$/i.test(r.e||'')?'':`<small>${esc(mask(r.e))}</small>`}</div><div class="rg-n">بطاقتك مربوطة بحسابك، وتقدر ترجعها من أي تلفون بالدخول بنفس الحساب.</div><div class="rg-x"><button class="rg-out" type="button">تسجيل الخروج</button><button class="rg-del" type="button">حذف الحساب</button></div></div>`;
+    el.querySelector('.rg-out').onclick=signOut;el.querySelector('.rg-del').onclick=delAcct;return}
   el.innerHTML=`<div class="rg-r"><h4>سجّل وادخل منافسة دوري الجماهير</h4><p>التحديات كلها تقدر تلعبها بدون تسجيل.<br>التسجيل عشان تنحسب في ترتيب الجماهير ونخبة ناديك، ونقاطك الحالية ما تضيع.</p>
     ${INAPP?'':`<button class="rg-b a rg-a" type="button">${AI}<span>المتابعة باستخدام Apple</span></button><div class="rg-g"></div>`}<button class="rg-b e rg-m" type="button">${EI}<span>سجّل بالإيميل</span></button>
     <div class="rg-n">${INAPP?'التسجيل بحساب Apple أو Google ما يشتغل داخل هالتطبيق. سجّل بالإيميل، أو افتح المنصة في المتصفح.':'مجاني · ما نطلب كلمة سر · إيميلك ما يطلع لأحد'}</div><p class="fz-err rg-e" style="margin:6px 0 0"></p></div>`;
@@ -134,6 +136,17 @@ function mailForm(el){const p=PID.get('reg_p');
     s.disabled=true;s.textContent='لحظة...';
     try{await sendLink(v);el.innerHTML=`<div class="rg-r"><h4>📩 شيك إيميلك</h4><p>أرسلنا رابط التسجيل على<br><b dir="ltr" style="color:#F6E3AE">${esc(v)}</b><br>افتحه من هالتلفون خلال 10 دقايق. لو ما لقيته، شيك الرسائل غير المرغوب فيها.</p><button class="fz-link rg-c" type="button">غيّر الإيميل</button></div>`;el.querySelector('.rg-c').onclick=()=>mailForm(el)}
     catch(x){s.disabled=false;s.textContent='أرسل الرابط';e.textContent=/OPERATION_NOT_ALLOWED|UNAUTHORIZED_DOMAIN/.test(x.message)?'التسجيل بالإيميل يفتح قريباً':/TOO_MANY/.test(x.message)?'جرّبت وايد، انتظر شوي وجرب':'ما قدرنا نرسل الرابط، تأكد من الإنترنت'}}}
+
+
+/* ---------- الخروج وحذف الحساب ---------- */
+function wipe(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^el3azy_/.test(k)&&k!=='el3azy_regtest')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function signOut(){if(!confirm('تبا تسجّل خروج من هالتلفون؟\nبطاقتك ونقاطك محفوظة، وترجع لك يوم تدخل بنفس الحساب.'))return;gc('reg-out');wipe();location.reload()}
+async function delAcct(){
+  if(!confirm('حذف الحساب نهائي: بطاقتك ونقاطك واسمك ونتائجك كلها بتنمسح، وما نقدر نرجعها.\nمتأكد؟'))return;
+  if(!confirm('آخر تأكيد: نحذف حسابك؟'))return;
+  try{const a=await tok();const r=await fetch(`${FB.db}/dl/${a.u}.json?auth=${a.t}`,{method:'PUT',body:JSON.stringify({'.sv':'timestamp'})});if(!r.ok)throw new Error('net');
+    gc('reg-del');wipe();alert('انحذف حسابك من هالتلفون، وباقي بياناتك تنمسح من عندنا خلال ساعة.');location.reload()}
+  catch(e){alert(navigator.onLine?'ما قدرنا نحذف الحساب الحين، جرّب بعد شوي.':'ما في إنترنت، جرّب لما يرجع النت.')}}
 
 window.EL3REG={row,reg,landing,visible:()=>TEST||!!reg()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',landing);else landing();
