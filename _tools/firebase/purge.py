@@ -92,10 +92,14 @@ def main():
             auth_ok += 1
         except Exception as e:
             code = getattr(e, 'code', '')
-            if code == 400 and 'USER_NOT_FOUND' in (getattr(e, 'read', lambda: b'')().decode('utf8', 'ignore')):
+            try:
+                msg = json.loads(e.read().decode('utf8'))['error']['message']
+            except Exception:
+                msg = str(e)[:120]
+            if 'USER_NOT_FOUND' in msg:
                 auth_ok += 1
             else:
-                print(f'تنبيه: ما انمسح الحساب من Auth ({code})')
+                print(f'تنبيه: ما انمسح الحساب من Auth ({code} {msg})')
         req(f'{DB}/dl/{uid}.json', h=H, method='DELETE')
         done += 1
     print(f'انحذفت {done} بطاقة · من Auth: {auth_ok}')
