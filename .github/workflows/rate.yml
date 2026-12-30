@@ -32,6 +32,7 @@ jobs:
       - name: loop
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "el3azy-bot"
           git config user.email "el3azy-bot@users.noreply.github.com"
@@ -46,7 +47,11 @@ jobs:
           while :; do
             # نحدّث الكود كل دورة: التشغيل يطول 3 ساعات، وبدون هذا ينشر قواعد Firebase قديمة فوق الجديدة ويتعارض مع أي رفع
             git pull --rebase --autostash -q || { git rebase --abort 2>/dev/null || true; git reset -q --hard origin/main; git pull -q || true; }
+            fin(){ python3 -c "import json;print(' '.join(sorted(m['id'] for m in json.load(open('rate/data.json'))['matches'] if (m.get('st') or 0)>=6)))" 2>/dev/null; }
+            f0=$(fin)
             python3 _tools/rate/build.py || echo "::warning::build.py فشل في هالدورة"
+            # مباراة خلصت في هالدورة: المزامنة تنشغل على طول عشان أرقام اللاعبين (المباريات والأهداف) تتحدث في الشبكة و«منو اللاعب؟» (قرار إبراهيم 31 ديسمبر)
+            if [ "$(fin)" != "$f0" ] && [ -n "$f0" ]; then gh workflow run sync.yml --ref main && echo "مباراة خلصت: شغّلنا المزامنة" || echo "::warning::ما قدرنا نشغّل المزامنة"; fi
             python3 _tools/predict/build.py || echo "::warning::predict فشل في هالدورة"
             python3 _tools/match/build.py || echo "::warning::يوم المباراة فشل في هالدورة"
             python3 _tools/firebase/deploy.py || echo "::warning::نشر القواعد فشل في هالدورة"
