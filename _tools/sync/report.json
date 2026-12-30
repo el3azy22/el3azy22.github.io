@@ -1,5 +1,5 @@
 {
- "date": "2026-12-29 05:35",
+ "date": "2026-12-30 05:38",
  "changes": [],
  "problems": [],
  "stats": {
@@ -8,11 +8,6 @@
  },
  "applied": true,
  "history": [
-  {
-   "date": "2026-12-09 03:18",
-   "changes": 3,
-   "problems": 0
-  },
   {
    "date": "2026-12-09 04:48",
    "changes": 0,
@@ -157,14 +152,23 @@
    "date": "2026-12-29 05:35",
    "changes": 0,
    "problems": 0
+  },
+  {
+   "date": "2026-12-30 05:38",
+   "changes": 0,
+   "problems": 0
   }
  ],
  "check": {
-  "matches": 78,
-  "read": 78,
+  "matches": 81,
+  "read": 81,
   "diff_apps": 0,
-  "diff_goals": 0,
-  "pool_removed": 0,
-  "diffs": []
+  "diff_goals": 3,
+  "pool_removed": 8,
+  "diffs": [
+   "أهداف: إسماعيل مؤمن (ajman) صفحته 0 · المباريات 1",
+   "أهداف: رامون ميريز (nasr) صفحته 3 · المباريات 4",
+   "أهداف: لابا كودجو (sharjah) صفحته 6 · المباريات 8"
+  ]
  }
 }
