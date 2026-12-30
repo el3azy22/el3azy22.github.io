@@ -4,6 +4,7 @@ name: squads-sync
 on:
   schedule:
     - cron: '23 1 * * *'   # 5:23 الصبح بتوقيت الإمارات. احتياط: GitHub يأخّره، فـ fans-live تشغّلها في وقتها (_tools/sync/due.sh)
+    - cron: '20 20 * * *'  # 12:20 بالليل: مباريات اليوم تدخل قبل ما تكمل شبكة اليوم الجديد (خريبين 10 مباريات، 30 ديسمبر). وبعدها grid.yml يضيف الأجوبة ويرجع الحكم
   workflow_dispatch:
   push:   # لما يتغير كود المزامنة نشغلها فوراً (درس 4 ديسمبر: فشلت الصبح وما انعادت لين اليوم الثاني)
     branches: [main]
@@ -23,7 +24,7 @@ jobs:
       # تشغيل الجدول المتأخر يوقف لو مزامنة اليوم خلصت (اليدوي وتغيير الكود يشتغلون دايماً)
       - name: already done today?
         id: today
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' && github.event.schedule == '23 1 * * *'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
