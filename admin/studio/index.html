@@ -1008,7 +1008,7 @@ async function cardY(){
   const lead=((FANS&&FANS.season&&FANS.season.all&&FANS.season.all.clubs)||[]).filter(r=>r[1]===1).map(r=>r[0]);
   const {cv,x,W}=frame('حصاد السنة','منصة العازي','🎉 منصة العازي في 2026');
   x.textAlign='center';x.direction='rtl';x.fillStyle='rgba(255,245,229,.75)';x.font=`500 30px ${F}`;x.fillText('من 17 نوفمبر لين آخر يوم في السنة',W/2,372);
-  const T=[['🕵️',more(mano),'لعبوا تحدي «منو اللاعب؟»'],['🔮',more(pred),'توقع في دوري التوقعات'],['🎽',more(clubs),'مشجع اختاروا أنديتهم'],['✏️',more(named),'سجلوا أساميهم'],['⭐',more(rate),'تقييم للاعبين'],['👀',more(vis),'زيارة للمنصة']];
+  const T=[['🕵️',more(mano),'مرة لعبوا «منو اللاعب؟»'],['🔮',more(pred),'توقع في دوري التوقعات'],['🎽',more(clubs),'مشجع اختاروا أنديتهم'],['✏️',more(named),'سجلوا أساميهم'],['⭐',more(rate),'تقييم للاعبين'],['👀',more(vis),'زيارة للمنصة']];
   const gp=18,bw=(W-140-gp)/2,bh=188,y0=410;
   T.forEach(([ic,n,l],i)=>{const c=i%2,r=i/2|0,bx=W-70-bw-c*(bw+gp),by=y0+r*(bh+gp);rr(x,bx,by,bw,bh,28);
     const g=x.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,'rgba(215,180,101,.20)');g.addColorStop(1,'rgba(12,38,56,.9)');x.fillStyle=g;x.fill();x.strokeStyle='rgba(215,180,101,.5)';x.lineWidth=2;x.stroke();
@@ -1023,7 +1023,7 @@ async function cardY(){
   x.fillStyle='rgba(255,245,229,.75)';x.font=`500 25px ${F}`;x.fillText('في دوري الجماهير',W-(lead.length===1?200:110),ly+74);
   x.textAlign='center';x.fillStyle='#FFF5E5';x.font=`600 30px ${F}`;x.fillText('وفي 2027 لعبة جديدة: «باص الفريق» الإثنين 4 يناير 🚌',W/2,ly+lh+44);
   footer(x,W,'شكراً لكل واحد لعب معنا','el3azy.com');
-  const text=`🎉 منصة العازي في 2026\nمن 17 نوفمبر لين آخر يوم في السنة:\n🕵️ ${more(mano).txt} لعبوا تحدي «منو اللاعب؟»\n🔮 ${more(pred).txt} توقع\n🎽 ${more(clubs).txt} مشجع اختاروا أنديتهم\n✏️ ${more(named).txt} سجلوا أساميهم\n⭐ ${more(rate).txt} تقييم للاعبين\n👀 ${more(vis).txt} زيارة\n${ln.length?`🏆 و${ln.length>1?'جماهير '+ln.join(' و')+' يتصدرون':'جمهور '+ln[0]+' يتصدر'} موسم دوري الجماهير\n`:''}\nشكراً لكل واحد لعب معنا، وفي 2027 لعبة جديدة: «باص الفريق» الإثنين 4 يناير\nel3azy.com`;
+  const text=`🎉 منصة العازي في 2026\nمن 17 نوفمبر لين آخر يوم في السنة:\n🕵️ ${more(mano).txt} مرة لعبوا «منو اللاعب؟»\n🔮 ${more(pred).txt} توقع\n🎽 ${more(clubs).txt} مشجع اختاروا أنديتهم\n✏️ ${more(named).txt} سجلوا أساميهم\n⭐ ${more(rate).txt} تقييم للاعبين\n👀 ${more(vis).txt} زيارة\n${ln.length?`🏆 و${ln.length>1?'جماهير '+ln.join(' و')+' يتصدرون':'جمهور '+ln[0]+' يتصدر'} موسم دوري الجماهير\n`:''}\nشكراً لكل واحد لعب معنا، وفي 2027 لعبة جديدة: «باص الفريق» الإثنين 4 يناير\nel3azy.com`;
   return {cv,text,empty:!mano}}
 const rY=()=>show('Y',cardY,'2026','','ما قدرنا نحمّل الأرقام.');
 
