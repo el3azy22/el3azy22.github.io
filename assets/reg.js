@@ -11,10 +11,11 @@ const INAPP=/Twitter|Instagram|Snapchat|musical_ly|TikTok|BytedanceWebview|FBAN|
 const post=(m,b)=>fetch(IT+m+'?key='+FB.key,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok||j.error)throw new Error((j.error&&j.error.message)||'net');return j});
 const claims=t=>{try{return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return{}}};
 const mask=e=>{const [a,b]=(e||'').split('@');return a&&b?(a.length<=2?a[0]+'•':a.slice(0,2)+'•••')+'@'+b:''};
-const reg=()=>PID.get('reg');                         // {e, p:'google'|'email'}
+const reg=()=>PID.get('reg');                         // {e, p:'google'|'apple'|'email'}
 const CSS=`.rg-r{margin:10px 0 6px;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(23,64,90,.9),rgba(11,36,53,.9));border:1px solid rgba(215,180,101,.3);text-align:center}
 .rg-r h4{margin:0 0 4px;font:700 15px 'Readex Pro';color:#FFF5E5}.rg-r p{margin:0 0 12px;font:400 12px 'Readex Pro';color:rgba(255,245,229,.65);line-height:1.7}
 .rg-b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;height:46px;border-radius:23px;border:1px solid rgba(255,245,229,.18);background:#FFF5E5;color:#071D2B;font:600 14.5px 'Readex Pro';cursor:pointer;margin-bottom:8px;white-space:nowrap}
+.rg-b.a{background:#000;color:#fff;border-color:rgba(255,255,255,.25)}.rg-b.a svg{width:19px;height:19px;margin-top:-2px}
 .rg-b.e{background:none;color:#F6E3AE;border-color:rgba(215,180,101,.45)}.rg-b svg{width:20px;height:20px;flex:none}
 .rg-g{display:flex;justify-content:center;min-height:46px;margin-bottom:8px}
 .rg-ok{display:flex;align-items:center;justify-content:center;gap:8px;font:600 13px 'Readex Pro';color:#F6E3AE}.rg-ok small{color:rgba(255,245,229,.55);font-weight:400;direction:ltr}
@@ -47,14 +48,31 @@ async function gClient(){if(GID)return GID;
   try{const j=await post('createAuthUri',{providerId:'google.com',continueUri:location.origin+'/'});GID=new URL(j.authUri).searchParams.get('client_id')}catch(e){}
   return GID||(GID='31493646841-k3m9qkptcbkgdnrmkgu7m3ault91jk1q.apps.googleusercontent.com')}
 function gLib(){return window.google&&google.accounts&&google.accounts.id?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=1;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function gCred(cred,msg){
+/* ربط حساب خارجي (Google أو Apple) بالبطاقة الحالية، أو الدخول على بطاقته المسجلة */
+async function idp(cred,pv,msg,nonce){
   msg('لحظة...');const a=await tok();
-  const b={postBody:'id_token='+encodeURIComponent(cred)+'&providerId=google.com',requestUri:location.origin,returnSecureToken:true,returnIdpCredential:true};
+  const b={postBody:'id_token='+encodeURIComponent(cred)+'&providerId='+pv+'.com'+(nonce?'&nonce='+nonce:''),requestUri:location.origin,returnSecureToken:true,returnIdpCredential:true};
   let j;try{j=await post('signInWithIdp',Object.assign({idToken:a.t},b))}catch(e){
     if(!/FEDERATED_USER_ID_ALREADY_LINKED|EMAIL_EXISTS|CREDENTIAL_ALREADY_IN_USE/.test(e.message))throw e;j=null}
-  if(j&&j.localId===a.u&&!j.errorMessage){await done(j,'google');return 'linked'}
+  if(j&&j.localId===a.u&&!j.errorMessage){await done(j,pv);return 'linked'}
   if(!confirm(SWQ))return 'cancel';
-  const k=await post('signInWithIdp',b);await switchTo(k,'google');return 'switched'}
+  const k=await post('signInWithIdp',b);await switchTo(k,pv);return 'switched'}
+const gCred=(c,msg)=>idp(c,'google',msg);
+
+/* ---------- Apple (Sign in with Apple JS · معرّف الموقع ae.el3azy.web) ---------- */
+const AP={id:'ae.el3azy.web',ret:'https://el3azy.com/'};
+const AI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.27-.87-2.29-3.52zM14.2 6.13c.6-.73 1.01-1.74.9-2.75-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.23z"/></svg>';
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+let aRaw='';
+function aLib(){return window.AppleID&&AppleID.auth?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/ar_AE/appleid.auth.js';s.async=1;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+/* نجهزها قبل الضغط: سفاري يمنع النافذة لو انفتحت بعد انتظار */
+async function aPrep(){await aLib();aRaw=hex(crypto.getRandomValues(new Uint8Array(16)));
+  const n=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(aRaw)));
+  AppleID.auth.init({clientId:AP.id,scope:'email',redirectURI:AP.ret,usePopup:true,nonce:n})}
+async function aSign(msg){
+  let r;try{r=await AppleID.auth.signIn()}catch(e){if(/popup_closed|user_cancel/i.test((e&&e.error)||''))return 'cancel';throw e}
+  const raw=aRaw;aPrep().catch(()=>{});
+  return idp(r.authorization.id_token,'apple',msg,raw)}
 
 /* ---------- الإيميل برابط دخول ---------- */
 async function sendLink(email){
@@ -89,12 +107,15 @@ async function landing(){
 /* لين يعتمد إبراهيم الشكل: الصف يطلع بس للتجربة (?regtest مرة وحدة تحفظ في التلفون) */
 const TEST=(()=>{try{if(/[?&]regtest\b/.test(location.search))localStorage.setItem('el3azy_regtest','1');return localStorage.getItem('el3azy_regtest')==='1'}catch(e){return false}})();
 function row(el){if(!el)return;if(!TEST&&!reg()){el.hidden=true;return}css();const r=reg();el.hidden=false;
-  if(r){el.innerHTML=`<div class="rg-r"><div class="rg-ok">✅ مسجّل ${r.p==='google'?'بحساب Google':'بالإيميل'}<small>${esc(mask(r.e))}</small></div><div class="rg-n">بطاقتك مربوطة بحسابك، وتقدر ترجعها من أي تلفون بالدخول بنفس الحساب.</div></div>`;return}
+  if(r){el.innerHTML=`<div class="rg-r"><div class="rg-ok">✅ مسجّل ${r.p==='google'?'بحساب Google':r.p==='apple'?'بحساب Apple':'بالإيميل'}<small>${esc(mask(r.e))}</small></div><div class="rg-n">بطاقتك مربوطة بحسابك، وتقدر ترجعها من أي تلفون بالدخول بنفس الحساب.</div></div>`;return}
   el.innerHTML=`<div class="rg-r"><h4>سجّل وادخل منافسة دوري الجماهير</h4><p>التحديات كلها تقدر تلعبها بدون تسجيل.<br>التسجيل عشان تنحسب في ترتيب الجماهير ونخبة ناديك، ونقاطك الحالية ما تضيع.</p>
-    ${INAPP?'':'<div class="rg-g"></div>'}<button class="rg-b e rg-m" type="button">${EI}<span>سجّل بالإيميل</span></button>
-    <div class="rg-n">${INAPP?'التسجيل بحساب Google ما يشتغل داخل هالتطبيق. سجّل بالإيميل، أو افتح المنصة في المتصفح.':'مجاني · ما نطلب كلمة سر · إيميلك ما يطلع لأحد'}</div><p class="fz-err rg-e" style="margin:6px 0 0"></p></div>`;
+    ${INAPP?'':`<button class="rg-b a rg-a" type="button">${AI}<span>المتابعة باستخدام Apple</span></button><div class="rg-g"></div>`}<button class="rg-b e rg-m" type="button">${EI}<span>سجّل بالإيميل</span></button>
+    <div class="rg-n">${INAPP?'التسجيل بحساب Apple أو Google ما يشتغل داخل هالتطبيق. سجّل بالإيميل، أو افتح المنصة في المتصفح.':'مجاني · ما نطلب كلمة سر · إيميلك ما يطلع لأحد'}</div><p class="fz-err rg-e" style="margin:6px 0 0"></p></div>`;
   const err=el.querySelector('.rg-e'),msg=t=>{err.style.color='rgba(255,245,229,.7)';err.textContent=t},bad=t=>{err.style.color='';err.textContent=t};
   el.querySelector('.rg-m').onclick=()=>mailForm(el);
+  const ab=el.querySelector('.rg-a');
+  if(ab){aPrep().catch(()=>{ab.disabled=true;ab.style.opacity=.5});
+    ab.onclick=async()=>{if(!window.AppleID||!aRaw)return;try{const s=await aSign(msg);if(s!=='cancel')location.reload();else msg('')}catch(e){bad(e.message==='net'?'تأكد من الإنترنت وجرب مرة ثانية':'ما قدرنا نكمل التسجيل، جرّب مرة ثانية')}}}
   const gb=el.querySelector('.rg-g');
   if(gb)(async()=>{try{const id=await gClient();if(!id){gb.innerHTML=`<button class="rg-b" type="button" disabled style="opacity:.5">${GI}<span>Google · قريباً</span></button>`;return}
     await gLib();google.accounts.id.initialize({client_id:id,ux_mode:'popup',auto_select:false,callback:async r=>{try{const s=await gCred(r.credential,msg);if(s!=='cancel')location.reload();else msg('')}catch(e){bad(e.message==='net'?'تأكد من الإنترنت وجرب مرة ثانية':'ما قدرنا نكمل التسجيل، جرّب مرة ثانية')}}});
@@ -113,6 +134,6 @@ function mailForm(el){const p=PID.get('reg_p');
     try{await sendLink(v);el.innerHTML=`<div class="rg-r"><h4>📩 شيك إيميلك</h4><p>أرسلنا رابط التسجيل على<br><b dir="ltr" style="color:#F6E3AE">${esc(v)}</b><br>افتحه من هالتلفون خلال 10 دقايق. لو ما لقيته، شيك الرسائل غير المرغوب فيها.</p><button class="fz-link rg-c" type="button">غيّر الإيميل</button></div>`;el.querySelector('.rg-c').onclick=()=>mailForm(el)}
     catch(x){s.disabled=false;s.textContent='أرسل الرابط';e.textContent=/OPERATION_NOT_ALLOWED|UNAUTHORIZED_DOMAIN/.test(x.message)?'التسجيل بالإيميل يفتح قريباً':/TOO_MANY/.test(x.message)?'جرّبت وايد، انتظر شوي وجرب':'ما قدرنا نرسل الرابط، تأكد من الإنترنت'}}}
 
-window.EL3REG={row,reg,landing};
+window.EL3REG={row,reg,landing,visible:()=>TEST||!!reg()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',landing);else landing();
 })();

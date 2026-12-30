@@ -283,14 +283,14 @@ async function profile(bg,close){const box=bg.querySelector('#pf');if(!box)retur
      <a class="fz-ok" href="${ROOT}fans/">🏆 الترتيب كامل</a>
      <div class="pf-reg" hidden></div>
      <div class="pf-rkc" hidden></div>
-     <div class="fz-row"><button class="fz-link pf-mk" type="button">📲 انقل بطاقتك لتلفون ثاني</button><button class="fz-link pf-x2" type="button" style="opacity:.7">إغلاق</button></div>`;
+     <div class="fz-row">${PID.get('reg')?'<span class="pf-mh">📲 بتلفون ثاني؟ ادخل بنفس حسابك</span>':'<button class="fz-link pf-mk" type="button">📲 انقل بطاقتك لتلفون ثاني</button>'}<button class="fz-link pf-x2" type="button" style="opacity:.7">إغلاق</button></div>`;
     rkRow(box.querySelector('.pf-rkc'));
     {const rg=box.querySelector('.pf-reg'),go=()=>window.EL3REG&&EL3REG.row(rg);if(window.EL3REG)go();else{let n=0;const iv=setInterval(()=>{if(window.EL3REG||++n>40){clearInterval(iv);go()}},150)}}
     const pzb=box.querySelector('.pz-row .pz-go');pzb&&(pzb.onclick=()=>{const m=pzMine();m&&pzForm(m)});
     box.querySelectorAll('.pf-seg button').forEach(b=>b.onclick=()=>{T=b.dataset.t;draw()});
     const mb=box.querySelector('.pf-more');mb&&(mb.onclick=()=>{more=!more;draw()});
     const rgs=box.querySelector('.rg-sh');rgs&&(rgs.onclick=()=>ringShare());
-    box.querySelector('.pf-ed').onclick=toEdit;box.querySelector('.pf-x2').onclick=close;box.querySelector('.pf-mk').onclick=()=>moveOut(bg);
+    box.querySelector('.pf-ed').onclick=toEdit;box.querySelector('.pf-x2').onclick=close;{const mk=box.querySelector('.pf-mk');mk&&(mk.onclick=()=>moveOut(bg))}
   };
   draw();
 }
@@ -299,7 +299,13 @@ function rkRow(el){if(!el||!crypto.subtle)return;
     <small>صوّره واحفظه، يرجّع بطاقتك لو ضاعت · <button class="fz-link rk-sw" type="button">غيّره</button></small>`;
     el.querySelector('.rk-cp').onclick=async e=>{try{await navigator.clipboard.writeText(fmtCode(c));e.target.textContent='✓ انسخ'}catch(_){prompt('انسخ:',fmtCode(c))}};
     el.querySelector('.rk-sw').onclick=async e=>{if(!confirm('نسوي لك رمز جديد، والقديم ما يشتغل بعدها. أكيد؟'))return;e.target.textContent='...';try{paint(await swapRk())}catch(_){e.target.textContent='غيّره'}}};
-  const c=PID.get('rk');if(c)return paint(c);myRk().then(paint).catch(()=>{})}
+  // المسجّل: حسابه هو الطريقة الأساسية، والرمز يظل احتياط مطوي (قرار إبراهيم 29 ديسمبر)
+  const R=PID.get('reg'),vis=window.EL3REG&&EL3REG.visible&&EL3REG.visible();
+  const draw=c=>{if(R){el.hidden=false;el.innerHTML=`<details class="rk-d"><summary>🔐 رمز احتياطي</summary><div class="rk-l"><b dir="ltr">${fmtCode(c)}</b><button class="fz-link rk-cp" type="button">انسخ</button></div><small>لو ما قدرت تدخل بحسابك، هالرمز يرجّع بطاقتك · <button class="fz-link rk-sw" type="button">غيّره</button></small></details>`;
+      el.querySelector('.rk-cp').onclick=async e=>{try{await navigator.clipboard.writeText(fmtCode(c));e.target.textContent='✓ انسخ'}catch(_){prompt('انسخ:',fmtCode(c))}};
+      el.querySelector('.rk-sw').onclick=async e=>{if(!confirm('نسوي لك رمز جديد، والقديم ما يشتغل بعدها. أكيد؟'))return;e.target.textContent='...';try{draw(await swapRk())}catch(_){e.target.textContent='غيّره'}};return}
+    paint(c);if(vis)el.insertAdjacentHTML('beforeend','<small class="rk-n">سجّل بحسابك فوق، وترجع بطاقتك من أي تلفون بدون رمز.</small>')};
+  const c=PID.get('rk');if(c)return draw(c);myRk().then(draw).catch(()=>{})}
 function addCss(){if(document.getElementById('fz-css'))return;const s=document.createElement('style');s.id='fz-css';s.textContent=css+RCSS;document.head.appendChild(s)}
 
 // «أول 55» ليلة عيد الاتحاد الـ55 (1 ديسمبر): شارة في البطاقة. الرقم من السيرفر (e55/u/<uid>)، ونسخة في التلفون
@@ -560,7 +566,8 @@ async function ringShare(){const R=myRing(),n=(name()||'').trim(),c=club(),W=108
   gc('ring-share');
   try{const f=new File([blob],'el3azy-ring.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='el3azy-ring.png';a.click();window.open('https://x.com/intent/post?text='+encodeURIComponent(txt),'_blank')}
-const RCSS=`.rg{display:flex;gap:14px;align-items:center;margin:4px 0 14px;padding:12px;border-radius:18px;background:linear-gradient(180deg,rgba(215,180,101,.10),rgba(215,180,101,.03));border:1px solid rgba(215,180,101,.28);text-align:right}
+const RCSS=`.rk-d summary{cursor:pointer;font-size:12.5px;color:rgba(255,245,229,.6);list-style:none;padding:4px 0}.rk-d summary::-webkit-details-marker{display:none}.rk-d[open] summary{color:#F6E3AE}.rk-n{display:block;margin-top:6px;color:#F6E3AE;opacity:.85}.pf-mh{white-space:nowrap;font-size:12px;color:rgba(255,245,229,.6);line-height:1.6}
+.rg{display:flex;gap:14px;align-items:center;margin:4px 0 14px;padding:12px;border-radius:18px;background:linear-gradient(180deg,rgba(215,180,101,.10),rgba(215,180,101,.03));border:1px solid rgba(215,180,101,.28);text-align:right}
 .rg-v{position:relative;flex:none;width:104px;height:104px}.rg-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .rg-c b{font:700 26px 'Readex Pro';color:#FFF5E5}.rg-c span{font:500 10.5px 'Readex Pro';color:#D7B465;margin-top:3px}
 .rg-t{flex:1;min-width:0}.rg-t>b{display:flex;align-items:center;font:700 15px 'Readex Pro';color:#F2DDA4}.rg-t>small{display:block;font-size:12.5px;line-height:1.6;opacity:.9;margin-top:2px}.rg-t>small b{color:#F2DDA4}
@@ -587,7 +594,7 @@ function iconFirst(){if(!STAND||hasCard()||PID.get('ia_new')||/\/admin\//.test(l
 window.EL3FAN={club,name,set,open,render,sync,tok,lock,pzForm,pzMine,pzLoad,mark,ring:ringLoad,badge,hasBadge,myRing};
 window.EL3FAN._i={PID,FB,tok,makeCode,useCode,addCss,esc,gc,CL};
 /* التسجيل (Google والإيميل): ملف منفصل ينحمل بعد البطاقة */
-(()=>{if(window.EL3REG||document.querySelector('script[data-reg]'))return;const s=document.createElement('script');s.src=ROOT+'assets/reg.js?v=1';s.async=true;s.dataset.reg='1';document.head.appendChild(s)})();
+(()=>{if(window.EL3REG||document.querySelector('script[data-reg]'))return;const s=document.createElement('script');s.src=ROOT+'assets/reg.js?v=2';s.async=true;s.dataset.reg='1';document.head.appendChild(s)})();
 ringLoad();
 const go=()=>{healedNote();noticeNote();render();sync();heal();iconFirst();
   const m=location.hash.match(/nql=([A-Za-z0-9-]{8,9})/);if(m){history.replaceState(null,'',location.pathname+location.search);moveIn(null,m[1])}};
