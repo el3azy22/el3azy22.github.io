@@ -107,10 +107,11 @@ def main():
     def recent(pid, club):
         f = last.get(club)
         if not f:
-            return 0, 0
+            return 0, 0, 0
         st, cf = lineups[f], cache[f]
         played = {ALIAS.get(x, x) for x in {y[1] for y in st} | set(cf['on']) | set(cf.get('off') or [])}
-        return (1 if pid in played else 0), sum(1 for x in cf['g'] if ALIAS.get(x, x) == pid)
+        return ((1 if pid in played else 0), sum(1 for x in cf['g'] if ALIAS.get(x, x) == pid),
+                sum(1 for x in cf.get('og') or [] if ALIAS.get(x, x) == pid))
 
     mp = os.path.join(R, 'mano', 'data.json')
     md = json.load(open(mp, encoding='utf8'))
@@ -128,7 +129,7 @@ def main():
             if raw - p['gl']:
                 p['ogx'] = raw - p['gl']
             continue
-        ra, rg = recent(p['id'], p['c'])
+        ra, rg, rog = recent(p['id'], p['c'])
         if 'ap' in fx or (ra and p['apm'] - (p.get('ap') or 0) == ra):   # stat_fix.json، أو صفحته متأخرة عن آخر مباراة
             p['ap'] = p['apm']
         if (p.get('ap') or 0) != p['apm']:
@@ -138,11 +139,14 @@ def main():
         # صفحات المباريات أحياناً ناقصها حدث (هدف يونايتد أمام النصر)، فما تغلب الصفحة؛ الاختلاف ينكتب للمراجعة.
         # مرة وحدة بس: لو الفحص انعاد بدون مزامنة جديدة، رقم الصفحة = الحالي + اللي انقص قبل (ogx)
         raw = (p.get('gl') or 0) + (p.pop('ogx', 0) or 0)
-        p['gl'] = p['glm'] if 'gl' in fx else max(0, raw - ogs.get(p['id'], 0))
-        if raw - p['gl'] > 0:
-            p['ogx'] = raw - p['gl']
-        if rg and not ogs.get(p['id']) and p['glm'] - p['gl'] == rg:     # سجّل في آخر مباراة وصفحته ما تحدثت
+        og = ogs.get(p['id'], 0)
+        p['gl'] = p['glm'] if 'gl' in fx else max(0, raw - og)
+        # سجّل (أو سجّل عكسي) في آخر مباراة وصفحته ما تحدثت: رقم الصفحة = أهداف قبلها + عكسي قبلها.
+        # قبل كانت تنحسب بس للي ما عنده عكسي بالموسم (لابا كودجو ورامون ميريز وإسماعيل مؤمن، 30 ديسمبر)
+        if (rg or rog) and raw == (p['glm'] - rg) + (og - rog):
             p['gl'] = p['glm']
+        if raw != p['gl']:
+            p['ogx'] = raw - p['gl']   # ممكن بالسالب (الصفحة متأخرة)، عشان لو الفحص انعاد بدون مزامنة يرجع نفس رقم الصفحة
         if (p.get('gl') or 0) != p['glm']:
             diff_gl.append(f"{p['n']} ({p['c']}) صفحته {p.get('gl') or 0} · المباريات {p['glm']}")
     by = {p['id']: p for p in md['players']}

@@ -317,6 +317,25 @@ _rp = json.load(open(f'{_tmp}/sync/report.json'))
 check('فحص المصدرين ومباراة ما انقرت: العكسي ينقص من الأهداف', (_md['og1']['gl'], _md['og1'].get('ogx')) == (0, 2), _md['og1'])
 check('فحص المصدرين ومباراة ما انقرت: التصحيح الثابت ينطبق (الأكثر)', (_md['fx1']['gl'], _md['fx1']['ap']) == (3, 5), _md['fx1'])
 check('فحص المصدرين ومباراة ما انقرت: الباقين ما يتغيرون ولا القائمة', _md['ok1']['gl'] == 1 and json.load(open(f'{_tmp}/mano/data.json'))['pool'] == ['og1', 'fx1'] and _rp['check']['read'] == 1, _rp)
+# صفحة اللاعب متأخرة عن آخر مباراة وعنده عكسي (30 ديسمبر: لابا كودجو 6 بدل 8، ميريز 3 بدل 4، إسماعيل مؤمن 0 بدل 1)
+_tmp2 = _tf.mkdtemp(); os.makedirs(f'{_tmp2}/mano'); os.makedirs(f'{_tmp2}/sync')
+# s1: عكسي قديم + هدفين بآخر مباراة (الصفحة 7 = 6 + عكسي) · s2: عكسي بآخر مباراة (الصفحة 4 = أهدافه) · s3: محدّثة (هدف + عكسي = 2)
+json.dump({'players': [{'id': 's1', 'n': 'a', 'c': 'a', 'ap': 2, 'gl': 2}, {'id': 's2', 'n': 'b', 'c': 'a', 'ap': 2, 'gl': 1},
+                       {'id': 's3', 'n': 'c', 'c': 'a', 'ap': 2, 'gl': 2}], 'pool': []}, open(f'{_tmp2}/mano/data.json', 'w'))
+json.dump({'problems': []}, open(f'{_tmp2}/sync/report.json', 'w'))
+json.dump({'m1': [['a', 's1'], ['a', 's2'], ['a', 's3']], 'm2': [['a', 's1'], ['a', 's2'], ['a', 's3']]}, open(f'{_tmp2}/sync/league_lineups_2026-2027.json', 'w'))
+json.dump({'m1': {'v': 4, 'on': [], 'off': [], 'g': ['s1', 's2', 's3'], 'og': ['s1']},
+           'm2': {'v': 4, 'on': [], 'off': [], 'g': ['s1', 's1'], 'og': ['s2', 's3']}}, open(f'{_tmp2}/sync/match_apps.json', 'w'))
+_DC.R, _DC.SYNC, _DC.CACHE, _DC.FIX = _tmp2, f'{_tmp2}/sync', f'{_tmp2}/sync/match_apps.json', {}
+_DC.read_match = lambda *a: None
+try:
+    for _ in range(2):    # مرتين: الفحص لو انعاد بدون مزامنة يعطي نفس الرقم
+        with _cl.redirect_stdout(_io.StringIO()):
+            _DC.main()
+finally:
+    _DC.R, _DC.SYNC, _DC.CACHE, _DC.FIX, _DC.read_match = _sv
+_md2 = {p['id']: p for p in json.load(open(f'{_tmp2}/mano/data.json'))['players']}
+check('فحص المصدرين: الصفحة متأخرة واللاعب عنده عكسي = أهداف المباريات', [_md2[k]['gl'] for k in ('s1', 's2', 's3')] == [3, 1, 1], _md2)
 check('تصحيح الأرقام الثابت للاعبين عندنا بس (ap أو gl)', all(k in _ids and set(v) <= {'ap', 'gl'} for k, v in _FX.items() if k != '_'), _FX)
 
 # مراجعة 8 ديسمبر: بيانات كل لاعب كاملة، وشروط الشبكة تطابق النص المكتوب للمشجع

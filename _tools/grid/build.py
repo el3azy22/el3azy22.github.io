@@ -365,6 +365,7 @@ def fill(existing, first, last, P, rng):
                     g['j'] = 1
                 except SystemExit:
                     g = None
+                    kd = kind(d)   # ما انبنت شبكة الجولة: نرجع لنوع اليوم
             if g is None:
                 g, sig = make_grid(P, C, rng, club_use, recent, VS[md + ('w' if kd != 'club' else '')], cond_use=cond_use, theme=th.get('only'), md=md, kd=kd)
             g['n'] = d - first + 1 if not GRID_START else d - GRID_START + 1

@@ -163,12 +163,8 @@
   "matches": 81,
   "read": 81,
   "diff_apps": 0,
-  "diff_goals": 3,
-  "pool_removed": 8,
-  "diffs": [
-   "أهداف: إسماعيل مؤمن (ajman) صفحته 0 · المباريات 1",
-   "أهداف: رامون ميريز (nasr) صفحته 3 · المباريات 4",
-   "أهداف: لابا كودجو (sharjah) صفحته 6 · المباريات 8"
-  ]
+  "diff_goals": 0,
+  "pool_removed": 0,
+  "diffs": []
  }
 }
