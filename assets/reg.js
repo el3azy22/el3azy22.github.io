@@ -14,7 +14,7 @@ const mask=e=>{const [a,b]=(e||'').split('@');return a&&b?(a.length<=2?a[0]+'•
 const reg=()=>PID.get('reg');                         // {e, p:'google'|'apple'|'email'}
 const CSS=`.rg-r{margin:10px 0 6px;padding:14px;border-radius:18px;background:linear-gradient(160deg,rgba(23,64,90,.9),rgba(11,36,53,.9));border:1px solid rgba(215,180,101,.3);text-align:center}
 .rg-r h4{margin:0 0 4px;font:700 15px 'Readex Pro';color:#FFF5E5}.rg-r p{margin:0 0 12px;font:400 12px 'Readex Pro';color:rgba(255,245,229,.65);line-height:1.7}
-.rg-b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;height:46px;border-radius:23px;border:1px solid rgba(255,245,229,.18);background:#FFF5E5;color:#071D2B;font:600 14.5px 'Readex Pro';cursor:pointer;margin-bottom:8px;white-space:nowrap}
+.rg-b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;height:46px;border-radius:23px;border:1px solid rgba(255,245,229,.18);background:#FFF5E5;color:#071D2B;font:600 14.5px 'Readex Pro',system-ui,-apple-system,sans-serif;cursor:pointer;margin-bottom:8px;white-space:nowrap}
 .rg-b.a{background:#000;color:#fff;border-color:rgba(255,255,255,.25)}.rg-b.a svg{width:19px;height:19px;margin-top:-2px}
 .rg-b.e{background:none;color:#F6E3AE;border-color:rgba(215,180,101,.45)}.rg-b svg{width:20px;height:20px;flex:none}
 .rg-g{display:flex;justify-content:center;min-height:46px;margin-bottom:8px}
@@ -64,7 +64,7 @@ const AP={id:'ae.el3azy.web',ret:'https://el3azy.com/'};
 const AI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.27-.87-2.29-3.52zM14.2 6.13c.6-.73 1.01-1.74.9-2.75-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.23z"/></svg>';
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 let aRaw='';
-function aLib(){return window.AppleID&&AppleID.auth?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/ar_AE/appleid.auth.js';s.async=1;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function aLib(){return window.AppleID&&AppleID.auth?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/ar_SA/appleid.auth.js';s.async=1;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 /* نجهزها قبل الضغط: سفاري يمنع النافذة لو انفتحت بعد انتظار */
 async function aPrep(){await aLib();aRaw=hex(crypto.getRandomValues(new Uint8Array(16)));
   const n=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(aRaw)));
