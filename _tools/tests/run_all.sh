@@ -4,6 +4,8 @@
 cd "$(dirname "$0")/../.."
 EMU=${EMU_DIR:-/tmp/emu}
 if ! curl -s -m 3 localhost:9000 >/dev/null; then
+  # جهاز جديد بدون firebase-tools: نسخة 14 (الأحدث منها تبا Java 25 والمحاكي ما يشتغل)
+  command -v firebase >/dev/null || npm i -g firebase-tools@14 >/tmp/npm-firebase.log 2>&1
   mkdir -p "$EMU" && [ -f "$EMU/firebase.json" ] || echo '{"database":{"rules":"rules.json"},"emulators":{"database":{"port":9000}}}' > "$EMU/firebase.json"
   [ -f "$EMU/rules.json" ] || echo '{"rules":{".read":true,".write":true}}' > "$EMU/rules.json"
   (cd "$EMU" && setsid firebase emulators:start --only database --project demo-el3 >/tmp/emu.log 2>&1 </dev/null &) >/dev/null 2>&1
