@@ -97,7 +97,7 @@ async function landing(){
       if(/INVALID_OOB_CODE|EXPIRED_OOB_CODE/.test(e.message))return fin('الرابط انتهى أو انستخدم قبل. افتح بطاقة المشجع وأرسل رابط جديد.');
       if(!/EMAIL_EXISTS|CREDENTIAL_ALREADY_IN_USE/.test(e.message))throw e}
     try{localStorage.removeItem('el3azy_reg_p')}catch(e){}
-    if(j&&j.localId===a.u){await done(j,'email',email);return fin('بطاقتك صارت مربوطة بإيميلك، ونقاطك محفوظة فيها.',true)}
+    if(j&&j.localId===a.u){await done(j,'email',email);return fin(p?'بطاقتك صارت مربوطة بإيميلك، ونقاطك محفوظة فيها.':'بطاقتك صارت مربوطة بإيميلك، ونقاطك محفوظة فيها.<br>لو كنت فاتح المنصة من أيقونة على شاشتك، ارجع لها وبتلقى بطاقتك نفسها مسجّلة.',true)}
     if(!confirm(SWQ))return fin('خليناك على البطاقة اللي في هالتلفون.');
     // نفس الرابط انستخدم مع الربط؟ لو رفض الربط الرابط يظل صالح للدخول
     const k=await post('signInWithEmailLink',{email,oobCode:oob,returnSecureToken:true});
@@ -148,6 +148,17 @@ async function delAcct(){
     gc('reg-del');wipe();alert('انحذف حسابك من هالتلفون، وباقي بياناتك تنمسح من عندنا خلال ساعة.');location.reload()}
   catch(e){alert(navigator.onLine?'ما قدرنا نحذف الحساب الحين، جرّب بعد شوي.':'ما في إنترنت، جرّب لما يرجع النت.')}}
 
+/* رجع من رابط الإيميل في متصفح ثاني (مثلاً من الأيقونة اللي على الشاشة لسفاري): البطاقة نفسها انربطت في السيرفر،
+   فهنا نتأكد من حسابه ونطلّعه مسجّل بدون ما يسوي شي (بس لو عنده طلب تسجيل بالإيميل لين يومين) */
+let chkT=0;
+async function sync(){if(reg())return;const p=PID.get('reg_p');if(!p||Date.now()-p.t>2*864e5)return;if(Date.now()-chkT<15e3)return;chkT=Date.now();
+  try{const a=await tok();const j=await post('lookup',{idToken:a.t});const u=(j.users||[])[0];if(!u)return;
+    const pr=(u.providerUserInfo||[]).map(x=>x.providerId);if(!u.emailVerified&&!pr.length)return;
+    const pv=pr.includes('apple.com')?'apple':pr.includes('google.com')?'google':(u.email&&(pr.includes('password')||u.emailLinkSignin||u.emailVerified))?'email':'';if(!pv)return;
+    PID.set('reg',{e:u.email||'',p:pv});try{localStorage.removeItem('el3azy_reg_p')}catch(e){}
+    document.querySelectorAll('.pf-reg').forEach(el=>row(el));gc('reg-sync')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+
 window.EL3REG={row,reg,landing,visible:()=>TEST||!!reg()};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',landing);else landing();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{landing();sync()});else{landing();sync()}
 })();
