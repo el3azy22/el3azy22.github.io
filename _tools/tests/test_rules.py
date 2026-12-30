@@ -449,11 +449,22 @@ def fv_tests():
     check('ما يقرا تسجيل غيره', requests.get(url('fv/a3', 'a9')).status_code, 401)
 
 
+def dl_tests():
+    print('\n— حذف الحساب (dl) —')
+    reset({'dl': {}})
+    check('يطلب حذف حسابه بوقت السيرفر', put('d1', 'dl/d1', {'.sv': 'timestamp'}), 200)
+    check('وقت من عنده يرفض', put('d2', 'dl/d2', 123), 401)
+    check('ما يطلب حذف غيره', put('d1', 'dl/d3', {'.sv': 'timestamp'}), 401)
+    check('ما يلغي طلبه بنفسه', requests.delete(url('dl/d1', 'd1')).status_code, 401)
+    check('يقرا طلبه', requests.get(url('dl/d1', 'd1')).status_code, 200)
+    check('ما يقرا طلب غيره', requests.get(url('dl/d1', 'd9')).status_code, 401)
+
+
 if __name__ == '__main__':
     try:
         requests.get(f'{B}/.json?ns={NS}', timeout=3)
     except Exception:
         sys.exit('المحاكي مب شغال على ' + B)
-    mano_tests(); predict_tests(); rate_tests(); fan_tests(); grid_tests(); tp_tests(); k5_tests(); launch_tests(); x_tests(); rk_tests(); r_tests(); prize_tests(); go_tests(); rkq_tests(); fv_tests()
+    mano_tests(); predict_tests(); rate_tests(); fan_tests(); grid_tests(); tp_tests(); k5_tests(); launch_tests(); x_tests(); rk_tests(); r_tests(); prize_tests(); go_tests(); rkq_tests(); fv_tests(); dl_tests()
     print(f'\nالنتيجة: {ok} نجح · {fail} فشل')
     sys.exit(1 if fail else 0)

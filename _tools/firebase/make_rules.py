@@ -114,6 +114,10 @@ rules["rules"].update({
  # السيرفر يقبلها بس لو التوكن فيه إيميل مأكد، والإيميل نفسه ما ينحفظ في القاعدة. المشجع ما يقدر يمسحها؛ المدير بس.
  "fv":{".read":ISADM,"$u":{".read":"auth != null && auth.uid == $u",
    ".write":f"(auth != null && auth.uid == $u && auth.token.email_verified == true && newData.val() == true) || ({ISADM} && !newData.exists())"}},
+ # حذف الحساب (قرار إبراهيم 30 ديسمبر): dl/$u = وقت الطلب. المشجع يكتبه لنفسه بس، و_tools/firebase/purge.py
+ # (كل ساعة) يمسح كل بياناته (كل مسار فيه $u) وحسابه من Firebase Auth، وبعدها يمسح الطلب.
+ "dl":{".read":ISADM,"$u":{".read":"auth != null && auth.uid == $u",
+   ".write":f"(auth != null && auth.uid == $u && newData.val() == now) || ({ISADM} && !newData.exists())"}},
  "fc":{".read":True,"$c":{
    ".write":"auth != null",
    ".validate":(f"$c.matches(/^({FCL})$/) && newData.isNumber() && ({ISADM} && newData.val() >= 0 || "
