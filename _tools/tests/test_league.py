@@ -29,6 +29,8 @@ tmp = tempfile.mkdtemp()
 B.ROOT = tmp
 B.load = lambda: {'matches': [{'items': items}]}
 B.official = lambda: {2: [3, 0]}                   # الرابطة: 3-0 (تغلب رقم الاتحاد العالق)
+KO5 = int((time.time() + 24 * 3600 + 900) * 1000) // 60000 * 60000
+B.kickoff = lambda: {5: KO5}                       # موعد الرابطة يغلب موعد الاتحاد
 B.main()
 d = json.load(open(os.path.join(tmp, 'league', 'data.json')))
 fx = {f[0]: f for f in d['fx']}
@@ -37,6 +39,7 @@ check('العالقة تاخذ نتيجة صفحات الرابطة', fx[2][6:],
 check('العالقة بعد 4 ساعات تنحسب بنتيجة الاتحاد', fx[3][6:], [[1, 1]])
 check('الجارية فعلاً بدون نتيجة', fx[4][6:], [])
 check('اللي ما بدت بدون نتيجة', fx[5][6:], [])
+check('موعد الرابطة يغلب موعد الاتحاد', fx[5][2], KO5)
 tab = {r[0]: r for r in d['tab']}
 check('الترتيب يحسب 3 مباريات', sum(r[1] for r in d['tab']), 6)
 check('الوحدة فازت (3 نقاط)', tab['wahda'][8], 3)

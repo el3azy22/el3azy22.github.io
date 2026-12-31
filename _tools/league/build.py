@@ -59,9 +59,28 @@ def official():
     return out
 
 
+def kickoff():
+    """مواعيد المباريات من صفحات الرابطة (predict/data.json ثم match/data.json، الحقل t). موقع الاتحاد أحياناً
+    ما يحدّث الموعد لو تغيّر (الوصل × النصر وحتا × شباب الأهلي والوحدة × الجزيرة: الاتحاد 7:45 والرابطة 8:00، 31 ديسمبر)."""
+    out = {}
+    if os.environ.get('SRC'):
+        return out
+    for f in ('match/data.json', 'predict/data.json'):
+        try:
+            d = json.load(open(os.path.join(ROOT, f), encoding='utf8'))
+            ms_ = list(d.get('matches') or []) + (d['next'] if isinstance(d.get('next'), list) else [d['next']] if isinstance(d.get('next'), dict) else [])
+            for m in ms_:
+                if isinstance(m, dict) and m.get('id') and isinstance(m.get('t'), (int, float)) and m['t'] > 1e12:
+                    out[int(m['id'])] = int(m['t'])
+        except Exception:
+            pass
+    return out
+
+
 def main():
     items = load()['matches'][0]['items']
     OFF = official()
+    KO = kickoff()
     now = time.time() * 1000
     fx = []
     for it in items:
@@ -69,6 +88,8 @@ def main():
         if not h or not a:
             continue
         f = [int(it['match_id']), int(it['week_no']), ms(it['time']), h, a, it.get('playground_shortname') or '']
+        if f[0] in KO:
+            f[2] = KO[f[0]]   # موعد الرابطة يغلب
         if it['status_id'] == '6' and it['team1_score'] != '':
             f.append([int(it['team1_score']), int(it['team2_score'])])
         elif f[0] in OFF:
