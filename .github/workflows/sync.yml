@@ -11,7 +11,7 @@ on:
     paths: ['_tools/sync/sync.py', '_tools/guard/data_check.py', '.github/workflows/sync.yml']
 permissions:
   contents: write
-  actions: read
+  actions: write
 concurrency:
   group: squads-sync   # طابور خاص: المزامنة تكتب في ملفات اللاعبين بس، وتحديث «قيّم اللاعبين» ما يلمسها (9 ديسمبر)
   cancel-in-progress: false
@@ -62,3 +62,10 @@ jobs:
             [ "$pushed" = 1 ] || { echo "::error::ما انرفعت المزامنة"; exit 1; }
           fi
           python3 -c "import json,sys;r=json.load(open('_tools/sync/report.json'));sys.exit(1 if r['problems'] else 0)" || echo "::warning::في ملاحظات في تقرير المزامنة"
+      # بعد كل مزامنة: grid.yml يكمّل أجوبة شبكة اليوم والباجر. لازم نشغّله صراحة: GitHub ما يشغّل workflow_run
+      # لو المزامنة نفسها شغّلها التشغيل الآلي (rate/fans-live)، فالشبكة ما كانت تتحدث بعد مزامنات اليوم (31 ديسمبر)
+      - name: grid after sync
+        if: steps.today.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/grid.yml/dispatches" -f ref=main || echo "::warning::ما قدرت أشغّل grid.yml"

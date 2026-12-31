@@ -2,17 +2,17 @@
 # اليوم الحالي واللي بعده ما يتغيرون. ما يسوي شي لين تنطلق الشبكة (grid/config.json start).
 name: grid
 on:
-  workflow_dispatch:
+  workflow_dispatch:         # تشغّله المزامنة (sync.yml) بعد كل مرة: أي لاعب صار يحقق شرط خانة ينضاف لشبكة اليوم والباجر (8 و31 ديسمبر)
   push:
     branches: [main]
     paths: ['_tools/grid/build.py', 'grid/config.json']
-  workflow_run:              # بعد المزامنة اليومية: أي لاعب صار يحقق شرط خانة ينضاف لشبكة اليوم على طول (8 ديسمبر)
-    workflows: [squads-sync]
-    types: [completed]
   schedule:
     - cron: '17 17 * * *'   # 9:17 بالليل الإمارات (قبل 12 بوقت كافي حتى لو تأخر التشغيل)
 permissions:
   contents: read
+concurrency:
+  group: grid
+  cancel-in-progress: false
 jobs:
   push:
     runs-on: ubuntu-latest
