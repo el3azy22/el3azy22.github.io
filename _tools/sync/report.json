@@ -1,5 +1,5 @@
 {
- "date": "2026-12-31 13:59",
+ "date": "2026-12-31 16:59",
  "changes": [],
  "problems": [],
  "stats": {
@@ -8,11 +8,6 @@
  },
  "applied": true,
  "history": [
-  {
-   "date": "2026-12-10 07:14",
-   "changes": 0,
-   "problems": 4
-  },
   {
    "date": "2026-12-11 20:41",
    "changes": 1,
@@ -157,6 +152,11 @@
    "date": "2026-12-31 13:59",
    "changes": 0,
    "problems": 0
+  },
+  {
+   "date": "2026-12-31 16:59",
+   "changes": 0,
+   "problems": 0
   }
  ],
  "check": {
@@ -164,7 +164,7 @@
   "read": 84,
   "diff_apps": 0,
   "diff_goals": 0,
-  "pool_removed": 9,
+  "pool_removed": 0,
   "diffs": []
  }
 }
