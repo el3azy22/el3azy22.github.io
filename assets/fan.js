@@ -594,7 +594,7 @@ function iconFirst(){if(!STAND||hasCard()||PID.get('ia_new')||/\/admin\//.test(l
 window.EL3FAN={club,name,set,open,render,sync,tok,lock,pzForm,pzMine,pzLoad,mark,ring:ringLoad,badge,hasBadge,myRing};
 window.EL3FAN._i={PID,FB,tok,makeCode,useCode,addCss,esc,gc,CL};
 /* التسجيل (Google والإيميل): ملف منفصل ينحمل بعد البطاقة */
-(()=>{if(window.EL3REG||document.querySelector('script[data-reg]'))return;const s=document.createElement('script');s.src=ROOT+'assets/reg.js?v=7';s.async=true;s.dataset.reg='1';document.head.appendChild(s)})();
+(()=>{if(window.EL3REG||document.querySelector('script[data-reg]'))return;const s=document.createElement('script');s.src=ROOT+'assets/reg.js?v=8';s.async=true;s.dataset.reg='1';document.head.appendChild(s)})();
 ringLoad();
 const go=()=>{healedNote();noticeNote();render();sync();heal();iconFirst();
   const m=location.hash.match(/nql=([A-Za-z0-9-]{8,9})/);if(m){history.replaceState(null,'',location.pathname+location.search);moveIn(null,m[1])}};

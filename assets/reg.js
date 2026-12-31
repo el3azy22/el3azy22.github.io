@@ -48,7 +48,8 @@ const SWQ='هالحساب مسجّل ببطاقة ثانية ونقاطها مح
    'switch' = ادخل على البطاقة المسجلة · 'keep' = خلّ بطاقة هالتلفون (البطاقة الثانية تنحذف، بس لو نقاطها أقل أو نفس) · 'cancel' */
 async function cardInfo(u,t){
   const f=await fetch(`${FB.db}/f/${u}.json?auth=${t}`).then(x=>x.ok?x.json():null).catch(()=>null);
-  let pts=0;try{const A=await fetch('/fans/acc.json?v='+Math.floor(Date.now()/6e4)).then(x=>x.ok?x.json():{});pts=((A||{})[u.slice(0,12)]||{}).pts||0}catch(e){}
+  let pts=0;try{const A=await fetch('/fans/acc.json?v='+Math.floor(Date.now()/6e4)).then(x=>x.ok?x.json():{});const k=u.slice(0,12);   // users = {التحدي: {uid12: {pts}}}: المجموع من كل التحديات
+    Object.values((A&&A.users)||{}).forEach(g=>{pts+=((g||{})[k]||{}).pts||0})}catch(e){}
   return {n:(f&&f.n)||'',c:(f&&f.c&&f.c!=='none')?f.c:'',pts}}
 function pickCard(a,k){return new Promise(async res=>{
   addCss();css();const bg=document.createElement('div');bg.className='fz-bg';bg.style.zIndex='100000';
@@ -70,10 +71,10 @@ async function dropOther(k){
 
 /* ---------- Google (Google Identity Services) ---------- */
 let GID=null;
-async function gClient(){if(GID)return GID;
+async function gClient(){if(GID)return GID;try{GID=localStorage.getItem('el3azy_gid')||null}catch(e){}if(GID)return GID;
   // معرّف Google من إعدادات المشروع (يتبدل لو انعادت إعدادات Google في Firebase)
   try{const j=await post('createAuthUri',{providerId:'google.com',continueUri:location.origin+'/'});GID=new URL(j.authUri).searchParams.get('client_id')}catch(e){}
-  return GID||(GID='31493646841-k3m9qkptcbkgdnrmkgu7m3ault91jk1q.apps.googleusercontent.com')}
+  GID=GID||'31493646841-k3m9qkptcbkgdnrmkgu7m3ault91jk1q.apps.googleusercontent.com';try{localStorage.setItem('el3azy_gid',GID)}catch(e){}return GID}
 function gLib(){return window.google&&google.accounts&&google.accounts.id?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=1;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 /* ربط حساب خارجي (Google أو Apple) بالبطاقة الحالية، أو الدخول على بطاقته المسجلة */
 async function idp(cred,pv,msg,nonce){
@@ -139,6 +140,8 @@ async function landing(){
 /* ---------- الصف اللي في بطاقة المشجع ---------- */
 /* لين يعتمد إبراهيم الشكل: الصف يطلع بس للتجربة (?regtest مرة وحدة تحفظ في التلفون) */
 const TEST=(()=>{try{if(/[?&]regtest\b/.test(location.search))localStorage.setItem('el3azy_regtest','1');return localStorage.getItem('el3azy_regtest')==='1'}catch(e){return false}})();
+/* نجهز زر Google قبل ما يفتح بطاقة المشجع، عشان ما يتأخر في الظهور (ملاحظة إبراهيم 31 ديسمبر) */
+if(TEST&&!reg()){const pre=()=>{gClient().catch(()=>{});gLib().catch(()=>{})};(window.requestIdleCallback||setTimeout)(pre,1200)}
 function row(el){if(!el)return;if(!TEST&&!reg()){el.hidden=true;return}css();const r=reg();el.hidden=false;
   if(r){el.innerHTML=`<div class="rg-r"><div class="rg-ok">✅ مسجّل ${r.p==='google'?'بحساب Google':r.p==='apple'?'بحساب Apple':'بالإيميل'}${/privaterelay\.appleid\.com$/i.test(r.e||'')?'':`<small>${esc(mask(r.e))}</small>`}</div><div class="rg-n">بطاقتك مربوطة بحسابك، وتقدر ترجعها من أي تلفون بالدخول بنفس الحساب.</div><div class="rg-x"><button class="rg-out" type="button">تسجيل الخروج</button><button class="rg-del" type="button">حذف الحساب</button></div></div>`;
     el.querySelector('.rg-out').onclick=signOut;el.querySelector('.rg-del').onclick=delAcct;return}
@@ -151,7 +154,7 @@ function row(el){if(!el)return;if(!TEST&&!reg()){el.hidden=true;return}css();con
   if(ab){aPrep().catch(()=>{ab.disabled=true;ab.style.opacity=.5});
     ab.onclick=async()=>{if(!window.AppleID||!aRaw)return;try{const s=await aSign(msg);if(s!=='cancel')location.reload();else msg('')}catch(e){bad(e.message==='net'?'تأكد من الإنترنت وجرب مرة ثانية':'ما قدرنا نكمل التسجيل، جرّب مرة ثانية')}}}
   const gb=el.querySelector('.rg-g');
-  if(gb)(async()=>{try{const id=await gClient();if(!id){gb.innerHTML=`<button class="rg-b" type="button" disabled style="opacity:.5">${GI}<span>Google · قريباً</span></button>`;return}
+  if(gb)(async()=>{try{gLib().catch(()=>{});const id=await gClient();if(!id){gb.innerHTML=`<button class="rg-b" type="button" disabled style="opacity:.5">${GI}<span>Google · قريباً</span></button>`;return}
     await gLib();google.accounts.id.initialize({client_id:id,ux_mode:'popup',auto_select:false,callback:async r=>{try{const s=await gCred(r.credential,msg);if(s!=='cancel')location.reload();else msg('')}catch(e){bad(e.message==='net'?'تأكد من الإنترنت وجرب مرة ثانية':'ما قدرنا نكمل التسجيل، جرّب مرة ثانية')}}});
     gb.innerHTML='';google.accounts.id.renderButton(gb,{type:'standard',theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'ar',width:Math.min(320,gb.clientWidth||300)})}
     catch(e){gb.innerHTML=`<button class="rg-b" type="button" disabled style="opacity:.5">${GI}<span>Google ما اشتغل هني</span></button>`}})();
