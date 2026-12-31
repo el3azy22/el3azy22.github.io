@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<script src="/assets/stat.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>روزنامة الدوري · منصة العازي</title>
+<meta name="description" content="روزنامة دوري أدنوك للمحترفين: كل الجولات ومواعيدها ونتايجها.">
+<meta property="og:title" content="روزنامة الدوري · منصة العازي"><meta property="og:description" content="روزنامة دوري أدنوك للمحترفين: كل الجولات ومواعيدها ونتايجها.">
+<meta property="og:image" content="https://el3azy.com/assets/og-platform-v4.jpg"><meta property="og:url" content="https://el3azy.com/calendar/">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#071D2B">
+<link rel="icon" type="image/png" href="/assets/icon/favicon-64.png?v=3"><link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=3">
+<link rel="stylesheet" href="/assets/lux.css?v=1">
+<style>@font-face{font-family:'Readex Pro';src:url(/tashkila/assets/ReadexPro.ttf);font-weight:160 700;font-display:swap}
+:root{--navy:#071D2B;--gold:#D7B465;--gold2:#F6E3AE;--ivory:#FFF5E5}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--navy)}
+body{font-family:'Readex Pro',system-ui,sans-serif;color:var(--ivory);min-height:100vh;background:radial-gradient(ellipse at 85% -5%,rgba(215,180,101,.18),transparent 50%),radial-gradient(ellipse at 10% 105%,rgba(20,56,79,.95),transparent 55%),var(--navy);background-attachment:fixed}
+.wrap{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 28px}
+.pt{font-size:24px;font-weight:700;margin:4px 2px 0}.ps{font-size:12.5px;color:rgba(255,245,229,.55);margin:4px 2px 0}
+a{color:inherit}
+.hero{position:relative;overflow:hidden;margin-top:16px;border-radius:26px;padding:20px 18px 18px;background:radial-gradient(90% 70% at 50% 0%,rgba(246,227,174,.18),transparent 60%),linear-gradient(170deg,#17405A,#0C2638 75%);border:1px solid rgba(215,180,101,.35);box-shadow:0 18px 40px rgba(0,0,0,.42)}
+.hero:after{content:"";position:absolute;top:0;bottom:0;width:50%;left:-60%;background:linear-gradient(100deg,transparent,rgba(246,227,174,.12),transparent);transform:skewX(-18deg);animation:hs 6s ease-in-out 1s infinite;pointer-events:none}
+@keyframes hs{0%{left:-60%}35%,100%{left:130%}}
+.hero .k{font-size:11.5px;color:var(--gold);display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.hero .k em{font-style:normal;color:rgba(255,245,229,.55)}
+.seg{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;margin:22px -16px 0;padding:0 18px;border-bottom:1px solid rgba(215,180,101,.12)}
+.seg::-webkit-scrollbar{display:none}
+.seg button{all:unset;cursor:pointer;flex:none;position:relative;height:38px;font-size:13.5px;color:rgba(255,245,229,.5);white-space:nowrap}
+.seg button.on{color:var(--ivory);font-weight:600}
+.seg button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--gold)}
+
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;margin-top:14px}
+.vs .t{display:flex;flex-direction:column;align-items:center;gap:6px}.vs .t i{height:64px;display:grid;place-items:center}.vs .t b{font-size:15px;white-space:nowrap}
+.vs .m b{display:block;font-size:28px;color:var(--gold2);white-space:nowrap;font-variant-numeric:tabular-nums}.vs .m small{font-size:11.5px;color:rgba(255,245,229,.6);white-space:nowrap}
+.cdn{display:flex;justify-content:center;gap:22px;margin-top:14px;font-variant-numeric:tabular-nums}
+.cdn div{text-align:center}.cdn b{display:block;font-size:22px;font-weight:300}.cdn small{font-size:10px;color:rgba(255,245,229,.5)}
+.dh{font-size:12px;color:rgba(215,180,101,.85);margin:18px 6px 4px}
+.fx{display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;gap:4px;padding:12px 8px;border-radius:16px;font-size:13px}
+.fx>div{display:flex;align-items:center;gap:8px;white-space:nowrap}.fx>div:last-child{flex-direction:row-reverse}
+.fx i{width:28px;display:grid;place-items:center;flex:none}
+.fx .m{text-align:center;line-height:1.35}.fx .m b{display:block;font-size:13.5px;color:var(--gold2);white-space:nowrap}.fx .m small{font-size:10.5px;color:rgba(255,245,229,.5);white-space:nowrap;overflow:hidden;display:block}
+.fx .m b.sc{color:var(--ivory);font-size:16px}
+.fx.me{background:rgba(215,180,101,.08)}
+@media (max-width:370px){.fx{font-size:12px;grid-template-columns:1fr 76px 1fr}}
+
+/* ترتيب الصفوف (طلب إبراهيم 29 ديسمبر): الوسط في النص بالضبط، النتيجة بدون «انتهت»، والمسافات وحدة */
+.dh{margin:26px 8px 8px!important;font-size:12.5px!important}
+.fx{grid-template-columns:1fr 92px 1fr!important;min-height:58px;padding:0 12px!important;gap:6px!important;border-radius:16px}
+.fx+.fx{border-top:1px solid rgba(255,245,229,.05)}
+.fx.me,.fx.me+.fx{border-top-color:transparent}
+.fx>.m{flex-direction:column!important;justify-content:center;gap:0}
+.fx .m b{font-size:16px!important;font-variant-numeric:tabular-nums;letter-spacing:.3px}
+.fx .m b u,.vs .m b u{text-decoration:none;font-size:.62em;font-weight:500;margin-inline-start:4px;opacity:.75}
+.fx .sc{display:inline-flex;align-items:center;gap:10px;direction:rtl;padding:5px 14px;border-radius:12px;background:rgba(255,245,229,.06)}
+.fx .sc b{color:#FFF5E5!important;font-size:17px!important;font-weight:700;min-width:12px;text-align:center}
+.fx .sc em{width:7px;height:2px;border-radius:1px;background:rgba(255,245,229,.35)}
+.fx.l1>div:first-child,.fx.l2>div:last-child{color:rgba(255,245,229,.55)}
+.fx i{width:30px!important}
+@media (max-width:370px){.fx{grid-template-columns:1fr 84px 1fr!important;padding:0 8px!important}}
+</style></head><body>
+<div class="wrap">
+<div class="pt">روزنامة الدوري</div><div class="ps">دوري أدنوك للمحترفين · موسم 2026/27</div>
+<div class="hero" id="hero" hidden></div>
+<div class="seg" id="seg"></div>
+<div id="list"></div>
+</div>
+<script src="/assets/fan.js"></script>
+<script src="/assets/lux.js?v=1"></script>
+<script data-goatcounter="https://el3azy22.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+const CN={ain:'العين',wahda:'الوحدة',jazira:'الجزيرة',shababahli:'شباب الأهلي',sharjah:'الشارقة',wasl:'الوصل',nasr:'النصر',baniyas:'بني ياس',ajman:'عجمان',kalba:'كلباء',khorfakkan:'خورفكان',dhafra:'الظفرة',hatta:'حتا',united:'يونايتد'},CS={ain:[.83,1.197],wahda:[.91,1.176],jazira:[1,1],shababahli:[1.037,1.074],sharjah:[.979,1.133],wasl:[.973,1.165],nasr:[1,1],baniyas:[1.234,.681],ajman:[1.154,1.016],kalba:[.995,1],khorfakkan:[1.048,1.069],dhafra:[.92,1.106],hatta:[.989,1.122],united:[.995,.995]};
+const crest=(c,s)=>{const f=CS[c]||[1,1];return `<img src="/mano/assets/${c}.png" alt="" style="width:${Math.round(s*f[0])}px;height:${Math.round(s*f[1])}px;object-fit:contain">`};
+const myClub=()=>{try{const c=window.EL3FAN?EL3FAN.club():JSON.parse(localStorage.getItem('el3azy_club')||'null');return c&&c!=='none'?c:null}catch(e){return null}};
+const t12=t=>{const d=new Date(t+4*3600e3);let h=d.getUTCHours(),m=d.getUTCMinutes();const ap=h>=12?'م':'ص';h=h%12||12;return `${h}:${String(m).padStart(2,'0')}<u>${ap}</u>`};
+const dayL=(t,o)=>new Date(t).toLocaleDateString('ar-AE',Object.assign({timeZone:'Asia/Dubai',numberingSystem:'latn'},o||{weekday:'long',day:'numeric',month:'long'}));
+
+let D=null,W=0,NX=null;
+const lab=w=>{const pl=Math.max(...D.fx.filter(f=>f[6]).map(f=>f[1]));return `الجولة ${w}${D.fx.some(f=>f[1]===w&&!f[6])&&w<pl?' (المؤجلة)':''}`};
+function draw(){const c=myClub(),Ws=[...new Set(D.fx.map(f=>f[1]))].sort((a,b)=>a-b);
+ document.getElementById('seg').innerHTML=Ws.map(w=>`<button class="${w===W?'on':''}" data-w="${w}">${lab(w)}</button>`).join('');
+ document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{W=+b.dataset.w;draw()});
+ const M=D.fx.filter(f=>f[1]===W);let h='',last='';
+ for(const f of M){const dl=dayL(f[2]);if(dl!==last){h+=`<div class="dh">${dl}</div>`;last=dl}
+  const L=f[6]?(f[6][0]>f[6][1]?2:f[6][0]<f[6][1]?1:0):0; // 1: المضيف خسر · 2: الضيف خسر
+  h+=`<div class="fx ${f[6]?'fin':''} ${L===1?'l1':L===2?'l2':''} ${f[3]===c||f[4]===c?'me':''}"><div><i>${crest(f[3],26)}</i>${CN[f[3]]}</div><div class="m">${f[6]?`<span class="sc"><b>${f[6][0]}</b><em></em><b>${f[6][1]}</b></span>`:`<b>${t12(f[2])}</b>`}</div><div><i>${crest(f[4],26)}</i>${CN[f[4]]}</div></div>`}
+ document.getElementById('list').innerHTML=h;const o=document.querySelector('#seg .on');o&&o.scrollIntoView({inline:'center',block:'nearest'})}
+function hero(){const now=Date.now();NX=D.fx.find(f=>!f[6]&&f[2]>now-2*3600e3);if(!NX)return;const h=document.getElementById('hero');h.hidden=false;
+ h.innerHTML=`<div class="k"><span>⚽ المباراة القادمة · ${lab(NX[1])}</span><em>${NX[5]}</em></div><div class="vs"><div class="t"><i>${crest(NX[3],58)}</i><b>${CN[NX[3]]}</b></div><div class="m"><b>${t12(NX[2])}</b><small>${dayL(NX[2])}</small></div><div class="t"><i>${crest(NX[4],58)}</i><b>${CN[NX[4]]}</b></div></div><div class="cdn" id="cdn"></div>`;tick()}
+function tick(){if(!NX)return;let s=Math.max(0,(NX[2]-Date.now())/1e3|0);const v=[s/86400|0,(s%86400)/3600|0,(s%3600)/60|0,s%60],n=['يوم','ساعة','دقيقة','ثانية'];
+ const e=document.getElementById('cdn');if(e)e.innerHTML=v.map((x,i)=>i===0&&!x?'':`<div><b>${String(x).padStart(2,'0')}</b><small>${n[i]}</small></div>`).join('')} // صفر أيام ما يطلع
+fetch('/league/data.json?v='+Math.floor(Date.now()/3e5)).then(r=>r.json()).then(d=>{D=d;const now=Date.now(),up=d.fx.filter(f=>!f[6]&&f[2]>now-3*3600e3);W=+(new URLSearchParams(location.search).get('w'))||(up.length?up[0][1]:Math.max(...d.fx.map(f=>f[1])));hero();draw();setInterval(tick,1000)}).catch(()=>{});
+</script>
+</body></html>

@@ -26,7 +26,7 @@ async def card(b, uid, club='wahda'):
     await pg.route('**/fans/ranks.json*', lambda r: r.fulfill(status=200, body=json.dumps(R), content_type='application/json'))
     await pg.route('**/fans/data.json*', lambda r: r.fulfill(status=200, body=json.dumps(D), content_type='application/json'))
     await pg.goto('http://localhost:8765/'); await pg.wait_for_timeout(1500)
-    await pg.click('.fz-chip'); await pg.wait_for_timeout(1000)
+    await pg.click('.lx-tab[data-k="card"]'); await pg.wait_for_timeout(1000)
     out = {'week': await pg.inner_text('#pf')}
     if await pg.locator('.pf-seg button[data-t=season]').count():
         await pg.click('.pf-seg button[data-t=season]'); await pg.wait_for_timeout(200)

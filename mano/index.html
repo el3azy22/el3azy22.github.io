@@ -17,7 +17,15 @@
 <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=3">
 <style>@font-face{font-family:'Readex Pro';src:url(/tashkila/assets/ReadexPro.ttf);font-weight:160 700;font-display:swap}
 /* نفس الخط لخانات الكتابة بمسافة تحت أكبر: نقاط الياء الأخيرة (ـي) تنزل تحت حد الخط وكانت تنقص داخل الخانة */
-@font-face{font-family:'Readex In';src:url(/tashkila/assets/ReadexPro.ttf);font-weight:160 700;font-display:swap;ascent-override:100%;descent-override:50%}</style>
+@font-face{font-family:'Readex In';src:url(/tashkila/assets/ReadexPro.ttf);font-weight:160 700;font-display:swap;ascent-override:100%;descent-override:50%}
+/* الميزة: اللاعب السري كرت بارز */
+body.lx .card>.hero{padding:18px 16px;margin:0 -2px 14px;border-radius:26px;background:radial-gradient(90% 90% at 100% 0%,rgba(215,180,101,.14),transparent 60%),linear-gradient(160deg,#17405A,#0B2435);border:1px solid rgba(215,180,101,.3);box-shadow:0 20px 44px rgba(0,0,0,.42)}
+body.lx .card>.hero .mys,body.lx .card>.hero .reveal{animation:lxpop .7s cubic-bezier(.2,.9,.25,1.15)}
+
+/* خانات أخف: المفتوحة واضحة والمقفولة باهتة */
+body.lx .clue:not(.open){border-width:1px!important;border-color:rgba(255,245,229,.08)!important;background:none!important;opacity:.6}
+body.lx .clue.open{animation:lxpop .55s cubic-bezier(.2,.9,.25,1.15)}
+</style>
 <style>
 :root{--navy:#071D2B;--navy2:#0C2638;--navy3:#14384F;--gold:#D7B465;--gold2:#F0D99A;--ivory:#FFF5E5;--green:#2E9E66;--yellow:#C4952B;--gray:#243F52;--red:#B4473F}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -222,6 +230,7 @@ header .day{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .topnav a:active,.topnav button:active{transform:scale(.96)}
 .topnav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
+<link rel="stylesheet" href="/assets/lux.css?v=1">
 </head>
 <body>
 <canvas id="confetti"></canvas>
@@ -284,7 +293,7 @@ header .day{display:flex;align-items:center;gap:6px;white-space:nowrap}
 
 <div class="modal" id="clubM" hidden><div class="mbox clubm">
   <div class="tile"><svg viewBox="2.6 2.6 26.8 26.8" fill="none" stroke="#D7B465" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5.6q5.3-1.9 10.5 0t10.5 0v4.6q-5.3 1.9-10.5 0t-10.5 0z" fill="rgba(215,180,101,.25)"/><path d="M10.8 4.7v4.5M16 5.6v4.6M21.2 6.6v4.5" stroke-width="1.3"/><path d="M5.5 6.6H3.4M5.5 9.2H3.4M26.5 6.6h2.1M26.5 9.2h2.1" stroke-width="1.2"/><circle cx="16" cy="16.3" r="2.7"/><path d="M11.6 21.2 7.6 10.6M20.4 21.2l4-10.6"/><path d="M10.6 28v-3.2a5.4 5.4 0 0 1 10.8 0V28"/></svg></div>
-  <h2>تشجع أي نادي انت؟</h2>
+  <h2>تشجع أي نادي أنت؟</h2>
   <p class="why">نتيجتك كل يوم تنحسب لجمهور ناديك في <b>ترتيب الأندية</b> و<b>«دوري الجماهير»</b>.<br>كل ما عرفت اللاعب أسرع، ناديك يتقدم.</p>
   <div class="cgrid" id="cgrid"></div>
   <button class="btn" id="clubOk" disabled>اختار ناديك</button>
@@ -857,5 +866,6 @@ function confetti(){
 <script src="../assets/card.js"></script>
 <script src="../assets/fan.js"></script>
 <script data-goatcounter="https://el3azy22.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/assets/lux.js?v=1"></script>
 </body>
 </html>

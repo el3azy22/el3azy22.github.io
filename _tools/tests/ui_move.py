@@ -60,7 +60,7 @@ async def main():
              'el3azy_fb': {'t': T.tok('mvA'), 'r': 'rt-mvA', 'u': 'mvA', 'exp': 9e15},
              'el3azy_pred': {'84540': {'h': 2, 'a': 1}}, 'el3azy_tp_84540': ['k1', 'k2'], 'el3azy_mano_g_2_easy': {'done': True, 'win': True}}
         ca, pa, ea = await device(b, 'mvA', 'rt-mvA', A)
-        await pa.click('.fz-chip'); await pa.wait_for_timeout(400)
+        await pa.click('.lx-tab[data-k="card"]'); await pa.wait_for_timeout(400)
         chk(await pa.locator('.pf-mk').is_visible(), 'زر «انقل بطاقتك» في ملف المشجع')
         await pa.click('.pf-mk'); await pa.wait_for_timeout(1500)
         code = (await pa.text_content('.fz-code') or '').strip()
@@ -104,7 +104,7 @@ async def main():
         chk('غلط' in (await pc.text_content('.fz-err') or ''), 'الرمز ينستخدم مرة وحدة')
         # رابط النقل يفتح الرمز جاهز
         _, pa2, _ = await device(b, 'mvA', 'rt-mvA', A)
-        await pa2.click('.fz-chip'); await pa2.wait_for_timeout(600); await pa2.click('.pf-mk'); await pa2.wait_for_timeout(1500)
+        await pa2.click('.lx-tab[data-k="card"]'); await pa2.wait_for_timeout(600); await pa2.click('.pf-mk'); await pa2.wait_for_timeout(1500)
         code2 = (await pa2.text_content('.fz-code') or '').strip()
         _, pd, _ = await device(b, 'mvD', 'rt-mvD', url=f'http://localhost:8765/#nql={code2.replace("-", "")}')
         chk((await pd.input_value('.fz-in')) == code2, 'الرابط يعبّي الرمز')
@@ -112,13 +112,13 @@ async def main():
         # «رمز الاسترجاع» الثابت: يطلع في ملف المشجع، ويرجّع البطاقة لو ضاعت، وينستخدم أكثر من مرة، وصاحبه يغيّره
         T.reset({'f': {'mvA': {'c': 'wasl', 'n': 'محمد', 't': 1}}, 'fc': {'wasl': 1}})
         cr, pr, er = await device(b, 'mvA', 'rt-mvA', A)
-        await pr.click('.fz-chip'); await pr.wait_for_timeout(1800)
+        await pr.click('.lx-tab[data-k="card"]'); await pr.wait_for_timeout(1800)
         rk = ((await pr.text_content('.pf-rkc b')) or '').strip() if await pr.locator('.pf-rkc').is_visible() else ''
         chk(len(rk) == 9 and rk[4] == '-', f'رمز الاسترجاع يطلع في ملف المشجع ({rk})')
         await pr.screenshot(path=f'{OUT}/rk_profile_390.png')
         srv = requests.get(T.url('rk'), headers=T.OWNER).json() or {}
         chk(len(srv) == 1 and 'rt-mvA' not in json.dumps(srv), 'رمز الاسترجاع انحفظ في السيرفر ومشفّر')
-        await pr.click('.pf-x2'); await pr.wait_for_timeout(200); await pr.click('.fz-chip'); await pr.wait_for_timeout(800)
+        await pr.click('.pf-x2'); await pr.wait_for_timeout(200); await pr.click('.lx-tab[data-k="card"]'); await pr.wait_for_timeout(800)
         chk(((await pr.text_content('.pf-rkc b')) or '').strip() == rk, 'نفس الرمز كل مرة (ثابت)')
         for who in ('mvE', 'mvF'):
             ce, pe, ee = await device(b, who, 'rt-' + who)

@@ -15,6 +15,7 @@
 <link rel="icon" type="image/png" href="/assets/icon/favicon-64.png?v=3">
 <link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="/assets/lux.css?v=1">
 <meta name="apple-mobile-web-app-title" content="منصة العازي">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -229,15 +230,53 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 .tile b{display:block;font-size:16px;font-weight:700;line-height:1.35}.tile span{display:block;font-size:12px;opacity:.72;line-height:1.55;margin-top:2px}
 .tool .ic{width:54px;height:54px;border-radius:17px}.tool .ic svg{width:30px;height:30px}
 @media (prefers-reduced-motion:reduce){.crests .tr,.ch.hot:after{animation:none}}
-</style></head><body>
+
+/* الرئيسية باللغة الجديدة */
+@font-face{font-family:'Aref Ruqaa';src:url(/assets/fonts/aref-ruqaa-700.woff2) format('woff2');font-weight:700;font-display:swap}
+.lxh{text-align:right;padding-top:0}.lxh:before{display:none}
+.lxh-r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lxh-lg{height:62px;width:auto;display:block}
+.lxh-dt{display:flex;align-items:center;gap:8px}
+.lxh-dt>b{font-size:34px;font-weight:300;line-height:1;color:var(--gold2);font-variant-numeric:tabular-nums}
+.lxh-dt div{display:flex;flex-direction:column;line-height:1.3;padding-inline-start:8px;border-inline-start:1px solid rgba(215,180,101,.35)}
+.lxh-dt small{font-size:11px;color:var(--gold);white-space:nowrap}.lxh-dt span{font-size:12px;color:rgba(255,245,229,.85);white-space:nowrap}
+.lxh-tg{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:12.5px;color:var(--gold);white-space:nowrap}
+.lxh-tg:before,.lxh-tg:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(215,180,101,.55))}
+.lxh-tg:after{background:linear-gradient(270deg,transparent,rgba(215,180,101,.55))}
+.lxh .crests{margin-top:12px}.lxh .crests img{opacity:.75}
+body.lx #mdStrip{display:none!important}
+.lxl{margin:4px -6px 0;display:flex;flex-direction:column;gap:2px}
+.lxl .lx-go{font-size:13px}
+.prt{margin-top:26px;text-align:center}
+.prt .lx-h{justify-content:center}
+.prt .pr{display:flex;justify-content:space-evenly;flex-wrap:nowrap;gap:0}
+.prt button{all:unset;cursor:pointer;width:96px;display:flex;flex-direction:column;align-items:center;gap:7px;position:relative;box-shadow:none;height:auto;border-radius:0}
+.prt button img{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(215,180,101,.5);filter:saturate(.75) brightness(.92);transition:transform .15s}
+.prt button:active img{transform:scale(.92)}
+.prt button span{font-size:12px;color:rgba(255,245,229,.8);white-space:nowrap}
+.prt button:before{content:"";position:absolute;top:0;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;animation:lxrip 3.2s ease-out infinite}
+.prt button:nth-child(2):before{animation-delay:1s}.prt button:nth-child(3):before{animation-delay:2s}
+@keyframes lxrip{0%{box-shadow:0 0 0 0 rgba(215,180,101,.5)}35%,100%{box-shadow:0 0 0 12px rgba(215,180,101,0)}}
+.fo .ft-d{display:none}
+.fo:before{content:"";width:120px;height:1px;background:linear-gradient(90deg,transparent,rgba(215,180,101,.6),transparent);margin-bottom:6px}
+.fo .sig{flex-direction:column;gap:2px;text-align:center}
+.fo .sig img{width:56px;height:56px;padding:0;border:0;box-shadow:none}
+.fo .sig b{font-family:'Aref Ruqaa',serif;font-size:34px;line-height:1.2;margin-top:6px;background:linear-gradient(180deg,#FBEFC8,#D7B465 60%,#B08A3E);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fo .sig small{font-size:11.5px}
+.fo .ft-so a{width:30px;height:30px;border:0;background:none;box-shadow:none}.fo .ft-so svg{fill:#D7B465!important;width:17px;height:17px}
+.fo .ft-so{gap:16px}
+#intro{position:fixed;inset:0;z-index:200;background:#071D2B;display:grid;place-items:center;cursor:pointer}
+#intro .in-svg{width:min(64vw,290px);height:auto;margin-top:-4vh}
+html.intro-on,html.intro-on body{overflow:hidden}
+</style><script>try{if(sessionStorage.getItem('el3_intro')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro-on')}catch(e){}</script></head><body>
+<div id="intro" aria-hidden="true"></div><script>if(!document.documentElement.classList.contains('intro-on')){var _i=document.getElementById('intro');_i&&_i.remove()}</script><script src="/assets/intro.js?v=1"></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".55" stop-color="#D7B465"/><stop offset="1" stop-color="#B08A3E"/></linearGradient></defs></svg>
 <div class="wrap">
-<header>
-  <div class="plogo in"><img src="assets/brand/logo-v.svg" alt="منصة العازي" width="505" height="589"></div>
+<header class="lxh">
+  <div class="lxh-r in"><img class="lxh-lg" src="assets/brand/logo-h.svg" alt="منصة العازي"><div class="lxh-dt" id="lxDate"></div></div>
   <h1 class="vh">منصة العازي</h1>
-  <div class="kick in" style="animation-delay:.14s">لجماهير الدوري الإماراتي للمحترفين</div>
-  <div class="sadu in" style="animation-delay:.2s" aria-hidden="true"></div>
-  <div class="crests in" style="animation-delay:.26s" aria-hidden="true"><div class="tr" id="crests"></div></div>
+  <div class="lxh-tg in" style="animation-delay:.14s">لجماهير الدوري الإماراتي للمحترفين</div>
+  <div class="crests in" style="animation-delay:.2s" aria-hidden="true"><div class="tr" id="crests"></div></div>
 </header>
 
 <div id="eid"></div>
@@ -245,8 +284,8 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
 
 <!-- 🏟️ يوم المباراة: يطلع من الإثنين 21 ديسمبر 2 الظهر (قرار إبراهيم 20 ديسمبر)، و?md للمعاينة قبلها. الشريط للي اختار نادي وعنده مباراة قادمة بس -->
 <a class="mds" id="mdStrip" href="match/" data-gc="md-strip" hidden></a>
-<h2 class="in" style="animation-delay:.32s">تحديات اليوم</h2>
-<div id="chs"></div>
+<div class="lx-h in" style="animation-delay:.28s"><b>تحديات اليوم</b><em id="chCnt"></em></div>
+<div id="chs" class="lxl"></div>
 <!-- 🚌 باص الفريق: يطلع من الإثنين 4 يناير 2027 (اللعب الحر)، وسطر «أول تحدي» يختفي بعد 16 يناير (قرار إبراهيم 23 نوفمبر) -->
 <a class="feat" id="busCard" href="bus/" hidden>
   <div class="top">
@@ -258,6 +297,7 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
   <div class="cta">العب الحين</div>
 </a>
 
+<div class="lx-old" hidden>
 <h2 class="in" style="animation-delay:.6s">أدوات المنصة</h2>
 <div class="tiles">
   <a class="tile wide" id="mdTile" href="match/" data-gc="md-tile" hidden>
@@ -284,13 +324,14 @@ footer a{color:var(--gold);text-decoration:none;font-weight:600}
   <div class="you" id="lgYou" hidden></div>
   <div class="more">الترتيب الكامل ‹</div>
 </a>
+</div>
 
 <!-- شركاء المنصة (29 نوفمبر): شريط شعارات صغير فوق الباركود، من assets/sponsors/sponsors.json. الضغط يفتح العرض والكود -->
-<div class="prt" id="prt" hidden><div class="pl">شركاء المنصة</div><div class="pr" id="prtL"></div></div>
+<div class="prt" id="prt" hidden><div class="lx-h"><b style="font-size:17px">شركاء المنصة</b></div><div class="pr" id="prtL"></div></div>
 <!-- آخر الصفحة (9 ديسمبر، قرار إبراهيم): شعار المنصة وتعريفها، والمؤسس بشعاره الشخصي. الباركود انشال من الصفحة -->
 <footer class="fo" id="about">
   <img class="ft-d" src="assets/brand/divider.svg" alt="" width="447" height="30">
-  <div class="sig"><img src="assets/brand/founder-avatar.png" alt="العازي" width="60" height="60"><div><b>العازي</b><small>مؤسس المنصة</small></div></div>
+  <div class="sig"><img src="assets/brand/founder-avatar.png" alt="العازي" width="56" height="56"><b>العازي</b><small>مؤسس المنصة</small></div>
   <div class="ft-so"><a href="https://x.com/el3azy22" target="_blank" rel="noopener" aria-label="X" data-gc="about-x2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.6l-5.2-6.8L5.3 22H2.2l7.7-8.8L1.8 2h6.8l4.7 6.2L18.9 2zm-1.2 18h1.7L7.4 3.9H5.6L17.7 20z"/></svg></a><a href="https://instagram.com/el3azy22" target="_blank" rel="noopener" aria-label="انستقرام" data-gc="about-ig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM17.3 5.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM21.9 7.6c-.1-1.6-.4-3-1.6-4.1S17.6 2 16 2H8C6.4 2 5 2.4 3.9 3.5S2.1 6 2.1 7.6v8.8c.1 1.6.4 3 1.6 4.1S6.4 22 8 22h8c1.6 0 3-.4 4.1-1.5s1.5-2.5 1.6-4.1V7.6zM20 16.2c0 1-.3 1.9-1 2.6s-1.6 1-2.6 1H7.6c-1 0-1.9-.3-2.6-1s-1-1.6-1-2.6V7.8c0-1 .3-1.9 1-2.6s1.6-1 2.6-1h8.8c1 0 1.9.3 2.6 1s1 1.6 1 2.6v8.4z"/></svg></a><a href="https://snapchat.com/add/el3azy22" target="_blank" rel="noopener" aria-label="سناب" data-gc="about-sc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.1 2c2.4 0 4.6 1.5 5.4 3.9.3.9.2 2.4.2 3.3l.1.1c.4.2.9-.2 1.3-.2.5 0 1 .3 1 .8 0 .7-1.1 1-1.6 1.2-.5.2-1 .3-.9.9.4 1.5 1.8 3 3.3 3.5.3.1.6.2.6.5 0 .7-1.6 1-2.1 1.1-.3.5-.1 1.2-.8 1.2-.5 0-1-.2-1.6-.2-1.3 0-1.9 1.6-4.9 1.6s-3.6-1.6-4.9-1.6c-.6 0-1.1.2-1.6.2-.7 0-.5-.7-.8-1.2-.5-.1-2.1-.4-2.1-1.1 0-.3.3-.4.6-.5 1.5-.5 2.9-2 3.3-3.5.1-.6-.4-.7-.9-.9-.5-.2-1.6-.5-1.6-1.2 0-.5.5-.8 1-.8.4 0 .9.4 1.3.2l.1-.1c0-.9-.1-2.4.2-3.3C7.5 3.5 9.7 2 12.1 2z"/></svg></a></div>
   <div class="ft-c">منصة جماهيرية غير رسمية · مجانية ومن غير تسجيل<br><span dir="ltr">© 2026 el3azy.com</span></div>
 </footer>
@@ -372,17 +413,20 @@ function challenges(){
   const o={todo:0,wait:1,done:2};L.sort((a,b)=>o[a.s]-o[b.s]||(a.dl||9e15)-(b.dl||9e15));
   return L;
 }
-let lastSig='';
+let lastSig='',FOC=null;
 function drawCh(){
   const L=challenges(),sig=L.map(x=>x.k+x.s+x.st+(x.a||'')).join('|'),box=$('chs');
   if(sig!==lastSig){lastSig=sig;
-    box.innerHTML=L.map((x,i)=>`<a class="ch ${x.s} ${i===0&&x.s==='todo'?'hot':''} ${lastSig&&box.childElementCount?'':'in'}" style="animation-delay:${(.36+i*.05).toFixed(2)}s" href="${x.href}" data-k="${x.k}">
-      <div class="ic">${ICO[x.k]}</div>
-      <div class="bd"><b>${x.t}</b>${x.st.startsWith('<span')?x.st:`<span class="st">${x.st}</span>`}${x.tm?`<span class="tm"><span>${x.tm[0]}</span><span class="v"></span></span>`:''}</div>
-      <div class="act">${x.s==='done'?'✓':x.a}</div></a>`).join('');
-    /* سطر واحد بس (قرار إبراهيم 20 ديسمبر): لو السطر ما وسع يصغر الخط شوي */
-    box.querySelectorAll('.st').forEach(e=>{e.style.fontSize='';let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>10){f-=.5;e.style.fontSize=f+'px'}})}
-  L.forEach(x=>{const v=box.querySelector(`[data-k="${x.k}"] .tm .v`);if(v)v.innerHTML=x.tm[1]==null?'':cd(x.tm[1])});
+    box.innerHTML=L.map((x,i)=>`<div class="lx-it ${x.s} ${lastSig&&box.childElementCount?'':'in'}" style="animation-delay:${(.32+i*.05).toFixed(2)}s" data-k="${x.k}">
+      <span class="lx-ic">${ICO[x.k]}${x.s==='done'?'<span class="lx-ck">✓</span>':''}</span>
+      <div class="lx-tx"><b>${x.t}</b><span class="lx-sb">${x.st.replace(/<[^>]+>/g,'')}</span>${x.tm?`<span class="lx-tm"><span>${x.tm[0]}</span> <b class="v"></b></span>`:''}</div>
+      <a class="lx-go" href="${x.href}">${x.s==='done'?'شوف':x.a}</a></div>`).join('');
+    const tot=L.filter(x=>x.s!=='wait').length,dn=L.filter(x=>x.s==='done').length;
+    $('chCnt').textContent=tot?dn+' من '+tot:'';
+    try{const T=+(new URLSearchParams(location.search).get('now')||0)||Date.now();localStorage.setItem('el3azy_today',JSON.stringify({day:Math.floor((T+4*3600e3-Date.UTC(2026,10,17))/864e5)+1,done:dn,total:tot}))}catch(e){}
+    if(window.EL3LUX){EL3LUX.ring();FOC=FOC||EL3LUX.focusList(box,'.lx-it',el=>el.dataset.k);const t=L.find(x=>x.s==='todo')||L[0];FOC.refresh(t&&t.k)}
+  }
+  L.forEach(x=>{const v=box.querySelector(`[data-k="${x.k}"] .lx-tm .v`);if(v)v.innerHTML=x.tm[1]==null?'':cd(x.tm[1])});
 }
 
 /* دوري الجماهير: أول 3 أندية هالأسبوع، وناديك، ومركزك */
@@ -420,12 +464,18 @@ addEventListener('el3fan',()=>{lastSig='';drawCh();drawLg()});
 addEventListener('pageshow',()=>{lastSig='';drawCh()});
 </script>
 <script src="assets/fan.js"></script>
+<script src="/assets/lux.js?v=1"></script>
+<script>
+{const d=new Date(Date.now()+4*3600e3),o={timeZone:'UTC',numberingSystem:'latn'};
+ document.getElementById('lxDate').innerHTML=`<b>${d.getUTCDate()}</b><div><small>${d.toLocaleDateString('ar-AE',{...o,weekday:'long'})}</small><span>${d.toLocaleDateString('ar-AE',{...o,month:'long'})} ${d.getUTCFullYear()}</span></div>`}
+EL3LUX.onMedal=()=>{const t=document.querySelector('#chs .lx-it.todo .lx-go');if(t)location.href=t.getAttribute('href');else scrollTo({top:0,behavior:'smooth'})};
+</script>
 <script>
 /* شركاء المنصة: شعارات الرعاة الفعّالين (بين from و to) في شريط صغير، والضغط يفتح العرض والكود. فتح العرض ونسخ الكود ينعدون */
 fetch('assets/sponsors/sponsors.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).then(d=>{
   const T=Date.now(),L=((d&&d.list)||[]).filter(x=>(!x.from||T>=Date.parse(x.from))&&(!x.to||T<=Date.parse(x.to)));if(!L.length)return;
   const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ev=n=>{try{goatcounter.count({path:n,title:n,event:true})}catch(_){}};
-  document.getElementById('prtL').innerHTML=L.map((x,k)=>`<button type="button" data-k="${k}" aria-label="${e(x.name)}"><img src="${e(x.logo)}" alt="${e(x.name)}" loading="lazy"></button>`).join('');
+  document.getElementById('prtL').innerHTML=L.map((x,k)=>`<button type="button" data-k="${k}" aria-label="${e(x.name)}"><img src="${e(x.logo)}" alt="${e(x.name)}" loading="lazy"><span>${e(x.short||x.name)}</span></button>`).join('');
   document.getElementById('prt').hidden=false;
   document.querySelectorAll('#prtL button').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.k];ev('sponsor-open-'+x.id);
     const bg=document.createElement('div');bg.className='psh';

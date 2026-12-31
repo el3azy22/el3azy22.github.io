@@ -182,7 +182,7 @@ async def main():
             before = await pg.locator('#slots .slot').all_text_contents()
             await pg.screenshot(path=f'{OUT}/tp_pick-saved_{w}.png', full_page=True)
             # الرجوع لصمّم تشكيلتك
-            await pg.click('.tp-tabs button[data-m=free]')
+            await pg.evaluate("document.querySelector('.tp-tabs button[data-m=free]').click()")
             await pg.wait_for_timeout(300)
             chk(await pg.locator('#clubs').is_visible() and await pg.locator('.tp-card').count() == 0, 'الرجوع للوضع الحر')
             await pg.close()

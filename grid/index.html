@@ -139,7 +139,25 @@ body{padding-top:env(safe-area-inset-top)}
 .ov{padding-top:calc(64px + env(safe-area-inset-top))}
 footer{text-align:center;font-size:11px;opacity:.5;line-height:1.9;margin:18px 0 6px}
 footer a{color:inherit}
-</style></head><body><div class="w">
+
+/* الميزة: عنوان الشبكة وأرقامك في كرت واحد بارز (قرار إبراهيم 28 ديسمبر) */
+body.lx .tbtn a{display:none}
+body.lx .thm,body.lx .bar{background:radial-gradient(90% 90% at 100% 0%,rgba(215,180,101,.14),transparent 60%),linear-gradient(160deg,#17405A,#0B2435)!important;border:1px solid rgba(215,180,101,.3)!important}
+body.lx .thm{border-bottom:0!important;border-radius:26px 26px 0 0!important;margin:4px 0 0!important;padding:18px 16px 6px!important;text-align:start}
+body.lx .thm::before{display:none}
+body.lx .thm b{font-size:22px!important}body.lx .thm small{color:#D7B465!important}
+body.lx .bar{border-radius:26px!important;gap:0!important;padding:10px 6px 12px;margin-bottom:16px!important;box-shadow:0 20px 44px rgba(0,0,0,.42)}
+body.lx .thm:not([hidden])+.bar{border-top:0!important;border-radius:0 0 26px 26px!important}
+body.lx .bx{background:none!important}
+body.lx .bx+.bx{border-inline-start:1px solid rgba(255,245,229,.08)}
+body.lx .bx b{color:#FFF5E5!important}
+
+/* خانات أخف: العناوين بدون صناديق، والخانة الفاضية بخط نحيف */
+body.lx .hd{background:none!important;border:0!important}
+body.lx .cell:not(.ok){border-width:1px!important;border-color:rgba(215,180,101,.16)!important;box-shadow:none!important;background:linear-gradient(165deg,rgba(22,60,83,.6),rgba(10,34,49,.6))!important}
+body.lx .board{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0!important}
+</style><link rel="stylesheet" href="/assets/lux.css?v=1">
+</head><body><div class="w">
 <header><img src="../mano/assets/logo.png" alt=""><div class="ht"><h1>شبكة الدوري</h1><div class="sub">شبكة جديدة كل يوم</div></div>
 <span class="tbtn"><button id="helpB" aria-label="طريقة اللعب">؟</button><a href="../" aria-label="الصفحة الرئيسية للمنصة"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/></svg></a></span></header>
 <div class="band"></div>
@@ -406,4 +424,5 @@ window.addEventListener('pageshow',e=>{if(e.persisted)gridReplay()});
 </script>
 <script src="../assets/fan.js"></script>
 <script data-goatcounter="https://el3azy22.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/assets/lux.js?v=1"></script>
 </body></html>

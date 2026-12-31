@@ -237,7 +237,31 @@ footer a{color:inherit}
 .h3{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--gold);margin:16px 2px 9px}
 .h3:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(215,180,101,.45))}
 @media (max-width:360px){.nb b{width:40px;height:42px;font-size:21px}.nb button{width:30px}.pm .tm{font-size:12px}.res{min-width:86px}}
+
+/* بطاقات التوقع: السطر المطوي والمنفتح */
+body.lx .pm:not(.lx-on){padding:8px 6px!important}
+body.lx .pm:not(.lx-on) .nb button{display:none}
+body.lx .pm:not(.lx-on) .nb b{width:30px;height:32px;font-size:18px;border-width:1px;border-radius:9px}
+
+body.lx .pm:not(.lx-on) .fin{font-size:20px}body.lx .pm:not(.lx-on) .res .ft{display:none}
+body.lx .pm.lx-on .tm .cw img{animation:lxicn .55s cubic-bezier(.2,.9,.3,1.3)}
+body.lx .pm.lx-on .stp{animation:lxbin .5s .1s cubic-bezier(.2,.9,.3,1.4) both}
+
+body.lx .pzt{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body.lx .pzt>div:first-child{display:flex;flex-direction:column;min-width:0}
+body.lx .pzc{font-size:30px;font-weight:700;color:#FFF5E5;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+body.lx .pzt small{font-size:11.5px;color:rgba(255,245,229,.6);margin-top:4px}
+body.lx .pzr{flex:none;width:78px;height:78px;border-radius:50%;display:grid;place-content:center;text-align:center;
+ background:radial-gradient(closest-side,#0F3046 82%,transparent 84%),conic-gradient(#E7C57A calc(var(--p)*360deg),rgba(255,245,229,.1) 0)}
+body.lx .pzr b{font-size:22px;font-weight:700;color:#FFF5E5;line-height:1}body.lx .pzr b i{font-style:normal;font-size:13px;color:rgba(255,245,229,.5)}
+body.lx .pzr span{font-size:10.5px;color:rgba(255,245,229,.55);margin-top:3px}
+body.lx .pm:not(.lx-on) .tm{display:flex;flex-direction:row;align-items:center;gap:8px;white-space:nowrap}
+body.lx .pm:not(.lx-on) .tm:last-child{flex-direction:row-reverse}
+body.lx .pm:not(.lx-on) .tm .cw{height:30px;width:30px;display:grid;place-items:center;flex:none}
+body.lx .pm:not(.lx-on) .tm .cw img{transform:none;max-width:30px;max-height:30px}
+body.lx .pm:not(.lx-on) .res .mine,body.lx .pm:not(.lx-on) .res .kt{font-size:11px}
 </style>
+<link rel="stylesheet" href="/assets/lux.css?v=1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F6E3AE"/><stop offset=".55" stop-color="#D7B465"/><stop offset="1" stop-color="#B08A3E"/></linearGradient></defs></svg>
@@ -397,10 +421,11 @@ function card(m){
     if(m.cr&&m.cr.n){const c=m.cr,w=c.hw>=c.aw&&c.hw>=c.d?[c.hw,'فوز '+CL[m.h]]:c.aw>=c.d?[c.aw,'فوز '+CL[m.a]]:[c.d,'التعادل'];
       foot+=`<span class="crowd">👥 <bdi dir="ltr">${w[0]}%</bdi> توقعوا ${w[1]}</span>`}
   }
-  return `<div class="pm ${isD?'dbl':''}" id="m${m.id}"><div class="row">
+  return `<div class="pm lx-fc ${isD?'dbl':''} ${PF&&PF.key===m.id?'lx-on':''}" id="m${m.id}"><div class="row">
     <div class="tm"><div class="cw">${crest(m.h,38)}</div>${CL[m.h]}</div>${mid}<div class="tm"><div class="cw">${crest(m.a,38)}</div>${CL[m.a]}</div>
-  </div>${band}<div class="pmf">${foot}</div>${mdRow(m)}</div>`;
+  </div>${band}<div class="pmf lx-x">${foot}</div>${mdRow(m)}</div>`;
 }
+let PF=null;
 function renderMe(){
   const r=RD.find(x=>x.wk===CUR);if(!r){$('#app').innerHTML='<div class="empty">ما في مباريات حالياً</div>';return}
   const T=now(),next=r.ms.filter(m=>LT(m)>T&&T>=OPM(m)).sort((a,b)=>LT(a)-LT(b))[0];
@@ -409,7 +434,10 @@ function renderMe(){
   if(window.EL3FAN&&EL3FAN.club()===null)h+=`<button class="clubask" id="askClub"><span style="font-size:26px">📣</span><span><b>اختار ناديك</b>عشان نقاطك تنحسب لجمهوره في ترتيب الأندية</span></button>`;
   const shutR=T<OPN(r.wk),pvR=shutR?RD.filter(x=>x.t0<r.t0).sort((a,b)=>b.t0-a.t0)[0]:null;
   if(shutR)h+=`<div class="lockb"><span>التوقع يفتح ${fmtDT(OPN(r.wk))}<br><small style="opacity:.65">نفتح الجولة القادمة بس، عشان التوقع يكون على آخر الأخبار</small></span><b id="cd" dir="auto" data-t="${OPN(r.wk)}">${dur(OPN(r.wk)-T)}</b></div>`;
-  else if(next)h+=`<div class="lockb"><span>${openN===r.ms.length?'أول صافرة':'الصافرة القادمة'}: ${CL[next.h]} × ${CL[next.a]}<br><small style="opacity:.65">كل توقع يقفل مع صافرة مباراته</small></span><b id="cd" dir="auto" data-t="${LT(next)}">${dur(LT(next)-T)}</b></div>`;
+  else if(next){const dm=r.ms.find(x=>MY[x.id]&&MY[x.id].x);
+    h+=`<div class="lx-hero pzh"><div class="pzt"><div><span class="lx-hk">${openN===r.ms.length?'أول صافرة بعد':'الصافرة القادمة بعد'}</span><b id="cd" class="pzc" data-t="${LT(next)}">${dur(LT(next)-T)}</b><small>${CL[next.h]} × ${CL[next.a]}</small></div>
+    <div class="pzr" style="--p:${done/r.ms.length}"><b dir="ltr">${done}<i>/${r.ms.length}</i></b><span>توقعاتك</span></div></div>
+    <div class="lx-hb"><span>${dm?'⭐ ضاعفت '+CL[dm.h]+' × '+CL[dm.a]:'⭐ ما ضاعفت'}</span><span>كل توقع يقفل مع صافرة مباراته</span></div></div>`}
   h+=r.ms.map(card).join('');
   const myPts=r.ms.reduce((s,m)=>{const p=MY[m.id];return s+(p&&m.st===FIN&&m.sh!=null&&m.t>0&&T>=m.t?points(p.h,p.a,m.sh,m.sa)*(p.x?2:1):0)},0);
   if(r.ms.some(m=>m.st===FIN))h+=`<div class="note">نقاطك في ${rlabel(r)}: <b style="color:var(--gold2)">${myPts}</b></div>`;
@@ -424,6 +452,9 @@ function renderMe(){
   $('#shareRes')&&($('#shareRes').onclick=e=>shareResult(r,e.currentTarget));
   document.querySelectorAll('.nb button').forEach(b=>b.onclick=()=>step(b.dataset.m,b.dataset.s,+b.dataset.d));
   document.querySelectorAll('.dbtn').forEach(b=>b.onclick=()=>toggleDouble(b.dataset.x));
+  // التركيز: المباراة اللي في نص الشاشة تنفتح، والباقي سطور (قرار إبراهيم 28 ديسمبر)
+  if(!PF&&window.EL3LUX)PF=EL3LUX.focusList($('#app'),'.pm',el=>el.id.slice(1));
+  if(PF){const df=r.ms.find(m=>LT(m)>T&&T>=OPM(m)&&!MY[m.id])||r.ms.find(m=>LT(m)>T&&T>=OPM(m))||r.ms.find(m=>m.st!==FIN)||r.ms[0];PF.refresh(df.id)}
 }
 function step(id,s,d){
   const m=D.matches.find(x=>x.id===id);if(!m||now()>=LT(m)){toast('انقفل التوقع، المباراة بدت');render();return}
@@ -661,7 +692,7 @@ window.addEventListener('el3fan',()=>{resyncOpen();render()});
 let MDX=null,MDS={};
 /* يوم المباراة (من الإثنين 21 ديسمبر 2 الظهر): التذاكر والطريق تحت كل مباراة ما بدت */
 const mdRow=m=>{const x=MDX&&MDX[m.id];if(!x||m.t<=Date.now())return '';const st=MDS[x.st]||{},nav=st.ll?`https://www.google.com/maps/dir/?api=1&destination=${st.ll.join(',')}${st.pid?'&destination_place_id='+st.pid:''}&travelmode=driving`:'';
-  return `<div class="pmx">${x.tk?`<a href="${x.tk}" target="_blank" rel="noopener" data-gc="md-pred-tk">🎟️ التذاكر</a>`:'<span>🎟️ التذاكر ما انطرحت</span>'}${nav?`<a href="${nav}" target="_blank" rel="noopener" data-gc="md-pred-nav">📍 الطريق</a>`:''}<a href="../match/" data-gc="md-pred">يوم المباراة ‹</a></div>`};
+  return `<div class="pmx lx-x">${x.tk?`<a href="${x.tk}" target="_blank" rel="noopener" data-gc="md-pred-tk">🎟️ التذاكر</a>`:'<span>🎟️ التذاكر ما انطرحت</span>'}${nav?`<a href="${nav}" target="_blank" rel="noopener" data-gc="md-pred-nav">📍 الطريق</a>`:''}<a href="../match/" data-gc="md-pred">يوم المباراة ‹</a></div>`};
 async function load(){
   const v=Math.floor(Date.now()/12e4);
   try{
@@ -682,5 +713,6 @@ gc('predict-open');
 <script src="../assets/card.js"></script>
 <script src="../assets/fan.js"></script>
 <script data-goatcounter="https://el3azy22.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/assets/lux.js?v=1"></script>
 </body>
 </html>

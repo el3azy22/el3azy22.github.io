@@ -1,0 +1,243 @@
+/* منصة العازي · اللغة الجديدة: هدوء فاخر، صندوق بارز واحد، ذهبي بارز في مكان واحد */
+body.lx{padding-bottom:calc(env(safe-area-inset-bottom) + 104px)}
+.lx-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:25;width:min(calc(100% - 20px),500px);height:68px;
+ display:grid;grid-template-columns:1fr 1fr 80px 1fr 1fr;align-items:center;padding:0 4px;border-radius:26px;
+ background:linear-gradient(180deg,rgba(20,56,79,.88),rgba(7,29,43,.92));-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+ box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,245,229,.08)}
+.lx-dock:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(120deg,rgba(246,227,174,.55),rgba(215,180,101,.12) 40%,rgba(215,180,101,.12) 60%,rgba(246,227,174,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.lx-tab{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:rgba(255,245,229,.55);font-size:9.3px;white-space:nowrap;position:relative;-webkit-tap-highlight-color:transparent}
+.lx-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.lx-tab.on{color:#F6E3AE}.lx-tab.on:after{content:"";position:absolute;bottom:-7px;width:4px;height:4px;border-radius:50%;background:#D7B465;box-shadow:0 0 8px #D7B465}
+.lx-tab:active svg{transform:scale(.88)}
+.lx-medal{position:relative;justify-self:center;margin-top:-30px;display:flex;flex-direction:column;align-items:center;text-decoration:none}
+.lx-ring{display:block;width:70px;height:70px;transition:transform .2s}
+.lx-medal:active .lx-ring{transform:scale(.92)}
+.lx-ring svg{width:100%;height:100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.lx-ring path{fill:#2A5470;opacity:.8;stroke:#071D2B;stroke-width:12;stroke-linejoin:round;transition:fill .5s,opacity .5s}
+.lx-ring path.on{opacity:1}
+.lx-medal.full .lx-ring svg{filter:drop-shadow(0 0 10px rgba(246,227,174,.55)) drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.lx-medal b{font-size:9.8px;font-weight:600;color:#F6E3AE;margin-top:2px;white-space:nowrap}
+.lx-left{position:absolute;top:-2px;left:-4px;font-style:normal;width:22px;height:22px;border-radius:50%;display:none;place-items:center;font-size:11px;font-weight:700;color:#F6E3AE;background:#071D2B;border:1.5px solid #D7B465}
+@media (max-width:370px){.lx-tab{font-size:8.6px}.lx-dock{grid-template-columns:1fr 1fr 74px 1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.lx *{animation:none!important;transition:none!important}}
+/* عناصر مشتركة */
+.lx-h{display:flex;align-items:baseline;justify-content:space-between;margin:26px 4px 6px}
+.lx-h b{font-size:20px;font-weight:700;color:#FFF5E5}.lx-h em{font-style:normal;font-size:12px;color:rgba(215,180,101,.7)}
+.lx-go{flex:none;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:13px;font-weight:600;color:rgba(215,180,101,.9);white-space:nowrap}
+.lx-go:after{content:"‹";font-size:18px;line-height:1;opacity:.7}
+/* سطر يبرز لما يكون عليه التركيز */
+.lx-it{position:relative;display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:22px;border:1px solid transparent;cursor:pointer;
+ transition:padding .35s cubic-bezier(.2,.8,.2,1),background .35s,box-shadow .35s,margin .35s}
+.lx-it .lx-ic{position:relative;width:34px;height:34px;flex:none;display:grid;place-items:center}
+.lx-it .lx-ic svg{width:24px;height:24px;fill:none;stroke:#D7B465;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.6;transition:all .35s}
+.lx-it .lx-ic svg .f{fill:#D7B465;stroke:none}.lx-it .lx-ic svg .s{fill:#D7B465;fill-opacity:.12}
+.lx-it .lx-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.lx-it .lx-tx>b{font-size:15.5px;font-weight:600;color:rgba(255,245,229,.92);transition:font-size .35s;white-space:nowrap}
+.lx-it .lx-sb{max-height:0;opacity:0;overflow:hidden;font-size:12px;color:rgba(255,245,229,.6);line-height:1.5;transition:all .35s}
+.lx-it .lx-tm{font-size:11.5px;color:rgba(255,245,229,.45);margin-top:2px;white-space:nowrap}
+.lx-it .lx-tm bdi{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.lx-it .lx-ck{position:absolute;inset:0;margin:auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;color:#D7B465;border:1px solid rgba(215,180,101,.45)}
+.lx-it.done .lx-ic svg{opacity:0}.lx-it.done .lx-tx>b{color:rgba(255,245,229,.55)}
+.lx-it.wait:not(.lx-on){opacity:.55}
+.lx-it.lx-on{padding:20px 16px 18px;margin:8px 0;background:linear-gradient(155deg,rgba(23,64,90,.95),rgba(12,38,56,.95));border-color:rgba(215,180,101,.28);
+ box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,229,.06);animation:lxpop .55s cubic-bezier(.2,.9,.25,1.15)}
+.lx-it.lx-on:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(246,227,174,.16) 48%,transparent 66%) no-repeat,radial-gradient(60% 90% at 100% 0%,rgba(215,180,101,.14),transparent 70%);background-size:250% 100%,100% 100%;animation:lxshn 1.1s .1s ease-out both}
+.lx-it.lx-on .lx-ic svg{opacity:1;width:36px;height:36px;stroke:#F6E3AE;animation:lxicn .6s cubic-bezier(.2,.9,.3,1.3)}
+.lx-it.lx-on .lx-ck{opacity:0}
+.lx-it.lx-on .lx-tx>b{font-size:20px;color:#FFF5E5;animation:lxin .45s cubic-bezier(.2,.8,.2,1) both}
+.lx-it.lx-on .lx-sb{max-height:44px;opacity:1;margin-top:3px;animation:lxin .45s .06s cubic-bezier(.2,.8,.2,1) both}
+.lx-it.lx-on .lx-tm{font-size:12.5px;color:rgba(255,245,229,.75);margin-top:6px;animation:lxin .45s .12s cubic-bezier(.2,.8,.2,1) both}
+.lx-it.lx-on .lx-tm bdi,.lx-it.lx-on .lx-tm b{color:#F6E3AE;font-weight:600}
+.lx-it.lx-on .lx-go{height:42px;padding:0 18px;border-radius:21px;background:linear-gradient(180deg,#E7C57A,#C9A250);color:#071D2B;font-size:14.5px;font-weight:700;box-shadow:0 6px 14px rgba(0,0,0,.3);animation:lxbin .5s .15s cubic-bezier(.2,.9,.3,1.4) both}
+.lx-it.lx-on .lx-go:after{display:none}
+@keyframes lxpop{0%{transform:scale(.97)}60%{transform:scale(1.012)}100%{transform:none}}
+@keyframes lxicn{0%{transform:scale(.4) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes lxin{from{opacity:0;transform:translateX(-14px)}}
+@keyframes lxbin{from{opacity:0;transform:scale(.6)}}
+@keyframes lxshn{from{background-position:120% 0,0 0}to{background-position:-60% 0,0 0}}
+/* بطاقة المشجع صارت في الشريط */
+body.lx .fz-chip,body.lx .fz-top{display:none!important}
+/* ===== الصفحات: نفس لغة الرئيسية (بدون صناديق، خطوط هادية، الذهبي في مكان واحد) ===== */
+body.lx .topnav{display:none}
+body.lx header a.home{display:none}
+body.lx header h1{color:#FFF5E5;background:none;-webkit-text-fill-color:currentColor}
+body.lx header .sub{color:rgba(255,245,229,.55);font-weight:400}
+body.lx .sadu{display:none}
+/* التبويبات: كلمات وتحت المختار خط ذهبي */
+body.lx .seg:not(.lx-keep){background:none!important;border:0!important;border-bottom:1px solid rgba(215,180,101,.12)!important;border-radius:0!important;box-shadow:none!important;padding:0!important;gap:20px;justify-content:flex-start;position:static!important}
+body.lx .seg:not(.lx-keep) button{flex:none!important;background:none!important;border-radius:0!important;padding:10px 0!important;opacity:1!important;color:rgba(255,245,229,.5)!important;position:relative;font-size:14px}
+body.lx .seg:not(.lx-keep) button.on{color:#FFF5E5!important;font-weight:600}
+body.lx .seg:not(.lx-keep) button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#D7B465}
+body.lx .bseg{gap:16px!important;overflow-x:auto;scrollbar-width:none;margin:14px -14px 6px!important;padding:0 16px;border-bottom:1px solid rgba(215,180,101,.1)}
+body.lx .bseg::-webkit-scrollbar{display:none}
+body.lx .bseg button{flex:none!important;border:0!important;background:none!important;border-radius:0!important;color:rgba(255,245,229,.5)!important;padding:9px 0!important;position:relative;font-size:13.5px!important;opacity:1!important}
+body.lx .bseg button.on{color:#FFF5E5!important;font-weight:600}
+body.lx .bseg button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#D7B465}
+/* العناوين */
+body.lx .lbl{font-size:16px!important;font-weight:700!important;color:#FFF5E5!important;margin:24px 2px 6px!important}
+body.lx .lbl:after{display:none}
+body.lx .day{color:rgba(215,180,101,.85)}body.lx .day:after{display:none}
+/* البطاقات العادية تصير بدون إطار */
+body.lx .card:not(.lx-keep){background:none!important;border:0!important;box-shadow:none!important;padding-left:2px!important;padding-right:2px!important}
+body.lx .tbl{background:none!important;border:0!important;border-radius:0!important;overflow:visible!important}
+body.lx .tr{border-bottom:0!important;border-radius:14px;padding:10px 8px!important}
+body.lx .tr .tot{color:rgba(255,245,229,.85)!important;font-size:15px!important;font-weight:600!important}
+body.lx .tr.p1{background:none!important;box-shadow:none!important}
+body.lx .tr.mine{outline:0!important;background:rgba(215,180,101,.09)!important}
+body.lx .tr i{opacity:.45!important;font-weight:400!important}
+body.lx .sep{border-top:0!important;opacity:.6!important;color:rgba(255,245,229,.7)!important}
+body.lx .fr{border-bottom:0!important;padding:9px 6px!important;border-radius:14px}
+body.lx .fr .rk{background:none!important;color:rgba(255,245,229,.45)!important;font-weight:400!important}
+body.lx .fr.m1 .rk,body.lx .fr.m2 .rk,body.lx .fr.m3 .rk{color:#F6E3AE!important;font-weight:700!important}
+body.lx .fr.m1{background:none!important}
+body.lx .fr .fp{color:rgba(255,245,229,.85)!important;font-size:15px!important;font-weight:600!important}
+body.lx .fr.me{outline:0!important;background:rgba(215,180,101,.09)}
+/* المنصة: الأول بس بطاقة بارزة */
+body.lx .pod button{background:none!important;border:0!important;box-shadow:none!important}
+body.lx .pod .c1{background:linear-gradient(170deg,rgba(23,64,90,.95),rgba(12,38,56,.95))!important;border:1px solid rgba(215,180,101,.3)!important;box-shadow:0 16px 34px rgba(0,0,0,.4)!important;position:relative;overflow:hidden}
+body.lx .pod .c1:after{content:"";position:absolute;top:0;bottom:0;width:50%;left:-60%;background:linear-gradient(100deg,transparent,rgba(246,227,174,.14),transparent);transform:skewX(-18deg);animation:lxsw 6s ease-in-out 1s infinite;pointer-events:none}
+@keyframes lxsw{0%{left:-60%}35%,100%{left:130%}}
+body.lx .pod .me{outline:0!important}
+body.lx .pod .pt{color:rgba(255,245,229,.85)!important}body.lx .pod .c1 .pt{color:#F6E3AE!important}
+/* مربعات الأرقام الصغيرة تصير سطر */
+body.lx .tiles{gap:6px}
+body.lx .tile{background:none!important;border:0!important;padding:8px 2px!important}
+/* زر اللعب: الذهبي الوحيد */
+body.lx .play{border-radius:23px!important;height:46px;display:grid!important;place-items:center;padding:0!important;background:linear-gradient(180deg,#E7C57A,#C9A250)!important;box-shadow:0 6px 14px rgba(0,0,0,.3)!important}
+body.lx details summary{color:#F6E3AE}
+body.lx .ic:not(.lx-keep){background:none!important;border:0!important;box-shadow:none!important}
+body.lx .rgr{border-bottom:0!important;padding:9px 6px!important;border-radius:14px}
+body.lx .rgr.mine{background:rgba(215,180,101,.09)}
+body.lx .hw>summary{border:0!important;border-top:1px solid rgba(215,180,101,.12)!important;border-radius:0!important;background:none!important;padding:14px 2px!important;color:#F6E3AE!important;font-size:15px!important}
+body.lx .hw .how{background:none!important;border:0!important;padding:4px 2px!important}
+body.lx header>a:first-child:not(.lx-keep){display:none}
+.strip[hidden]{display:none!important}
+/* بطاقة المشجع */
+body.lx .pf .rg{background:none!important;border:0!important;padding:4px 0!important}
+body.lx .pf-seg{background:none!important;border:0!important;border-bottom:1px solid rgba(215,180,101,.14)!important;border-radius:0!important;padding:0!important;gap:20px;justify-content:center}
+body.lx .pf-seg button{flex:none!important;background:none!important;border-radius:0!important;padding:9px 0!important;opacity:1!important;color:rgba(255,245,229,.5)!important;position:relative}
+body.lx .pf-seg button.on{color:#FFF5E5!important}
+body.lx .pf-seg button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#D7B465}
+body.lx .pf .fz-ok{background:none!important;color:#F6E3AE!important;box-shadow:none!important;border:0!important;text-decoration:none}
+body.lx .pf-ed{border:0!important}
+/* التحديات: نفس الهدوء — الإطارات تنشال، والملعب والشبكة واللاعب تبقى لأنها اللعبة نفسها */
+body.lx .rch button,body.lx .rds button,body.lx .tp-tabs button{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;color:rgba(255,245,229,.5)!important;position:relative}
+body.lx .rch button.on,body.lx .rds button.on,body.lx .tp-tabs button.on{color:#FFF5E5!important;font-weight:600}
+body.lx .rch button.on:after,body.lx .rds button.on:after,body.lx .tp-tabs button.on:after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:2px;border-radius:2px;background:#D7B465}
+body.lx .rds,body.lx .tp-tabs{background:none!important;border:0!important;border-bottom:1px solid rgba(215,180,101,.12)!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+body.lx .lockb{background:none!important;border:0!important;border-top:1px solid rgba(215,180,101,.12)!important;border-bottom:1px solid rgba(215,180,101,.12)!important;border-radius:0!important}
+body.lx .pm,body.lx button.mc{background:none!important;border:0!important;box-shadow:none!important;border-radius:20px!important;border-bottom:1px solid rgba(215,180,101,.08)!important}
+body.lx .pm.open,body.lx .pm.on,body.lx button.mc.open{background:linear-gradient(155deg,rgba(23,64,90,.95),rgba(12,38,56,.95))!important;border:1px solid rgba(215,180,101,.28)!important;box-shadow:0 18px 40px rgba(0,0,0,.42)!important}
+body.lx .pmx{background:none!important;border:0!important}
+body.lx .rules{background:none!important;border:0!important;box-shadow:none!important}
+body.lx .songs .btn:not(.main){background:none!important;box-shadow:none!important}
+body.lx .rounds button{background:none!important;border:0!important;box-shadow:none!important;color:rgba(255,245,229,.5)!important;position:relative;border-radius:0!important}
+body.lx .rounds button.on{color:#FFF5E5!important;font-weight:600}
+body.lx .rounds button.on:after{content:"";position:absolute;left:10%;right:10%;bottom:0;height:2px;border-radius:2px;background:#D7B465}
+body.lx .rounds{border-bottom:1px solid rgba(215,180,101,.12)}
+body.lx .clubs button.club{background:none!important;border:0!important;box-shadow:none!important}
+body.lx .clubs button.club.on,body.lx .clubs button.club.sel{background:rgba(215,180,101,.1)!important}
+
+/* ===== المرحلة الثانية: بطاقة الميزة + التركيز في كل صفحة ===== */
+.lx-hero{position:relative;overflow:hidden;border-radius:26px;padding:18px 16px 16px;margin:4px 0 18px;
+ background:radial-gradient(90% 70% at 100% 0%,rgba(215,180,101,.16),transparent 60%),linear-gradient(160deg,#17405A,#0B2435);
+ border:1px solid rgba(215,180,101,.3);box-shadow:0 20px 44px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,229,.07)}
+.lx-hero:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(110deg,transparent 30%,rgba(246,227,174,.12) 48%,transparent 66%) no-repeat;background-size:250% 100%;animation:lxshn 1.4s .2s ease-out both}
+.lx-hk{display:block;font-size:12px;font-weight:600;color:#D7B465;margin-bottom:10px;white-space:nowrap}
+.lx-hv{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lx-ht{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap}
+.lx-ht img{width:54px;height:54px;object-fit:contain}
+.lx-hc{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
+.lx-hc b{font-size:24px;font-weight:700;color:#FFF5E5;font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.lx-hc small{font-size:11px;color:rgba(255,245,229,.55);white-space:nowrap}
+.lx-hb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,245,229,.08);font-size:12.5px;color:rgba(255,245,229,.7);white-space:nowrap}
+.lx-hb b{color:#F6E3AE;font-weight:600}
+.lx-bar{flex:1;max-width:120px;height:4px;border-radius:2px;background:rgba(255,245,229,.1);overflow:hidden}
+.lx-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#C9A250,#F6E3AE);transform-origin:right;animation:lxgrow .9s .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lxgrow{from{transform:scaleX(0)}}
+body.lx .lx-fc{position:relative;cursor:pointer;transition:padding .35s,margin .35s,opacity .35s}
+body.lx .lx-fc:not(.lx-on) .lx-x{display:none!important}
+body.lx .lx-fc.lx-on{cursor:default;background:linear-gradient(155deg,rgba(30,74,100,.55),rgba(14,42,60,.55))!important;border:1px solid rgba(255,245,229,.07)!important;border-radius:22px!important;
+ box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,245,229,.06)!important;animation:lxpop .55s cubic-bezier(.2,.9,.25,1.15);margin:8px 0!important}
+body.lx .lx-fc.lx-on:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(246,227,174,.07) 48%,transparent 66%) no-repeat;background-size:250% 100%;animation:lxshn 1.1s .1s ease-out both}
+body.lx .lx-fc.lx-on .lx-x{animation:lxin .45s .1s cubic-bezier(.2,.8,.2,1) both}
+body.lx .lx-fc.lx-on .lx-xb{animation:lxbin .5s .15s cubic-bezier(.2,.9,.3,1.4) both}
+
+/* دوري الجماهير: كرت ناديك هو البارز، والمتصدر يكبر بس */
+body.lx.fnx .pod .c1{background:linear-gradient(170deg,rgba(30,74,100,.5),rgba(14,42,60,.5))!important;border:1px solid rgba(255,245,229,.07)!important;box-shadow:0 10px 24px rgba(0,0,0,.3)!important}
+body.lx.fnx .pod .c1:after{display:none}
+
+/* الشبكة: نفس رأس باقي الصفحات (بدون الشعار والفاصل) */
+body.lx .band{display:none!important}
+body.lx header>img[src*="logo"]{display:none!important}
+
+/* زر الرجوع */
+.lx-bkr{max-width:520px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 0;box-sizing:border-box;position:relative;z-index:5}
+.lx-bk{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,245,229,.07);border:1px solid rgba(255,245,229,.12);color:#FFF5E5;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .2s,background .2s}
+.lx-bk:active{transform:scale(.92);background:rgba(215,180,101,.18)}
+.lx-bk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.lx-sub>.lx-bkr+*{margin-top:-6px}
+body.lx-sub .wrap,body.lx-sub>header,body.lx-sub>main{padding-top:6px!important}
+
+/* بدون خط تحت الكلمات في كل المنصة (قرار إبراهيم 30 ديسمبر) */
+body.lx a,body.lx button,body.lx u,body.lx .fz-link,body.lx [class*="link"]{text-decoration:none!important}
+
+/* ── تحديث 30 ديسمبر (طلب إبراهيم): عناوين بارزة، أزرار ضغط واضحة، صناديق أخف — بنفس روح التصميم ── */
+/* العناوين: ماسة ذهبية + الكلمة + خيط ذهبي يتلاشى */
+body.lx .lx-h b,body.lx main>.lbl,body.lx .wrap>.lbl,body.lx .how>h3,body.lx .dh,body.lx main>.day{display:flex;align-items:center;gap:10px;white-space:nowrap}
+body.lx .lx-h b{flex:1}
+body.lx .lx-h b:before,body.lx main>.lbl:before,body.lx .wrap>.lbl:before,body.lx .how>h3:before,body.lx .dh:before,body.lx main>.day:before{content:"";flex:none;width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:linear-gradient(135deg,#F6E3AE,#B08A3E);box-shadow:0 0 10px rgba(215,180,101,.65)}
+body.lx .lx-h b:after,body.lx main>.lbl:after,body.lx .wrap>.lbl:after,body.lx .how>h3:after,body.lx .dh:after,body.lx main>.day:after{content:"";flex:1;min-width:20px;height:1px;background:linear-gradient(to left,rgba(215,180,101,.5),transparent)}
+body.lx .lx-h b{font-size:19px;letter-spacing:-.2px;background:linear-gradient(180deg,#FFF5E5 30%,#F6E3AE);-webkit-background-clip:text;background-clip:text}
+body.lx .lx-h b:before{-webkit-text-fill-color:initial}
+body.lx .prt .lx-h b{flex:none}body.lx .prt .lx-h b:after{display:none}
+body.lx .dh:before{width:6px;height:6px;box-shadow:none;opacity:.8}
+
+/* أزرار الضغط الصغيرة: كبسولة بإطار ذهبي متدرج وسهم داخل دائرة */
+body.lx .lx-it .lx-go{height:30px;padding:0 6px 0 12px;border-radius:15px;background:linear-gradient(#0E2C40,#0E2C40) padding-box,linear-gradient(135deg,rgba(246,227,174,.75),rgba(176,138,62,.35)) border-box;border:1px solid transparent;color:#F6E3AE;font-size:12.5px;transition:transform .15s}
+body.lx .lx-it .lx-go:after{content:"";width:18px;height:18px;border-radius:50%;opacity:1;background:linear-gradient(135deg,#F6E3AE,#B08A3E) no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='9' fill='%23000'/%3E%3Cpath d='M10.5 5.5 7 9l3.5 3.5' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Ccircle cx='9' cy='9' r='9' fill='%23fff'/%3E%3Cpath d='M10.5 5.5 7 9l3.5 3.5' stroke='%23000' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='18' height='18' mask='url(%23m)'/%3E%3C/svg%3E") center/100% 100%}
+
+body.lx .lx-go:active{transform:scale(.94)}
+body.lx .tkb .lx-go:after,body.lx .mgo .lx-go:after{display:none}
+body.lx .lx-it.lx-on .lx-go{padding:0 18px;background:linear-gradient(180deg,#F6E3AE,#D7B465 55%,#B08A3E);border:0;box-shadow:0 6px 16px rgba(0,0,0,.35),0 0 0 4px rgba(215,180,101,.12)}
+
+/* يوم المباراة: العد التنازلي بدون صناديق — أرقام كبيرة وفواصل */
+body.lx .cd{gap:0;align-items:flex-start}
+body.lx .cd div{background:none!important;border:0!important;box-shadow:none!important;padding:2px 0;max-width:none}
+body.lx .cd div:after{display:none}
+body.lx .cd div+div:before{content:":";position:absolute;right:-3px;top:2px;font-size:24px;font-weight:300;color:rgba(215,180,101,.5)}
+body.lx .cd b{font-size:32px;background:linear-gradient(180deg,#FFF5E5,#D7B465);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* أزرار الموقع والتذكير: دوائر بدون صناديق */
+body.lx .dock>a,body.lx .dock>span,body.lx .dock>button{background:none!important;border:0!important;padding:4px 2px}
+body.lx .dock .o{width:48px;height:48px;box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 0 0 1px rgba(215,180,101,.45)}
+
+/* منو اللاعب: التلميحات المقفولة أخف (بدون إطار متقطع) */
+body.lx .clue{border:0!important;background:linear-gradient(180deg,rgba(255,245,229,.035),rgba(255,245,229,.01))!important}
+/* أيقونات القوائم: ميدالية كحلي بإطار ذهبي، والرسم بخط ذهبي متدرج (نفس أيقونات التحديات) */
+body.lx .lx-it .lx-ic{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 25%,rgba(246,227,174,.18),transparent 60%),linear-gradient(160deg,#17425C,#0A2232);box-shadow:inset 0 0 0 1px rgba(215,180,101,.35),0 5px 12px rgba(0,0,0,.35)}
+body.lx .lx-it .lx-ic svg{width:23px;height:23px;stroke:url(#el3g);opacity:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+body.lx .lx-it .lx-ic svg .f{fill:url(#el3g)}body.lx .lx-it .lx-ic svg .s{fill:url(#el3g);fill-opacity:.2}
+body.lx .lx-it.lx-on .lx-ic{box-shadow:inset 0 0 0 1.5px rgba(246,227,174,.7),0 0 18px rgba(215,180,101,.35),0 6px 14px rgba(0,0,0,.4)}
+body.lx .lx-it.lx-on .lx-ic svg{width:26px;height:26px;stroke:url(#el3g)}
+body.lx .lx-it.done .lx-ic svg{opacity:.25}
+body.lx .lx-it.lx-on .lx-ic{width:38px;height:38px}body.lx .lx-it.lx-on .lx-ic svg{width:24px;height:24px}
+/* العناوين الفرعية: الكلمة + وصف صغير خفيف (بدون أيقونة ولا نقطة فاصلة) */
+body.lx main>.lbl small,body.lx .wrap>.lbl small{font-size:11.5px;font-weight:500;color:rgba(255,245,229,.5);white-space:nowrap}
+body.lx main>.lbl{font-size:16px;color:#FFF5E5;font-weight:700}
+body.lx .lx-it.lx-on .lx-go:after{display:none}
+/* شعار النادي بنفس شكل الرئيسية في كل مكان: بدون دائرة ولا إطار، مع ظل خفيف */
+body.lx .pf-cz{width:auto;height:auto;min-width:46px;border:0;border-radius:0;background:none}
+body.lx .pf-cz img{filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+
+/* ── أزرار موحدة في كل المنصة (30 ديسمبر) ──
+   رئيسي: ذهبي كامل، كبسولة 48 · ثانوي: إطار ذهبي، كبسولة 40 · صغير: كبسولة 34 · أيقونة: دائرة 40 */
+body.lx .play,body.lx .k5 .go,body.lx #builder~* .go,body.lx .dlg .go,body.lx .stand .go,body.lx .mbox .btn,body.lx .btn.main,body.lx .tp-go{min-height:48px;border-radius:24px!important;font-size:15.5px;font-weight:700}
+body.lx .go:not(.nav):not(.done){border-radius:24px!important}
+body.lx .go.nav{border-radius:22px!important}
+body.lx .btn{border-radius:24px!important}
+body.lx .btn.ghost,body.lx .songs .btn:not(.main),body.lx .addbtn{border-radius:22px!important}
+body.lx .pmx>a,body.lx .pmx>span,body.lx .ia>a,body.lx .ia>span{border-radius:17px!important}
+body.lx .dlg button:not(.go):not(.x),body.lx .sheet button:not(.go):not(.x){border-radius:20px}
+body.lx #tNx,body.lx .sk,body.lx .cal .hd button,body.lx .cal .hd a{border-radius:18px!important}
+body.lx .icon,body.lx .x,body.lx .topnav a{border-radius:50%!important}
+body.lx .dbtn{border-radius:20px!important}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<script src="/assets/stat.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ترتيب دوري أدنوك · منصة العازي</title>
+<meta name="description" content="ترتيب دوري أدنوك للمحترفين: النقاط والأهداف لكل الأندية.">
+<meta property="og:title" content="ترتيب دوري أدنوك · منصة العازي"><meta property="og:description" content="ترتيب دوري أدنوك للمحترفين: النقاط والأهداف لكل الأندية.">
+<meta property="og:image" content="https://el3azy.com/assets/og-platform-v4.jpg"><meta property="og:url" content="https://el3azy.com/table/">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#071D2B">
+<link rel="icon" type="image/png" href="/assets/icon/favicon-64.png?v=3"><link rel="apple-touch-icon" href="/assets/icon/apple-touch-icon.png?v=3">
+<link rel="stylesheet" href="/assets/lux.css?v=1">
+<style>@font-face{font-family:'Readex Pro';src:url(/tashkila/assets/ReadexPro.ttf);font-weight:160 700;font-display:swap}
+:root{--navy:#071D2B;--gold:#D7B465;--gold2:#F6E3AE;--ivory:#FFF5E5}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--navy)}
+body{font-family:'Readex Pro',system-ui,sans-serif;color:var(--ivory);min-height:100vh;background:radial-gradient(ellipse at 85% -5%,rgba(215,180,101,.18),transparent 50%),radial-gradient(ellipse at 10% 105%,rgba(20,56,79,.95),transparent 55%),var(--navy);background-attachment:fixed}
+.wrap{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 28px}
+.pt{font-size:24px;font-weight:700;margin:4px 2px 0}.ps{font-size:12.5px;color:rgba(255,245,229,.55);margin:4px 2px 0}
+a{color:inherit}
+.hero{position:relative;overflow:hidden;margin-top:16px;border-radius:26px;padding:20px 18px 18px;background:radial-gradient(90% 70% at 50% 0%,rgba(246,227,174,.18),transparent 60%),linear-gradient(170deg,#17405A,#0C2638 75%);border:1px solid rgba(215,180,101,.35);box-shadow:0 18px 40px rgba(0,0,0,.42)}
+.hero:after{content:"";position:absolute;top:0;bottom:0;width:50%;left:-60%;background:linear-gradient(100deg,transparent,rgba(246,227,174,.12),transparent);transform:skewX(-18deg);animation:hs 6s ease-in-out 1s infinite;pointer-events:none}
+@keyframes hs{0%{left:-60%}35%,100%{left:130%}}
+.hero .k{font-size:11.5px;color:var(--gold);display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
+.hero .k em{font-style:normal;color:rgba(255,245,229,.55)}
+.seg{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;margin:22px -16px 0;padding:0 18px;border-bottom:1px solid rgba(215,180,101,.12)}
+.seg::-webkit-scrollbar{display:none}
+.seg button{all:unset;cursor:pointer;flex:none;position:relative;height:38px;font-size:13.5px;color:rgba(255,245,229,.5);white-space:nowrap}
+.seg button.on{color:var(--ivory);font-weight:600}
+.seg button.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--gold)}
+
+.ld{display:flex;align-items:center;gap:16px;margin-top:12px}
+.ld .cr{flex:none;width:84px;display:grid;place-items:center;filter:drop-shadow(0 0 18px rgba(215,180,101,.35))}
+.ld b{display:block;font-size:24px}.ld small{display:block;font-size:12px;color:rgba(255,245,229,.6);margin-top:2px}
+.ld .pt2{margin-inline-start:auto;text-align:center}.ld .pt2 b{font-size:40px;font-weight:300;color:var(--gold2);line-height:1}.ld .pt2 small{font-size:11px}
+.lt{width:100%;border-collapse:separate;border-spacing:0 2px;margin-top:18px;font-variant-numeric:tabular-nums;font-size:13px}
+.lt th{font-weight:400;font-size:10.5px;color:rgba(255,245,229,.45);padding:6px 2px;text-align:center}
+.lt td{padding:10px 2px;text-align:center}
+.lt td.n{color:rgba(255,245,229,.4);width:22px;font-size:12px}
+.lt td.c{text-align:right;white-space:nowrap}.lt td.c span{display:inline-flex;align-items:center;gap:8px}.lt td.c i{width:26px;display:inline-grid;place-items:center}
+.lt td.p{font-weight:700;color:rgba(255,245,229,.9);font-size:14px}
+.lt tr.me td{background:rgba(215,180,101,.1)}.lt tr.me td.p{color:var(--gold2)}
+.lt tr td:first-child{border-radius:0 14px 14px 0}.lt tr td:last-child{border-radius:14px 0 0 14px}
+.nt{font-size:11px;color:rgba(255,245,229,.45);text-align:center;margin-top:12px;line-height:1.8}
+</style></head><body>
+<div class="wrap">
+<div class="pt">ترتيب دوري أدنوك</div><div class="ps" id="ps">موسم 2026/27</div>
+<div class="hero" id="hero" hidden></div>
+<table class="lt" id="lt"></table>
+<p class="nt">ف فوز · ت تعادل · خ خسارة · الفارق = له − عليه<br>لو تساوت النقاط: المواجهات المباشرة أول، وبعدها فارق الأهداف</p>
+</div>
+<script src="/assets/fan.js"></script>
+<script src="/assets/lux.js?v=1"></script>
+<script data-goatcounter="https://el3azy22.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+const CN={ain:'العين',wahda:'الوحدة',jazira:'الجزيرة',shababahli:'شباب الأهلي',sharjah:'الشارقة',wasl:'الوصل',nasr:'النصر',baniyas:'بني ياس',ajman:'عجمان',kalba:'كلباء',khorfakkan:'خورفكان',dhafra:'الظفرة',hatta:'حتا',united:'يونايتد'},CS={ain:[.83,1.197],wahda:[.91,1.176],jazira:[1,1],shababahli:[1.037,1.074],sharjah:[.979,1.133],wasl:[.973,1.165],nasr:[1,1],baniyas:[1.234,.681],ajman:[1.154,1.016],kalba:[.995,1],khorfakkan:[1.048,1.069],dhafra:[.92,1.106],hatta:[.989,1.122],united:[.995,.995]};
+const crest=(c,s)=>{const f=CS[c]||[1,1];return `<img src="/mano/assets/${c}.png" alt="" style="width:${Math.round(s*f[0])}px;height:${Math.round(s*f[1])}px;object-fit:contain">`};
+const myClub=()=>{try{const c=window.EL3FAN?EL3FAN.club():JSON.parse(localStorage.getItem('el3azy_club')||'null');return c&&c!=='none'?c:null}catch(e){return null}};
+const t12=t=>{const d=new Date(t+4*3600e3);let h=d.getUTCHours(),m=d.getUTCMinutes();const ap=h>=12?'م':'ص';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`};
+const dayL=(t,o)=>new Date(t).toLocaleDateString('ar-AE',Object.assign({timeZone:'Asia/Dubai',numberingSystem:'latn'},o||{weekday:'long',day:'numeric',month:'long'}));
+
+fetch('/league/data.json?v='+Math.floor(Date.now()/3e5)).then(r=>r.json()).then(d=>{const c=myClub(),T=d.tab,a=T[0],b=T[1],pl=Math.max(...d.fx.filter(f=>f[6]).map(f=>f[1])),g=a[8]-b[8];
+ document.getElementById('ps').textContent=`موسم 2026/27 · بعد الجولة ${pl}`;
+ const h=document.getElementById('hero');h.hidden=false;h.innerHTML=`<div class="k"><span>🏆 المتصدر</span><em>${g?'يبتعد بـ'+(g===1?'نقطة':g===2?'نقطتين':g+' نقاط'):'متساوي مع '+CN[b[0]]}</em></div>
+  <div class="ld"><span class="cr">${crest(a[0],76)}</span><div><b>${CN[a[0]]}</b><small>${a[2]} فوز · ${a[3]} تعادل · ${a[4]} خسارة</small></div><div class="pt2"><b>${a[8]}</b><small>نقطة</small></div></div>`;
+ document.getElementById('lt').innerHTML=`<tr><th></th><th style="text-align:right">النادي</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>الفارق</th><th>نقاط</th></tr>`+T.map((r,i)=>`<tr class="${r[0]===c?'me':''}"><td class="n">${i+1}</td><td class="c"><span><i>${crest(r[0],24)}</i>${CN[r[0]]}</span></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td dir="ltr">${r[7]>0?'+':''}${r[7]}</td><td class="p">${r[8]}</td></tr>`).join('')}).catch(()=>{});
+</script>
+</body></html>
