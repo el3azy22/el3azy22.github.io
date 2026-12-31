@@ -38,8 +38,31 @@ def ms(t):
     return int(datetime(int(y), int(mo), int(d), h, int(mi), tzinfo=UAE).timestamp() * 1000)
 
 
+def official():
+    """نتايج المباريات المنتهية من صفحات الرابطة (predict/data.json و rate/data.json، st ≥ 6).
+    موقع الاتحاد أحياناً يعلق حالة المباراة على «جارية» (4 أو 5) بعد ما تخلص، فالنتيجة ما كانت تنزل
+    (مباريات 30 ديسمبر ظلت بدون نتيجة والترتيب ناقص 3 مباريات، الفحص الشامل 31 ديسمبر)."""
+    out = {}
+    if os.environ.get('SRC'):
+        return out
+    for f in ('predict/data.json', 'rate/data.json'):
+        try:
+            for m in json.load(open(os.path.join(ROOT, f), encoding='utf8')).get('matches') or []:
+                if (m.get('st') or 0) < 6:
+                    continue
+                if 'sh' in m and m.get('sh') is not None:
+                    out[int(m['id'])] = [int(m['sh']), int(m['sa'])]
+                elif isinstance(m.get('h'), dict) and m['h'].get('sc') is not None:
+                    out[int(m['id'])] = [int(m['h']['sc']), int(m['a']['sc'])]
+        except Exception:
+            pass
+    return out
+
+
 def main():
     items = load()['matches'][0]['items']
+    OFF = official()
+    now = time.time() * 1000
     fx = []
     for it in items:
         h, a = CLUB.get(it['club1_id']), CLUB.get(it.get('club2_ld') or it.get('club2_id'))
@@ -47,6 +70,11 @@ def main():
             continue
         f = [int(it['match_id']), int(it['week_no']), ms(it['time']), h, a, it.get('playground_shortname') or '']
         if it['status_id'] == '6' and it['team1_score'] != '':
+            f.append([int(it['team1_score']), int(it['team2_score'])])
+        elif f[0] in OFF:
+            f.append(OFF[f[0]])
+        elif it['status_id'] in ('4', '5') and it['team1_score'] != '' and now - f[2] > 4 * 3600 * 1000:
+            # حالة عالقة في موقع الاتحاد بعد 4 ساعات من البداية = المباراة خلصت (الدوري ما فيه أشواط إضافية)
             f.append([int(it['team1_score']), int(it['team2_score'])])
         fx.append(f)
     fx.sort(key=lambda f: (f[2], f[0]))
