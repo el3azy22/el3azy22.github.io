@@ -22,7 +22,9 @@ const CSS=`.rg-r{margin:10px 0 6px;padding:14px;border-radius:18px;background:li
 .rg-n{font:400 11px 'Readex Pro';color:rgba(255,245,229,.5);margin-top:4px;line-height:1.6}
 .rg-in{direction:ltr;text-align:center}
 .rg-x{display:flex;justify-content:center;gap:8px;margin-top:12px}.rg-x button{flex:1;max-width:150px;height:36px;border-radius:18px;background:none;border:1px solid rgba(215,180,101,.4);color:#F6E3AE;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}.rg-x .rg-del{border-color:rgba(255,140,130,.35);color:rgba(255,170,160,.9)}
-.rg-r,.rg-r *{font-family:'Readex Pro',system-ui,-apple-system,sans-serif}`;
+.rg-r,.rg-r *{font-family:'Readex Pro',system-ui,-apple-system,sans-serif}
+.rg-cd{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:right;padding:11px 14px;margin:0 0 8px;border-radius:16px;background:rgba(255,245,229,.05);border:1px solid rgba(215,180,101,.28);font-family:'Readex Pro',system-ui,sans-serif}
+.rg-cd b{grid-column:1/-1;font-size:11.5px;font-weight:500;color:rgba(255,245,229,.6)}.rg-cd span{font-size:14px;font-weight:600;color:#FFF5E5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rg-cd em{font-style:normal;font-size:14px;font-weight:700;color:#D7B465;white-space:nowrap}`;
 function css(){if(document.getElementById('rg-css'))return;const s=document.createElement('style');s.id='rg-css';s.textContent=CSS;document.head.appendChild(s)}
 const GI='<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const EI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
@@ -42,6 +44,29 @@ async function switchTo(j,p,email){
   ['rk','heal','heal_t'].forEach(k=>{try{localStorage.removeItem('el3azy_'+k)}catch(x){}});
   return f}
 const SWQ='هالحساب مسجّل ببطاقة ثانية ونقاطها محفوظة فيها.\nندخلك عليها؟ البطاقة اللي في هالتلفون بتتبدل فيها.';
+/* الحساب مربوط ببطاقة ثانية: نعرض البطاقتين (الاسم والنادي والنقاط) والمشجع يختار (طلب إبراهيم 31 ديسمبر: محد يضيّع نقاطه بالغلط).
+   'switch' = ادخل على البطاقة المسجلة · 'keep' = خلّ بطاقة هالتلفون (البطاقة الثانية تنحذف، بس لو نقاطها أقل أو نفس) · 'cancel' */
+async function cardInfo(u,t){
+  const f=await fetch(`${FB.db}/f/${u}.json?auth=${t}`).then(x=>x.ok?x.json():null).catch(()=>null);
+  let pts=0;try{const A=await fetch('/fans/acc.json?v='+Math.floor(Date.now()/6e4)).then(x=>x.ok?x.json():{});pts=((A||{})[u.slice(0,12)]||{}).pts||0}catch(e){}
+  return {n:(f&&f.n)||'',c:(f&&f.c&&f.c!=='none')?f.c:'',pts}}
+function pickCard(a,k){return new Promise(async res=>{
+  addCss();css();const bg=document.createElement('div');bg.className='fz-bg';bg.style.zIndex='100000';
+  bg.innerHTML='<div class="fz-sh" role="dialog" aria-modal="true"><h2>عندك بطاقتين</h2><p class="fz-why">لحظة...</p></div>';document.body.appendChild(bg);
+  const [me,ot]=await Promise.all([cardInfo(a.u,a.t),cardInfo(k.localId,k.idToken)]);
+  const row=(t,x)=>`<div class="rg-cd"><b>${t}</b><span>${esc(x.n||'بدون اسم')}${x.c?' · جمهور '+(CL[x.c]||''):''}</span><em>${x.pts} نقطة</em></div>`;
+  const keep=ot.pts<=me.pts;
+  bg.querySelector('.fz-sh').innerHTML=`<h2>عندك بطاقتين</h2><p class="fz-why">هالحساب مسجّل ببطاقة ثانية. اختار البطاقة اللي تبا تكمل فيها.</p>
+   ${row('البطاقة المسجلة بحسابك',ot)}${row('بطاقة هالتلفون',me)}
+   ${(()=>{const sw=(c)=>`<button class="${c}" data-v="switch" type="button"${c==='fz-ok'?'':' style="margin-top:8px"'}>ادخل على بطاقتي المسجلة</button>`,
+     kp=(c)=>`<button class="${c}" data-v="keep" type="button"${c==='fz-ok'?'':' style="margin-top:8px"'}>خلّ بطاقة هالتلفون وسجّلها بحسابي</button><p class="rg-n">${ot.pts?'نقاط البطاقة الثانية ('+ot.pts+') بتنحذف.':'البطاقة الثانية فاضية وبتنحذف.'}</p>`;
+     return !keep?sw('fz-ok')+'<p class="rg-n">بطاقتك المسجلة فيها نقاط أكثر، فتقدر تدخل عليها بس.</p>':me.pts>ot.pts?kp('fz-ok')+sw('rg-b e'):sw('fz-ok')+kp('rg-b e')})()}
+   <button class="rg-b e" data-v="cancel" type="button" style="margin-top:8px;border-color:transparent;color:rgba(255,245,229,.6)">إلغاء</button>`;
+  bg.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==='keep'&&!confirm('متأكد؟ البطاقة الثانية بتنحذف نهائي، وحسابك بيرتبط ببطاقة هالتلفون.'))return;bg.remove();res(v)})})}
+/* حذف البطاقة الثانية بتوكنها: طلب حذف بياناتها (dl، purge.yml يمسحها) وحذف حسابها على طول عشان الحساب يتحرر */
+async function dropOther(k){
+  try{await fetch(`${FB.db}/dl/${k.localId}.json?auth=${k.idToken}`,{method:'PUT',body:JSON.stringify({'.sv':'timestamp'})})}catch(e){}
+  await post('delete',{idToken:k.idToken});gc('reg-drop')}
 
 /* ---------- Google (Google Identity Services) ---------- */
 let GID=null;
@@ -57,8 +82,12 @@ async function idp(cred,pv,msg,nonce){
   let j;try{j=await post('signInWithIdp',Object.assign({idToken:a.t},b))}catch(e){
     if(!/FEDERATED_USER_ID_ALREADY_LINKED|EMAIL_EXISTS|CREDENTIAL_ALREADY_IN_USE/.test(e.message))throw e;j=null}
   if(j&&j.localId===a.u&&!j.errorMessage){await done(j,pv);return 'linked'}
-  if(!confirm(SWQ))return 'cancel';
-  const k=await post('signInWithIdp',b);await switchTo(k,pv);return 'switched'}
+  const k=await post('signInWithIdp',b);
+  const v=await pickCard(a,k);if(v==='cancel')return 'cancel';
+  if(v==='switch'){await switchTo(k,pv);return 'switched'}
+  msg('لحظة...');await dropOther(k);
+  try{const j2=await post('signInWithIdp',Object.assign({idToken:(await tok()).t},b));if(j2.localId===a.u){await done(j2,pv);return 'linked'}}catch(e){}
+  alert('البطاقة الثانية انحذفت. اضغط زر التسجيل مرة ثانية عشان نربط حسابك ببطاقة هالتلفون.');return 'cancel'}
 const gCred=(c,msg)=>idp(c,'google',msg);
 
 /* ---------- Apple (Sign in with Apple JS · معرّف الموقع ae.el3azy.web) ---------- */
@@ -98,9 +127,11 @@ async function landing(){
       if(!/EMAIL_EXISTS|CREDENTIAL_ALREADY_IN_USE/.test(e.message))throw e}
     try{localStorage.removeItem('el3azy_reg_p')}catch(e){}
     if(j&&j.localId===a.u){await done(j,'email',email);return fin(p?'بطاقتك صارت مربوطة بإيميلك، ونقاطك محفوظة فيها.':'بطاقتك صارت مربوطة بإيميلك، ونقاطك محفوظة فيها.<br>لو كنت فاتح المنصة من أيقونة على شاشتك، ارجع لها وبتلقى بطاقتك نفسها مسجّلة.',true)}
-    if(!confirm(SWQ))return fin('خليناك على البطاقة اللي في هالتلفون.');
-    // نفس الرابط انستخدم مع الربط؟ لو رفض الربط الرابط يظل صالح للدخول
+    // الرابط يظل صالح للدخول لو انرفض الربط
     const k=await post('signInWithEmailLink',{email,oobCode:oob,returnSecureToken:true});
+    bg.style.display='none';const v=await pickCard(a,k);bg.style.display='';
+    if(v==='cancel')return fin('خليناك على البطاقة اللي في هالتلفون.');
+    if(v==='keep'){await dropOther(k);await sendLink(email);return fin('البطاقة الثانية انحذفت. أرسلنا لك رابط جديد على إيميلك، افتحه عشان نربط إيميلك ببطاقة هالتلفون.')}
     const f=await switchTo(k,'email',email);fin(`رجعت لبطاقتك${f&&f.c&&f.c!=='none'?' · جمهور '+(CL[f.c]||''):''}.`,true)
   }catch(e){fin(navigator.onLine?'صار خطأ، جرّب ترسل رابط جديد من بطاقة المشجع.':'ما في إنترنت، افتح الرابط مرة ثانية لما يرجع النت.')}
 }
