@@ -57,7 +57,8 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "مزامنة القوائم من المواقع الرسمية" -q
             pushed=0
-            for i in 1 2 3; do git pull --rebase -q && git push -q && pushed=1 && break; sleep 10; done
+            # مزامنتين ورا بعض (بعد مباراة + قبل التحدي): ملفاتنا أحدث، فتغلب عند التعارض بدل ما تفشل (31 ديسمبر)
+            for i in 1 2 3; do git pull --rebase -X theirs -q && git push -q && pushed=1 && break; git rebase --abort 2>/dev/null; sleep 10; done
             [ "$pushed" = 1 ] || { echo "::error::ما انرفعت المزامنة"; exit 1; }
           fi
           python3 -c "import json,sys;r=json.load(open('_tools/sync/report.json'));sys.exit(1 if r['problems'] else 0)" || echo "::warning::في ملاحظات في تقرير المزامنة"
