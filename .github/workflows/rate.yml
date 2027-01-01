@@ -50,8 +50,8 @@ jobs:
             fin(){ python3 -c "import json;print(' '.join(sorted(m['id'] for m in json.load(open('rate/data.json'))['matches'] if (m.get('st') or 0)>=6)))" 2>/dev/null; }
             f0=$(fin)
             python3 _tools/rate/build.py || echo "::warning::build.py فشل في هالدورة"
-            # مباراة خلصت في هالدورة: المزامنة تنشغل على طول عشان أرقام اللاعبين (المباريات والأهداف) تتحدث في الشبكة و«منو اللاعب؟» (قرار إبراهيم 31 ديسمبر)
-            if [ "$(fin)" != "$f0" ] && [ -n "$f0" ]; then gh workflow run sync.yml --ref main && echo "مباراة خلصت: شغّلنا المزامنة" || echo "::warning::ما قدرنا نشغّل المزامنة"; fi
+            # مباراة خلصت في هالدورة: المزامنة وترتيب الدوري (league.yml، جدوله يتأخر لين 6 ساعات، 1 يناير) ينشغلون على طول عشان أرقام اللاعبين (المباريات والأهداف) تتحدث في الشبكة و«منو اللاعب؟» (قرار إبراهيم 31 ديسمبر)
+            if [ "$(fin)" != "$f0" ] && [ -n "$f0" ]; then gh workflow run sync.yml --ref main && echo "مباراة خلصت: شغّلنا المزامنة" || echo "::warning::ما قدرنا نشغّل المزامنة"; gh workflow run league.yml --ref main && echo "مباراة خلصت: شغّلنا ترتيب الدوري" || echo "::warning::ما قدرنا نشغّل ترتيب الدوري"; fi
             # قبل التحدي الجديد: مزامنة 11:30 بالليل (لو ما انشغلت من 11:25)، وبعدها grid.yml يكمّل أجوبة شبكة الباجر
             if [ "$(date -u +%H%M)" -ge 1930 ] && [ "$(date -u +%H%M)" -lt 2015 ]; then
               n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sync.yml/runs?per_page=5&created=%3E%3D$(date -u +%F)T19:25:00Z" --jq .total_count 2>/dev/null || echo 1)
