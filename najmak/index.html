@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="/assets/stat.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>شخصيتك الكروية</title>
 <meta name="claude:search" content="لعبة ويب عربية: نجوم مخفيين بظلالهم، تسحب المقياس صوب التصرف اللي يشبهك، وفي النهاية ينكشف نجم دوري أدنوك للمحترفين اللي أسلوبه أقرب لك. Arabic football playing-style test with hidden star silhouettes, a drag scale and a shareable player card.">
 <meta name="description" content="جاوب على 12 موقف من المباراة، واكتشف منو نجم دوري أدنوك للمحترفين اللي أسلوبه يشبه أسلوبك.">
@@ -213,12 +213,14 @@ const rows={};if(RA){const n={};P.forEach(p=>{p.a=p.r;p.k=n[p.r]=(n[p.r]??-1)+1}
 {const s=document.createElement('style');s.textContent=Object.keys(AT).map(c=>`.a-${c}{background-image:url(${AT[c]})}`).join('')+Object.keys(CR).map(c=>`.c-${c}{background-image:url(${CR[c]})}`).join('');document.head.append(s)}
 const bp=p=>`${p.k%5*25}% ${rows[p.a]>1?(p.k/5|0)/(rows[p.a]-1)*100:0}%`,face=(p,x='',bg=1)=>`<div class="fc a-${p.a} ${x}" style="background-position:${bp(p)}${bg?';background-color:'+CL[p.c]:''}"></div>`;
 const crest=(c,h)=>`<i class="cr c-${c}" style="width:${h*.95*CS[c][0]}px;height:${h*.95*CS[c][1]}px"></i>`,pc=x=>`<bdi dir="ltr">${x}%</bdi>`;
+/* العداد: أرقام مجمعة بس (دخلوا، بدوا، خلصوا، شاركوا، وأي نجم طلع)، بدون أي معلومة عن الشخص */
+const st=(i,e='play')=>{try{window.el3stat&&el3stat(i,e)}catch(x){}},once=(k,i)=>{try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1');st(i)}catch(x){}};st('najmak-in');once('najmak_u','najmak-u');
 let T,name='',cur=0,busy=true,hid=[],picks=[],vals=[],res;
 const show=i=>{for(const s of'abcd')$(s).hidden=s!==i;scrollTo(0,0)};
 /* المركز */
 $('g1').onclick=()=>{show('b')};
 {const S=[['GK',50,91],['RB',86,69],['CB',64,77],['CB',36,77],['LB',14,69],['DM',50,59],['CM',25,47],['AM',73,38],['RW',85,20],['ST',50,11],['LW',15,20]];$('pt').insertAdjacentHTML('beforeend',S.map(([r,x,y],i)=>`<button class="ps" data-r="${r}" style="left:${x}%;top:${y}%;animation-delay:${i*45}ms"><i></i>${G.pos[r]}</button>`).join(''));$('pt').onclick=async e=>{const b=e.target.closest('.ps');if(!b)return;b.classList.add('y');buzz(15);name=$('nm').value.trim();await Promise.all([wait(320),Promise.race([RA?img(AT[b.dataset.r]).catch(()=>0):0,wait(9000)])]);b.classList.remove('y');begin(b.dataset.r)}}
-function begin(r){T=new Test(r);picks=[];hid=[];show('c');$('c').classList.add('nud');ask()}
+function begin(r){st('najmak');T=new Test(r);picks=[];hid=[];show('c');$('c').classList.add('nud');ask()}
 /* المقياس: الخط الفاصل والمؤشر يتحركون ويا إصبعك */
 function set(v,dg){cur=v;const s=$('sg');s.classList.toggle('dg',!!dg);$('kb').classList.toggle('dg',!!dg);s.style.setProperty('--x',50-v*.27+'%');s.style.setProperty('--k',v/100);$('kb').style.left=50+v*.48+'%';if(v)$('c').classList.remove('nud');$('cf').disabled=Math.abs(v)<8;$('rg').value=v;const a=Math.abs(v);$('sy').textContent=a<8?'اسحب صوب التصرف الأقرب لك':`${a<38?'أقرب لي شوي':a<72?'أقرب لي':'أقرب لي وايد'}`;$('h1').style.filter=v<-8?`brightness(${1+v/210})`:'';$('h2').style.filter=v>8?`brightness(${1-v/210})`:''}
 function zone(){const n=T.a.length,f=.05+.93*n/TOTAL,p=$('tr'),L=p.getTotalLength(),q=p.getPointAtLength(L*f);$('mk').style.transform=`translate(${q.x}px,${q.y}px)`;p.style.strokeDashoffset=100-100*f;$('zn').textContent='مكانك الحالي: '+(f>.64?'الثلث الأخير':f>.32?'خط الوسط':'الدفاع');$('ct').innerHTML=`<bdi dir="ltr">${Math.min(n+1,TOTAL)}/${TOTAL}</bdi>`;const c=n?Math.min(.97,T.clear()*(.55+.45*T.steady())/.66):0;$('nd').style.transform=`rotate(${c*180}deg)`;$('ar').style.strokeDashoffset=100-c*100}
@@ -235,6 +237,7 @@ $('cf').onclick=commit;
 /* ===== الكشف ===== */
 const play=(e,k,o)=>calm||!e.animate?Promise.resolve():e.animate(k,Object.assign({fill:'forwards',easing:'cubic-bezier(.2,.8,.2,1)'},o)).finished.catch(()=>{});
 async function finish(){const r=T.rank(),u=T.user(),p=r[0].p,ax=T.ax.split(''),uv=u.map(cdf),pv=p.h.map(cdf),q=i=>Math.min(uv[i],pv[i])-.7*Math.abs(uv[i]-pv[i]),I=[0,1,2,3,4,5];
+ st('najmak-end');once('najmak_p','najmak-p');st('njm-'+p.c+'-'+p.no);
  res={p,r,uv,pv,ax,m:pct(r[0].d,T.steady()),top:I.slice().sort((a,b)=>q(b)-q(a)),st:Math.round(T.steady()*100),best:I.slice().sort((a,b)=>uv[b]-uv[a])[0]};
  const R=$('rv'),L=shuf([...r.slice(0,24).map(x=>x.p)]).slice(0,24);while(L.length<24)L.push(...shuf(T.pool).slice(0,24-L.length));if(!L.includes(p))L[9]=p;
  R.innerHTML=`<div class="fl" style="background:radial-gradient(80% 60% at 50% 45%,${CL[p.c]},#071d2b 85%)"></div><div class="gd">${L.map(x=>face(x,'',0)).join('')}</div>`;R.hidden=false;const pre=card();
@@ -279,13 +282,13 @@ const LINK='el3azy.com/najmak',SITE=location.hostname==='el3azy.com',text=()=>`�
 #منصة_العازي
 
 https://${LINK}/p/${res.p.c}-${res.p.no}${res.m>=60?'-'+Math.min(90,Math.floor(res.m/10)*10):''}/`;
-$('xs').onclick=()=>{$('xs').href='https://x.com/intent/post?text='+encodeURIComponent(text());if(!SITE)say('هذي نسخة تجربة: صورة نجمك تظهر في التغريدة عقب ما تنرفع الصفحة على el3azy.com.')};
+$('xs').onclick=()=>{st('najmak','share');$('xs').href='https://x.com/intent/post?text='+encodeURIComponent(text());if(!SITE)say('هذي نسخة تجربة: صورة نجمك تظهر في التغريدة عقب ما تنرفع الصفحة على el3azy.com.')};
 const say=s=>$('ms').textContent=s,copy=async()=>{try{await navigator.clipboard.writeText(text());return 1}catch(e){return 0}},over=c=>{$('oi').src=c.toDataURL('image/png');$('ov').hidden=false;$('ox').focus()},blob=c=>new Promise(r=>c.toBlob(r,'image/png')),FN='بطاقتي-الكروية.png';
-$('sh').onclick=async()=>{const c=await card(),b=await blob(c),f=new File([b],FN,{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text()});return}}catch(e){if(e.name==='AbortError')return}const k=await copy();say(k?'نسخنا نص التغريدة. احفظ الصورة وأرفقها وياه.':'');over(c)};
-$('dl').onclick=async()=>{const c=await card();try{const d=window.claude&&claude.use&&await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(r,1500))]);if(d){await d.save({filename:FN,data:await blob(c)});return}}catch(e){}if(matchMedia('(hover:hover) and (pointer:fine)').matches){const a=document.createElement('a');a.href=URL.createObjectURL(await blob(c));a.download=FN;a.click();return}over(c)};
+$('sh').onclick=async()=>{st('najmak-end','share');const c=await card(),b=await blob(c),f=new File([b],FN,{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text()});return}}catch(e){if(e.name==='AbortError')return}const k=await copy();say(k?'نسخنا نص التغريدة. احفظ الصورة وأرفقها وياه.':'');over(c)};
+$('dl').onclick=async()=>{st('najmak','dl');const c=await card();try{const d=window.claude&&claude.use&&await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(r,1500))]);if(d){await d.save({filename:FN,data:await blob(c)});return}}catch(e){}if(matchMedia('(hover:hover) and (pointer:fine)').matches){const a=document.createElement('a');a.href=URL.createObjectURL(await blob(c));a.download=FN;a.click();return}over(c)};
 $('cp').onclick=async()=>say(await copy()?'انتسخ نص التغريدة':'ما قدرنا ننسخ النص من هالمتصفح');
 $('ox').onclick=()=>$('ov').hidden=true;addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').hidden=true});$('ag').onclick=()=>show('b');
 window.__k=card;
 }
 </script>
-</body></html>
+<script data-goatcounter="https://el3azy22.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>

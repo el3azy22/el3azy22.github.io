@@ -338,6 +338,13 @@ function render(){
       const p=MD&&MD.players.find(x=>x.id===id);
       el.innerHTML=p?`<div class="today"><img src="${p.ph?'../mano/assets/p/'+esc(p.id)+'.webp':'../mano/assets/'+p.c+'.png'}" onerror="this.style.visibility='hidden'" alt=""><div><div class="x">لاعب اليوم (لا تكشفه 🤫)</div><div class="nm">${esc(p.n)}</div><div class="x">${esc(MD.clubs[p.c]||'')}</div></div></div>`:'<div class="empty">ما قدرنا نجيب لاعب اليوم</div>'},0);
   }
+  { // ⭐ نجمك (el3azy.com/najmak): من v/<يوم>/s
+    const N=(d,i,e='play')=>(((d.s||{})[i]||{})[e]||0),all=Object.values(FBV||{}).filter(Boolean),td=FBV[DAY]||{},sum=(i,e)=>all.reduce((x,d)=>x+N(d,i,e),0),
+      rows=[['أشخاص دخلوا','najmak-u'],['أشخاص خلصوا اللعبة','najmak-p'],['مرات بدوا','najmak'],['مرات خلصوا','najmak-end'],['شاركوا في X','najmak','share'],['شاركوا البطاقة','najmak-end','share'],['حفظوا الصورة','najmak','dl']],top={};
+    all.forEach(d=>Object.entries(d.s||{}).forEach(([i,e])=>{if(i.startsWith('njm-'))top[i]=(top[i]||0)+(e.play||0)}));
+    const nm=i=>{const[,c,no]=i.split('-'),p=MD&&MD.players.find(x=>x.c===c&&String(x.no)===no);return p?`${p.n} (${(MD.clubs||{})[c]||''})`:i};
+    h+=sec('⭐','نجمك · منو يشبهك؟',`<table class="songs"><tr><th></th><th>اليوم</th><th>الكل</th></tr>${rows.map(([t,i,e])=>`<tr><td>${t}</td><td>${nf(N(td,i,e))}</td><td>${nf(sum(i,e))}</td></tr>`).join('')}</table><p class="cap" style="margin:12px 0 6px">أكثر نجوم طلعوا للناس</p>${Object.keys(top).length?`<table class="songs">${Object.entries(top).sort((x,y)=>y[1]-x[1]).slice(0,10).map(([i,v])=>`<tr><td>${esc(nm(i))}</td><td>${nf(v)}</td></tr>`).join('')}</table>`:'<div class="empty">ما في نتايج للحين</div>'}<p class="cap" style="margin:12px 0 0">«أشخاص» = تلفونات مختلفة. العد بدا 1 يناير 2027 بالليل.</p>`,'',`${nf(sum('najmak-p'))} خلصوها`);
+  }
   h+=sec('🔢','شبكة الدوري','<div class="empty">لحظة...</div>','grC');
   h+=sec('🖐️','خماسي الفانتازي','<div class="empty">لحظة...</div>','k5C');
   h+=sec('🧩','توقّع تشكيلة ناديك','<div class="empty">لحظة...</div>','tpC');
