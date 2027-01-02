@@ -51,7 +51,7 @@ jobs:
             f0=$(fin)
             python3 _tools/rate/build.py || echo "::warning::build.py فشل في هالدورة"
             # مباراة خلصت في هالدورة: المزامنة وترتيب الدوري (league.yml، جدوله يتأخر لين 6 ساعات، 1 يناير) ينشغلون على طول عشان أرقام اللاعبين (المباريات والأهداف) تتحدث في الشبكة و«منو اللاعب؟» (قرار إبراهيم 31 ديسمبر)
-            if [ "$(fin)" != "$f0" ] && [ -n "$f0" ]; then gh workflow run sync.yml --ref main && echo "مباراة خلصت: شغّلنا المزامنة" || echo "::warning::ما قدرنا نشغّل المزامنة"; gh workflow run league.yml --ref main && echo "مباراة خلصت: شغّلنا ترتيب الدوري" || echo "::warning::ما قدرنا نشغّل ترتيب الدوري"; fi
+            if [ "$(fin)" != "$f0" ] && [ -n "$f0" ]; then gh workflow run sync.yml --ref main && echo "مباراة خلصت: شغّلنا المزامنة" || echo "::warning::ما قدرنا نشغّل المزامنة"; fi
             # قبل التحدي الجديد: مزامنة 11:30 بالليل (لو ما انشغلت من 11:25)، وبعدها grid.yml يكمّل أجوبة شبكة الباجر
             if [ "$(date -u +%H%M)" -ge 1930 ] && [ "$(date -u +%H%M)" -lt 2015 ]; then
               n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sync.yml/runs?per_page=5&created=%3E%3D$(date -u +%F)T19:25:00Z" --jq .total_count 2>/dev/null || echo 1)
@@ -59,10 +59,12 @@ jobs:
             fi
             python3 _tools/predict/build.py || echo "::warning::predict فشل في هالدورة"
             python3 _tools/match/build.py || echo "::warning::يوم المباراة فشل في هالدورة"
+            # نتايج الدوري والترتيب كل دورة، بعد التوقعات لأنه ياخذ النتيجة الرسمية منها (قبل كان ينشغل قبل ما تنرفع النتيجة فيطلع فاضي، 2 يناير)
+            python3 _tools/league/build.py || echo "::warning::ترتيب الدوري فشل في هالدورة"
             python3 _tools/firebase/deploy.py || echo "::warning::نشر القواعد فشل في هالدورة"
             [ -n "$BUS" ] && { python3 _tools/bus/verify.py || echo "::warning::مُعيد الباص فشل"; }
             python3 _tools/fans/build.py || echo "::warning::دوري الجماهير فشل في هالدورة"
-            git add match/data.json match/cal _tools/match/venues.json _tools/match/tickets.json rate/data.json rate/p tashkila/lineups.json $( [ -e _tools/rate/added.json ] && echo _tools/rate/added.json ) khamsa/stats.json predict/data.json predict/table.json $( [ -e predict/prize.json ] && echo predict/prize.json ) predict/picks _tools/predict/cache _tools/firebase/rules.json predict/lock.json predict/open.json predict/mopen.json setup/rules.html fans/data.json fans/acc.json fans/ranks.json fans/tp.json fans/play.json fans/geo.json $( [ -e fans/ring.json ] && echo fans/ring.json )
+            git add league/data.json match/data.json match/cal _tools/match/venues.json _tools/match/tickets.json rate/data.json rate/p tashkila/lineups.json $( [ -e _tools/rate/added.json ] && echo _tools/rate/added.json ) khamsa/stats.json predict/data.json predict/table.json $( [ -e predict/prize.json ] && echo predict/prize.json ) predict/picks _tools/predict/cache _tools/firebase/rules.json predict/lock.json predict/open.json predict/mopen.json setup/rules.html fans/data.json fans/acc.json fans/ranks.json fans/tp.json fans/play.json fans/geo.json $( [ -e fans/ring.json ] && echo fans/ring.json )
             if ! git diff --cached --quiet; then
               git commit -m "قيّم اللاعبين + دوري التوقعات: تحديث المباريات" -q
               git pull --rebase --autostash -q && git push -q || echo "::warning::push فشل في هالدورة"
