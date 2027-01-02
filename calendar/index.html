@@ -56,6 +56,15 @@ a{color:inherit}
 .fx.l1>div:first-child,.fx.l2>div:last-child{color:rgba(255,245,229,.55)}
 .fx i{width:30px!important}
 @media (max-width:370px){.fx{grid-template-columns:1fr 84px 1fr!important;padding:0 8px!important}}
+/* المباراة الشغالة (طلب إبراهيم 2 يناير): «مباشر» بدل العداد والموعد، لين تطلع النتيجة */
+.lv{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:linear-gradient(180deg,#D23B3B,#A82424);color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 4px 14px rgba(210,59,59,.35)}
+.lv i{width:7px!important;height:7px;border-radius:50%;background:#fff;animation:lvp 1.3s ease-out infinite}
+@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
+.vs .m .lv{font-size:15px;padding:7px 16px;margin-bottom:6px}.vs .m .lv+small{display:block}
+.hero.on{border-color:rgba(210,59,59,.55)}
+.hero .k span.r{color:#FF8A8A}
+.hlv{text-align:center;margin-top:14px;font-size:12px;color:rgba(255,245,229,.6);white-space:nowrap}
+.fx.lvr{background:rgba(210,59,59,.08)}
 </style></head><body>
 <div class="wrap">
 <div class="pt">روزنامة الدوري</div><div class="ps">دوري أدنوك للمحترفين · موسم 2026/27</div>
@@ -73,7 +82,9 @@ const myClub=()=>{try{const c=window.EL3FAN?EL3FAN.club():JSON.parse(localStorag
 const t12=t=>{const d=new Date(t+4*3600e3);let h=d.getUTCHours(),m=d.getUTCMinutes();const ap=h>=12?'م':'ص';h=h%12||12;return `${h}:${String(m).padStart(2,'0')}<u>${ap}</u>`};
 const dayL=(t,o)=>new Date(t).toLocaleDateString('ar-AE',Object.assign({timeZone:'Asia/Dubai',numberingSystem:'latn'},o||{weekday:'long',day:'numeric',month:'long'}));
 
-let D=null,W=0,NX=null;
+let D=null,W=0,NX=null,NXL=false;
+const isLive=f=>!f[6]&&Date.now()>=f[2]&&Date.now()<f[2]+3*3600e3;
+const LV='<span class="lv"><i></i>مباشر</span>';
 const lab=w=>{const pl=Math.max(...D.fx.filter(f=>f[6]).map(f=>f[1]));return `الجولة ${w}${D.fx.some(f=>f[1]===w&&!f[6])&&w<pl?' (المؤجلة)':''}`};
 function draw(){const c=myClub(),Ws=[...new Set(D.fx.map(f=>f[1]))].sort((a,b)=>a-b);
  document.getElementById('seg').innerHTML=Ws.map(w=>`<button class="${w===W?'on':''}" data-w="${w}">${lab(w)}</button>`).join('');
@@ -81,11 +92,11 @@ function draw(){const c=myClub(),Ws=[...new Set(D.fx.map(f=>f[1]))].sort((a,b)=>
  const M=D.fx.filter(f=>f[1]===W);let h='',last='';
  for(const f of M){const dl=dayL(f[2]);if(dl!==last){h+=`<div class="dh">${dl}</div>`;last=dl}
   const L=f[6]?(f[6][0]>f[6][1]?2:f[6][0]<f[6][1]?1:0):0; // 1: المضيف خسر · 2: الضيف خسر
-  h+=`<div class="fx ${f[6]?'fin':''} ${L===1?'l1':L===2?'l2':''} ${f[3]===c||f[4]===c?'me':''}"><div><i>${crest(f[3],26)}</i>${CN[f[3]]}</div><div class="m">${f[6]?`<span class="sc"><b>${f[6][0]}</b><em></em><b>${f[6][1]}</b></span>`:`<b>${t12(f[2])}</b>`}</div><div><i>${crest(f[4],26)}</i>${CN[f[4]]}</div></div>`}
+  h+=`<div class="fx ${f[6]?'fin':''} ${isLive(f)?'lvr':''} ${L===1?'l1':L===2?'l2':''} ${f[3]===c||f[4]===c?'me':''}"><div><i>${crest(f[3],26)}</i>${CN[f[3]]}</div><div class="m">${f[6]?`<span class="sc"><b>${f[6][0]}</b><em></em><b>${f[6][1]}</b></span>`:isLive(f)?LV:`<b>${t12(f[2])}</b>`}</div><div><i>${crest(f[4],26)}</i>${CN[f[4]]}</div></div>`}
  document.getElementById('list').innerHTML=h;const o=document.querySelector('#seg .on');o&&o.scrollIntoView({inline:'center',block:'nearest'})}
-function hero(){const now=Date.now();NX=D.fx.find(f=>!f[6]&&f[2]>now-2*3600e3);if(!NX)return;const h=document.getElementById('hero');h.hidden=false;
- h.innerHTML=`<div class="k"><span>⚽ المباراة القادمة · ${lab(NX[1])}</span><em>${NX[5]}</em></div><div class="vs"><div class="t"><i>${crest(NX[3],58)}</i><b>${CN[NX[3]]}</b></div><div class="m"><b>${t12(NX[2])}</b><small>${dayL(NX[2])}</small></div><div class="t"><i>${crest(NX[4],58)}</i><b>${CN[NX[4]]}</b></div></div><div class="cdn" id="cdn"></div>`;tick()}
-function tick(){if(!NX)return;let s=Math.max(0,(NX[2]-Date.now())/1e3|0);const v=[s/86400|0,(s%86400)/3600|0,(s%3600)/60|0,s%60],n=['يوم','ساعة','دقيقة','ثانية'];
+function hero(){const now=Date.now();NX=D.fx.find(f=>!f[6]&&f[2]>now-3*3600e3);if(!NX)return;const h=document.getElementById('hero');h.hidden=false;NXL=isLive(NX);h.classList.toggle('on',NXL);
+ h.innerHTML=`<div class="k">${NXL?`<span class="r">المباراة شغالة الحين · ${lab(NX[1])}</span>`:`<span>⚽ المباراة القادمة · ${lab(NX[1])}</span>`}<em>${NX[5]}</em></div><div class="vs"><div class="t"><i>${crest(NX[3],58)}</i><b>${CN[NX[3]]}</b></div><div class="m">${NXL?`${LV}<small>بدأت ${t12(NX[2]).replace(/<\/?u>/g,' ').trim()}</small>`:`<b>${t12(NX[2])}</b><small>${dayL(NX[2])}</small>`}</div><div class="t"><i>${crest(NX[4],58)}</i><b>${CN[NX[4]]}</b></div></div>${NXL?'<div class="hlv">النتيجة تطلع هني أول ما تخلص المباراة</div>':'<div class="cdn" id="cdn"></div>'}`;tick()}
+function tick(){if(!NX)return;if(isLive(NX)!==NXL){hero();draw();return}if(NXL)return;let s=Math.max(0,(NX[2]-Date.now())/1e3|0);const v=[s/86400|0,(s%86400)/3600|0,(s%3600)/60|0,s%60],n=['يوم','ساعة','دقيقة','ثانية'];
  const e=document.getElementById('cdn');if(e)e.innerHTML=v.map((x,i)=>i===0&&!x?'':`<div><b>${String(x).padStart(2,'0')}</b><small>${n[i]}</small></div>`).join('')} // صفر أيام ما يطلع
 fetch('/league/data.json?v='+Math.floor(Date.now()/3e5)).then(r=>r.json()).then(d=>{D=d;const now=Date.now(),up=d.fx.filter(f=>!f[6]&&f[2]>now-3*3600e3);W=+(new URLSearchParams(location.search).get('w'))||(up.length?up[0][1]:Math.max(...d.fx.map(f=>f[1])));hero();draw();setInterval(tick,1000)}).catch(()=>{});
 </script>
