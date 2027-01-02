@@ -39,6 +39,9 @@ git push -q || (git fetch -q origin main && git rebase -q origin/main && git pus
 ```
 قواعد Firebase تنتشر تلقائياً لما يتغير `_tools/firebase/make_rules.py` (workflow `rules.yml`).
 
+## طلبات إبراهيم الثابتة
+كلها في `_tools/rules/REQUESTS.md` مع طريقة فحص كل طلب. أي طلب ثابت جديد ينضاف هناك بنفس اليوم، وأي شي جديد ينبني لازم ينجرب على حالة حقيقية قبل ما نقول خلص.
+
 ## القوانين والاختبارات (إجباري مع أي تعديل على التحديات)
 - القوانين المعتمدة ونسختها: `_tools/rules/README.md` · المشكلات: `ISSUES.md` · القرارات الشغالة: `DECISIONS.md` · السجل: `HISTORY.md`.
 - الاختبارات: `_tools/tests/README.md` (الحسابات، قواعد السيرفر على المحاكي، دوري الجماهير، رحلة منو اللاعب).
