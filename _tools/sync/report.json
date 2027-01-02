@@ -1,22 +1,11 @@
 {
- "date": "2027-01-02 05:33",
- "changes": [
-  "طلع من قائمة wahda: راشد عصام #64",
-  "طلع من قائمة shabab: جواو مارسيلو سواريس #79",
-  "انشالوا من بيانات «منو اللاعب؟» والشبكة: راشد عصام، جواو مارسيلو سواريس"
+ "date": "2027-01-02 19:13",
+ "changes": [],
+ "problems": [
+  "فشل السحب من موقع الرابطة: The read operation timed out"
  ],
- "problems": [],
- "stats": {
-  "page": 571,
-  "list": 22
- },
- "applied": true,
+ "applied": false,
  "history": [
-  {
-   "date": "2026-12-17 12:11",
-   "changes": 0,
-   "problems": 0
-  },
   {
    "date": "2026-12-18 05:31",
    "changes": 0,
@@ -161,6 +150,11 @@
    "date": "2027-01-02 05:33",
    "changes": 3,
    "problems": 0
+  },
+  {
+   "date": "2027-01-02 19:13",
+   "changes": 0,
+   "problems": 1
   }
  ],
  "check": {
