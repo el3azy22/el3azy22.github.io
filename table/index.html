@@ -59,7 +59,7 @@ const t12=t=>{const d=new Date(t+4*3600e3);let h=d.getUTCHours(),m=d.getUTCMinut
 const dayL=(t,o)=>new Date(t).toLocaleDateString('ar-AE',Object.assign({timeZone:'Asia/Dubai',numberingSystem:'latn'},o||{weekday:'long',day:'numeric',month:'long'}));
 
 fetch('/league/data.json?v='+Math.floor(Date.now()/3e5)).then(r=>r.json()).then(d=>{const c=myClub(),T=d.tab,a=T[0],b=T[1],pl=Math.max(...d.fx.filter(f=>f[6]).map(f=>f[1])),g=a[8]-b[8];
- document.getElementById('ps').textContent=`موسم 2026/27 · بعد الجولة ${pl}`;
+ const rf=d.fx.filter(f=>f[1]===pl),done=rf.filter(f=>f[6]).length;document.getElementById('ps').textContent=done<rf.length?`موسم 2026/27 · خلال الجولة ${pl} (${done} من ${rf.length} مباريات)`:`موسم 2026/27 · بعد الجولة ${pl}`;
  const h=document.getElementById('hero');h.hidden=false;h.innerHTML=`<div class="k"><span>🏆 المتصدر</span><em>${g?'يبتعد بـ'+(g===1?'نقطة':g===2?'نقطتين':g+' نقاط'):'متساوي مع '+CN[b[0]]}</em></div>
   <div class="ld"><span class="cr">${crest(a[0],76)}</span><div><b>${CN[a[0]]}</b><small>${a[2]} فوز · ${a[3]} تعادل · ${a[4]} خسارة</small></div><div class="pt2"><b>${a[8]}</b><small>نقطة</small></div></div>`;
  document.getElementById('lt').innerHTML=`<tr><th></th><th style="text-align:right">النادي</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>الفارق</th><th>نقاط</th></tr>`+T.map((r,i)=>`<tr class="${r[0]===c?'me':''}"><td class="n">${i+1}</td><td class="c"><span><i>${crest(r[0],24)}</i>${CN[r[0]]}</span></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td dir="ltr">${r[7]>0?'+':''}${r[7]}</td><td class="p">${r[8]}</td></tr>`).join('')}).catch(()=>{});
